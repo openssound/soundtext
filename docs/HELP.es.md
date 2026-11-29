@@ -2605,6 +2605,16 @@ de verdad**:
   el final; sobre acordes distintos el motivo se traslada al nuevo acorde,
   con el mismo ritmo y el mismo movimiento. B tiene otro ritmo (más movido,
   o más tranquilo en la versión movida) y sube más.
+- **A partir de un motivo**: cada frase nace de un motivo de un compás (al
+  menos una nota larga, 3-6 notas escritas como grados de la escala) que se
+  desarrolla: repetido igual, en secuencia (un grado arriba o abajo) o reducido
+  a su cabeza. El generador escribe muchas frases candidatas y se queda con
+  la de mejor puntuación (movimiento por grados, pocos saltos, compases que
+  vuelven, un solo punto culminante, respiro); misma semilla, misma melodía.
+  En la canción de 60 segundos el estribillo tiene su propio gancho, simple
+  y repetido, y la nota más alta; la estrofa queda más abajo, con más notas
+  repetidas y más respiro. Si no eliges la tonalidad, depende del género
+  (guitarra o vientos) además de la semilla.
 - **Armonía**: en los tiempos fuertes (primer tiempo y mitad del compás, y
   las notas largas) la melodía usa notas del acorde; en los demás tiempos
   prefiere las notas del acorde; a contratiempo las notas de la escala,

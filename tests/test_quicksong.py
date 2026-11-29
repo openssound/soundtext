@@ -914,11 +914,11 @@ def test_the_mood_colors_the_chords_but_not_the_bass_and_the_melody(q):
 def test_quick_songs_write_chords_as_symbols_where_the_harmony_is_the_whole_chord(q):
     import re as _re
     from core.project_io import parse_project_text
-    song = q.quick_song({"genre": "pop", "mood": "allegra", "duration": 90, "seed": 2, "variety": 0})
+    song = q.quick_song({"genre": "pop", "mood": "allegra", "duration": 90, "seed": 2, "variety": 0, "key": "C"})
     symbols = _re.findall(r"(?<![\w\[\]])\d*([A-G][#b]?(?:maj7|mMaj7|m7|m|7)?)(?=\s|$|\|)", song["text"])
     blocks = [b for b in _re.findall(r"\[([^\[\]]+)\]", song["text"]) if _re.search(r"\*\d", b)]
     assert len(symbols) > 5 * len(blocks) and {"C", "G", "Am", "F"} & set(symbols)       # i blocchi di note restano solo per i voicing particolari
-    plain = q.quick_song({"genre": "pop", "mood": "allegra", "duration": 90, "seed": 2, "variety": 0, "symbols": False})
+    plain = q.quick_song({"genre": "pop", "mood": "allegra", "duration": 90, "seed": 2, "variety": 0, "symbols": False, "key": "C"})
     assert len(_re.findall(r"\[[a-g][#b]?\*\d", plain["text"])) > len(_re.findall(r"\[[a-g][#b]?\*\d", song["text"])) * 5
     parse_project_text(song["text"], "x")                                                  # e il testo e' valido
     from core.chord_symbols import progression_symbols, chords_as_symbols
@@ -975,7 +975,7 @@ def test_every_coloured_chord_is_in_the_scale_of_the_melody_in_every_genre_and_m
             colored = q._color_chords("Am F C G Dm E7", tonic, how, scale)
             for tok in colored.split():
                 m = re.match(r"([A-G][#b]?)(mMaj7|maj7|m7|7)$", tok)
-                if m:
+                if m and tok not in "Am F C G Dm E7".split():          # i colori, non gli accordi che la prova da' gia' cosi'
                     root = q._ROOT_PC[m.group(1)[0]] + m.group(1).count("#") - m.group(1)[1:].count("b")
                     assert (root + (11 if m.group(2) in ("maj7", "mMaj7") else 10)) % 12 in scale, (genre, mood, tok)
 
@@ -1288,7 +1288,7 @@ def test_blues_keeps_the_twelve_bar_form_and_its_band(q):
         for chorus in (0, 48):
             sixth = [s for s in spans if s.start_beat <= chorus + 20 + 1e-6][-1]
             assert sixth.root_pc in (3, 4), (seed, chorus, sixth)          # mi b7 o mi diminuita, non fa7
-    song = q.quick_song({"genre": "blues", "mood": "allegra", "duration": 60, "seed": 1621789363, "variety": 0})
+    song = q.quick_song({"genre": "blues", "mood": "allegra", "duration": 60, "seed": 1621789363, "variety": 0, "key": "Bb"})
     assert song["choices"]["instruments"]["melody"] == "Harmonica" and "Harmonica" in _boxes(song, "Giro 1")
     if song["choices"]["instruments"].get("comp") == "Overdriven_Guitar":
         assert song["choices"]["styles"]["comp"] == "chuck_guitar"
@@ -1493,7 +1493,7 @@ def test_drum_fills_are_at_least_four_seconds_apart(q):
 def test_a_formation_without_a_soloist_gives_the_tune_to_the_second_chord_instrument(q):
     """Piano elettrico, chitarra jazz, contrabbasso e batteria: la chitarra suona il tema (prima il brano era il giro di
     accompagnamento dall'inizio alla fine), il contrabbasso non fa lo slap della fusion."""
-    song = q.quick_song({"genre": "fusion", "mood": "allegra", "seed": 28616533, "duration": 60,
+    song = q.quick_song({"genre": "fusion", "mood": "allegra", "seed": 28616533, "duration": 60, "key": "F",
                          "formation": ["Drums", "Electric_Piano_1", "Electric_Guitar_jazz", "Contrabass"]})
     inst, styles = song["choices"]["instruments"], song["choices"]["styles"]
     assert inst["melody"] == "Electric_Guitar_jazz" and inst["comp"] == "Electric_Piano_1" and song["choices"]["melody"] != "nessuna"
@@ -1502,7 +1502,7 @@ def test_a_formation_without_a_soloist_gives_the_tune_to_the_second_chord_instru
 
 def test_rootless_voicings_stay_without_the_root_and_the_fade_has_bar_lines(q):
     import re
-    song = q.quick_song({"genre": "fusion", "mood": "allegra", "seed": 28616533, "duration": 60,
+    song = q.quick_song({"genre": "fusion", "mood": "allegra", "seed": 28616533, "duration": 60, "key": "F",
                          "formation": ["Drums", "Electric_Piano_1", "Electric_Guitar_jazz", "Contrabass"]})
     text = song["text"]
     chorus = re.search(r'Box Electric_Piano_1 "Ritornello" \|\d+:\n(.*?)\n\n', text, re.S).group(1)

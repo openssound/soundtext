@@ -2657,6 +2657,17 @@ notes de l'accord, il y a quatre styles qui écrivent une **vraie mélodie** :
   fin ; sur des accords différents le motif se déplace sur le nouvel accord,
   avec le même rythme et la même allure. B a un autre rythme (plus animé, ou
   plus calme dans la version animée) et monte plus haut.
+- **À partir d'un motif** : chaque phrase naît d'un motif d'une mesure (au
+  moins une note longue, 3 à 6 notes écrites en degrés de la gamme) qui se
+  développe : repris à l'identique, en séquence (un degré au-dessus ou
+  au-dessous) ou réduit à sa tête. Le générateur écrit de nombreuses phrases
+  candidates et garde celle qui a le meilleur score (mouvement conjoint, peu
+  de sauts, mesures qui reviennent, un seul sommet, de l'air pour respirer) ;
+  même graine, même mélodie. Dans le morceau en 60 secondes le refrain a son
+  propre accroche simple et répété, et la note la plus haute ; le couplet reste
+  plus bas, avec plus de notes répétées et plus de respiration. Si tu ne
+  choisis pas la tonalité, elle dépend du genre (guitare ou vents) autant que
+  de la graine.
 - **Harmonie** : sur les temps forts (premier temps et demi-mesure, et les
   notes longues) la mélodie utilise des notes de l'accord ; sur les autres
   temps elle préfère les notes de l'accord ; en levée les notes de la

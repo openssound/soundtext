@@ -2493,6 +2493,16 @@ notes, there are four styles that write a **real melody**:
   for the ending; on different chords the motif moves onto the new chord,
   with the same rhythm and the same shape. B has another rhythm (busier, or
   calmer in the lively version) and goes higher.
+- **From a motif**: each phrase grows from a one-bar motif (at least one long
+  note, 3-6 notes written as scale degrees) that is developed: repeated
+  exactly, in sequence (a step above or below) or cut down to its head. The
+  generator writes many candidate phrases and keeps the one with the best
+  score (stepwise motion, few leaps, bars that come back, a single peak,
+  room to breathe); same seed, same melody. In the 60-second song the chorus
+  has its own simple, repeated hook and the highest note of the song; the
+  verse sits lower, with more repeated notes and more breathing room. If you
+  do not choose the key, it depends on the genre (guitar or wind) as well as
+  on the seed.
 - **Harmony**: on the strong beats (first beat and half bar, and long notes)
   the melody uses chord notes; on the other beats it prefers chord notes;
   on the off-beats scale notes, preferably by step. Chord notes outside the

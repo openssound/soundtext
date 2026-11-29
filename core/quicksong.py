@@ -994,6 +994,27 @@ def quick_choices() -> dict:
 _NAMES_SHARP = ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
 _NAMES_FLAT = ("C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B")
 _KEYS = {"major": ("C", "G", "D", "F", "A", "Bb"), "minor": ("Am", "Em", "Dm", "Gm", "Bm", "Cm")}
+# Le tonalita' per famiglia di generi, con i pesi: i generi da chitarra stanno dove la chitarra suona piena (Mi, La, Re, Sol, Mim,
+# Lam), quelli dei fiati dove suonano sax e tromba (Si bemolle, Mi bemolle, Fa, Do, Solm, Dom); gli altri tutte. Il seme della
+# tonalita' tiene conto del genere: lo stesso seme non da' la stessa tonalita' in ogni genere.
+_KEY_WEIGHTS = {
+    "guitar": {"major": {"E": 3, "A": 3, "D": 3, "G": 3, "C": 1, "F": 0.7, "Bb": 0.2},
+               "minor": {"Em": 3, "Am": 3, "Dm": 2, "Bm": 1.5, "F#m": 1, "Gm": 0.5, "Cm": 0.2}},
+    "horn": {"major": {"Bb": 3, "Eb": 3, "F": 3, "C": 2, "G": 1, "Ab": 0.8, "D": 0.4},
+             "minor": {"Gm": 3, "Cm": 3, "Dm": 2.5, "Am": 2, "Fm": 0.8, "Em": 0.6, "Bm": 0.2}},
+    "any": {"major": {"C": 3, "G": 3, "D": 3, "F": 3, "A": 3, "Bb": 3, "E": 1.5, "Eb": 1.5, "Ab": 0.7},
+            "minor": {"Am": 3, "Em": 3, "Dm": 3, "Gm": 3, "Bm": 3, "Cm": 3, "F#m": 1.2, "Fm": 0.7}},
+}
+_KEY_FAMILY = {**{g: "guitar" for g in ("rock", "blues", "country", "metal", "punk", "rocknroll", "grunge", "newwave",
+                                         "psichedelico", "chitarrasola")},
+               **{g: "horn" for g in ("jazz", "swing", "bigband", "soul", "funk", "ska", "fusion")}}
+
+
+def _pick_key(seed: int, genre: str, mode: str) -> str:
+    """La tonalita' di un brano senza tonalita' scelta: a caso fra quelle comode del genere, con il seme e il genere."""
+    import random
+    table = _KEY_WEIGHTS[_KEY_FAMILY.get(genre, "any")][mode]
+    return random.Random(f"{seed}/{genre}/key").choices(list(table), weights=list(table.values()))[0]
 
 
 def _shift_key(key: str, semitones: int) -> str:
@@ -1135,7 +1156,7 @@ def resolve(options: Optional[dict] = None) -> dict:
         mode = rg.parse_key(key)[1]
         prog_mood = mood if MOODS_DATA[mood][0] == mode else ("malinconica" if mode == "minor" else "allegra")
     else:
-        key = rng.choice(_KEYS[mode])
+        key = _pick_key(seed, genre, mode)
         prog_mood = mood
     prog_triple = (recipe.get("prog") or {}).get(mode) or MOODS_DATA[prog_mood][3]
     if minor_mood_in_major:
@@ -1837,6 +1858,8 @@ def quick_song(options: Optional[dict] = None) -> dict:
                                            "normal" if a_section else ("normal" if riff else "light") if role == "verse" else lvl,
                                            {**E._variation({"seed": seed_of("melody", 99)}),
                                             "scale_kind": _GENRE_SCALE.get(c["genre"], ""),
+                                            "role": "chorus" if role in ("chorus", "end") and not a_section
+                                            else "verse" if role == "verse" and not a_section else "",
                                             # nei generi del blues il tritono col basso e' il loro suono (la settima sulla terza
                                             # del basso, la terza minore sulla sesta del boogie): li' la melodia non lo evita
                                             "bass_notes": (_bass_notes(bodies.get("bass"))

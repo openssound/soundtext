@@ -2561,6 +2561,16 @@ dell'accordo, ci sono quattro stili che scrivono una **vera melodia**:
   finale; su accordi diversi il motivo si sposta sul nuovo accordo, con lo
   stesso ritmo e lo stesso andamento. B ha un altro ritmo (più mosso, o più
   calmo nella versione mossa) e sale più in alto.
+- **Dal motivo**: la frase nasce da un motivo di una battuta (almeno una nota
+  lunga, 3-6 note scritte come gradi della scala) che si sviluppa: ripreso uguale,
+  in sequenza (un grado sopra o sotto) o ridotto alla sola testa. Il generatore
+  scrive molte frasi candidate e tiene quella che ha il punteggio migliore
+  (moto per grado, pochi salti, battute che tornano, un solo culmine, respiro);
+  stesso seme, stessa melodia. Nel brano in 60 secondi il ritornello ha un
+  gancio proprio, semplice e ripetuto, e il punto più alto del brano; la
+  strofa sta più in basso, con più note ribattute e più respiro. La
+  tonalità, se non la scegli, dipende dal genere (chitarra o fiati) oltre che
+  dal seme.
 - **Armonia**: sui tempi forti (primo tempo e metà battuta, e le note lunghe)
   la melodia usa note dell'accordo; sugli altri tempi preferisce le note
   dell'accordo; in levare le note della scala, di preferenza per grado

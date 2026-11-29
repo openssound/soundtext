@@ -149,3 +149,63 @@ def test_more_intensity_means_more_energy_for_every_style():
                     total += _energy(text, instrument)
                 energy.append(total)
             assert energy[0] < energy[1] <= energy[2] and energy[0] < energy[2], (kind, style, energy)
+
+
+# ------------------------------------------------------------------ melodie dal motivo (core.melody_generate)
+
+def _melody_measures():
+    from core.melody_generate import melody_measures
+    out = []
+    for genre in GENRES_DATA:
+        for seed in SEEDS:
+            parts, bar = _song(genre, seed)
+            notes = [(s, d, n[-1]) for s, d, n in parts.get("melody", [])]
+            if len(notes) >= 8:
+                out.append(((genre, seed), melody_measures(notes, bar)))
+    return out
+
+
+def test_the_melodies_move_by_step_with_few_leaps_and_bring_their_motif_back():
+    """Soglie tarate sulle misure di tools/misura_melodie.py (tutti i generi, semi 1 e 2): in media grado 0.556, salti 0.096,
+    battute con le stesse note (anche trasposte) di un'altra 0.385, ribattute 0.12; prima del motivo: grado 0.44, salti 0.11,
+    note uguali 0.21. Una modifica che peggiora queste medie fa fallire il test."""
+    rows = _melody_measures()
+    assert len(rows) >= 40
+
+    def mean(key):
+        return statistics.mean(m[key] for _k, m in rows)
+    assert mean("step") >= 0.5, mean("step")
+    assert mean("leap") <= 0.12, mean("leap")
+    assert mean("same_notes_transposed") >= 0.3, mean("same_notes_transposed")
+    assert mean("repeat") <= 0.2, mean("repeat")
+    assert all(m["durations"] >= 3 for _k, m in rows), [k for k, m in rows if m["durations"] < 3]      # durate diverse
+
+
+def test_the_melody_score_prefers_the_stepwise_phrase_with_a_peak_to_an_arpeggio():
+    from core.melody_generate import melody_score
+    from core.rhythm_generate import extract_chords_from_track
+    chords = extract_chords_from_track("4C 4G", {})
+    stepwise = [(0, 1, 72), (1, 0.5, 74), (1.5, 0.5, 76), (2, 1, 74), (3, 0.5, 72), (3.5, 0.5, 71), (4, 2, 72)]
+    arpeggio = [(0, 0.5, 60), (0.5, 0.5, 64), (1, 0.5, 67), (1.5, 0.5, 72), (2, 0.5, 67), (2.5, 0.5, 64), (3, 0.5, 60),
+                (3.5, 0.5, 67), (4, 0.5, 72)]
+    assert melody_score(stepwise, chords, "chorus") > melody_score(arpeggio, chords, "chorus")
+    assert melody_score(stepwise, chords) == melody_score(list(stepwise), chords)
+
+
+def test_the_same_seed_gives_the_same_melody_and_the_song_stays_fast():
+    import time
+    first = quick_song({"genre": "pop", "mood": "allegra", "duration": 60, "seed": 7})
+    started = time.time()
+    second = quick_song({"genre": "pop", "mood": "allegra", "duration": 60, "seed": 7})
+    assert first["text"] == second["text"]
+    assert time.time() - started < 5.0            # dal tocco al primo suono: sul computer di prova circa 0.2 s
+
+
+def test_the_key_depends_on_the_genre_and_suits_the_guitar_or_the_horns():
+    keys = {}
+    for genre in ("pop", "rock", "jazz", "soul", "blues", "country"):
+        for seed in range(1, 9):
+            keys.setdefault(genre, set()).add(quick_song({"genre": genre, "mood": "allegra", "duration": 15, "seed": seed})["key"])
+    assert len(set.union(*keys.values())) >= 8                     # tonalita' varie
+    assert len({genre: frozenset(k) for genre, k in keys.items()}.values()) > 2        # lo stesso seme non da' la stessa tonalita' in ogni genere
+    assert not keys["rock"] & {"Bb", "Eb", "Ab"}                    # il rock sta dove la chitarra suona piena

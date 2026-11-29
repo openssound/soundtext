@@ -1,0 +1,102 @@
+"""Misura le melodie di «Un brano in 60 secondi»: genera brani (8 generi x 5 semi di solito) e stampa, per la traccia della
+melodia, le misure di core.melody_generate.melody_measures: intervalli per grado, ribattute, terze, salti, battute con lo stesso
+ritmo / le stesse note (anche trasposte), durate diverse, culmine e cadenza; poi le stesse misure sul solo ritornello.
+
+    PYTHONPATH=<st-language> QT_QPA_PLATFORM=offscreen python tools/misura_melodie.py [--generi pop,rock] [--semi 1-5] [--dettaglio]
+
+L'uscita di una versione si salva e si confronta con quella di un'altra (stessi generi, stessi semi)."""
+import argparse
+import os
+import statistics
+import sys
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+GENRES = ("pop", "ballata", "rock", "country", "soul", "valzer", "bossa", "blues")
+KEYS = ("step", "repeat", "third", "leap", "same_rhythm", "same_notes", "same_notes_transposed")
+LABELS = {"step": "grado", "repeat": "ribattute", "third": "terze", "leap": "salti", "same_rhythm": "ritmo uguale",
+          "same_notes": "note uguali", "same_notes_transposed": "note uguali (trasp.)"}
+
+
+def melody_of(genre: str, seed: int, mood=None, duration: int = 60):
+    """(note della melodia [(inizio, durata, MIDI)], battuta in beat, dati del brano, {nome del box: (inizio, fine)}, secondi)."""
+    from st_language.midi import resolve_event_notes, sounding_events
+    from core.project_io import parse_project_text
+    from core.quicksong import GENRES_DATA, quick_song
+    mood = mood or GENRES_DATA[genre]["moods"][seed % len(GENRES_DATA[genre]["moods"])]
+    t0 = time.time()
+    made = quick_song({"genre": genre, "mood": mood, "duration": duration, "seed": seed, "variety": 0})
+    elapsed = time.time() - t0
+    project = parse_project_text(made["text"], "Prova")
+    track = next((t for t in project.tracks if t.name == made["choices"]["instruments"].get("melody")), None)
+    if track is None:                                  # un genere senza melodia (strumentale, solo ritmo)
+        return [], 4.0, made, {}, elapsed
+    notes = []
+    for ev in sounding_events(track.parsed_events(project.patterns, meter=project.meter())):
+        if ev.kind in ("control", "sustain", "tempo_marker", "rest") or getattr(ev, "grace", None) or ev.duration <= 0:
+            continue
+        pitches, _v = resolve_event_notes(ev, track.instrument)
+        if pitches:
+            notes.append((ev.start, ev.duration, max(pitches)))
+    bar = {"4/4": 4.0, "3/4": 3.0, "6/8": 3.0, "7/8": 3.5, "12/8": 6.0}.get(made["meter"], 4.0)
+    clips = sorted(track.clips, key=lambda c: c.start_beat)
+    spans = {}
+    for i, clip in enumerate(clips):
+        end = clips[i + 1].start_beat if i + 1 < len(clips) else float("inf")
+        spans.setdefault(clip.name, []).append((clip.start_beat, end))
+    return notes, bar, made, spans, elapsed
+
+
+def measure_all(genres=GENRES, seeds=range(1, 6), verbose=False):
+    from core.melody_generate import melody_measures
+    rows, choruses, secs = [], [], []
+    for genre in genres:
+        for seed in seeds:
+            notes, bar, made, spans, elapsed = melody_of(genre, seed)
+            if len(notes) < 8:
+                continue
+            secs.append(elapsed)
+            m = melody_measures(notes, bar)
+            m.update(genre=genre, seed=seed, key=made["key"])
+            rows.append(m)
+            chorus = [n for a, b in spans.get("Ritornello", []) for n in notes if a <= n[0] < b]
+            if chorus:
+                first = spans["Ritornello"][0][0]
+                c = melody_measures([(s - first, d, p) for s, d, p in chorus], bar)
+                c.update(genre=genre, seed=seed)
+                choruses.append(c)
+            if verbose:
+                print(f"{genre:8} {seed} {made['key']:3} " + " ".join(f"{LABELS[k]}={m[k]:.2f}" for k in KEYS)
+                      + f" durate={m['durations']} {elapsed:.1f}s")
+    return rows, choruses, secs
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--generi", default=",".join(GENRES))
+    ap.add_argument("--semi", default="1-5")
+    ap.add_argument("--dettaglio", action="store_true")
+    args = ap.parse_args()
+    a, _, b = args.semi.partition("-")
+    seeds = range(int(a), int(b or a) + 1)
+    rows, choruses, secs = measure_all(args.generi.split(","), seeds, args.dettaglio)
+    print(f"\n{len(rows)} brani; tempo di generazione medio {statistics.mean(secs):.2f} s, massimo {max(secs):.2f} s")
+    for title, data in (("Tutta la melodia", rows), ("Solo il ritornello", choruses)):
+        print(f"\n{title}")
+        for k in KEYS:
+            print(f"  {LABELS[k]:22} {100 * statistics.mean(r[k] for r in data):5.1f} %")
+        print(f"  {'durate diverse':22} {statistics.mean(r['durations'] for r in data):5.1f}")
+        print(f"  {'culmine: una volta sola':22} {100 * statistics.mean(r['top_count'] == 1 for r in data):5.1f} %")
+        print(f"  {'finisce su nota lunga':22} {100 * statistics.mean(r['last_duration'] >= 1.0 for r in data):5.1f} %")
+    keys = {}
+    for r in rows:
+        keys[r["key"]] = keys.get(r["key"], 0) + 1
+    print("\nTonalita':", ", ".join(f"{k} {v}" for k, v in sorted(keys.items(), key=lambda kv: -kv[1])))
+    print("Generi per tonalita':")
+    for g in args.generi.split(","):
+        print(f"  {g:8}", " ".join(sorted({r['key'] for r in rows if r['genre'] == g})))
+
+
+if __name__ == "__main__":
+    main()
