@@ -761,7 +761,6 @@ def generate_phrase_melody(chords: List[ChordSpan], style: str, octave: int, ran
     new_motifs: Dict[Tuple[str, int, int], dict] = {}
     rseed = seed if free else 0
     scale_notes = harmony.notes(scale)
-    ending_open_pcs = ((tonic + 7) % 12, (tonic + 2) % 12)
 
     def ok_pcs_for(span, strength, onset_abs, duration):
         """Le classi di altezza ammesse per una nota di un certo peso (le regole di _realize)."""

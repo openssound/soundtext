@@ -1280,7 +1280,6 @@ def resolve(options: Optional[dict] = None) -> dict:
         recipe = {**recipe, **flavor.get("recipe", {})}
     seed = options.get("seed")
     seed = _random.randrange(2 ** 31) if seed is None or seed == "" else _int(seed, 0)
-    rng = _random.Random(seed)
 
     parts_in = dict(options.get("parts") or {})
     seeds = {}
