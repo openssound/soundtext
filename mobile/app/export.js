@@ -743,9 +743,26 @@ function setExportStatus(text, error = false) {
   $("exportStatus").classList.toggle("error", error);
 }
 
+// Mentre si esporta lo schermo resta acceso: se il telefono lo spegne, il browser congela la pagina e
+// la clip (calcolo, disegno, registrazione in tempo reale) si ferma o si perde. Se la pagina era nascosta
+// (e il blocco rifiutato) lo si riprende appena torna visibile.
+const exportWake = { lock: null, wanted: false };
+
+async function exportKeepAwake(on) {
+  exportWake.wanted = on;
+  try {
+    if (exportWake.lock) { const l = exportWake.lock; exportWake.lock = null; await l.release(); }
+    if (on && navigator.wakeLock && document.visibilityState === "visible") exportWake.lock = await navigator.wakeLock.request("screen");
+  } catch (e) { exportWake.lock = null; }
+}
+document.addEventListener("visibilitychange", () => {
+  if (exportWake.wanted && document.visibilityState === "visible" && !exportWake.lock) exportKeepAwake(true);
+});
+
 async function runExport(job) {
   if (exporter.busy) return;
   exporter.busy = true;
+  exportKeepAwake(true);
   for (const b of document.querySelectorAll("#exportDialog button.job")) b.disabled = true;
   try {
     const started = performance.now();
@@ -757,6 +774,7 @@ async function runExport(job) {
     setExportStatus(shortError(e), true);
   } finally {
     exporter.busy = false;
+    exportKeepAwake(false);
     for (const b of document.querySelectorAll("#exportDialog button.job")) b.disabled = false;
     refreshExport();
   }
