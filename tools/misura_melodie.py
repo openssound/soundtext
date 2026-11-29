@@ -77,10 +77,23 @@ def main():
     ap.add_argument("--generi", default=",".join(GENRES))
     ap.add_argument("--semi", default="1-5")
     ap.add_argument("--dettaglio", action="store_true")
+    ap.add_argument("--per-genere", action="store_true", help="una riga di misure per ogni genere (tutti i generi se --generi non c'e')")
     args = ap.parse_args()
     a, _, b = args.semi.partition("-")
     seeds = range(int(a), int(b or a) + 1)
-    rows, choruses, secs = measure_all(args.generi.split(","), seeds, args.dettaglio)
+    genres = args.generi.split(",")
+    if args.per_genere and args.generi == ",".join(GENRES):
+        from core.quicksong import GENRES_DATA
+        genres = list(GENRES_DATA)
+    rows, choruses, secs = measure_all(genres, seeds, args.dettaglio)
+    if args.per_genere:
+        print(f"{'genere':13}{'grado':>7}{'ribat.':>7}{'terze':>7}{'salti':>7}{'note=':>7}{'levare':>7}{'sincopi':>8}{'brevi':>7}{'durate':>7}")
+        for g in genres:
+            mine = [r for r in rows if r["genre"] == g]
+            if mine:
+                print(f"{g:13}" + "".join(f"{100 * statistics.mean(r[k] for r in mine):6.0f}%" for k in ("step", "repeat", "third", "leap", "same_notes_transposed", "offbeat_start"))
+                      + f"{100 * statistics.mean(r['synco'] for r in mine):7.0f}%{100 * statistics.mean(r['short_notes'] for r in mine):6.0f}%"
+                      + f"{statistics.mean(r['durations'] for r in mine):7.1f}")
     print(f"\n{len(rows)} brani; tempo di generazione medio {statistics.mean(secs):.2f} s, massimo {max(secs):.2f} s")
     for title, data in (("Tutta la melodia", rows), ("Solo il ritornello", choruses)):
         print(f"\n{title}")

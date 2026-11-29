@@ -2615,6 +2615,19 @@ de verdad**:
   y repetido, y la nota más alta; la estrofa queda más abajo, con más notas
   repetidas y más respiro. Si no eliges la tonalidad, depende del género
   (guitarra o vientos) además de la semilla.
+- **El carácter del género** (canción de 60 segundos): cada género desarrolla
+  el motivo a su manera. Pop y rock, por **frase** (motivo, repetición, un
+  fragmento que acelera, cadencia); balada, vals, country y marcha, por
+  **período** (pregunta y respuesta que desciende); jazz, swing y big band, por
+  **secuencia** (el motivo un grado más abajo o más arriba, siempre en el mismo
+  sentido); blues, funk, afro y reggae, a **pregunta y respuesta** (el motivo y una
+  pausa para la banda); new wave, lo-fi y psicodélico, en **ostinato** (el motivo
+  que vuelve igual). También cambia el ritmo: síncopas en el «y» para bossa,
+  samba, jazz y funk; corcheas regulares para country, marcha y vals; reggae y
+  ska empiezan a contratiempo; el coral tiene notas largas. Rock y balada abren el
+  gancho con un salto amplio; el rap y la estrofa del grunge usan notas repetidas,
+  como un habla; punk, rock y funk cierran la frase con una nota breve y una
+  pausa, la balada respira más.
 - **Armonía**: en los tiempos fuertes (primer tiempo y mitad del compás, y
   las notas largas) la melodía usa notas del acorde; en los demás tiempos
   prefiere las notas del acorde; a contratiempo las notas de la escala,

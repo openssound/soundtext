@@ -443,6 +443,58 @@ def _arch(rhythm, phrase_beats: float, base: float, height: float, ending: str, 
 
 
 # ---------------------------------------------------------------------------
+# Il carattere della melodia per genere
+# ---------------------------------------------------------------------------
+
+# Ogni carattere dice come si costruisce la melodia di un genere (i generi stanno in core.quicksong._GENRE_CHARACTER):
+#  form    -> come si sviluppa il motivo: "sentence" (frase: motivo, ripresa o sequenza, frammento che accelera, cadenza),
+#             "period" (periodo: domanda e risposta, il motivo ripreso uguale e la cadenza che scende), "sequence" (sequenza:
+#             il motivo un grado sotto o sopra, sempre nello stesso verso), "call" (botta e risposta: il motivo e una pausa
+#             per la band), "ostinato" (il motivo che torna uguale, ipnotico);
+#  rhythm  -> le figure del motivo: "mixed" (le solite), "straight" (crome regolari, senza sincopi), "synco" (almeno una nota
+#             lunga sul «e»), "offbeat" (parte in levare: reggae e ska), "slow" (note lunghe, un corale);
+#  step, leap, repeat -> le quote volute di intervalli per grado, di salti e di note ribattute (il punteggio le preferisce);
+#  hook_leap -> il gancio del ritornello parte con un salto ampio; speech -> la strofa a note ribattute (parlato);
+#  breath  -> beat di pausa alla fine delle frasi; final -> "short" (la nota di cadenza di un tempo, il resto pausa, come il
+#             punk e il funk) o "long"; density -> piu' o meno note (-1, 0, 1); verse -> il carattere della strofa.
+MELODY_CHARACTERS: Dict[str, dict] = {
+    "pop": {"form": "sentence", "rhythm": "mixed"},
+    "rock": {"form": "sentence", "rhythm": "straight", "leap": 0.16, "step": 0.5, "hook_leap": True, "final": "short"},
+    "ballad": {"form": "period", "rhythm": "mixed", "step": 0.72, "leap": 0.14, "hook_leap": True, "breath": 1.0, "density": -1},
+    "waltz": {"form": "period", "rhythm": "straight", "step": 0.7},
+    "country": {"form": "period", "rhythm": "straight", "step": 0.6},
+    "cinematic": {"form": "period", "rhythm": "mixed", "step": 0.65, "leap": 0.15, "hook_leap": True, "breath": 1.0, "density": -1},
+    "blues": {"form": "call", "rhythm": "mixed", "step": 0.55, "repeat": 0.3},
+    "funk": {"form": "call", "rhythm": "synco", "step": 0.5, "repeat": 0.35, "final": "short"},
+    "soul": {"form": "sentence", "rhythm": "synco", "step": 0.6, "hook_leap": True},
+    "disco": {"form": "sentence", "rhythm": "synco", "step": 0.6, "repeat": 0.25},
+    "jazz": {"form": "sequence", "rhythm": "synco", "step": 0.65, "leap": 0.12},
+    "latin": {"form": "sequence", "rhythm": "synco", "step": 0.6},
+    "offbeat": {"form": "call", "rhythm": "offbeat", "step": 0.55, "repeat": 0.3},
+    "speech": {"form": "ostinato", "rhythm": "straight", "step": 0.4, "repeat": 0.5, "leap": 0.08, "speech": True},
+    "march": {"form": "period", "rhythm": "straight", "step": 0.65},
+    "dance": {"form": "sentence", "rhythm": "straight", "step": 0.6, "leap": 0.14},
+    "baroque": {"form": "sequence", "rhythm": "straight", "step": 0.75},
+    "chorale": {"form": "period", "rhythm": "slow", "step": 0.85, "repeat": 0.05},
+    "punk": {"form": "sentence", "rhythm": "straight", "step": 0.5, "repeat": 0.3, "final": "short"},
+    "metal": {"form": "sentence", "rhythm": "straight", "step": 0.5, "leap": 0.16, "hook_leap": True},
+    "grunge": {"form": "sentence", "rhythm": "straight", "step": 0.5, "leap": 0.14, "hook_leap": True, "verse": "speech"},
+    "hypnotic": {"form": "ostinato", "rhythm": "mixed", "step": 0.65, "repeat": 0.3},
+    "bigband": {"form": "sequence", "rhythm": "synco", "step": 0.6, "leap": 0.12},
+    "afro": {"form": "call", "rhythm": "straight", "step": 0.55, "repeat": 0.25},
+}
+
+
+def melody_character(name, role: str = "") -> dict:
+    """Il carattere (vedi MELODY_CHARACTERS) per nome (o gia' come dizionario); nella strofa quello della strofa, se il genere
+    lo ha; {} se non c'e'."""
+    ch = MELODY_CHARACTERS.get(name, {}) if isinstance(name, str) else dict(name or {})
+    if role == "verse" and ch.get("verse") in MELODY_CHARACTERS:
+        ch = {**ch, **MELODY_CHARACTERS[ch["verse"]]}
+    return ch
+
+
+# ---------------------------------------------------------------------------
 # Motivo e sviluppo
 # ---------------------------------------------------------------------------
 
@@ -459,22 +511,34 @@ def _cadence_start(bar_beats: float, compound: bool) -> float:
 
 
 def _new_motif(bar_beats: float, compound: bool, density: int, rng: random.Random, flatten: float, syncopation: float,
-               role: str, hook: bool, simple: bool) -> dict:
+               role: str, hook: bool, simple: bool, ch: Optional[dict] = None) -> dict:
     """Il motivo: una battuta di ritmo (con almeno una nota lunga) e un profilo di 3-6 note come gradi della scala relativi
     alla prima (0, +1, +2, -1...): non e' legato alle altezze, si sposta dove serve. Il gancio del ritornello ('hook') e' piu'
     semplice (3-5 note, ritmo regolare), parte con un salto piu' ampio e poi scende per gradi; nella strofa piu' note ribattute
     (come un parlato). 'simple' (variabilita' 0): il motivo piu' semplice, senza caso."""
+    ch = ch or {}
+    mode = ch.get("rhythm", "mixed")
+    if mode == "straight":
+        syncopation = 0.0
+    elif mode in ("synco", "offbeat"):
+        syncopation = max(syncopation, 1.0)
     best = None
     for _try in range(30):
-        rhythm = _bar_rhythm(bar_beats, compound, density, False, rng, flatten, 0.0 if hook else syncopation)
+        rhythm = _bar_rhythm(bar_beats, compound, density, False, rng, flatten, 0.0 if hook and mode != "synco" else syncopation)
+        if mode == "offbeat" and not compound:                 # parte in levare: mezzo tempo di pausa, poi le note
+            rhythm = [(t + 0.5, min(d, bar_beats - t - 0.5)) for t, d in rhythm if t + 0.5 < bar_beats - 1e-6]
         score = 0
+        if mode == "synco" and any(abs(t % 1 - 0.5) < 1e-6 and d >= 1.0 - 1e-6 for t, d in rhythm):
+            score += 2                                         # almeno una nota lunga sul «e»
+        elif mode == "synco":
+            score -= 1
         if 3 <= len(rhythm) <= (5 if hook else 6):
             score += 2
         if any(d >= 1.5 - 1e-6 for _t, d in rhythm) or rhythm[-1][0] + rhythm[-1][1] < bar_beats - 0.5 - 1e-6:
             score += 2
         if best is None or score > best[0]:
             best = (score, rhythm)
-        if score >= 4:
+        if score >= (6 if mode == "synco" else 4):
             break
     rhythm = best[1]
     n = len(rhythm)
@@ -482,15 +546,21 @@ def _new_motif(bar_beats: float, compound: bool, density: int, rng: random.Rando
         steps = [0, 1, 2, 1, 0, -1][:n]
     else:
         weights = dict(_STEP_WEIGHTS)
-        if role == "verse":
-            weights[0] = 3.0                                  # il parlato: note ribattute
+        if ch.get("speech"):
+            weights[0] = 6.0                                  # il parlato (rap, strofa del grunge): note ribattute
+        elif role == "verse":
+            weights[0] = 3.0
         elif hook:
             weights[0] = 0.5
+        if ch.get("repeat", 0.2) >= 0.3:
+            weights[0] = max(weights[0], 3.0)
         steps = [0]
         for i in range(1, n):
             w = dict(weights)
             if hook and i == 1:
                 w = {2: 3.0, 3: 2.0, 4: 1.0, -2: 1.5, -3: 1.0}    # l'attacco del gancio: un salto, poi si scende
+                if ch.get("hook_leap"):
+                    w = {3: 3.0, 4: 3.0, 5: 1.5, -3: 1.5, -4: 1.0}   # rock e ballata: un salto largo
             elif hook and i >= 2 and steps[-1] >= 2:
                 w = {-1: 4.0, -2: 2.0, 0: 0.6}
             if i >= 2 and steps[-1] == steps[-2] and steps[-1] != 0 or (i >= 2 and steps[-1] - steps[-2] != 0 and abs(steps[-1] - steps[-2]) >= 3):
@@ -519,12 +589,14 @@ def _phrase_items(motif: dict, bars: int, bar_beats: float, compound: bool, star
         if b == bars - 1:                                                # la battuta di cadenza (anche se la frase ne ha una sola)
             shift = ops["cadence"] if b > 0 else 0
             out += [(base + t, d, g + shift) for t, d, g in head]
-            out.append((base + cut, bar_beats - cut, None))
+            out.append((base + cut, min(bar_beats - cut, ops.get("final_len", 99.0)), None))
         elif b == 0:
             out += [(base + t, d, g) for t, d, g in notes]
         else:
             kind, k = ops["mid"][b - 1]
-            if kind == "shift":                          # lo stesso motivo spostato di mezzo tempo: un anticipo, una sincope
+            if ops.get("form") == "call":                # botta e risposta: il motivo a meta' battuta, poi la pausa della band
+                out += [(base + t, d, g + k) for t, d, g in head]
+            elif kind == "shift":                          # lo stesso motivo spostato di mezzo tempo: un anticipo, una sincope
                 out += [(base + t + 0.5, min(d, bar_beats - t - 0.5), g + k) for t, d, g in notes if t + 0.5 < bar_beats - 1e-6]
             elif kind == "inv":                          # il rovescio del motivo (nel contrasto)
                 out += [(base + t, d, 2 * start_idx - g + k) for t, d, g in notes]
@@ -536,17 +608,43 @@ def _phrase_items(motif: dict, bars: int, bar_beats: float, compound: bool, star
     return out
 
 
-def _random_ops(bars: int, rng: random.Random, contrast: bool = False, bar_beats: float = 4.0, syncopation: float = 0.0) -> dict:
+def _random_ops(bars: int, rng: random.Random, contrast: bool = False, bar_beats: float = 4.0, syncopation: float = 0.0,
+                ch: Optional[dict] = None, last_phrase: bool = True) -> dict:
+    """Lo sviluppo di una frase, a caso ma secondo la forma del genere (vedi MELODY_CHARACTERS)."""
+    ch = ch or {}
+    form = ch.get("form", "sentence")
     mid = []
+    direction = rng.choice((-1, 1)) if form == "sequence" else 1
     for b in range(1, bars - 1):
-        if b == 1:
+        if form == "period":
+            mid.append(rng.choices((("exact", 0), ("seq", -1), ("seq", 1)), weights=(4, 2, 1))[0])
+        elif form == "sequence":
+            mid.append(("seq", direction * (1 if b == 1 else 2)))          # sempre nello stesso verso, un grado e poi due
+        elif form == "ostinato":
+            mid.append(("exact", 0))
+        elif form == "call":
+            mid.append(rng.choices((("exact", 0), ("seq", -1), ("seq", 1)), weights=(3, 2, 2))[0])
+        elif b == 1:
             mid.append(rng.choices((("exact", 0), ("seq", -1), ("seq", 1), ("seq", -2), ("seq", 2), ("shift", 0), ("shift", -1),
                                     ("inv", 0)), weights=(3, 3, 2, 2, 1, 2 * (syncopation > 0), 1 * (syncopation > 0), 2 if contrast else 0))[0])
         else:
             mid.append(rng.choices((("frag", 0), ("frag", -1), ("frag", 1), ("seq", -1), ("seq", 1), ("exact", 0)),
                                    weights=(3, 2, 2, 1, 1, 1))[0])
-    return {"mid": mid, "cadence": rng.choice((-2, -1, -1, 0, 1)), "frag_step": rng.choice((1, -1)),
-            "cut_extra": 0.5 if bar_beats >= 4 - 1e-6 and syncopation > 0 and rng.random() < 0.3 else 0.0}
+    if form == "period":
+        cadence = rng.choice((-2, -1, -1))                   # la risposta scende
+    elif form == "sequence":
+        cadence = direction * (1 if bars <= 2 else 3)         # la sequenza continua fino alla cadenza
+    elif form == "ostinato":
+        cadence = 0
+    else:
+        cadence = rng.choice((-2, -1, -1, 0, 1))
+    ops = {"mid": mid, "cadence": cadence, "frag_step": rng.choice((1, -1)), "form": form,
+           "cut_extra": 0.5 if bar_beats >= 4 - 1e-6 and syncopation > 0 and rng.random() < 0.3 and form != "call" else 0.0}
+    if ch.get("final") == "short" and not last_phrase:
+        ops["final_len"] = 1.0                               # la nota di cadenza di un tempo, poi la pausa (punk, funk, rock)
+    if form == "call" and not last_phrase:
+        ops["final_len"] = 1.0
+    return ops
 
 
 def _bar_signatures(notes, bar_beats: float):
@@ -558,7 +656,7 @@ def _bar_signatures(notes, bar_beats: float):
 
 def melody_score(notes, chords, role: str = "", bar_beats: float = 4.0, previous=(), lead: Optional[int] = None,
                  low: Optional[int] = None, high: Optional[int] = None, want_peak: bool = False,
-                 compound: bool = False, above: Optional[int] = None) -> float:
+                 compound: bool = False, above: Optional[int] = None, character: Optional[dict] = None) -> float:
     """Il punteggio di una frase 'notes' ([(inizio in beat, durata, nota MIDI)]) sugli accordi 'chords': piu' alto e' meglio
     (0 = nessun difetto). Premia il moto per grado (60-70 %), pochi salti e seguiti da un moto contrario, poche note ribattute e
     poche terze (un arpeggio), le battute che ripetono quelle di 'previous' o della frase stessa (stesse note o in sequenza:
@@ -574,14 +672,17 @@ def melody_score(notes, chords, role: str = "", bar_beats: float = 4.0, previous
     n = max(1, len(steps))
     cost = 0.0
     step_share = sum(1 <= abs(s) <= 2 for s in steps) / n
-    cost += 6.0 * max(0.0, 0.65 - step_share)
+    ch = character or {}
+    cost += 6.0 * max(0.0, ch.get("step", 0.65) - step_share)
     leaps = [i for i, s in enumerate(steps) if abs(s) >= 5]
-    cost += 8.0 * max(0.0, len(leaps) / n - 0.10)
+    cost += 8.0 * max(0.0, len(leaps) / n - ch.get("leap", 0.10))
     for i in leaps:
         if i + 1 < len(steps) and steps[i + 1] * steps[i] >= 0:
             cost += 1.2                                    # un salto non seguito da un moto contrario
     same = sum(s == 0 for s in steps) / n
-    cost += 4.0 * max(0.0, same - (0.35 if role == "verse" else 0.2))
+    cost += 4.0 * max(0.0, same - ch.get("repeat", 0.35 if role == "verse" else 0.2))
+    if ch.get("speech"):
+        cost += 3.0 * max(0.0, ch["repeat"] - same)            # il parlato: le note ribattute devono esserci
     cost += 2.0 * max(0.0, sum(3 <= abs(s) <= 4 for s in steps) / n - 0.2)
     # ripetizione: le battute di questa frase uguali (o in sequenza) a un'altra, qui o prima
     mine = _bar_signatures(notes, bar_beats)
@@ -667,7 +768,7 @@ def generate_phrase_melody(chords: List[ChordSpan], style: str, octave: int, ran
                            seed: Optional[int] = None, bar_beats: float = 4.0, meter: Optional[str] = None,
                            intensity: str = "normal", repeats=(), scale_kind: str = "", figure: str = "",
                            syncopation: float = DEFAULT_SYNCOPATION, appoggiatura: float = DEFAULT_APPOGGIATURA,
-                           bass_notes=(), comfort_high: Optional[int] = None, lift: int = 0, role: str = "") -> str:
+                           bass_notes=(), comfort_high: Optional[int] = None, lift: int = 0, role: str = "", character="") -> str:
     """Melodia a frasi (vedi il commento del modulo) sugli accordi 'chords',
     nella tonalita' 'key' (formato di Project.key; None = ricavata dagli
     accordi, vedi estimate_key), all'ottava 'octave' e dentro l'estensione
@@ -683,7 +784,8 @@ def generate_phrase_melody(chords: List[ChordSpan], style: str, octave: int, ran
     'lift': di quanti semitoni si sposta il centro delle frasi, dentro lo stesso
     registro (la strofa del grunge, piu' bassa: il ritornello sale). 'role'
     ("chorus", "verse" o ""): il ritornello ha un gancio (un motivo proprio, semplice e ripetuto) e il culmine
-    del brano; la strofa piu' bassa e con piu' note ribattute. Solleva
+    del brano; la strofa piu' bassa e con piu' note ribattute. 'character': il carattere del genere (vedi MELODY_CHARACTERS:
+    forma, ritmo, intervalli, respiro e cadenza). Solleva
     ValueError se lo stile non esiste, gli accordi mancano o l'intensita'
     non e' valida."""
     spec = MELODY_STYLES.get(style)
@@ -694,6 +796,7 @@ def generate_phrase_melody(chords: List[ChordSpan], style: str, octave: int, ran
     if intensity not in INTENSITIES:
         raise ValueError(tr("Intensita' sconosciuta: '{intensity}' (valide: {0})", ', '.join(INTENSITIES), intensity=intensity))
     amount: Variability = _variability(variability)
+    ch = melody_character(character or spec.get("character", ""), role)
     chords = _expand_chords_to_cover(chords, min_total_beats)
     total = max(min_total_beats, chords[-1].start_beat + chords[-1].duration_beats)
     if key and key.strip():
@@ -813,11 +916,14 @@ def generate_phrase_melody(chords: List[ChordSpan], style: str, octave: int, ran
                                                                                    else crng.choice((-2, -1, 1, 2)))))
                 ops = {**stored["ops"], "cadence": stored["ops"]["cadence"] if k < CANDIDATES_REPEAT // 2
                        else crng.choice((-2, -1, -1, 0, 1))}
+                ops.pop("final_len", None)
+                if "final_len" in stored["ops"] and not last_phrase:         # l'ultima frase del brano tiene la nota fino in fondo
+                    ops["final_len"] = stored["ops"]["final_len"]
             else:
                 motif = _new_motif(bar_beats, compound, density, crng, amount.rhythm, syncopation, role, hook,
-                                   simple=not free)
+                                   simple=not free, ch=ch)
                 start_idx = max(0, min(len(scale_notes) - 1, mid_idx + crng.randint(-3, 3)))
-                ops = _random_ops(bars, crng, letter == "B", bar_beats, syncopation)
+                ops = _random_ops(bars, crng, letter == "B", bar_beats, syncopation, ch, last_phrase)
             items = _phrase_items(motif, bars, bar_beats, compound, start_idx, ops)
             rhythm = [(t, d) for t, d, _g in items]
             fixed: Dict[int, int] = {}
@@ -844,7 +950,7 @@ def generate_phrase_melody(chords: List[ChordSpan], style: str, octave: int, ran
             cost = -melody_score(phrase_notes, harmony.chords, role, bar_beats,
                                  previous=[(a, b, c) for a, b, c, _x in notes], lead=prev,
                                  low=harmony.low, high=harmony.high, want_peak=role == "chorus" and letter == "B",
-                                 compound=compound, above=section_top if letter == "B" else None)
+                                 compound=compound, above=section_top if letter == "B" else None, character=ch)
             cost += 3.0 * abs(len(rhythm) / bars - (2.5, 3.5, 5.0)[density])       # la densita' ritmica dell'intensita'
             if stored:
                 # la ripresa suona come la prima volta: ogni nota che cambia, a parita' di posto nella frase, costa
@@ -883,7 +989,9 @@ def generate_phrase_melody(chords: List[ChordSpan], style: str, octave: int, ran
         phrase_beats_p = phrase_bars_p * bar_beats
         level = _intensity_at(intensity, p, n_phrases)
         density = spec["density"] if letter == "A" else spec["b_density"]
-        density = max(0, min(2, density + {"light": -1, "normal": 0, "full": 1}[level]))
+        density = max(0, min(2, density + {"light": -1, "normal": 0, "full": 1}[level] + ch.get("density", 0)))
+        if ch.get("rhythm") == "slow":
+            density = 0                                       # un corale: note lunghe
         base = center + lift + (spec["b_lift"] if letter == "B" else 0)
         height = spec["height"] + (2 if letter == "B" else 0)
         ceiling = a_ceiling if letter == "A" else None
@@ -950,7 +1058,7 @@ def generate_phrase_melody(chords: List[ChordSpan], style: str, octave: int, ran
         for i, ((onset, duration), pitch) in enumerate(zip(rhythm, pitches)):
             if i == last and p < n_phrases - 1 and duration >= 1.0 + BREATH - 1e-6:
                 # il respiro prima della frase dopo; la strofa lascia piu' spazio del ritornello (un tempo, sulle note lunghe)
-                duration -= VERSE_BREATH if role == "verse" and duration >= 2.0 - 1e-6 else BREATH
+                duration -= (ch.get("breath", VERSE_BREATH if role == "verse" else BREATH) if duration >= 2.0 - 1e-6 else BREATH)
             notes.append((start + onset, duration, pitch, letter == "B"))
         if pitches:
             prev2, prev = (pitches[-2] if len(pitches) > 1 else prev), pitches[-1]
@@ -1247,6 +1355,10 @@ def melody_measures(notes, bar_beats: float = 4.0) -> dict:
     out["durations"] = len({round(d, 3) for _s, d, _p in notes})
     top = max((p for _s, _d, p in notes), default=0)
     out["top_count"] = sum(p == top for _s, _d, p in notes)
+    firsts = [b[0][0] for b in bars.values() if b]
+    out["offbeat_start"] = sum(f >= 0.5 - 1e-6 for f in firsts) / len(firsts) if firsts else 0.0    # battute che partono in levare
+    out["synco"] = sum(d >= 1.0 - 1e-6 and abs(start % 1 - 0.5) < 1e-6 for start, d, _p in notes) / max(1, len(notes))
+    out["short_notes"] = sum(d <= 0.5 + 1e-6 for _s, d, _p in notes) / max(1, len(notes))
     out["last_pitch"] = notes[-1][2] if notes else None
     out["last_duration"] = notes[-1][1] if notes else 0.0
     return out

@@ -347,6 +347,19 @@ for _mood, _genres in _NEW_MOODS.items():
         GENRES_DATA[_g]["moods"] = tuple(GENRES_DATA[_g]["moods"]) + (_mood,)
 
 # la scala della melodia per genere (8.8.3): pentatonica, blues o minore armonica (vedi core.melody_generate.SCALE_KINDS)
+# Il carattere della melodia di ogni genere (vedi core.melody_generate.MELODY_CHARACTERS): come si sviluppa il motivo (frase,
+# periodo, sequenza, botta e risposta), le figure ritmiche, quanto salta o ripete, il respiro e la nota finale.
+_GENRE_CHARACTER = {
+    "pop": "pop", "rock": "rock", "ballata": "ballad", "ballata68": "ballad", "bossa": "latin", "samba": "latin", "chacha": "latin",
+    "jazz": "jazz", "swing": "jazz", "bigband": "bigband", "fusion": "jazz", "funk": "funk", "soul": "soul", "disco": "disco",
+    "lofi": "hypnotic", "elettronica": "hypnotic", "newwave": "hypnotic", "psichedelico": "hypnotic",
+    "orchestrale": "cinematic", "blues": "blues", "rocknroll": "rock", "reggae": "offbeat", "ska": "offbeat",
+    "country": "country", "punk": "punk", "metal": "metal", "grunge": "grunge", "hiphop": "speech",
+    "valzer": "waltz", "mazurka": "waltz", "marcia": "march", "polka": "dance", "tarantella": "dance", "balcanico78": "dance",
+    "afro68": "afro", "minuetto": "baroque", "preludio": "baroque", "pianosolo": "ballad", "chitarrasola": "ballad",
+    "corale": "chorale",
+}
+
 _GENRE_SCALE = {"blues": "blues", "rocknroll": "blues", "country": "pentatonic", "pop": "pentatonic", "punk": "pentatonic",
                 "rock": "rock", "metal": "metal", "balcanico78": "phrygian_dominant",
                 "funk": "groove", "soul": "groove", "lofi": "groove", "reggae": "groove",
@@ -2038,6 +2051,7 @@ def quick_song(options: Optional[dict] = None) -> dict:
                                            "normal" if a_section else ("normal" if riff else "light") if role == "verse" else lvl,
                                            {**E._variation({"seed": seed_of("melody", 99)}),
                                             "scale_kind": c.get("scale") or _GENRE_SCALE.get(c["genre"], ""),
+                                            "character": _GENRE_CHARACTER.get(c["genre"], ""),
                                             "role": "chorus" if role in ("chorus", "end") and not a_section
                                             else "verse" if role == "verse" and not a_section else "",
                                             # nei generi del blues il tritono col basso e' il loro suono (la settima sulla terza
@@ -2172,7 +2186,8 @@ def quick_song(options: Optional[dict] = None) -> dict:
                     ceiling = min(get_instrument(c["instruments"]["melody"]).range_high,
                                   _OCTAVE_LIFT_HIGH.get(c["instruments"]["melody"], 127),
                                   (_COMFORT_HIGH.get(c["instruments"]["melody"]) or 127) + _SCREAM)
-                    if top is not None and top + 12 <= ceiling:
+                    # la seconda voce a terze (.thirds) sta sopra la melodia: la sua nota piu' alta deve stare dentro l'estensione
+                    if top is not None and top + 12 + (4 if "harm" in active else 0) <= ceiling:
                         body += ".octave(1)"
                     harm_body = "%" + dev_pattern + ".thirds"
                 if auto_voice:

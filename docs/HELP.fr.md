@@ -2668,6 +2668,19 @@ notes de l'accord, il y a quatre styles qui écrivent une **vraie mélodie** :
   plus bas, avec plus de notes répétées et plus de respiration. Si tu ne
   choisis pas la tonalité, elle dépend du genre (guitare ou vents) autant que
   de la graine.
+- **Le caractère du genre** (morceau de 60 secondes) : chaque genre développe le
+  motif à sa façon. Pop et rock en **phrase** (motif, reprise, un fragment qui
+  accélère, cadence) ; ballade, valse, country et marche en **période** (question
+  et réponse qui descend) ; jazz, swing et big band en **séquence** (le motif un
+  degré plus bas ou plus haut, toujours dans le même sens) ; blues, funk, afro et
+  reggae en **question-réponse** (le motif, puis un silence pour le groupe) ; new
+  wave, lo-fi et psychédélique en **ostinato** (le motif qui revient identique).
+  Le rythme change aussi : syncopes sur le « et » pour la bossa, la samba, le jazz
+  et le funk ; croches régulières pour la country, la marche et la valse ; reggae et
+  ska partent en contretemps ; le choral a des notes longues. Le rock et la ballade
+  ouvrent l'accroche par un grand saut ; le rap et le couplet grunge utilisent des
+  notes répétées, comme une parole ; punk, rock et funk finissent la phrase par une
+  note brève et un silence, la ballade respire plus longtemps.
 - **Harmonie** : sur les temps forts (premier temps et demi-mesure, et les
   notes longues) la mélodie utilise des notes de l'accord ; sur les autres
   temps elle préfère les notes de l'accord ; en levée les notes de la

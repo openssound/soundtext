@@ -209,3 +209,42 @@ def test_the_key_depends_on_the_genre_and_suits_the_guitar_or_the_horns():
     assert len(set.union(*keys.values())) >= 8                     # tonalita' varie
     assert len({genre: frozenset(k) for genre, k in keys.items()}.values()) > 2        # lo stesso seme non da' la stessa tonalita' in ogni genere
     assert not keys["rock"] & {"Bb", "Eb", "Ab"}                    # il rock sta dove la chitarra suona piena
+
+
+# ------------------------------------------------------------------ il carattere della melodia per genere
+
+def test_every_genre_has_a_melody_character_that_exists():
+    from core.melody_generate import MELODY_CHARACTERS
+    from core.quicksong import _GENRE_CHARACTER
+    assert set(GENRES_DATA) <= set(_GENRE_CHARACTER)
+    assert set(_GENRE_CHARACTER.values()) <= set(MELODY_CHARACTERS)
+    for name, ch in MELODY_CHARACTERS.items():
+        assert ch["form"] in ("sentence", "period", "sequence", "call", "ostinato"), name
+        assert ch["rhythm"] in ("mixed", "straight", "synco", "offbeat", "slow"), name
+        assert ch.get("verse", name) in MELODY_CHARACTERS, name
+
+
+def _group(genres, key):
+    rows = [m for (genre, _seed), m in _melody_measures() if genre in genres]
+    assert rows, genres
+    return statistics.mean(m[key] for m in rows)
+
+
+def test_reggae_and_ska_start_in_the_upbeat_and_the_other_genres_do_not():
+    """Misure (semi 1-4): reggae e ska 1.0, tutti gli altri 0.0."""
+    assert _group(("reggae", "ska"), "offbeat_start") >= 0.9
+    others = [g for g in GENRES_DATA if g not in ("reggae", "ska")]
+    assert _group(others, "offbeat_start") <= 0.05
+
+
+def test_latin_jazz_and_funk_syncopate_and_marches_waltzes_and_country_do_not():
+    """Misure: sincopi (note lunghe sul «e») 0.20 nei generi sincopati, 0.02 in quelli a crome regolari."""
+    assert _group(("bossa", "samba", "chacha", "jazz", "swing", "bigband", "fusion", "funk", "soul", "disco"), "synco") >= 0.12
+    assert _group(("country", "valzer", "mazurka", "marcia", "polka", "minuetto", "punk", "metal", "grunge", "rock"), "synco") <= 0.06
+
+
+def test_jazz_and_big_band_develop_the_motif_in_sequence():
+    """Misure: battute uguali o in sequenza a un'altra 0.74 in jazz, swing e big band, 0.43 nei generi a frasi e a periodi."""
+    sequence = _group(("jazz", "swing", "bigband"), "same_notes_transposed")
+    assert sequence >= 0.6
+    assert sequence >= _group(("pop", "rock", "country", "valzer", "marcia"), "same_notes_transposed") + 0.15

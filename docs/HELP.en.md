@@ -2503,6 +2503,19 @@ notes, there are four styles that write a **real melody**:
   verse sits lower, with more repeated notes and more breathing room. If you
   do not choose the key, it depends on the genre (guitar or wind) as well as
   on the seed.
+- **The character of the genre** (60-second song): each genre develops the
+  motif in its own way. Pop and rock use a **sentence** (motif, repeat, a
+  fragment that speeds up, cadence); ballad, waltz, country and march a
+  **period** (question and a falling answer); jazz, swing and big band a
+  **sequence** (the motif a step lower or higher, always in the same
+  direction); blues, funk, Afro and reggae **call and response** (the motif, then
+  a rest for the band); new wave, lo-fi and psychedelic an **ostinato** (the
+  motif returning unchanged). The rhythm changes too: syncopation on the "and"
+  for bossa, samba, jazz and funk; regular eighths for country, march and
+  waltz; reggae and ska start on the upbeat; the chorale has long notes. Rock
+  and ballad open the hook with a wide leap; rap and the grunge verse use
+  repeated notes, like speech; punk, rock and funk end a phrase with a short
+  note and a rest, the ballad breathes longer.
 - **Harmony**: on the strong beats (first beat and half bar, and long notes)
   the melody uses chord notes; on the other beats it prefers chord notes;
   on the off-beats scale notes, preferably by step. Chord notes outside the
