@@ -1603,3 +1603,21 @@ def test_old_school_hip_hop_grunge_progression_and_the_three_rock_flavors(q):
     assert zep["styles"]["bass"] == "riff8" and zep["styles"]["comp"] == "power_chords"
     assert who["instruments"]["comp2"] == "Rock_Organ" and who["styles"]["comp"] == "block_chords"
     assert lou["instruments"]["comp"] == "Clean_Guitar" and lou["styles"]["comp"] == "quarter_chords"
+
+
+def test_flute_melody_stays_out_of_the_shrill_register(q):
+    """Il flauto sopra il do6 e' stridulo: la sua melodia (anche nel ritornello piu' intenso) non sale oltre il re diesis 6."""
+    seen = 0
+    for genre in ("afro68", "pop", "bossa", "ballata"):
+        for seed in (3, 7, 1581182037):
+            opts = {"genre": genre, "mood": "energica", "duration": 60, "seed": seed, "instruments": {"melody": "Flute"}}
+            r = q.quick_song(opts)
+            text = r["text"] if isinstance(r, dict) else r
+            if "Flute" not in text:
+                continue
+            for body in re.findall(r'Box Flute "[^"]*" \|\d+:\n(.*?)\n\n', text + "\n\n", re.S):
+                top = q._top_pitch(body, "Flute", re.search(r"^Metrica: (\S+)", text, re.M).group(1))
+                if top is not None:
+                    seen += 1
+                    assert top <= 87, (genre, seed, top)
+    assert seen

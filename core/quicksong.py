@@ -897,7 +897,8 @@ _BLUES_HEAD_ROLES = ("verse", "chorus", "end", "loop")
 _GENRE_INTRO_INTENSITY = {"rocknroll": "normal", **{g: "normal" for g in ("pop", "rock", "funk", "disco", "reggae", "country", "ska",
                                                                               "hiphop", "polka", "mazurka", "fusion", "newwave")}}
 # dove il fiato suona pieno: sopra si va solo nel ritornello piu' intenso, come grido voluto (MIDI, suoni reali)
-_COMFORT_HIGH = {"Tenor_Sax": 75, "Alto_Sax": 80, "Baritone_Sax": 68, "Soprano_Sax": 87}
+# il flauto sopra il do6 (84) diventa stridulo: la melodia resta nella sua ottava piena (il ritornello sale al massimo di una terza minore)
+_COMFORT_HIGH = {"Tenor_Sax": 75, "Alto_Sax": 80, "Baritone_Sax": 68, "Soprano_Sax": 87, "Flute": 84}
 # fin dove sale l'ultimo ritornello spostato all'ottava sopra (MIDI), per gli strumenti che sopra diventano stridenti
 _OCTAVE_LIFT_HIGH = {"Harmonica": 86, "Trumpet": 86, "Clarinet": 89, "Oboe": 89, "Accordion": 88, "Trombone": 74,
                      "Lead_1_square": 91, "Lead_2_sawtooth": 91}
