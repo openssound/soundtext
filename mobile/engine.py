@@ -86,7 +86,8 @@ class Engine:
         self.timings = {"parse_s": time.perf_counter() - t0}
         tracks = [{"name": t.name, "instrument": t.instrument_name,
                    "percussion": bool(t.instrument.is_percussion),
-                   "program": int(getattr(t.instrument, "gm_program", 0) or 0)}
+                   "program": int(getattr(t.instrument, "gm_program", 0) or 0),
+                   "volume": int(getattr(t, "volume", 100) or 0)}
                   for t in self.project.tracks if not t.is_audio]
         return {"name": name, "tracks": tracks, "bpm": self.project.tempo_bpm}
 
@@ -1385,6 +1386,12 @@ def balance_apply(text: str, levels: dict) -> dict:
                              track_roles(project, text))
     changes = {n: [project.find_track(n).volume, v] for n, v in volumes.items() if v != project.find_track(n).volume}
     return {"text": set_volumes_in_text(text, {n: v for n, (_a, v) in changes.items()}), "changes": changes}
+
+
+def set_track_volume(text: str, name: str, volume: int) -> dict:
+    """Il volume di una traccia (blocco «Mixer», 0-200) cambiato a mano dal mixer: {text}, il resto del testo non si tocca."""
+    from core.auto_balance import MAX_VOLUME, set_volumes_in_text
+    return {"text": set_volumes_in_text(text, {name: max(0, min(MAX_VOLUME, int(volume)))})}
 
 
 def quick_formation_catalog() -> list:

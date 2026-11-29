@@ -335,6 +335,10 @@ button[aria-pressed="true"] { background: var(--accent); border-color: var(--acc
 .mixer .tname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mixer .tname small { color: var(--dim); margin-left: 6px; }
 .mixer button { min-width: 44px; min-height: 40px; font-weight: 600; }
+.mixer .tvol { display: flex; align-items: center; gap: 4px; flex: 0 0 38%; min-width: 0; }
+.mixer .tvol input { flex: 1; min-width: 0; min-height: 40px; }
+.mixer .tvol output { width: 2.4em; text-align: right; font-variant-numeric: tabular-nums; color: var(--dim); }
+.mixer li { flex-wrap: wrap; }
 .mixer li.silent .tname { opacity: .45; }
 .scorebar { display: flex; gap: 8px; padding: 8px 16px; align-items: center; border-bottom: 1px solid var(--line); }
 .scorebar select { flex: 1; min-width: 0; }

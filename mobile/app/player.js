@@ -296,6 +296,39 @@ async function renderMidi() {
   }
 }
 
+// Il volume della traccia (blocco «Mixer» del testo, 0-200): si cambia a mano e si sente subito, anche mentre suona
+function volumeSlider(track) {
+  const wrap = document.createElement("label");
+  wrap.className = "tvol";
+  const range = document.createElement("input");
+  range.type = "range";
+  range.min = "0"; range.max = "200"; range.step = "1";
+  range.value = String(track.volume);
+  range.setAttribute("aria-label", t("Volume della traccia {name}", { name: track.name }));
+  const out = document.createElement("output");
+  out.textContent = range.value;
+  range.oninput = () => { out.textContent = range.value; };
+  range.onchange = () => setTrackVolume(track.name, Number(range.value)).catch(showError);
+  wrap.append(range, out);
+  return wrap;
+}
+
+async function setTrackVolume(name, volume) {
+  if (!state.doc) return;
+  await state.booted;
+  const text = state.doc.text;
+  const res = (await call("set_track_volume", { args: [text, name, volume] })).result;
+  if (state.doc.text !== text || res.text === text) return;
+  const playing = state.playing && !state.previewing;
+  const tick = playing ? await playerTick() : null;
+  await replaceDocText(res.text);
+  if (playing) {
+    await analyze();
+    state.synth.midiAllSoundsOff();
+    await startPlayer(tick);
+  }
+}
+
 function renderMixer() {
   const list = $("mixer");
   list.innerHTML = "";
@@ -325,6 +358,7 @@ function renderMixer() {
       return b;
     };
     li.append(name, toggle("M", state.muted, t("Mute")), toggle("S", state.solo, t("Solo")));
+    if (track.volume != null) li.append(volumeSlider(track));
     // altre azioni: una pressione lunga sul nome, o il pulsante accanto (per chi non puo' premere a lungo)
     const more = document.createElement("button");
     more.textContent = "⋯";

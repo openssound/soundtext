@@ -129,3 +129,14 @@ def test_the_balance_button_changes_the_volumes_and_undo_restores(monkeypatch):
     assert win.project.find_track("Strings").volume == 100
     win._dirty = False                                  # niente domanda «salvare?» alla chiusura
     win.close()
+
+
+def test_mobile_mixer_sets_one_track_volume_by_hand():
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "mobile"))
+    import engine
+    info = engine.Engine().load(HAND)
+    assert all("volume" in t for t in info["tracks"])
+    name = info["tracks"][0]["name"]
+    text = engine.set_track_volume(HAND, name, 150)["text"]
+    assert engine.Engine().load(text)["tracks"][0]["volume"] == 150
+    assert engine.Engine().load(engine.set_track_volume(HAND, name, 900)["text"])["tracks"][0]["volume"] == 200
