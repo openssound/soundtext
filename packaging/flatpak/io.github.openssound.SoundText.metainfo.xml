@@ -35,7 +35,7 @@
   <screenshots>
     <screenshot type="default">
       <caption>A song in the structure view, with the mixer</caption>
-      <image>https://raw.githubusercontent.com/openssound/soundtext/v1.23.0/assets/screenshot.png</image>
+      <image>https://raw.githubusercontent.com/openssound/soundtext/v1.24.0/assets/screenshot.png</image>
     </screenshot>
   </screenshots>
   <categories>
@@ -58,6 +58,17 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.24.0" date="2026-11-29">
+      <description>
+        <p>Melodies with a recognisable motif, and generators closer to the artists they take after.</p>
+        <ul>
+          <li>Better melodies: each phrase grows from a short motif that is repeated, put in sequence, shortened or turned upside down, the best of many candidates is kept, and the chorus has its own hook and the highest note of the song</li>
+          <li>Keys depend on the genre and on the instrument that plays the melody, and a few unexpected touches keep phrases from sounding the same</li>
+          <li>More faithful genres: punk, big band, new wave, psychedelic rock, hip hop and grunge follow the bands that made them</li>
+          <li>The About window shows which build the app comes from, on computer and phone</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.23.0" date="2026-11-27">
       <description>
         <p>Fifteen new genres for songs in 60 seconds, automatic volume balance and a clearer chord view on the phone.</p>
