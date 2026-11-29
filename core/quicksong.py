@@ -308,6 +308,26 @@ def _style_kicks(style: str, bars: int, bar_beats: float) -> List[float]:
             if hits and any(name == "kick" for name, _v in hits)]
 
 
+def _fold_into_range(text: str, instrument_name: str) -> str:
+    """Le note fuori dall'estensione dello strumento rimesse dentro di un'ottava (o piu') alla volta."""
+    from .instruments import get_instrument
+    from .rhythm_generate import pitch_to_midi
+    if instrument_name == "Tuba":
+        return text                        # la tuba suona il basso sotto la sua estensione di catalogo, dove sta una tuba vera
+    instrument = get_instrument(instrument_name)
+    low, high = instrument.range_low, instrument.range_high
+
+    def fold(m):
+        octave = int(m.group(3))
+        midi = pitch_to_midi(m.group(2), octave)
+        while midi > high and midi - 12 >= low:
+            midi, octave = midi - 12, octave - 1
+        while midi < low and midi + 12 <= high:
+            midi, octave = midi + 12, octave + 1
+        return f"{m.group(1)}{m.group(2)}*{octave}"
+    return re.sub(r"(?<![\w*])(\d*)([a-g][#b]?)\*(\d)", fold, text)
+
+
 def _melody_octave(genre: str, key: str) -> Optional[int]:
     """L'ottava di partenza della melodia del genere (_GENRE_MELODY_OCTAVE): con la tonica da fa in su un'ottava sotto, perche'
     la melodia si centra sulla tonica e da fa5 arriverebbe al re6."""
@@ -1998,6 +2018,7 @@ def quick_song(options: Optional[dict] = None) -> dict:
                     body = E.generate(temp_bass, "bass", {**common, **kicks, **steady, "source": chords_track, "style": bass_style,
                                                      "instrument": c["instruments"]["bass"],
                                                      "ending": closing and c["ending"] != "sfumato"})["text"]
+                    body = _fold_into_range(body, c["instruments"]["bass"])      # un riff largo, con una tonalita' alta, esce dall'estensione
                 else:
                     mstyle = _MELODY_STYLE[c["melody"]]
                     a_section = (form == "aaba" and role in ("verse", "chorus", "end")) or form == "binaria"   # il tema, ogni volta uguale
