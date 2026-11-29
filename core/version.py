@@ -14,6 +14,28 @@ APP_VERSION = "1.23.0"
 SUPPORT_URL = "https://ko-fi.com/openssound"
 
 
+def build_info() -> tuple:
+    """(commit abbreviato, data AAAA-MM-GG) della costruzione: quelli segnati da tools/stampa_build.py nell'eseguibile
+    impacchettato; da sorgenti, quelli di git (vuoti se git non c'e')."""
+    from . import build_info as stamped
+    if stamped.COMMIT:
+        return stamped.COMMIT, stamped.BUILT
+    if getattr(sys, "frozen", False):
+        return "", ""
+    root = get_app_root()
+    if not os.path.exists(os.path.join(root, ".git")):
+        return "", ""
+    import subprocess
+    try:
+        out = subprocess.run(["git", "-C", root, "log", "-1", "--format=%h %cs"], capture_output=True, text=True,
+                             timeout=3).stdout.split()
+        dirty = subprocess.run(["git", "-C", root, "status", "--porcelain", "--untracked-files=no"], capture_output=True,
+                               text=True, timeout=3).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return "", ""
+    return (out[0] + ("+" if dirty else ""), out[1]) if len(out) == 2 else ("", "")
+
+
 def macos_app_resources() -> str:
     """Contents/Resources di SoundText.app quando SoundText gira dall'app
     per macOS (packaging/macos), dove stanno assets/, docs/, locales/...;

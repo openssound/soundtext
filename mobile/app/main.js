@@ -71,6 +71,11 @@ async function main() {
   // spazio, e il motore si riscarica e si rifa' da zero a ogni apertura: si chiede da subito.
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) { /* si va avanti */ }
   const files = await (await fetch("bundle/files.json")).json();
+  // da quale costruzione viene l'app: in Informazioni, per capire se il telefono ha l'ultima versione
+  try {
+    const build = await (await fetch("bundle/build.json")).json();
+    $("buildInfo").textContent = t("Versione {v}, costruzione {c} del {d}", { v: build.version, c: build.commit || "?", d: build.built || "?" });
+  } catch (e) { /* senza il file non si dice nulla */ }
   state.examples = files.examples;
   voice.models = files.voice || [];
   $("newSong").onclick = () => newSong().catch(showError);

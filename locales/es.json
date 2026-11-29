@@ -2792,6 +2792,8 @@
  "Verranno cercati blocchi di note/eventi ripetuti in ciascuna traccia e convertiti automaticamente in pattern riutilizzabili (%Nome).\n\nIl contenuto musicale non cambia: e' solo una riscrittura piu' compatta.\n\nProcedere?": "Se buscarán en cada pista bloques de notas/eventos repetidos, que se convertirán automáticamente en patterns reutilizables (%Nombre).\n\nEl contenido musical no cambia: solo es una reescritura más compacta.\n\n¿Continuar?",
  "Versione sconosciuta: '{version}'": "Versión desconocida: '{version}'",
  "Versione {APP_VERSION}": "Versión {APP_VERSION}",
+ "Costruzione {commit} del {day}": "Compilación {commit} del {day}",
+ "Versione {v}, costruzione {c} del {d}": "Versión {v}, compilación {c} del {d}",
  "Versione:": "Versión:",
  "Vibra a ogni battito": "Vibrar en cada pulso",
  "Vibrafono VCSL: battenti duri, morbidi e con l'archetto": "Vibráfono VCSL: baquetas duras, blandas y con arco",

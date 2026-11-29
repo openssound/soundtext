@@ -6,7 +6,7 @@ from PySide6.QtCore import Qt, qVersion
 from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton
 
-from core.version import APP_NAME, APP_VERSION, get_app_root
+from core.version import APP_NAME, APP_VERSION, build_info, get_app_root
 from core.audio_decode import decoder_description
 from core.i18n import tr
 
@@ -46,6 +46,12 @@ class AboutDialog(QDialog):
         version_label = QLabel(tr("Versione {APP_VERSION}", APP_VERSION=APP_VERSION))
         version_label.setStyleSheet("color: #999999;")
         title_box.addWidget(version_label)
+        commit, day = build_info()
+        if commit:
+            build_label = QLabel(tr("Costruzione {commit} del {day}", commit=commit, day=day))
+            build_label.setStyleSheet("color: #999999;")
+            build_label.setTextInteractionFlags(Qt.TextSelectableByMouse)
+            title_box.addWidget(build_label)
         header.addLayout(title_box)
         header.addStretch(1)
         layout.addLayout(header)

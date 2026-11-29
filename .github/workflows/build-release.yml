@@ -48,6 +48,9 @@ jobs:
           pip install -r requirements.txt "pedalboard<0.9.17"
           pip install pyinstaller
 
+      - name: Segna la costruzione (commit e data, per la finestra Informazioni)
+        run: python tools/stampa_build.py
+
       - name: Build con PyInstaller
         run: |
           pyinstaller --name SoundText --windowed --onedir --icon assets\soundtext.ico --collect-data verovio --collect-data st_language main.py
@@ -173,6 +176,9 @@ jobs:
           # sui PC senza (vedi run.sh), quindi si resta sulla 0.9.16
           pip install -r requirements.txt "pedalboard<0.9.17"
           pip install pyinstaller
+
+      - name: Segna la costruzione (commit e data, per la finestra Informazioni)
+        run: python tools/stampa_build.py
 
       - name: Build con PyInstaller
         run: |
@@ -329,6 +335,9 @@ jobs:
               echo "APPLE_API_ISSUER=$APPLE_API_ISSUER"
             } >> "$GITHUB_ENV"
           fi
+
+      - name: Segna la costruzione (commit e data, per la finestra Informazioni)
+        run: python tools/stampa_build.py
 
       - name: Costruisci SoundText.app e la .dmg
         run: |

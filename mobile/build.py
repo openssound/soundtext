@@ -180,6 +180,12 @@ def build():
             "engine_zip_bytes": os.path.getsize(zpath)}
     with open(os.path.join(BUNDLE, "files.json"), "w", encoding="utf-8") as f:
         json.dump(info, f, indent=1)
+    # da quale costruzione viene l'app (la schermata Informazioni la mostra: dice se il telefono ha l'ultima versione)
+    sys.path.insert(0, ROOT)
+    from core.version import APP_VERSION, build_info
+    commit, day = build_info()
+    with open(os.path.join(BUNDLE, "build.json"), "w", encoding="utf-8") as f:
+        json.dump({"version": APP_VERSION, "commit": commit, "built": day}, f)
     print(f"bundle: {len(modules)} moduli di core/, engine.zip {info['engine_zip_bytes'] // 1024} KB, "
           f"{len(EXAMPLES)} esempi")
 

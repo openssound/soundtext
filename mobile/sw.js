@@ -20,7 +20,7 @@ const ORCHESTRA_PACK = /\/vendor\/soundfont\/soundtext-[a-z]+\.sf[23]$/;
 const SHELL = [
   "./", "index.html", "diagnostica.html", "diagnostica.js", "style.css", "app/base.js", "app/text-edits.js", "app/editor.js", "app/voice.js", "app/fonts.js", "app/hum.js", "app/quick.js", "app/study.js", "app/backup.js", "app/access.js", "app/effects.js", "app/export.js", "app/pads.js", "app/exercises.js", "app/system.js", "app/songs-view.js", "app/create.js", "app/structure.js", "app/player.js", "app/balance.js", "app/score.js", "app/main.js",
   "metrics.js", "studio.js", "midicut.js", "svgsafe.js", "zip.js", "songs.js", "share.js", "progress.js", "fxchain.js", "soundfonts.js", "mp4.js", "wav.js", "export-worker.js", "worker.js", "score-worker.js", "voice-worklet.js", "i18n.js",
-  "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "bundle/files.json",
+  "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "bundle/files.json", "bundle/build.json",
   "bundle/engine.zip",
 ];
 
