@@ -67,6 +67,7 @@ def generator_labels() -> dict:
         ("funk16", tr("Funk a sedicesimi (slap)")),
         ("walk_up", tr("Country con avvicinamento")),
         ("motown", tr("Motown (soul)")),
+        ("riff8", tr("Riff melodico a ottavi (new wave)")),
     ]
     comping_style_labels = [
         ("block_chords", tr("Accordi battuti (comping)")),
@@ -89,6 +90,7 @@ def generator_labels() -> dict:
         ("chuck_guitar", tr("Shuffle di chitarra (quinta e sesta a ottavi)")),
         ("chorale", tr("Corale (voci interne)")),
         ("rootless", tr("Accordi senza fondamentale (3ª, 7ª, 9ª)")),
+        ("organ_ostinato", tr("Ostinato d'organo con la settima (psichedelico)")),
         ("alberti", tr("Basso albertino (classico)")),
         ("stride", tr("Stride (pianoforte)")),
         ("travis", tr("Fingerpicking (chitarra)")),
@@ -138,6 +140,9 @@ def generator_labels() -> dict:
         ("borrowed_flat6", tr("Accordi in prestito (I-bVI-bVII-I)")),
         ("minor_deceptive", tr("Minore d'inganno (i-iv-V-VI)")),
         ("minor_plagal", tr("Minore plagale (i-VI-iv-i)")),
+        ("grunge_chromatic", tr("Grunge cromatico (I-IV-bIII-bVI)")),
+        ("minor_grunge", tr("Grunge in minore (i-iv-III-VI)")),
+        ("sus_rock", tr("Rock sospeso (Isus4-I-IV-Vsus4)")),
     ]
     intensity_labels = [
         ("light", tr("Leggera (strofa, intro)")),

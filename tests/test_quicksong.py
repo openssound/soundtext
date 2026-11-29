@@ -479,7 +479,7 @@ def test_swing_is_recorded_on_the_events_of_the_melodic_parts(q):
 
 
 def test_only_electronic_genres_keep_a_synth_lead_and_the_acoustic_genres_have_their_own_bands(q):
-    leads = {"elettronica", "lofi", "fusion", "newwave"}     # il synth solista della fusion e della new wave
+    leads = {"elettronica", "lofi", "fusion", "newwave", "hiphop"}     # il synth solista di fusion, new wave e hip hop della old school
     for genre in q.GENRES_DATA:
         for variety in (0, 1):
             for seed in (1, 2, 3):
@@ -745,7 +745,8 @@ def test_mood_color_details(q):
     assert _color_of(q, "pop", "tesa")[5] is True and _color_of(q, "pop", "allegra")[5] is False           # la tesa tiene la tonica
     warm, bright = _color_of(q, "jazz", "sensuale")[0], _color_of(q, "jazz", "giocosa")[0]
     assert warm in ("Tenor_Sax", "Alto_Sax", "Clarinet") and bright in ("Trumpet", "Flute") and warm != bright
-    assert _color_of(q, "rock", "tesa")[0] == _color_of(q, "rock", "allegra")[0]                           # i generi distorti non cambiano timbro
+    # i generi distorti non cambiano timbro con l'atmosfera (dentro lo stesso sapore: il rock alla Led Zeppelin)
+    assert _color_of(q, "rock", "tesa")[0] == _color_of(q, "rock", "epica")[0]
     assert "swing16=56" in _color_of(q, "funk", "giocosa")[4][0] and "swing16=52" in _color_of(q, "funk", "energica")[4][0]
     assert _color_of(q, "soul", "sensuale")[4][0].endswith("=57")
     rows = q._mood_fx("pop", "sognante")
@@ -1510,3 +1511,95 @@ def test_rootless_voicings_stay_without_the_root_and_the_fade_has_bar_lines(q):
     assert not any(n.startswith("f*") for n in first), first               # Fa: la, do, sol (terza, quinta, nona), niente fa
     fade = re.search(r'Box Electric_Piano_1 "Sfumato" \|\d+:\n(.*?)(?:\n\n|\Z)', text, re.S).group(1)
     assert fade.count("|") >= 4
+
+
+def test_power_chords_have_the_fifth_above_a_low_root_and_the_punk_bass_hammers_eighths(q):
+    """Il punk: power chord con la quinta sopra la fondamentale (sotto era una quarta) e la fondamentale all'ottava 3, sotto
+    la melodia; il basso a ottavi senza pause."""
+    import re
+    song = q.quick_song({"genre": "punk", "mood": "allegra", "seed": 76993116, "duration": 60})
+    text = song["text"]
+    pcs = {"c": 0, "d": 2, "e": 4, "f": 5, "g": 7, "a": 9, "b": 11}
+    guitar = "".join(m.group(1) for m in re.finditer(r'Box Distortion_Guitar "(?:Strofa|Ritornello)[^"]*" \|\d+:\n(.*?)\n\n', text, re.S))
+    chords = re.findall(r"\[([^\]]+)\]", guitar)
+    assert chords
+    for chord in chords:
+        notes = [pcs[n[0]] + n.count("#") + 12 * int(o) for n, o in re.findall(r"([a-g]#?)\*(\d)", chord)]
+        assert notes[1] - notes[0] == 7 and notes[0] < 60, chord
+    bass = "".join(m.group(1) for m in re.finditer(r'Box Bass "Strofa[^"]*" \|\d+:\n(.*?)\n\n', text, re.S))
+    assert not re.search(r"(?<![\w#*])\d*r\b", bass)
+
+
+def test_a_big_band_chart_has_an_intro_a_solo_chorus_backgrounds_and_ends_with_a_hit(q):
+    """La big band: intro degli ottoni, il tema AABA con la seconda voce in ogni A, l'assolo sugli stessi accordi (ogni giro
+    nuovo), i background degli ottoni sotto la melodia, il colpo finale (non lo sfumato)."""
+    import re
+    song = q.quick_song({"genre": "bigband", "mood": "allegra", "seed": 1415902730, "duration": 120})
+    text, horn = song["text"], song["choices"]["instruments"]["horn"]
+    names = re.findall(r'^Box \S+ "([^"]+)" \|', text, re.M)
+    assert names[0] == "Intro" and any(n.startswith("Assolo") for n in names) and "Sfumato" not in names
+    assert song["choices"]["ending"] == "cadenza"
+    assert re.search(r'Box %s "Intro"' % horn, text)
+    solos = [m.group(1) for m in re.finditer(r'Box %s "Assolo A" \|\d+:\n(.*?)\n' % song["choices"]["instruments"]["melody"], text)]
+    assert len(solos) >= 2 and len(set(solos)) == len(solos)
+    guitar = dict(re.findall(r'Box Jazz_Guitar "(A|Assolo A)" \|\d+:\n  swing=\d+ 4: (\S+ \S+)', text))
+    assert guitar["A"].split()[-1] == guitar["Assolo A"].split()[-1]         # l'assolo sugli accordi del tema
+    harm = song["choices"]["instruments"].get("harm")
+    assert harm and len(re.findall(r'Box %s "A" \|' % harm, text)) >= 3
+    pcs = {"c": 0, "d": 2, "e": 4, "f": 5, "g": 7, "a": 9, "b": 11}
+    background = re.findall(r'Box %s "A" \|\d+:\n(.*?)\n' % horn, text)[0]
+    top = max(pcs[n[0]] + n.count("#") + 12 * int(o) for n, o in re.findall(r"([a-g]#?)\*(\d)", background))
+    assert top <= 69                                                             # sotto il tema (la4 al massimo)
+    assert "8r\n" not in "".join(re.findall(r"Pattern %\S+:\n(.*?\n)", text))
+
+
+def test_new_wave_is_cure_in_the_dark_moods_and_talking_heads_in_the_bright_ones(q):
+    """La new wave cupa alla Cure (il basso che porta il riff, la chitarra pulita che arpeggia, il charleston anche nel
+    ritornello) e quella ballabile alla Talking Heads (la chitarra stoppata a sedicesimi, il groove funk, giri di uno o due
+    accordi)."""
+    import re
+    dark = q.quick_song({"genre": "newwave", "mood": "malinconica", "seed": 1, "duration": 60})
+    assert dark["choices"]["styles"]["bass"] == "riff8" and dark["choices"]["styles"]["comp"] == "arpeggio_up"
+    bright = q.quick_song({"genre": "newwave", "mood": "allegra", "seed": 407972299, "duration": 60})
+    assert bright["choices"]["styles"]["comp"] == "scratch" and bright["choices"]["styles"]["drums"] == "funk"
+    for song in (dark, bright):
+        drums = "".join(re.findall(r'Box Drums "Ritornello" \|\d+:\n(.*?)\n', song["text"]))
+        assert drums and "ride" not in drums and "hihat" in drums
+    chords = set(re.findall(r"\b([A-G][#b]?(?:m|7|m7)?)\b", "".join(
+        re.findall(r'Box Clean_Guitar "Strofa" \|\d+:\n(.*?)\n\n', bright["text"], re.S))))
+    assert 1 <= len(chords) <= 3, chords
+
+
+def test_psychedelic_rock_is_doors_in_the_dark_moods_and_hendrix_in_the_bright_ones(q):
+    """Il rock psichedelico: nelle atmosfere scure l'organo che ripete l'arpeggio a ottavi e il basso sul riff (anche nella
+    strofa leggera), sui giri modali; in quelle accese il trio di Hendrix, le chitarre distorte e la scala blues."""
+    import re
+    dark = q.quick_song({"genre": "psichedelico", "mood": "ipnotica", "seed": 1708353645, "duration": 60})
+    assert dark["choices"]["instruments"]["comp"] == "Rock_Organ" and dark["choices"]["styles"]["bass"] == "riff8"
+    assert dark["choices"]["styles"]["comp"] == "organ_ostinato"
+    organ = re.search(r'Box Rock_Organ "Strofa" \|\d+:\n(.*?)\n', dark["text"]).group(1)
+    assert len(re.findall(r"[a-g]#?\*\d", organ.split("|")[0])) >= 6           # l'arpeggio a ottavi, non note lunghe
+    bright = q.quick_song({"genre": "psichedelico", "mood": "epica", "seed": 2, "duration": 60})
+    assert bright["choices"]["instruments"]["melody"] == "Distortion_Guitar" and bright["choices"]["styles"]["comp"] == "block_chords"
+
+
+def test_old_school_hip_hop_grunge_progression_and_the_three_rock_flavors(q):
+    """L'hip hop di Public Enemy e Run-DMC (dritto, chitarra distorta a colpi, fiati, 808), con il boom bap jazzato nelle
+    atmosfere morbide; il grunge sul giro i-iv-III-VI col basso a ottavi; il rock alla Led Zeppelin, agli Who, a Lou Reed."""
+    import re
+    old = q.quick_song({"genre": "hiphop", "mood": "energica", "seed": 1, "duration": 60})
+    assert old["choices"]["instruments"]["comp"] == "Distortion_Guitar" and old["choices"]["styles"]["comp2"] == "horn_stabs"
+    assert "swing" not in old["text"].split("Box ", 1)[1]
+    soft = q.quick_song({"genre": "hiphop", "mood": "calma", "seed": 1, "duration": 60})
+    assert "swing16=" in soft["text"] and soft["choices"]["instruments"]["comp"] != "Distortion_Guitar"
+    grunge = q.quick_song({"genre": "grunge", "mood": "malinconica", "seed": 1, "duration": 60})
+    chorus = re.search(r'Box Distortion_Guitar "Ritornello" \|\d+:\n(.*?)\n', grunge["text"]).group(1)
+    assert re.findall(r"\[([a-g]#?)\*", chorus)[::8][:4] == ["e", "a", "g", "c"]
+    bass = re.search(r'Box Bass "Strofa" \|\d+:\n(.*?)\n', grunge["text"]).group(1)
+    assert not re.search(r"\b[2-8][a-g]", bass)                                   # solo ottavi
+    zep = q.quick_song({"genre": "rock", "mood": "tesa", "seed": 1, "duration": 60})["choices"]
+    who = q.quick_song({"genre": "rock", "mood": "allegra", "seed": 2, "duration": 60})["choices"]
+    lou = q.quick_song({"genre": "rock", "mood": "malinconica", "seed": 3, "duration": 60})["choices"]
+    assert zep["styles"]["bass"] == "riff8" and zep["styles"]["comp"] == "power_chords"
+    assert who["instruments"]["comp2"] == "Rock_Organ" and who["styles"]["comp"] == "block_chords"
+    assert lou["instruments"]["comp"] == "Clean_Guitar" and lou["styles"]["comp"] == "quarter_chords"
