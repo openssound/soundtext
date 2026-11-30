@@ -1267,7 +1267,7 @@ class MainWindow(AccessibilityMixin, MixerMixin, ProjectMixin, PlaybackMixin, QM
     def sync_row_height_actions(self):
         from . import arrangement_view
         for height, act in self._row_height_actions.items():
-            act.setChecked(height == arrangement_view.ROW_HEIGHT)
+            act.setChecked(height == arrangement_view.view_scale.row_height)
 
     def _view_action(self, label, slot, shortcuts, tooltip=None):
         """Azione le cui scorciatoie valgono solo con la vista Struttura

@@ -763,6 +763,260 @@ SCALE_KINDS = {"pentatonic": ((0, 2, 4, 7, 9), (0, 3, 5, 7, 10)),
                "metal": ((0, 2, 3, 4, 7, 9), (0, 1, 3, 5, 7, 8, 10))}
 
 
+def _phrase_plan(spec: dict, total: float, bar_beats: float, meter: Optional[str]):
+    """Le frasi del brano (la forma dello stile, tagliata sulla lunghezza): (composto?, battiti di una frase, inizi, battute,
+    [(etichetta, chiusura)]). L'ultima frase non resta tagliata a meta'."""
+    compound = bool(meter) and meter.replace(" ", "").endswith("/8") and int(meter.split("/")[0]) % 3 == 0
+    phrase_bars = int(spec.get("phrase_bars", 4 if bar_beats <= 3 + 1e-6 else 2))
+    phrase_beats = phrase_bars * bar_beats
+    # frasi di lunghezza diversa (8.4): una frase B puo' durare piu' battute delle A ("b_bars" dello stile)
+    form = spec["form"]
+    long_b = (int(spec.get("b_bars", phrase_bars))
+              if total >= sum(int(spec.get("b_bars", phrase_bars)) if f[0][0] == "B" else phrase_bars for f in form) * bar_beats - 1e-9
+              else phrase_bars)                      # la B lunga solo se c'e' posto per tutta la forma (A A' B A)
+
+    def bars_of(label: str) -> int:
+        return long_b if label[0] == "B" else phrase_bars
+    # Le frasi devono stare nella lunghezza: l'ultima non resta tagliata a meta' (finiva su una croma qualsiasi invece che sulla
+    # cadenza). Una B che non ci sta diventa la ripresa di A; l'ultima frase dura le battute che restano.
+    starts: List[float] = []
+    lengths: List[int] = []
+    phrase_form: List[Tuple[str, str]] = []
+    cursor = 0.0
+    while not starts or cursor < total - 1e-9:
+        label, ending = form[len(starts) % len(form)]
+        remaining = max(1, math.ceil((total - cursor) / bar_beats - 1e-9))
+        if label[0] == "B" and bars_of(label) > remaining:
+            label, ending = "A", "closed"
+        starts.append(cursor)
+        lengths.append(min(bars_of(label), remaining))
+        phrase_form.append((label, ending))
+        cursor += lengths[-1] * bar_beats
+    return compound, phrase_beats, starts, lengths, phrase_form
+
+
+def _phrase_register(tonic: int, octave: int, range_low: int, range_high: int, comfort_high: Optional[int]):
+    """Il registro della melodia: (centro, nota piu' bassa, nota piu' alta)."""
+    # Registro: intorno alla tonica dell'ottava scelta, dentro l'estensione.
+    # il tetto dove lo strumento suona pieno conta anche qui: il centro non sale oltre (un flauto in Mi saliva di un'ottava
+    # perche' il Mi sta due semitoni sotto il suo limite, e poi arrivava al la6)
+    reach = min(range_high, comfort_high) if comfort_high else range_high
+    margin = 5 if reach < range_high else 7                    # sotto il tetto resta almeno l'ottava sopra la nota piu' bassa
+    center = midi_note(tonic, octave)
+    while center > reach - margin and center - 12 >= range_low - (5 if reach < range_high else 0):
+        center -= 12
+    while center < range_low + 5 and center + 12 <= reach - margin:
+        center += 12
+    low, high = max(range_low, center - 7), min(range_high, center + 17)
+    if high - low < 12:
+        low, high = range_low, range_high
+    if comfort_high:
+        # dove il fiato suona pieno: un tetto sopra il registro (non lo sposta), almeno un'ottava sopra la nota piu' bassa
+        high = max(low + 12, min(high, comfort_high))
+    return center, low, high
+
+
+class _PhraseBuilder:
+    """Costruisce le frasi della melodia a frasi (vedi generate_phrase_melody): tiene le scelte fisse del brano (armonia, metrica,
+    variabilita', carattere) e i motivi gia' usati; ogni metodo restituisce (ritmo, note) di una frase."""
+
+    def __init__(self, harmony, scale_notes, tonic, bar_beats, compound, amount, free, rng, intensity, role, syncopation, ch,
+                 rseed, n_phrases):
+        self.harmony, self.scale_notes, self.tonic = harmony, scale_notes, tonic
+        self.bar_beats, self.compound, self.amount, self.free, self.rng = bar_beats, compound, amount, free, rng
+        self.intensity, self.role, self.syncopation, self.ch = intensity, role, syncopation, ch
+        self.rseed, self.n_phrases = rseed, n_phrases
+        self.new_motifs: Dict[Tuple[str, int, int], dict] = {}
+        self.motifs: Dict[Tuple[str, int, int], dict] = {}
+
+    def ok_pcs_for(self, span, strength, onset_abs, duration):
+        """Le classi di altezza ammesse per una nota di un certo peso (le regole di _realize)."""
+        bar_beats, compound, harmony = self.bar_beats, self.compound, self.harmony
+        chord = _chord_pcs(span)
+        if strength == "strong":
+            pcs = [pc for pc in chord if not any((pc - other) % 12 in (1, 11) for other in chord if other != pc)] or chord
+            if abs(onset_abs % bar_beats) < 1e-6 and span.seventh is not None:
+                # sul primo tempo meglio la fondamentale, la terza o la quinta: la settima l'accompagnamento non sempre la suona
+                pcs = [pc for pc in pcs if (pc - span.root_pc) % 12 != span.seventh] or pcs
+        else:
+            pcs = _allowed_pcs(harmony.scale_pcs, span)
+            on_quarter = abs(onset_abs - round(onset_abs)) < 1e-6
+            if strength == "beat" or (on_quarter and (compound or abs(bar_beats - round(bar_beats)) > 1e-6)):
+                bass = span.bass_pc if span.bass_pc is not None else span.root_pc
+                avoid = {(bass + 6) % 12} | {(pc + d) % 12 for pc in chord for d in (1, -1)}
+                pcs = [pc for pc in pcs if pc not in avoid or pc in chord] or pcs
+        if harmony.bass and (abs(onset_abs - round(onset_abs)) < 1e-6 or duration >= 1.0 - 1e-6):
+            clash = {(b + 6) % 12 for b in harmony.bass_at(onset_abs)}
+            pcs = [pc for pc in pcs if pc not in clash] or pcs
+        return pcs
+
+    def new_phrase(self, p, letter, ending, density, start, bars, base, height, ceiling, last_phrase, notes, prev, prev2):
+        """La frase costruita dal motivo: fra molte candidate (motivo, nota di partenza, sviluppo, cadenza) si tiene quella che
+        ha il punteggio migliore (melody_score). Una frase che riprende il motivo (A', la ripresa) tiene motivo, partenza e
+        battute di mezzo, e prova solo cadenze diverse: le prime battute tornano uguali."""
+        amount, bar_beats, ch, compound, free = self.amount, self.bar_beats, self.ch, self.compound, self.free
+        harmony, intensity, new_motifs, role = self.harmony, self.intensity, self.new_motifs, self.role
+        rseed, scale_notes, syncopation, tonic = self.rseed, self.scale_notes, self.syncopation, self.tonic
+        key = (letter, density, bars)
+        stored = new_motifs.get(key)
+        if stored is None and intensity == "build":
+            stored = next((m for (lt, _dn, nb), m in new_motifs.items() if lt == letter and nb == bars), None)
+        hook = role == "chorus" and letter == "A"
+        wanted_mean = base + height * 0.55
+        mid_idx = min(range(len(scale_notes)), key=lambda i: abs(scale_notes[i] - (base + height * 0.3)))
+        top_ok = ceiling if ceiling is not None else harmony.high
+        section_top = max((n[2] for n in notes), default=None)
+        def same_over(length):
+            return bool(stored) and all(
+                _chord_pcs(harmony.chord_at(start + t)) == _chord_pcs(harmony.chord_at(stored["start"] + t))
+                for t in [i * 0.5 for i in range(int(length * 2))])
+        same_chords = same_over(bars * bar_beats)
+        same_first = same_over(bar_beats)                  # almeno la prima battuta, il motivo, ha gli stessi accordi
+        # stessi accordi: il motivo torna identico (tutta la frase tranne la cadenza; con la variabilita' delle note, la prima battuta)
+        hold_until = float("inf") if amount.notes < 0.3 and same_chords else bar_beats - 1e-6
+        found = []
+        for k in range(CANDIDATES_REPEAT if stored else CANDIDATES_FIRST):
+            crng = random.Random(f"{rseed}/{p}/{letter}/{k}")
+            if stored:
+                motif = stored["motif"]
+                # la ripresa puo' partire un grado piu' sopra o sotto (la sequenza) se l'armonia sposta il motivo
+                start_idx = max(0, min(len(scale_notes) - 1, stored["start_idx"] + (0 if k < 4 or same_first
+                                                                                   else crng.choice((-2, -1, 1, 2)))))
+                ops = {**stored["ops"], "cadence": stored["ops"]["cadence"] if k < CANDIDATES_REPEAT // 2
+                       else crng.choice((-2, -1, -1, 0, 1))}
+                ops.pop("final_len", None)
+                if "final_len" in stored["ops"] and not last_phrase:         # l'ultima frase del brano tiene la nota fino in fondo
+                    ops["final_len"] = stored["ops"]["final_len"]
+            else:
+                motif = _new_motif(bar_beats, compound, density, crng, amount.rhythm, syncopation, role, hook,
+                                   simple=not free, ch=ch)
+                start_idx = max(0, min(len(scale_notes) - 1, mid_idx + crng.randint(-3, 3)))
+                ops = _random_ops(bars, crng, letter == "B", bar_beats, syncopation, ch, last_phrase)
+            items = _phrase_items(motif, bars, bar_beats, compound, start_idx, ops)
+            rhythm = [(t, d) for t, d, _g in items]
+            fixed: Dict[int, int] = {}
+            moved = 0
+            before = prev
+            for i, (t, d, g) in enumerate(items[:-1]):
+                want = scale_notes[max(0, min(len(scale_notes) - 1, g))]
+                span = harmony.chord_at(start + t)
+                pcs = self.ok_pcs_for(span, _strength(t, d, bar_beats, compound), start + t, d)
+                if want % 12 not in pcs:
+                    near = harmony.notes(pcs) or [want]
+                    pick = min(near, key=lambda m: (abs(m - want), abs(m - before) if before is not None else 0))
+                    moved += abs(pick - want)
+                    want = pick
+                if same_first and t < hold_until and round(t, 3) in dict(stored["notes"]):
+                    want = dict(stored["notes"])[round(t, 3)]         # stessi accordi: il motivo e' esattamente quello
+                fixed[i] = want
+                before = want
+            targets = [fixed.get(i, before) for i in range(len(items))]
+            targets[-1] = (before + base + (0 if ending == "closed" else 2)) / 2     # la chiusa un po' piu' in basso, la domanda sospesa un po' sopra
+            pitches = _realize(rhythm, start, harmony, bar_beats, compound, targets, ending, tonic, prev, prev2,
+                               random.Random(0), 0.0, fixed=fixed, soft_tonic=not last_phrase)
+            phrase_notes = [(start + t, d, m) for (t, d), m in zip(rhythm, pitches)]
+            cost = -melody_score(phrase_notes, harmony.chords, role, bar_beats,
+                                 previous=[(a, b, c) for a, b, c, _x in notes], lead=prev,
+                                 low=harmony.low, high=harmony.high, want_peak=role == "chorus" and letter == "B",
+                                 compound=compound, above=section_top if letter == "B" else None, character=ch)
+            cost += 3.0 * abs(len(rhythm) / bars - (2.5, 3.5, 5.0)[density])       # la densita' ritmica dell'intensita'
+            if stored:
+                # la ripresa suona come la prima volta: ogni nota che cambia, a parita' di posto nella frase, costa
+                old = [m for _t, m in stored["notes"]]
+                new = pitches[:-1]
+                cost += 0.35 * sum((a2 - a1) != (b2 - b1) for a1, a2, b1, b2 in zip(old, old[1:], new, new[1:]))
+                cost += 0.2 * sum(a != b for a, b in zip(old, new))
+                if same_first:                     # stessi accordi: il motivo (la prima battuta, o tutta la frase) torna identico
+                    held = {t: m for t, m in stored["notes"] if t < hold_until}
+                    cost += 6.0 * sum(held.get(round(t, 3), m) != m for (t, _d), m in zip(rhythm, pitches) if t < hold_until)
+            cost += 1.5 * sum(abs(b - a) >= 7 for a, b in zip(pitches, pitches[1:]))      # niente salti di quinta e oltre
+            cost += 0.12 * moved + 3.0 * sum(m > top_ok for m in pitches)
+            cost += 0.25 * abs(statistics_mean(pitches) - wanted_mean)
+            cost += 1.0 * sum(m < base - 2 for m in pitches)          # la melodia non scende sotto il suo centro: li' sta l'accompagnamento
+            if letter == "B" and any(m["motif"]["rhythm"] == motif["rhythm"] for (lt, _d, _b), m in new_motifs.items() if lt == "A"):
+                cost += 4.0                                   # il contrasto ha un altro ritmo
+            found.append((cost, k, rhythm, pitches, motif, start_idx, ops))
+        found.sort(key=lambda f: (f[0], f[1]))
+        near = [f for f in found[:3] if f[0] <= found[0][0] + 0.8] if not stored else found[:1]
+        _c, _k, rhythm, pitches, motif, start_idx, ops = random.Random(f"{rseed}/{p}/pick").choice(near)
+        if not stored:
+            new_motifs[key] = {"motif": motif, "start_idx": start_idx, "ops": ops,
+                               "start": start, "notes": [(round(t, 3), m) for (t, _d), m in zip(rhythm[:-1], pitches)]}
+        return rhythm, pitches
+
+    def fresh_phrase(self, p, letter, ending, density, start, phrase_bars_p, phrase_beats_p, base, height, ceiling, space_p, prev, prev2):
+        """Una frase con il ritmo nuovo (il riff, il blues a botta e risposta); il ritmo si ricorda per le riprese."""
+        amount, bar_beats, compound, harmony = self.amount, self.bar_beats, self.compound, self.harmony
+        motifs, n_phrases, rng, syncopation, tonic = self.motifs, self.n_phrases, self.rng, self.syncopation, self.tonic
+        rhythm = _phrase_rhythm(phrase_bars_p, bar_beats, compound, density, rng, amount.rhythm, syncopation, space_p)
+        contour = rng.choices(("arch", "early", "late"), weights=(3, 2, 1) if letter == "A" else (2, 0, 1))[0]
+        targets = _arch(rhythm, phrase_beats_p, base, height, ending, CONTOURS[contour])
+        pitches = _realize(rhythm, start, harmony, bar_beats, compound, targets, ending, tonic,
+                           prev, prev2, rng, amount.notes, ceiling=ceiling, soft_tonic=p < n_phrases - 1)
+        motifs[(letter, density, phrase_bars_p)] = {"rhythm": rhythm, "pitches": pitches, "start": start}
+        return rhythm, pitches
+
+    def repeated_phrase(self, motif, p, ending, density, start, phrase_bars_p, base, ceiling, space_p, prev, prev2):
+        """Una frase che riprende il ritmo di un motivo gia' usato, con le sue note spostate sul primo accordo."""
+        amount, bar_beats, compound, harmony = self.amount, self.bar_beats, self.compound, self.harmony
+        n_phrases, rng, syncopation, tonic = self.n_phrases, self.rng, self.syncopation, self.tonic
+        rhythm = list(motif["rhythm"])
+        # con la variabilita' del ritmo cambia figura una battuta, mai la prima (e' il motivo che si riconosce): la seconda
+        # o una delle seguenti, anche quella di cadenza
+        changed_bar = None
+        sung = phrase_bars_p - space_p                   # le battute di risposta (il riff, il blues) non cambiano
+        if amount.rhythm > 0 and sung > 1 and rng.random() < 0.5 * amount.rhythm:
+            changed_bar = rng.randrange(1, sung)
+            lo, hi = changed_bar * bar_beats, (changed_bar + 1) * bar_beats
+            new_bar = [(lo + t, d) for t, d in
+                       _bar_rhythm(bar_beats, compound, density, changed_bar == phrase_bars_p - 1, rng, amount.rhythm,
+                                   syncopation)]
+            rhythm = [n for n in rhythm if not lo - 1e-6 <= n[0] < hi - 1e-6] + new_bar
+            rhythm.sort()
+        # stesso profilo del motivo, spostato sul primo accordo della frase
+        old_rhythm, old_pitches = motif["rhythm"], motif["pitches"]
+        first_chord = _chord_pcs(harmony.chord_at(start))
+        anchor = min(harmony.notes(first_chord) or [old_pitches[0]], key=lambda c: abs(c - old_pitches[0]))
+        shift = anchor - old_pitches[0]
+
+        def old_pitch_at(onset):
+            return min(zip(old_rhythm, old_pitches), key=lambda rp: abs(rp[0][0] - onset))[1]
+        targets = [old_pitch_at(onset) + shift for onset, _d in rhythm]
+        targets[-1] = base + (0 if ending == "closed" else 2)
+        same_chords = all(_chord_pcs(harmony.chord_at(start + t)) == _chord_pcs(harmony.chord_at(motif["start"] + t))
+                          for t, _d in rhythm)
+        fixed = {}
+        if same_chords and shift == 0:
+            # stessi accordi: il motivo torna identico (tranne il finale e
+            # le note che la variabilita' sceglie di cambiare)
+            # (la prima battuta resta sempre quella del motivo)
+            keep = {onset: pitch for (onset, _d), pitch in zip(old_rhythm, old_pitches)}
+            for i, (onset, _d) in enumerate(rhythm[:-1] if space_p else rhythm[:-2]):   # il riff: cambia solo la nota d'arrivo
+                first_bar = onset < bar_beats - 1e-6
+                if onset in keep and (first_bar or not (amount.notes > 0 and rng.random() < 0.3 * amount.notes)):
+                    fixed[i] = keep[onset]
+        # ripreso su altri accordi: piu' vicino al profilo del motivo, meno liberta'
+        pitches = _realize(rhythm, start, harmony, bar_beats, compound, targets, ending, tonic,
+                           prev, prev2, rng, 0.5 * amount.notes, contour_weight=1.6, fixed=fixed, ceiling=ceiling,
+                           soft_tonic=p < n_phrases - 1)
+        return rhythm, pitches
+
+
+def _finish_phrase_melody(notes, harmony, bar_beats, compound, amount, appoggiatura, seed, free, phrase_beats, starts, scale,
+                         range_low, range_high, figure, repeats, tonic, high, total, dyn_rng):
+    """Dalle note delle frasi al testo: appoggiature, anacrusi, figure, ripetizioni delle sezioni, abbellimenti e dinamica."""
+    notes = _add_appoggiature(notes, harmony, bar_beats, compound, appoggiatura, f"{seed if free else 0}", phrase_beats)
+    if amount.rhythm > 0 and not compound:                   # prima delle ripetizioni: una sezione che torna copia anche le sue anacrusi interne
+        notes = _add_pickups(notes, starts[1:], scale, 0.5 * amount.rhythm, random.Random(f"{seed}/pickup"), range_low, range_high)
+    figures = [f for f in (figure or "").split(",") if f]
+    approach = next((f for f in figures if f in ("approach", "approach_below")), "")
+    if approach and not compound:                            # anche questa prima delle ripetizioni: una sezione che torna copia le sue figure
+        notes = _add_approaches(notes, approach, 0.3, random.Random(f"{seed if free else 0}/figure"), range_low, range_high)
+    notes = _apply_repeats(notes, repeats)
+    ornaments = _ornaments(notes, figures, scale, tonic, f"{seed if free else 0}", phrase_beats, range_low, high)
+    return _write(notes, total, amount.dynamics, phrase_beats, dyn_rng, ornaments)
+
+
 def generate_phrase_melody(chords: List[ChordSpan], style: str, octave: int, range_low: int, range_high: int,
                            key: Optional[str] = None, min_total_beats: float = 0.0, variability=0.0,
                            seed: Optional[int] = None, bar_beats: float = 4.0, meter: Optional[str] = None,
@@ -813,51 +1067,11 @@ def generate_phrase_melody(chords: List[ChordSpan], style: str, octave: int, ran
     rng = random.Random(seed if free else 0)
     dyn_rng = random.Random(seed)
 
-    compound = bool(meter) and meter.replace(" ", "").endswith("/8") and int(meter.split("/")[0]) % 3 == 0
-    phrase_bars = int(spec.get("phrase_bars", 4 if bar_beats <= 3 + 1e-6 else 2))
-    phrase_beats = phrase_bars * bar_beats
-    # frasi di lunghezza diversa (8.4): una frase B puo' durare piu' battute delle A ("b_bars" dello stile)
-    form = spec["form"]
-    long_b = (int(spec.get("b_bars", phrase_bars))
-              if total >= sum(int(spec.get("b_bars", phrase_bars)) if f[0][0] == "B" else phrase_bars for f in form) * bar_beats - 1e-9
-              else phrase_bars)                      # la B lunga solo se c'e' posto per tutta la forma (A A' B A)
-
-    def bars_of(label: str) -> int:
-        return long_b if label[0] == "B" else phrase_bars
-    # Le frasi devono stare nella lunghezza: l'ultima non resta tagliata a meta' (finiva su una croma qualsiasi invece che sulla
-    # cadenza). Una B che non ci sta diventa la ripresa di A; l'ultima frase dura le battute che restano.
-    starts: List[float] = []
-    lengths: List[int] = []
-    phrase_form: List[Tuple[str, str]] = []
-    cursor = 0.0
-    while not starts or cursor < total - 1e-9:
-        label, ending = form[len(starts) % len(form)]
-        remaining = max(1, math.ceil((total - cursor) / bar_beats - 1e-9))
-        if label[0] == "B" and bars_of(label) > remaining:
-            label, ending = "A", "closed"
-        starts.append(cursor)
-        lengths.append(min(bars_of(label), remaining))
-        phrase_form.append((label, ending))
-        cursor += lengths[-1] * bar_beats
+    compound, phrase_beats, starts, lengths, phrase_form = _phrase_plan(spec, total, bar_beats, meter)
     n_phrases = len(starts)
     has_b = any(label[0] == "B" for label, _e in phrase_form)
 
-    # Registro: intorno alla tonica dell'ottava scelta, dentro l'estensione.
-    # il tetto dove lo strumento suona pieno conta anche qui: il centro non sale oltre (un flauto in Mi saliva di un'ottava
-    # perche' il Mi sta due semitoni sotto il suo limite, e poi arrivava al la6)
-    reach = min(range_high, comfort_high) if comfort_high else range_high
-    margin = 5 if reach < range_high else 7                    # sotto il tetto resta almeno l'ottava sopra la nota piu' bassa
-    center = midi_note(tonic, octave)
-    while center > reach - margin and center - 12 >= range_low - (5 if reach < range_high else 0):
-        center -= 12
-    while center < range_low + 5 and center + 12 <= reach - margin:
-        center += 12
-    low, high = max(range_low, center - 7), min(range_high, center + 17)
-    if high - low < 12:
-        low, high = range_low, range_high
-    if comfort_high:
-        # dove il fiato suona pieno: un tetto sopra il registro (non lo sposta), almeno un'ottava sopra la nota piu' bassa
-        high = max(low + 12, min(high, comfort_high))
+    center, low, high = _phrase_register(tonic, octave, range_low, range_high, comfort_high)
     harmony = _Harmony(chords, scale, low, high)
     harmony.bass = sorted(bass_notes or ())
 
@@ -865,122 +1079,14 @@ def generate_phrase_melody(chords: List[ChordSpan], style: str, octave: int, ran
     a_ceiling = center + lift + spec["height"] + (0 if role == "chorus" else 2) if has_b else None
     space = int(spec.get("space", 0))       # il riff e il blues a botta e risposta: le ultime battute di ogni frase sono della band
 
-    new_motifs: Dict[Tuple[str, int, int], dict] = {}
     rseed = seed if free else 0
     scale_notes = harmony.notes(scale)
 
-    def ok_pcs_for(span, strength, onset_abs, duration):
-        """Le classi di altezza ammesse per una nota di un certo peso (le regole di _realize)."""
-        chord = _chord_pcs(span)
-        if strength == "strong":
-            pcs = [pc for pc in chord if not any((pc - other) % 12 in (1, 11) for other in chord if other != pc)] or chord
-            if abs(onset_abs % bar_beats) < 1e-6 and span.seventh is not None:
-                # sul primo tempo meglio la fondamentale, la terza o la quinta: la settima l'accompagnamento non sempre la suona
-                pcs = [pc for pc in pcs if (pc - span.root_pc) % 12 != span.seventh] or pcs
-        else:
-            pcs = _allowed_pcs(harmony.scale_pcs, span)
-            on_quarter = abs(onset_abs - round(onset_abs)) < 1e-6
-            if strength == "beat" or (on_quarter and (compound or abs(bar_beats - round(bar_beats)) > 1e-6)):
-                bass = span.bass_pc if span.bass_pc is not None else span.root_pc
-                avoid = {(bass + 6) % 12} | {(pc + d) % 12 for pc in chord for d in (1, -1)}
-                pcs = [pc for pc in pcs if pc not in avoid or pc in chord] or pcs
-        if harmony.bass and (abs(onset_abs - round(onset_abs)) < 1e-6 or duration >= 1.0 - 1e-6):
-            clash = {(b + 6) % 12 for b in harmony.bass_at(onset_abs)}
-            pcs = [pc for pc in pcs if pc not in clash] or pcs
-        return pcs
+    builder = _PhraseBuilder(harmony, scale_notes, tonic, bar_beats, compound, amount, free, rng, intensity, role, syncopation, ch,
+                            rseed, n_phrases)
 
-    def new_phrase(p, letter, ending, density, start, bars, base, height, ceiling, last_phrase):
-        """La frase costruita dal motivo: fra molte candidate (motivo, nota di partenza, sviluppo, cadenza) si tiene quella che
-        ha il punteggio migliore (melody_score). Una frase che riprende il motivo (A', la ripresa) tiene motivo, partenza e
-        battute di mezzo, e prova solo cadenze diverse: le prime battute tornano uguali."""
-        key = (letter, density, bars)
-        stored = new_motifs.get(key)
-        if stored is None and intensity == "build":
-            stored = next((m for (lt, _dn, nb), m in new_motifs.items() if lt == letter and nb == bars), None)
-        hook = role == "chorus" and letter == "A"
-        wanted_mean = base + height * 0.55
-        mid_idx = min(range(len(scale_notes)), key=lambda i: abs(scale_notes[i] - (base + height * 0.3)))
-        top_ok = ceiling if ceiling is not None else harmony.high
-        section_top = max((n[2] for n in notes), default=None)
-        def same_over(length):
-            return bool(stored) and all(
-                _chord_pcs(harmony.chord_at(start + t)) == _chord_pcs(harmony.chord_at(stored["start"] + t))
-                for t in [i * 0.5 for i in range(int(length * 2))])
-        same_chords = same_over(bars * bar_beats)
-        same_first = same_over(bar_beats)                  # almeno la prima battuta, il motivo, ha gli stessi accordi
-        # stessi accordi: il motivo torna identico (tutta la frase tranne la cadenza; con la variabilita' delle note, la prima battuta)
-        hold_until = float("inf") if amount.notes < 0.3 and same_chords else bar_beats - 1e-6
-        found = []
-        for k in range(CANDIDATES_REPEAT if stored else CANDIDATES_FIRST):
-            crng = random.Random(f"{rseed}/{p}/{letter}/{k}")
-            if stored:
-                motif = stored["motif"]
-                # la ripresa puo' partire un grado piu' sopra o sotto (la sequenza) se l'armonia sposta il motivo
-                start_idx = max(0, min(len(scale_notes) - 1, stored["start_idx"] + (0 if k < 4 or same_first
-                                                                                   else crng.choice((-2, -1, 1, 2)))))
-                ops = {**stored["ops"], "cadence": stored["ops"]["cadence"] if k < CANDIDATES_REPEAT // 2
-                       else crng.choice((-2, -1, -1, 0, 1))}
-                ops.pop("final_len", None)
-                if "final_len" in stored["ops"] and not last_phrase:         # l'ultima frase del brano tiene la nota fino in fondo
-                    ops["final_len"] = stored["ops"]["final_len"]
-            else:
-                motif = _new_motif(bar_beats, compound, density, crng, amount.rhythm, syncopation, role, hook,
-                                   simple=not free, ch=ch)
-                start_idx = max(0, min(len(scale_notes) - 1, mid_idx + crng.randint(-3, 3)))
-                ops = _random_ops(bars, crng, letter == "B", bar_beats, syncopation, ch, last_phrase)
-            items = _phrase_items(motif, bars, bar_beats, compound, start_idx, ops)
-            rhythm = [(t, d) for t, d, _g in items]
-            fixed: Dict[int, int] = {}
-            moved = 0
-            before = prev
-            for i, (t, d, g) in enumerate(items[:-1]):
-                want = scale_notes[max(0, min(len(scale_notes) - 1, g))]
-                span = harmony.chord_at(start + t)
-                pcs = ok_pcs_for(span, _strength(t, d, bar_beats, compound), start + t, d)
-                if want % 12 not in pcs:
-                    near = harmony.notes(pcs) or [want]
-                    pick = min(near, key=lambda m: (abs(m - want), abs(m - before) if before is not None else 0))
-                    moved += abs(pick - want)
-                    want = pick
-                if same_first and t < hold_until and round(t, 3) in dict(stored["notes"]):
-                    want = dict(stored["notes"])[round(t, 3)]         # stessi accordi: il motivo e' esattamente quello
-                fixed[i] = want
-                before = want
-            targets = [fixed.get(i, before) for i in range(len(items))]
-            targets[-1] = (before + base + (0 if ending == "closed" else 2)) / 2     # la chiusa un po' piu' in basso, la domanda sospesa un po' sopra
-            pitches = _realize(rhythm, start, harmony, bar_beats, compound, targets, ending, tonic, prev, prev2,
-                               random.Random(0), 0.0, fixed=fixed, soft_tonic=not last_phrase)
-            phrase_notes = [(start + t, d, m) for (t, d), m in zip(rhythm, pitches)]
-            cost = -melody_score(phrase_notes, harmony.chords, role, bar_beats,
-                                 previous=[(a, b, c) for a, b, c, _x in notes], lead=prev,
-                                 low=harmony.low, high=harmony.high, want_peak=role == "chorus" and letter == "B",
-                                 compound=compound, above=section_top if letter == "B" else None, character=ch)
-            cost += 3.0 * abs(len(rhythm) / bars - (2.5, 3.5, 5.0)[density])       # la densita' ritmica dell'intensita'
-            if stored:
-                # la ripresa suona come la prima volta: ogni nota che cambia, a parita' di posto nella frase, costa
-                old = [m for _t, m in stored["notes"]]
-                new = pitches[:-1]
-                cost += 0.35 * sum((a2 - a1) != (b2 - b1) for a1, a2, b1, b2 in zip(old, old[1:], new, new[1:]))
-                cost += 0.2 * sum(a != b for a, b in zip(old, new))
-                if same_first:                     # stessi accordi: il motivo (la prima battuta, o tutta la frase) torna identico
-                    held = {t: m for t, m in stored["notes"] if t < hold_until}
-                    cost += 6.0 * sum(held.get(round(t, 3), m) != m for (t, _d), m in zip(rhythm, pitches) if t < hold_until)
-            cost += 1.5 * sum(abs(b - a) >= 7 for a, b in zip(pitches, pitches[1:]))      # niente salti di quinta e oltre
-            cost += 0.12 * moved + 3.0 * sum(m > top_ok for m in pitches)
-            cost += 0.25 * abs(statistics_mean(pitches) - wanted_mean)
-            cost += 1.0 * sum(m < base - 2 for m in pitches)          # la melodia non scende sotto il suo centro: li' sta l'accompagnamento
-            if letter == "B" and any(m["motif"]["rhythm"] == motif["rhythm"] for (lt, _d, _b), m in new_motifs.items() if lt == "A"):
-                cost += 4.0                                   # il contrasto ha un altro ritmo
-            found.append((cost, k, rhythm, pitches, motif, start_idx, ops))
-        found.sort(key=lambda f: (f[0], f[1]))
-        near = [f for f in found[:3] if f[0] <= found[0][0] + 0.8] if not stored else found[:1]
-        _c, _k, rhythm, pitches, motif, start_idx, ops = random.Random(f"{rseed}/{p}/pick").choice(near)
-        if not stored:
-            new_motifs[key] = {"motif": motif, "start_idx": start_idx, "ops": ops,
-                               "start": start, "notes": [(round(t, 3), m) for (t, _d), m in zip(rhythm[:-1], pitches)]}
-        return rhythm, pitches
 
-    motifs: Dict[Tuple[str, int, int], dict] = {}
+    motifs = builder.motifs
     notes: List[Tuple[float, float, int, bool]] = []   # (inizio, durata, nota, frase-B?)
     prev = prev2 = None
     for p in range(n_phrases):
@@ -1006,55 +1112,14 @@ def generate_phrase_melody(chords: List[ChordSpan], style: str, octave: int, ran
             motif = next((m for (lt, _dn, bars), m in motifs.items() if lt == letter and bars == phrase_bars_p), None)
 
         if not space_p:
-            rhythm, pitches = new_phrase(p, letter, ending, density, start, phrase_bars_p, base, height, ceiling,
-                                         p == n_phrases - 1)
+            rhythm, pitches = builder.new_phrase(p, letter, ending, density, start, phrase_bars_p, base, height, ceiling,
+                                                 p == n_phrases - 1, notes, prev, prev2)
         elif motif is None:
-            rhythm = _phrase_rhythm(phrase_bars_p, bar_beats, compound, density, rng, amount.rhythm, syncopation, space_p)
-            contour = rng.choices(("arch", "early", "late"), weights=(3, 2, 1) if letter == "A" else (2, 0, 1))[0]
-            targets = _arch(rhythm, phrase_beats_p, base, height, ending, CONTOURS[contour])
-            pitches = _realize(rhythm, start, harmony, bar_beats, compound, targets, ending, tonic,
-                               prev, prev2, rng, amount.notes, ceiling=ceiling, soft_tonic=p < n_phrases - 1)
-            motifs[(letter, density, phrase_bars_p)] = {"rhythm": rhythm, "pitches": pitches, "start": start}
+            rhythm, pitches = builder.fresh_phrase(p, letter, ending, density, start, phrase_bars_p, phrase_beats_p, base, height,
+                                                   ceiling, space_p, prev, prev2)
         else:
-            rhythm = list(motif["rhythm"])
-            # con la variabilita' del ritmo cambia figura una battuta, mai la prima (e' il motivo che si riconosce): la seconda
-            # o una delle seguenti, anche quella di cadenza
-            changed_bar = None
-            sung = phrase_bars_p - space_p                   # le battute di risposta (il riff, il blues) non cambiano
-            if amount.rhythm > 0 and sung > 1 and rng.random() < 0.5 * amount.rhythm:
-                changed_bar = rng.randrange(1, sung)
-                lo, hi = changed_bar * bar_beats, (changed_bar + 1) * bar_beats
-                new_bar = [(lo + t, d) for t, d in
-                           _bar_rhythm(bar_beats, compound, density, changed_bar == phrase_bars_p - 1, rng, amount.rhythm,
-                                       syncopation)]
-                rhythm = [n for n in rhythm if not lo - 1e-6 <= n[0] < hi - 1e-6] + new_bar
-                rhythm.sort()
-            # stesso profilo del motivo, spostato sul primo accordo della frase
-            old_rhythm, old_pitches = motif["rhythm"], motif["pitches"]
-            first_chord = _chord_pcs(harmony.chord_at(start))
-            anchor = min(harmony.notes(first_chord) or [old_pitches[0]], key=lambda c: abs(c - old_pitches[0]))
-            shift = anchor - old_pitches[0]
-
-            def old_pitch_at(onset):
-                return min(zip(old_rhythm, old_pitches), key=lambda rp: abs(rp[0][0] - onset))[1]
-            targets = [old_pitch_at(onset) + shift for onset, _d in rhythm]
-            targets[-1] = base + (0 if ending == "closed" else 2)
-            same_chords = all(_chord_pcs(harmony.chord_at(start + t)) == _chord_pcs(harmony.chord_at(motif["start"] + t))
-                              for t, _d in rhythm)
-            fixed = {}
-            if same_chords and shift == 0:
-                # stessi accordi: il motivo torna identico (tranne il finale e
-                # le note che la variabilita' sceglie di cambiare)
-                # (la prima battuta resta sempre quella del motivo)
-                keep = {onset: pitch for (onset, _d), pitch in zip(old_rhythm, old_pitches)}
-                for i, (onset, _d) in enumerate(rhythm[:-1] if space_p else rhythm[:-2]):   # il riff: cambia solo la nota d'arrivo
-                    first_bar = onset < bar_beats - 1e-6
-                    if onset in keep and (first_bar or not (amount.notes > 0 and rng.random() < 0.3 * amount.notes)):
-                        fixed[i] = keep[onset]
-            # ripreso su altri accordi: piu' vicino al profilo del motivo, meno liberta'
-            pitches = _realize(rhythm, start, harmony, bar_beats, compound, targets, ending, tonic,
-                               prev, prev2, rng, 0.5 * amount.notes, contour_weight=1.6, fixed=fixed, ceiling=ceiling,
-                               soft_tonic=p < n_phrases - 1)
+            rhythm, pitches = builder.repeated_phrase(motif, p, ending, density, start, phrase_bars_p, base, ceiling, space_p,
+                                                      prev, prev2)
         last = len(rhythm) - 1
         if space_p and p == n_phrases - 1 and rhythm:
             # l'ultima frase del brano non lascia il silenzio: la nota d'arrivo tiene fino alla fine
@@ -1067,16 +1132,8 @@ def generate_phrase_melody(chords: List[ChordSpan], style: str, octave: int, ran
         if pitches:
             prev2, prev = (pitches[-2] if len(pitches) > 1 else prev), pitches[-1]
 
-    notes = _add_appoggiature(notes, harmony, bar_beats, compound, appoggiatura, f"{seed if free else 0}", phrase_beats)
-    if amount.rhythm > 0 and not compound:                   # prima delle ripetizioni: una sezione che torna copia anche le sue anacrusi interne
-        notes = _add_pickups(notes, starts[1:], scale, 0.5 * amount.rhythm, random.Random(f"{seed}/pickup"), range_low, range_high)
-    figures = [f for f in (figure or "").split(",") if f]
-    approach = next((f for f in figures if f in ("approach", "approach_below")), "")
-    if approach and not compound:                            # anche questa prima delle ripetizioni: una sezione che torna copia le sue figure
-        notes = _add_approaches(notes, approach, 0.3, random.Random(f"{seed if free else 0}/figure"), range_low, range_high)
-    notes = _apply_repeats(notes, repeats)
-    ornaments = _ornaments(notes, figures, scale, tonic, f"{seed if free else 0}", phrase_beats, range_low, high)
-    return _write(notes, total, amount.dynamics, phrase_beats, dyn_rng, ornaments)
+    return _finish_phrase_melody(notes, harmony, bar_beats, compound, amount, appoggiatura, seed, free, phrase_beats, starts, scale,
+                                 range_low, range_high, figure, repeats, tonic, high, total, dyn_rng)
 
 
 def _add_pickups(notes, phrase_starts, scale, probability: float, rng: random.Random, range_low: int, range_high: int):

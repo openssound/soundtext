@@ -71,12 +71,10 @@ from .track_widget import AUDIO_TRACK_COLOR, _family_color
 from core.i18n import tr
 from .file_dialogs import file_dialog_options
 
-PX_PER_BEAT = 24   # scala orizzontale corrente: cambia con lo zoom (vedi ArrangementView.set_zoom)
 DEFAULT_PX_PER_BEAT = 24
 MIN_PX_PER_BEAT = 6
 MAX_PX_PER_BEAT = 96
 ZOOM_STEP = 1.25
-ROW_HEIGHT = 64          # cambia con Vista -> Altezza delle tracce (vedi ArrangementView.set_row_height)
 DEFAULT_ROW_HEIGHT = 64
 # Le altezze delle righe: con le righe alte la miniatura delle note si legge
 # meglio. Non piu' basse di 64: le testate (gui.track_header) ci stanno a fatica.
@@ -88,6 +86,26 @@ RULER_HEIGHT = 40
 RULER_BARS_HEIGHT = 20   # in alto i numeri di battuta, sotto la fascia delle sezioni (core.arrangement.song_sections)
 SNAP_BEATS = 1.0
 MIN_SCENE_BARS = 32
+class _ViewScale:
+    """Le due misure che l'utente cambia nella vista Arrangiamento: la scala orizzontale (zoom, vedi ArrangementView.set_zoom) e
+    l'altezza delle righe (Vista -> Altezza delle tracce, vedi set_row_height). Stanno in un oggetto solo, letto da tutta la vista,
+    invece che in due variabili globali riassegnate dai metodi."""
+    px_per_beat: float = DEFAULT_PX_PER_BEAT
+    row_height: int = DEFAULT_ROW_HEIGHT
+
+
+view_scale = _ViewScale()
+
+
+def __getattr__(name: str):
+    """PX_PER_BEAT e ROW_HEIGHT, i nomi di prima, restano leggibili dal modulo (il valore di adesso)."""
+    if name == "PX_PER_BEAT":
+        return view_scale.px_per_beat
+    if name == "ROW_HEIGHT":
+        return view_scale.row_height
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
 BOX_CORNER_RADIUS = 6
 # Box: striscia con il nome in alto, sotto la miniatura delle note (core.clip_preview)
 BOX_NAME_STRIP = 16
@@ -162,8 +180,8 @@ class BoxItem(QGraphicsRectItem):
     def _layout(self):
         instrument_name = self.view.host.project.get_track(self.track_name).instrument_name
         duration = self.view.clip_length_beats(self.track_name, self.clip)
-        width = max(6.0, duration * PX_PER_BEAT)
-        height = ROW_HEIGHT - 10
+        width = max(6.0, duration * view_scale.px_per_beat)
+        height = view_scale.row_height - 10
         self.setRect(0, 0, width, height)
         color = QColor(_family_color(instrument_name))
         self.setBrush(QBrush(color))
@@ -180,7 +198,7 @@ class BoxItem(QGraphicsRectItem):
             self._note_color = _ink_on(color, 150)
             self._text_color = _ink_on(color, 255)
             self.update()
-        self.setPos(HEADER_WIDTH + self.clip.start_beat * PX_PER_BEAT, self._fixed_y)
+        self.setPos(HEADER_WIDTH + self.clip.start_beat * view_scale.px_per_beat, self._fixed_y)
         self.setToolTip(tr("{name}  ({duration:.2f} beat)\nDoppio click per modificare, tasto destro per altre azioni.", name=self.clip.name, duration=duration))
 
     def itemChange(self, change, value):
@@ -191,13 +209,13 @@ class BoxItem(QGraphicsRectItem):
                 new_pos.setX(HEADER_WIDTH)
             if self._dragging:
                 # Snap "live" (non solo al rilascio): la formula x = HEADER_WIDTH
-                # + start_beat*PX_PER_BEAT e' identica su ogni riga, quindi due
+                # + start_beat*view_scale.px_per_beat e' identica su ogni riga, quindi due
                 # box con lo stesso beat cadono sempre sullo stesso pixel -
                 # agganciare gia' durante il trascinamento (invece che solo al
                 # rilascio) e' cio' che rende possibile allineare a vista un box
                 # con uno di un'altra traccia.
-                beat = _snap((new_pos.x() - HEADER_WIDTH) / PX_PER_BEAT)
-                new_pos.setX(HEADER_WIDTH + beat * PX_PER_BEAT)
+                beat = _snap((new_pos.x() - HEADER_WIDTH) / view_scale.px_per_beat)
+                new_pos.setX(HEADER_WIDTH + beat * view_scale.px_per_beat)
                 self.view.canvas.set_drag_guide(new_pos.x())
             return new_pos
         return super().itemChange(change, value)
@@ -233,7 +251,7 @@ class BoxItem(QGraphicsRectItem):
             # scartando l'eventuale snap gia' applicato durante il rilascio.
             self.setPos(self._press_pos)
             return
-        desired_beat = (self.pos().x() - HEADER_WIDTH) / PX_PER_BEAT
+        desired_beat = (self.pos().x() - HEADER_WIDTH) / view_scale.px_per_beat
         resolved = _snap(self.view.resolve_free_slot(self.track_name, self.clip, desired_beat))
         if abs(resolved - self.clip.start_beat) < 1e-9:
             # Il trascinamento e' rientrato esattamente nella posizione di
@@ -299,7 +317,7 @@ class BoxItem(QGraphicsRectItem):
         calcolati una volta per scala e dimensione (vedi _layout)."""
         if area.width() < BOX_PREVIEW_MIN_WIDTH or area.height() < 6:
             return []
-        key = (PX_PER_BEAT, area.width(), area.height())
+        key = (view_scale.px_per_beat, area.width(), area.height())
         if self._note_rects is not None and self._note_rects[0] == key:
             return self._note_rects[1]
         preview = self.view.box_preview(self.track_name, self.clip)
@@ -314,10 +332,10 @@ class BoxItem(QGraphicsRectItem):
             row = area.height() / span
             thick = max(1.5, min(5.0, row))
             for start, duration, lane in preview.notes:
-                x = area.left() + start * PX_PER_BEAT
+                x = area.left() + start * view_scale.px_per_beat
                 if x > area.right():
                     continue
-                width = min(max(2.0, duration * PX_PER_BEAT - 1), area.right() - x)
+                width = min(max(2.0, duration * view_scale.px_per_beat - 1), area.right() - x)
                 if preview.percussion:
                     y = area.top() + lane * row + (row - thick) / 2
                 else:
@@ -440,7 +458,7 @@ class AudioBoxItem(BoxItem):
         if self.clip.loop_length <= 0:
             return self.rect().width()
         beats = audio_tracks.clip_duration_beats(self.clip, self.view._tempo_map())
-        return min(self.rect().width(), beats * PX_PER_BEAT)
+        return min(self.rect().width(), beats * view_scale.px_per_beat)
 
     def _px_per_second(self) -> float:
         play = audio_tracks.clip_play_seconds(self.clip)
@@ -581,7 +599,7 @@ class AudioBoxItem(BoxItem):
         if self._trim_edge is None:
             super().mouseMoveEvent(event)
             return
-        beat = max(0.0, (event.scenePos().x() - HEADER_WIDTH) / PX_PER_BEAT)
+        beat = max(0.0, (event.scenePos().x() - HEADER_WIDTH) / view_scale.px_per_beat)
         if not event.modifiers() & Qt.ShiftModifier:
             beat = round(beat / TRIM_SNAP_BEATS) * TRIM_SNAP_BEATS
         tempo_map = self.view._tempo_map()
@@ -618,13 +636,13 @@ class AudioBoxItem(BoxItem):
 
     def _layout(self):
         duration = self.view.clip_length_beats(self.track_name, self.clip)
-        width = max(6.0, duration * PX_PER_BEAT)
-        self.setRect(0, 0, width, ROW_HEIGHT - 10)
+        width = max(6.0, duration * view_scale.px_per_beat)
+        self.setRect(0, 0, width, view_scale.row_height - 10)
         self._missing = audio_tracks.clip_is_missing(self.clip)
         color = QColor("#d06060" if self._missing else MUTED_CLIP_COLOR if self.clip.muted else AUDIO_TRACK_COLOR)
         self.setBrush(QBrush(color))
         self.setPen(QPen(color.darker(140), 1))
-        self.setPos(HEADER_WIDTH + self.clip.start_beat * PX_PER_BEAT, self._fixed_y)
+        self.setPos(HEADER_WIDTH + self.clip.start_beat * view_scale.px_per_beat, self._fixed_y)
         if self._missing:
             tip = tr("{name}\nFILE MANCANTE: {file}\nTasto destro → Ritrova file...", name=self.clip.name, file=self.clip.file)
         else:
@@ -865,7 +883,7 @@ class ArrangementCanvas(QGraphicsView):
                 continue
             top = self.mapFromScene(QPointF(0, y)).y() - RULER_HEIGHT
             widget.move(0, top)
-            bottom = max(bottom, top + ROW_HEIGHT)
+            bottom = max(bottom, top + view_scale.row_height)
         if not self.header_widgets:
             bottom = self.mapFromScene(QPointF(0, RULER_HEIGHT)).y() - RULER_HEIGHT
         self.add_track_btn.move(10, bottom + 8)
@@ -882,7 +900,7 @@ class ArrangementCanvas(QGraphicsView):
         ferma o non ancora avviata)."""
         self._playhead_beat = beat
         if beat is not None:
-            self._autoscroll_to_playhead(HEADER_WIDTH + beat * PX_PER_BEAT)
+            self._autoscroll_to_playhead(HEADER_WIDTH + beat * view_scale.px_per_beat)
         self.viewport().update()
 
     def set_loop_region(self, region, active: bool):
@@ -918,8 +936,8 @@ class ArrangementCanvas(QGraphicsView):
             return None
         scene_pos = self.mapToScene(view_pos)
         for name, y in self.row_ys.items():
-            if y <= scene_pos.y() < y + ROW_HEIGHT:
-                beat = max(0.0, (scene_pos.x() - HEADER_WIDTH) / PX_PER_BEAT)
+            if y <= scene_pos.y() < y + view_scale.row_height:
+                beat = max(0.0, (scene_pos.x() - HEADER_WIDTH) / view_scale.px_per_beat)
                 return name, beat
         return None
 
@@ -931,7 +949,7 @@ class ArrangementCanvas(QGraphicsView):
             return None
         scene_y = self.mapToScene(view_pos).y()
         for name, y in self.row_ys.items():
-            if y <= scene_y < y + ROW_HEIGHT:
+            if y <= scene_y < y + view_scale.row_height:
                 return name
         return None
 
@@ -974,7 +992,7 @@ class ArrangementCanvas(QGraphicsView):
                     self.view.host.seek_to_beat(float(section))
                 else:
                     scene_x = self.mapToScene(view_pos).x()
-                    self.view.host.seek_to_beat(float(round((scene_x - HEADER_WIDTH) / PX_PER_BEAT)))
+                    self.view.host.seek_to_beat(float(round((scene_x - HEADER_WIDTH) / view_scale.px_per_beat)))
             elif view_pos.y() >= RULER_HEIGHT:
                 self.view.select_box(None, None)   # click sulla colonna dei nomi
             # Niente super(): non si afferra il box che scorre sotto.
@@ -1025,8 +1043,8 @@ class ArrangementCanvas(QGraphicsView):
         sections = getattr(self, "sections", [])
         font_metrics = QFontMetrics(_box_font())
         for i, (beat, name) in enumerate(sections):
-            x = self.mapFromScene(QPointF(HEADER_WIDTH + beat * PX_PER_BEAT, 0)).x()
-            end = (self.mapFromScene(QPointF(HEADER_WIDTH + sections[i + 1][0] * PX_PER_BEAT, 0)).x()
+            x = self.mapFromScene(QPointF(HEADER_WIDTH + beat * view_scale.px_per_beat, 0)).x()
+            end = (self.mapFromScene(QPointF(HEADER_WIDTH + sections[i + 1][0] * view_scale.px_per_beat, 0)).x()
                    if i + 1 < len(sections) else vw)
             if end <= HEADER_WIDTH or x >= vw:
                 continue
@@ -1070,24 +1088,24 @@ class ArrangementCanvas(QGraphicsView):
         beat_pen = QPen(beat_color, 0)
         time_sig, metrica_changes, pickup = self.meter_args
         bars = [float(b) for b in itertools.takewhile(
-            lambda b: HEADER_WIDTH + float(b) * PX_PER_BEAT <= rect.right(),
+            lambda b: HEADER_WIDTH + float(b) * view_scale.px_per_beat <= rect.right(),
             bar_starts(time_sig, metrica_changes, pickup))]
         if pickup:
             bars.insert(0, 0.0)
         top, bottom = rect.top(), rect.bottom()
-        if PX_PER_BEAT >= 18:               # i movimenti solo quando c'e' spazio per vederli
+        if view_scale.px_per_beat >= 18:               # i movimenti solo quando c'e' spazio per vederli
             painter.setPen(beat_pen)
             edges = bars + [bars[-1] + self.beats_per_bar] if bars else []
             for start, end in zip(edges, edges[1:]):
                 beat = start + 1
                 while beat < end - 1e-9:
-                    x = HEADER_WIDTH + beat * PX_PER_BEAT
+                    x = HEADER_WIDTH + beat * view_scale.px_per_beat
                     if rect.left() <= x:
                         painter.drawLine(QLineF(x, top, x, bottom))
                     beat += 1
         painter.setPen(bar_pen)
         for start in bars:
-            x = HEADER_WIDTH + start * PX_PER_BEAT
+            x = HEADER_WIDTH + start * view_scale.px_per_beat
             if x >= rect.left():
                 painter.drawLine(QLineF(x, top, x, bottom))
 
@@ -1111,7 +1129,7 @@ class ArrangementCanvas(QGraphicsView):
                                  zip(itertools.count(1), bar_starts(time_sig, metrica_changes, pickup)))
         for bar, start in starts:      # generatore infinito: si ferma al bordo della vista
             start = float(start)
-            x = beat0_x + start * PX_PER_BEAT
+            x = beat0_x + start * view_scale.px_per_beat
             if x >= vw:
                 break
             if x >= HEADER_WIDTH:
@@ -1125,10 +1143,10 @@ class ArrangementCanvas(QGraphicsView):
         # solo impostato) con i marcatori A e B.
         if self._loop_region is not None:
             a, b = self._loop_region
-            ax = self.mapFromScene(QPointF(HEADER_WIDTH + a * PX_PER_BEAT, 0)).x()
+            ax = self.mapFromScene(QPointF(HEADER_WIDTH + a * view_scale.px_per_beat, 0)).x()
             loop_color = QColor(ACCENT)
             if b is not None:
-                bx = self.mapFromScene(QPointF(HEADER_WIDTH + b * PX_PER_BEAT, 0)).x()
+                bx = self.mapFromScene(QPointF(HEADER_WIDTH + b * view_scale.px_per_beat, 0)).x()
                 band = QColor(loop_color)
                 band.setAlpha(110 if self._loop_active else 45)
                 left = max(HEADER_WIDTH, ax)
@@ -1138,7 +1156,7 @@ class ArrangementCanvas(QGraphicsView):
             for label, beat in (("A", a), ("B", b)):
                 if beat is None:
                     continue
-                mx = self.mapFromScene(QPointF(HEADER_WIDTH + beat * PX_PER_BEAT, 0)).x()
+                mx = self.mapFromScene(QPointF(HEADER_WIDTH + beat * view_scale.px_per_beat, 0)).x()
                 if HEADER_WIDTH <= mx <= vw:
                     painter.drawLine(int(mx), 0, int(mx), RULER_HEIGHT)
                     painter.drawText(int(mx) + 3, 11, label)
@@ -1147,7 +1165,7 @@ class ArrangementCanvas(QGraphicsView):
         painter.fillRect(0, 0, HEADER_WIDTH, vh, QColor(colors["header_bg"]))
         for name, y in self.row_ys.items():
             top = self.mapFromScene(QPointF(0, y)).y()
-            bottom = self.mapFromScene(QPointF(0, y + ROW_HEIGHT)).y()
+            bottom = self.mapFromScene(QPointF(0, y + view_scale.row_height)).y()
             if bottom < RULER_HEIGHT or top > vh:
                 continue
             clip_top = max(top, RULER_HEIGHT)
@@ -1158,12 +1176,12 @@ class ArrangementCanvas(QGraphicsView):
             if hint and top >= RULER_HEIGHT:
                 painter.setPen(QColor(colors["text"]))
                 painter.setFont(_ui_font(12))
-                painter.drawText(QRectF(HEADER_WIDTH + 14, top, vw - HEADER_WIDTH - 20, ROW_HEIGHT),
+                painter.drawText(QRectF(HEADER_WIDTH + 14, top, vw - HEADER_WIDTH - 20, view_scale.row_height),
                                  Qt.AlignLeft | Qt.AlignVCenter | Qt.TextSingleLine, hint)
         if not self.row_ys:
             painter.setPen(QColor(colors["text"]))
             painter.setFont(_ui_font(13))
-            painter.drawText(QRectF(HEADER_WIDTH + 14, RULER_HEIGHT, vw - HEADER_WIDTH - 20, ROW_HEIGHT),
+            painter.drawText(QRectF(HEADER_WIDTH + 14, RULER_HEIGHT, vw - HEADER_WIDTH - 20, view_scale.row_height),
                              Qt.AlignLeft | Qt.AlignVCenter | Qt.TextSingleLine, NO_TRACKS_HINT)
 
         painter.fillRect(0, 0, HEADER_WIDTH, RULER_HEIGHT, QColor(colors["header_bg"]))
@@ -1191,7 +1209,7 @@ class ArrangementCanvas(QGraphicsView):
         # restare visibile pure quando lo scroll verticale nasconde tutte le
         # righe delle tracce.
         if self._playhead_beat is not None:
-            px = self.mapFromScene(QPointF(HEADER_WIDTH + self._playhead_beat * PX_PER_BEAT, 0)).x()
+            px = self.mapFromScene(QPointF(HEADER_WIDTH + self._playhead_beat * view_scale.px_per_beat, 0)).x()
             if HEADER_WIDTH <= px <= vw:
                 playhead_pen = QPen(QColor(TEXT_DIM_INVERT_BG))
                 playhead_pen.setWidth(2)
@@ -1265,10 +1283,9 @@ class ArrangementView(AudioClipActions, QWidget):
         self.canvas = ArrangementCanvas(self)
         layout.addWidget(self.canvas)
         # l'altezza delle righe scelta l'ultima volta (Vista -> Altezza delle tracce)
-        global ROW_HEIGHT
         from core import settings as app_settings
         saved = app_settings.get_arrangement_row_height()
-        ROW_HEIGHT = min(ROW_HEIGHTS, key=lambda h: abs(h - saved)) if saved else DEFAULT_ROW_HEIGHT
+        view_scale.row_height = min(ROW_HEIGHTS, key=lambda h: abs(h - saved)) if saved else DEFAULT_ROW_HEIGHT
 
     # ------------------------------------------------------------ ciclo di vita
 
@@ -1355,7 +1372,7 @@ class ArrangementView(AudioClipActions, QWidget):
                 max_beat = max(max_beat, c.start_beat + self.clip_length_beats(t.name, c))
         min_beats = MIN_SCENE_BARS * self.canvas.beats_per_bar
         scene_beats = max(max_beat + self.canvas.beats_per_bar * 4, min_beats)
-        scene_width = HEADER_WIDTH + scene_beats * PX_PER_BEAT
+        scene_width = HEADER_WIDTH + scene_beats * view_scale.px_per_beat
 
         y = RULER_HEIGHT
         for t in project.tracks:
@@ -1371,13 +1388,13 @@ class ArrangementView(AudioClipActions, QWidget):
                         item.update()
                     else:
                         scene.addItem(cls(self, t.name, clip, y + 5))
-            y += ROW_HEIGHT + ROW_GAP
+            y += view_scale.row_height + ROW_GAP
         for item in old_items.values():
             scene.removeItem(item)
         self._draw_crossfade_zones(scene)
 
         # spazio sotto l'ultima riga per il pulsante "Aggiungi traccia"
-        scene_height = max(y + 50, RULER_HEIGHT + ROW_HEIGHT)
+        scene_height = max(y + 50, RULER_HEIGHT + view_scale.row_height)
         scene.setSceneRect(0, 0, scene_width, scene_height)
         self.canvas.setBackgroundBrush(QColor(_canvas_colors()["bg"]))
         self._rebuild_headers()
@@ -1407,9 +1424,9 @@ class ArrangementView(AudioClipActions, QWidget):
                     continue
                 start_s = seconds_for_beats(tempo_map, clip.start_beat)
                 end_beat = beat_at_elapsed_seconds(tempo_map, 0.0, start_s + fade_in)
-                x0 = HEADER_WIDTH + clip.start_beat * PX_PER_BEAT
-                x1 = HEADER_WIDTH + end_beat * PX_PER_BEAT
-                bottom = top + ROW_HEIGHT - 10
+                x0 = HEADER_WIDTH + clip.start_beat * view_scale.px_per_beat
+                x1 = HEADER_WIDTH + end_beat * view_scale.px_per_beat
+                bottom = top + view_scale.row_height - 10
                 path = QPainterPath()
                 path.moveTo(x0, top)
                 path.lineTo(x1, bottom)
@@ -1433,7 +1450,7 @@ class ArrangementView(AudioClipActions, QWidget):
             widget.deleteLater()
         canvas.header_widgets = {}
         for t in self.host.project.tracks:
-            header = TrackHeaderWidget(self.host, t, HEADER_WIDTH, ROW_HEIGHT, self.show_track_menu,
+            header = TrackHeaderWidget(self.host, t, HEADER_WIDTH, view_scale.row_height, self.show_track_menu,
                                        on_select=self._select_track_from_header, parent=canvas.header_panel)
             header.show()
             canvas.header_widgets[t.name] = header
@@ -1961,7 +1978,7 @@ class ArrangementView(AudioClipActions, QWidget):
         track_name = item.track_name
         if isinstance(item, AudioBoxItem):
             scene_x = self.canvas.mapToScene(self.canvas.viewport().mapFromGlobal(global_pos)).x()
-            at_beat = round(max(0.0, (scene_x - HEADER_WIDTH) / PX_PER_BEAT) / TRIM_SNAP_BEATS) * TRIM_SNAP_BEATS
+            at_beat = round(max(0.0, (scene_x - HEADER_WIDTH) / view_scale.px_per_beat) / TRIM_SNAP_BEATS) * TRIM_SNAP_BEATS
             self._show_audio_box_menu(track_name, clip, global_pos, at_beat)
             return
         menu = QMenu(self)
@@ -2163,33 +2180,31 @@ class ArrangementView(AudioClipActions, QWidget):
         """Scala orizzontale del canvas (pixel per beat). anchor_view_x: il
         punto del viewport che deve restare sullo stesso beat (il mouse, per
         Ctrl+rotellina); None = il bordo sinistro dell'area dei box."""
-        global PX_PER_BEAT
         px_per_beat = max(MIN_PX_PER_BEAT, min(MAX_PX_PER_BEAT, px_per_beat))
-        if abs(px_per_beat - PX_PER_BEAT) < 1e-9:
+        if abs(px_per_beat - view_scale.px_per_beat) < 1e-9:
             return
         canvas = self.canvas
         if anchor_view_x is None:
             anchor_view_x = HEADER_WIDTH
-        anchor_beat = (canvas.mapToScene(int(anchor_view_x), 0).x() - HEADER_WIDTH) / PX_PER_BEAT
-        PX_PER_BEAT = px_per_beat
+        anchor_beat = (canvas.mapToScene(int(anchor_view_x), 0).x() - HEADER_WIDTH) / view_scale.px_per_beat
+        view_scale.px_per_beat = px_per_beat
         self.refresh()
-        target_x = canvas.mapFromScene(QPointF(HEADER_WIDTH + anchor_beat * PX_PER_BEAT, 0)).x()
+        target_x = canvas.mapFromScene(QPointF(HEADER_WIDTH + anchor_beat * view_scale.px_per_beat, 0)).x()
         hbar = canvas.horizontalScrollBar()
         hbar.setValue(int(hbar.value() + target_x - anchor_view_x))
         canvas.viewport().update()
-        self.host.statusBar().showMessage(tr("Zoom: {0:.0%}", PX_PER_BEAT / DEFAULT_PX_PER_BEAT), 2000)
+        self.host.statusBar().showMessage(tr("Zoom: {0:.0%}", view_scale.px_per_beat / DEFAULT_PX_PER_BEAT), 2000)
 
     def set_row_height(self, height: int, remember: bool = True):
         """Altezza delle righe (una di ROW_HEIGHTS): righe e testate si
         ricostruiscono, la scelta si ricorda nelle impostazioni."""
-        global ROW_HEIGHT
         height = min(ROW_HEIGHTS, key=lambda h: abs(h - height))
         if remember:
             from core import settings as app_settings
             app_settings.set_arrangement_row_height(height)
-        if height == ROW_HEIGHT:
+        if height == view_scale.row_height:
             return
-        ROW_HEIGHT = height
+        view_scale.row_height = height
         self._rebuild_headers()
         self.refresh()
         self.canvas.viewport().update()
@@ -2197,11 +2212,11 @@ class ArrangementView(AudioClipActions, QWidget):
             self.host.sync_row_height_actions()
 
     def step_row_height(self, step: int):
-        index = ROW_HEIGHTS.index(ROW_HEIGHT) if ROW_HEIGHT in ROW_HEIGHTS else 0
+        index = ROW_HEIGHTS.index(view_scale.row_height) if view_scale.row_height in ROW_HEIGHTS else 0
         self.set_row_height(ROW_HEIGHTS[max(0, min(len(ROW_HEIGHTS) - 1, index + step))])
 
     def zoom_by(self, factor: float, anchor_view_x: float | None = None):
-        self.set_zoom(PX_PER_BEAT * factor, anchor_view_x)
+        self.set_zoom(view_scale.px_per_beat * factor, anchor_view_x)
 
     def zoom_in(self):
         self.zoom_by(ZOOM_STEP)

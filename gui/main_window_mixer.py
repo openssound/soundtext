@@ -12,7 +12,7 @@ from core.completion import completions_for_word
 from core import midi_library
 from core import settings as app_settings
 
-from .arrangement_view import HEADER_WIDTH, ROW_HEIGHT
+from .arrangement_view import DEFAULT_ROW_HEIGHT, HEADER_WIDTH
 from .track_header import TrackHeaderWidget
 from .add_track_dialog import AddTrackDialog
 from .voicing_picker import handle_chord_double_click
@@ -52,7 +52,7 @@ class MixerMixin:
         for track in self.project.tracks:
             # Stessa testata della vista Struttura brano; il menu ⋯ tiene
             # conto delle tracce a testo libero (show_track_actions_menu).
-            header = TrackHeaderWidget(self, track, HEADER_WIDTH, ROW_HEIGHT, self.show_track_actions_menu)
+            header = TrackHeaderWidget(self, track, HEADER_WIDTH, DEFAULT_ROW_HEIGHT, self.show_track_actions_menu)
             self.mixer_layout.insertWidget(self.mixer_layout.indexOf(self.mixer_add_track_btn), header)
             self.track_headers[track.name] = header
 

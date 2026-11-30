@@ -13,6 +13,7 @@ const ms = (t0) => Math.round(performance.now() - t0);
 const state = {
   worker: null,
   booted: null,           // Promise del motore pronto
+  engineReady: false,     // true appena il motore e' pronto (state.booted e' gia' risolta)
   doc: null,              // brano aperto (vedi "documento")
   song: null,             // ultima analisi: { name, text, info, midi, spans, offsets }
   analyzing: null,
@@ -61,7 +62,7 @@ function startWorker() {
   state.booted = new Promise((resolve, reject) => {
     state.worker.onmessage = (ev) => {
       const msg = ev.data;
-      if (msg.type === "booted") return resolve(msg.timings);
+      if (msg.type === "booted") { state.engineReady = true; return resolve(msg.timings); }
       if (msg.type === "numpy") return void Metrics.record("numpy", { background_ms: msg.ms });
       const p = pending.get(msg.id);
       if (msg.type === "error") {
