@@ -559,3 +559,19 @@ def test_profile_dialog_groups_profiles_by_type(tmp_path, monkeypatch):
     empty = nam_dialog.NamProfileDialog(None)
     assert empty.tree.topLevelItemCount() == 0
     assert not empty.buttons.button(QDialogButtonBox.Ok).isEnabled()
+
+
+def test_a_profile_with_a_different_sha256_is_not_installed(tmp_path, monkeypatch):
+    import dataclasses
+    import hashlib
+    from core import nam_profiles
+    body = json.dumps(dict(_reference()["models"]["tanh"]["nam"], metadata={"loudness": -20.0})).encode()
+    first = nam_profiles.PROFILES[0]
+    second = nam_profiles.PROFILES[1]
+    monkeypatch.setattr(nam_profiles, "PROFILES", [
+        dataclasses.replace(first, sha256=hashlib.sha256(body).hexdigest()),      # giusto
+        dataclasses.replace(second, sha256="0" * 64)])                            # sbagliato
+    result = nam_profiles.download_profiles(str(tmp_path), opener=lambda url, timeout: _FakeResponse(body))
+    assert result["downloaded"] == [first.file]
+    assert [f for f, _why in result["failed"]] == [second.file] and "SHA-256" in result["failed"][0][1]
+    assert not os.path.exists(tmp_path / second.file) and not [f for f in os.listdir(tmp_path) if f.endswith(".part")]

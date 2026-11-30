@@ -19,6 +19,7 @@ Solo Linux (e altri sistemi con lilv installato): senza la libreria
 lv2_available() e' False e i plugin LV2 semplicemente non compaiono.
 """
 
+import logging
 import base64
 import ctypes
 import ctypes.util
@@ -30,6 +31,8 @@ from typing import Dict, List, Optional, Tuple
 import numpy as np
 from struct import pack as struct_pack
 from .i18n import tr
+
+log = logging.getLogger(__name__)
 
 LV2_CORE = "http://lv2plug.in/ns/lv2core#"
 _URI = {
@@ -740,4 +743,4 @@ class LV2Instance:
         try:
             self.close()
         except Exception:
-            pass
+            log.debug("__del__: errore ignorato", exc_info=True)

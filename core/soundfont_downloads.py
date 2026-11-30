@@ -109,7 +109,7 @@ def _license_name(source: SoundFontSource) -> str:
     return os.path.splitext(source.file)[0] + "-LICENSE" + (".md" if source.license_url.endswith(".md") else ".txt")
 
 
-def download(source: SoundFontSource, fetch: Callable[[str, str], None] = None,
+def download(source: SoundFontSource, fetch: Callable[[str, str], None] | None = None,
              log: Callable[[str], None] = print) -> str:
     """Scarica il SoundFont (fetch(url, percorso): di solito scarica_file di
     scarica_strumenti, che riprende i download interrotti) e ne mette accanto

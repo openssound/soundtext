@@ -17,6 +17,8 @@ import os
 import sys
 from typing import Optional
 
+log = logging.getLogger(__name__)
+
 MB = 1024 * 1024
 GB = 1024 * MB
 
@@ -91,7 +93,7 @@ def available_ram() -> Optional[int]:
         import psutil
         return int(psutil.virtual_memory().available)
     except Exception:
-        pass
+        log.debug("available_ram: errore ignorato", exc_info=True)
     if sys.platform == "darwin":
         value = _macos_available()
         if value is not None:

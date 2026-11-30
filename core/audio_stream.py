@@ -25,6 +25,8 @@ import numpy as np
 
 from . import jack_output
 
+log = logging.getLogger(__name__)
+
 try:
     import sounddevice as _sd
 except Exception:  # ImportError, o PortAudio assente (OSError)
@@ -191,7 +193,7 @@ class PcmPlayer:
             old.abort()
             old.close()
         except Exception:
-            pass
+            log.debug("_recover: errore ignorato", exc_info=True)
         if self._stopping or self._done.is_set():
             return
         with self._lock:
@@ -284,7 +286,7 @@ class PcmPlayer:
                 stream.abort()
                 stream.close()
             except Exception:
-                pass
+                log.debug("stop: errore ignorato", exc_info=True)
         self._done.set()
         self._wake.set()
 
@@ -385,4 +387,4 @@ def _stop_quietly(stream):
         stream.stop()
         stream.close()
     except Exception:
-        pass
+        log.debug("_stop_quietly: errore ignorato", exc_info=True)

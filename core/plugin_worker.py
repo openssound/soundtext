@@ -46,6 +46,8 @@ import traceback
 import numpy as np
 from core.i18n import tr
 
+log = logging.getLogger(__name__)
+
 # Parametri "tecnici" che alcuni VST3 (quelli fatti con DPF) espongono come
 # parametri normali: non hanno senso da regolare a mano.
 HIDDEN_VST3_PARAMS = {"buffer_size_frames", "sample_rate_frames"}
@@ -407,7 +409,7 @@ class _Worker:
             try:
                 inst.close()
             except Exception:
-                pass
+                log.debug("_drop_instance: errore ignorato", exc_info=True)
 
     def configure(self, ref: str, rate: int, params: dict, state: str):
         inst = self.instance(ref, rate)
@@ -418,7 +420,7 @@ class _Worker:
                 try:
                     inst.raw_state = base64.b64decode(state)
                 except Exception:
-                    pass
+                    log.debug("configure: errore ignorato", exc_info=True)
                 self.applied_state[key] = state
             # inst.parameters costa molto la prima volta (Surge XT: 10 s): solo se serve
             available = inst.parameters if params else {}
@@ -427,7 +429,7 @@ class _Worker:
                     try:
                         available[k].raw_value = float(v)
                     except Exception:
-                        pass
+                        log.debug("configure: errore ignorato", exc_info=True)
         elif fmt == "lv2":
             from core.lv2_host import decode_state
             files = decode_state(state)
@@ -490,7 +492,7 @@ class _Worker:
                 elif getattr(p, "type", None) is bool:
                     entry["toggled"] = True
             except Exception:
-                pass
+                log.debug("describe: errore ignorato", exc_info=True)
             params.append(entry)
         try:
             state = base64.b64encode(inst.raw_state).decode("ascii")
@@ -533,7 +535,7 @@ class _Worker:
                 known = frozenset(_process_windows(ctypes.windll.user32, os.getpid()))
                 threading.Thread(target=_place_editor_windows, args=(stop, known), daemon=True).start()
             except Exception:                         # non deve mai impedire di aprire l'interfaccia
-                pass
+                log.debug("editor: errore ignorato", exc_info=True)
             try:
                 inst.show_editor()
             finally:

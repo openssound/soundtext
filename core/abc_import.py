@@ -867,7 +867,7 @@ def _merge_voices(tune: _Tune, voices: List[_Voice]):
 
 
 def import_abc_file(path: str, project_name: Optional[str] = None,
-                    recognize_chords: bool = False, min_bend_semitones: float = None):
+                    recognize_chords: bool = False, min_bend_semitones: float | None = None):
     """Il progetto (core.model.Project) del primo brano del file ABC in path."""
     try:
         with open(path, encoding="utf-8") as f:

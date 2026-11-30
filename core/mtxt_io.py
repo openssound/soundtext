@@ -53,8 +53,8 @@ def export_project_to_mtxt(project: Project, path: str, only_audible: bool = Tru
     return path
 
 
-def import_mtxt_file(path: str, project_name: str = None, recognize_chords: bool = False,
-                     min_bend_semitones: float = None) -> Project:
+def import_mtxt_file(path: str, project_name: str | None = None, recognize_chords: bool = False,
+                     min_bend_semitones: float | None = None) -> Project:
     """Un nuovo progetto da un file MTXT. Solleva ValueError (st_language.
     mtxt.MtxtError) se il file non e' valido."""
     from .midi_import import import_midi_file

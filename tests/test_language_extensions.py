@@ -1110,7 +1110,7 @@ def test_velocity_ramp_orphaned_by_tempo_change_raises_explicit_error():
     che il crescendo/diminuendo richiesto venga mai applicato."""
     try:
         parse_track_text("p@ >> c*4 d*4 tempo=120 ff@", {})
-        assert False, "doveva sollevare NotationError"
+        raise AssertionError("doveva sollevare NotationError")
     except NotationError as e:
         assert "orfana" not in str(e).lower()  # messaggio esplicito, non un bug silenzioso
         assert "tempo=N" in str(e) or "tempo" in str(e).lower()
@@ -1122,7 +1122,7 @@ def test_tempo_ramp_orphaned_by_velocity_change_raises_explicit_error():
     sollevare un errore esplicito."""
     try:
         parse_track_text("tempo=100 >> c*4 d*4 90@ tempo=140", {})
-        assert False, "doveva sollevare NotationError"
+        raise AssertionError("doveva sollevare NotationError")
     except NotationError as e:
         assert "velocity" in str(e).lower() or "N@" in str(e)
 

@@ -31,6 +31,7 @@ ripresa della stessa clip (loop_clip, vedi core.audio_takes). Punch-in
 tratto A-B, che va come nuova ripresa nella clip che c'era li'.
 """
 
+import logging
 import os
 import re
 import sys
@@ -43,6 +44,8 @@ import numpy as np
 from .audio_tracks import AUDIO_SAMPLE_RATE, resample, unique_audio_path, write_wav
 from .model import AudioClip, Project
 from .i18n import tr
+
+log = logging.getLogger(__name__)
 
 # Profili d'ingresso: solo suggerimenti (canali predefiniti e cosa impostare
 # sulla scheda audio), il segnale registrato e' lo stesso.
@@ -549,7 +552,7 @@ class DuplexRecorder:
                 self._latency_estimate = float(sum(stream.latency))
                 return [stream]
             except Exception:
-                pass   # driver senza full-duplex su questa coppia: due stream separati
+                log.debug("_open_with_sounddevice: errore ignorato", exc_info=True)   # driver senza full-duplex su questa coppia: due stream separati
 
         def out_cb(outdata, frames, time_info, status):
             self._output_block(outdata, frames, time_info)
@@ -594,7 +597,7 @@ class DuplexRecorder:
                 s.stop()
                 s.close()
             except Exception:
-                pass
+                log.debug("stop: errore ignorato", exc_info=True)
         self._streams = []
         self._running = False
         with self._lock:
@@ -695,7 +698,7 @@ class InputMonitor:
                 self._stream.stop()
                 self._stream.close()
             except Exception:
-                pass
+                log.debug("stop: errore ignorato", exc_info=True)
             self._stream = None
 
 
@@ -852,7 +855,7 @@ class TakePlayer:
                 self._stream.stop()
                 self._stream.close()
             except Exception:
-                pass
+                log.debug("stop: errore ignorato", exc_info=True)
             self._stream = None
 
 

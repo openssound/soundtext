@@ -4,6 +4,7 @@ cursore, la battuta, dal cursore). Il testo e' gia' la forma ideale per chi non 
 gli sta intorno.
 """
 
+import logging
 import bisect
 
 from PySide6.QtGui import QAccessible, QAccessibleAnnouncementEvent
@@ -15,6 +16,8 @@ from st_language.notation import bar_starts
 
 from . import selection_actions
 
+log = logging.getLogger(__name__)
+
 
 def announce(widget, text: str):
     """Fa leggere 'text' allo screen reader (se ce n'e' uno attivo), senza spostare il fuoco."""
@@ -23,7 +26,7 @@ def announce(widget, text: str):
     try:
         QAccessible.updateAccessibility(QAccessibleAnnouncementEvent(widget, text))
     except Exception:                    # un sistema senza accessibilita': il messaggio resta a vista
-        pass
+        log.debug("announce: errore ignorato", exc_info=True)
 
 
 def beat_name(beat_in_bar: float) -> str:

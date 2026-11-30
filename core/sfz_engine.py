@@ -12,6 +12,7 @@ SOUNDTEXT_SFZ_LIB, nella cartella dell'utente dove la installa
 al programma e fra le librerie del sistema. Senza, sfz_available() e' False.
 """
 
+import logging
 import ctypes
 import ctypes.util
 import os
@@ -22,6 +23,8 @@ from typing import List, Optional, Tuple
 
 import numpy as np
 from .i18n import tr
+
+log = logging.getLogger(__name__)
 
 # Frame per chiamata a sfizz_render_block: a blocchi grandi il costo fisso
 # di ogni chiamata (Python, ctypes, sfizz) pesa meno; gli eventi restano
@@ -79,7 +82,7 @@ def _open_library(path: str):
     """La libreria in 'path' con le firme delle funzioni; None se non va."""
     try:
         lib = ctypes.CDLL(path)
-        lib.sfizz_create_synth
+        lib.sfizz_create_synth  # noqa: B018  (si controlla solo che la funzione ci sia)
     except (OSError, AttributeError):
         return None
     _set_signatures(lib)
@@ -468,4 +471,4 @@ class SfzInstance:
         try:
             self.close()
         except Exception:
-            pass
+            log.debug("__del__: errore ignorato", exc_info=True)

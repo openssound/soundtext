@@ -11,6 +11,7 @@ quello, e una parte con il lucchetto tiene il suo. Le scelte si salvano nel bran
 con le stesse scelte e gli stessi semi esce lo stesso brano.
 """
 
+import logging
 import json
 import random
 import re
@@ -18,6 +19,8 @@ from typing import Dict, List, Optional, Tuple
 
 from core.humanize_text import humanize_drums, humanize_part
 from core.i18n import tr
+
+log = logging.getLogger(__name__)
 
 # ------------------------------------------------------------ valori
 
@@ -1011,7 +1014,7 @@ def quick_choices() -> dict:
             for name in us.user_style_names(kind):
                 styles[target].append({"value": us.style_key(name), "label": tr("{name} (personale)", name=name)})
     except Exception:
-        pass
+        log.debug("quick_choices: errore ignorato", exc_info=True)
     genres = []
     for g in GENRES:
         d = GENRES_DATA[g]
@@ -2110,7 +2113,8 @@ def quick_song(options: Optional[dict] = None) -> dict:
                         parse_project_text(grown, "Brano")
                         reg_text = grown
                     except Exception:
-                        pass                                   # il registro e' solo un riguardo: senza, l'accompagnamento resta com'era
+                        # il registro e' solo un riguardo: senza, l'accompagnamento resta com'era
+                        log.debug("quick_song: errore ignorato", exc_info=True)
             harmony[cache] = bodies
         bodies = dict(harmony[cache])
         brk_kind = _GENRE_BREAK[c["genre"]][1] if role == "break" else None

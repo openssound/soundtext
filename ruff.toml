@@ -1,9 +1,20 @@
-# Controllo statico nei test su GitHub (workflow Tests): solo gli errori veri
-# di Pyflakes (nomi non definiti, import e variabili non usati) e gli errori
-# di sintassi. Niente regole di stile: il codice resta scritto com'e'.
+# Controllo statico nei test su GitHub (workflow Tests): solo gli errori veri.
+# Pyflakes (nomi non definiti, import e variabili non usati), errori di sintassi
+# e qualche regola di correttezza (vedi sotto). Niente regole di stile: il
+# codice resta scritto com'e'.
 #   ruff check .
 exclude = ["venv", "mobile/vendor", "mobile/bundle", "build", "dist"]
 line-length = 130
 
 [lint]
-select = ["E9", "F"]
+select = [
+    "E9", "F",
+    "PLE",      # errori di Pylint (nomi, argomenti, ritorni sbagliati)
+    "B006",     # argomento mutabile di default
+    "B011",     # assert False (sparisce con python -O)
+    "B015", "B018",   # confronti o espressioni che non fanno nulla
+    "B020", "B025", "B033",   # cicli, except e insiemi con doppioni
+    "B028",     # warnings.warn senza stacklevel
+    "E711", "E712", "E713", "E714", "E721",   # None/True/not in/is not/type()
+    "RUF013",   # Optional implicito (x: int = None)
+]

@@ -1040,7 +1040,7 @@ def _restore_windows_timer_resolution():
         import ctypes
         ctypes.windll.winmm.timeEndPeriod(1)
     except Exception:
-        pass
+        log.debug("_restore_windows_timer_resolution: errore ignorato", exc_info=True)
 
 
 class LiveSynth:
@@ -1191,7 +1191,7 @@ class LiveSynth:
             try:
                 self._synth.delete()
             except Exception:
-                pass
+                log.debug("close: errore ignorato", exc_info=True)
             self._synth = None
         if self._timer_resolution_raised:
             _restore_windows_timer_resolution()

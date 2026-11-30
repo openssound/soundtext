@@ -492,3 +492,39 @@ def test_link_targets_are_judged_by_where_they_point():
     assert ss._link_dentro(base, "a/b", "../c") and ss._link_dentro(base, "a", "b/c")
     assert not ss._link_dentro(base, "a", "../../x") and not ss._link_dentro(base, "a", "/etc/passwd")
     assert not ss._link_dentro(base, "a", "C:\\\\Windows") and not ss._link_dentro(base, "a", "")
+
+
+def _targz_con(cartella, membri):
+    """Un .tar.gz con i membri dati: (nome, dati) per un file, (nome, None, destinazione) per un link, (nome, "dev") per un dispositivo."""
+    import io
+    import tarfile
+    percorso = cartella / "archivio.tar.gz"
+    with tarfile.open(percorso, "w:gz") as t:
+        for voce in membri:
+            info = tarfile.TarInfo(voce[0])
+            if len(voce) == 3:
+                info.type, info.linkname = tarfile.SYMTYPE, voce[2]
+                t.addfile(info)
+            elif voce[1] == "dev":
+                info.type = tarfile.CHRTYPE
+                t.addfile(info)
+            else:
+                info.size = len(voce[1])
+                t.addfile(info, io.BytesIO(voce[1]))
+    return percorso
+
+
+def test_tar_without_data_filter_still_refuses_unsafe_members(tmp_path, monkeypatch):
+    """Con Python senza tarfile.data_filter il controllo dei percorsi e' fatto a mano: sale, link e dispositivi si rifiutano."""
+    import tarfile
+    monkeypatch.delattr(tarfile, "data_filter", raising=False)
+    buono = _targz_con(tmp_path, [("plugin.txt", b"1")])
+    ss.estrai(buono, tmp_path / "estratto-ok")
+    assert (tmp_path / "estratto-ok" / "plugin.txt").read_bytes() == b"1"
+    for nome, membri in (("sale", [("../fuori.txt", b"x")]), ("link", [("a", None, "../../fuori")]),
+                         ("dispositivo", [("dev0", "dev")])):
+        cartella = tmp_path / nome
+        cartella.mkdir()
+        with pytest.raises(ss.Errore, match="percorso non valido"):
+            ss.estrai(_targz_con(cartella, membri), cartella / "estratto")
+    assert not (tmp_path / "fuori.txt").exists()
