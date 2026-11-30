@@ -3672,5 +3672,7 @@
  "Grunge cromatico (I-IV-bIII-bVI)": "Chromatic grunge (I-IV-bIII-bVI)",
  "Rock sospeso (Isus4-I-IV-Vsus4)": "Suspended rock (Isus4-I-IV-Vsus4)",
  "Grunge in minore (i-iv-III-VI)": "Minor grunge (i-iv-III-VI)",
- "Volume della traccia {name}": "Volume of track {name}"
+ "Volume della traccia {name}": "Volume of track {name}",
+ "Avvio del motore… ancora qualche secondo, poi si può creare.": "Starting the engine… a few more seconds, then you can create.",
+ "Preparo il suono…": "Preparing the sound…"
 }

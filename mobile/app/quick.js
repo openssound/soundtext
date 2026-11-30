@@ -290,6 +290,15 @@ function setQuickStatus(text, error = false) {
   $("quickStatus").classList.toggle("error", error);
 }
 
+// «Crea e ascolta» mostra che sta lavorando: un cerchio che gira e, nel pulsante, cosa sta facendo (lo legge anche lo screen reader).
+function setQuickBusy(on, label = "") {
+  const button = $("quickMake");
+  button.classList.toggle("busy", on);
+  button.setAttribute("aria-busy", on ? "true" : "false");
+  const text = button.querySelector("[data-i18n]");
+  text.textContent = on ? label : t(text.dataset.i18n || "Crea e ascolta");
+}
+
 // ---- le parti (modo dettagliato)
 
 function quickRenderParts() {
@@ -453,6 +462,7 @@ async function quickRegenerate(mode, part) {
   quickReadFields();
   setQuickStatus(t("Compongo…"));
   for (const b of document.querySelectorAll("#quickDialog button")) b.disabled = true;
+  setQuickBusy(true, t("Compongo…"));
   try {
     if (mode === "surprise") {
       const pick = (await call("quick_surprise")).result;
@@ -487,7 +497,10 @@ async function quickRegenerate(mode, part) {
     const composed = performance.now();
     await quickSaveSong(made);
     quickShowResult(made);
+    setQuickStatus(t("Preparo il suono…"));
+    setQuickBusy(true, t("Preparo il suono…"));
     await play();
+    setQuickStatus("");
     balanceVolumes({ automatic: true });          // i volumi col suono vero, mentre suona (si annulla dal Lettore)
     Metrics.record("brano_veloce", { genre: made.genre, mood: made.mood, mode, seed: made.seed, bars: made.bars, seconds: made.seconds,
                                      composed_ms: Math.round(composed - tap), to_sound_ms: Math.round(performance.now() - tap) });
@@ -495,6 +508,7 @@ async function quickRegenerate(mode, part) {
     setQuickStatus(shortError(e), true);
   } finally {
     for (const b of document.querySelectorAll("#quickDialog button")) b.disabled = false;
+    setQuickBusy(false);
     quick.busy = false;
   }
 }
@@ -574,7 +588,19 @@ async function openQuick() {
   const dialog = $("quickDialog");
   setQuickStatus("");
   dialog.showModal();
-  await state.booted;
+  const waitingEngine = !state.engineReady;
+  if (waitingEngine) {                       // il motore si sta ancora avviando: si vede, invece di un pulsante che non fa nulla
+    setQuickStatus(t("Avvio del motore… ancora qualche secondo, poi si può creare."));
+    $("quickMake").disabled = true;
+    setQuickBusy(true, t("Avvio del motore…"));
+  }
+  try {
+    await state.booted;
+  } catch (e) {
+    setQuickBusy(false);
+    setQuickStatus(shortError(e), true);       // il motore non parte: lo dice, invece di restare su «Avvio del motore…»
+    throw e;
+  }
   if (!quick.choices) {
     quick.choices = (await call("quick_choices")).result;
     quickLoad();
@@ -588,6 +614,7 @@ async function openQuick() {
   $("quickResult").hidden = true;
   quickSyncControls();
   quickShowMode();
+  if (waitingEngine) { setQuickStatus(""); setQuickBusy(false); }
   $("quickMake").disabled = false;
 }
 

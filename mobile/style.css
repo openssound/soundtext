@@ -498,6 +498,13 @@ summary:focus-visible, .button:focus-within {
 @media (prefers-reduced-motion: reduce) { .sounds-spinner { animation-duration: 4s; } }
 body.loading-sounds #play { opacity: .5; }
 
+/* «Crea e ascolta» al lavoro (motore che si avvia, composizione, suoni): un cerchio che gira al posto del triangolo */
+#quickMake.busy > span[aria-hidden] { display: none; }
+#quickMake.busy::before { content: ""; display: inline-block; width: 1em; height: 1em; margin-right: 8px; vertical-align: -2px;
+  border: 3px solid currentColor; border-top-color: transparent; border-radius: 50%; animation: sounds-spin 1s linear infinite; }
+#quickMake.busy:disabled { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { #quickMake.busy::before { animation-duration: 4s; } }
+
 /* Il pacchetto consigliato per il brano che si e' aperto, e il pulsante per scaricarlo */
 .pack-hint { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 16px; font-size: 15px;
   background: var(--card, #223); border-bottom: 1px solid var(--line); }
