@@ -843,10 +843,14 @@ def generate_phrase_melody(chords: List[ChordSpan], style: str, octave: int, ran
     has_b = any(label[0] == "B" for label, _e in phrase_form)
 
     # Registro: intorno alla tonica dell'ottava scelta, dentro l'estensione.
+    # il tetto dove lo strumento suona pieno conta anche qui: il centro non sale oltre (un flauto in Mi saliva di un'ottava
+    # perche' il Mi sta due semitoni sotto il suo limite, e poi arrivava al la6)
+    reach = min(range_high, comfort_high) if comfort_high else range_high
+    margin = 5 if reach < range_high else 7                    # sotto il tetto resta almeno l'ottava sopra la nota piu' bassa
     center = midi_note(tonic, octave)
-    while center > range_high - 7 and center - 12 >= range_low:
+    while center > reach - margin and center - 12 >= range_low - (5 if reach < range_high else 0):
         center -= 12
-    while center < range_low + 5 and center + 12 <= range_high:
+    while center < range_low + 5 and center + 12 <= reach - margin:
         center += 12
     low, high = max(range_low, center - 7), min(range_high, center + 17)
     if high - low < 12:
@@ -1071,7 +1075,7 @@ def generate_phrase_melody(chords: List[ChordSpan], style: str, octave: int, ran
     if approach and not compound:                            # anche questa prima delle ripetizioni: una sezione che torna copia le sue figure
         notes = _add_approaches(notes, approach, 0.3, random.Random(f"{seed if free else 0}/figure"), range_low, range_high)
     notes = _apply_repeats(notes, repeats)
-    ornaments = _ornaments(notes, figures, scale, tonic, f"{seed if free else 0}", phrase_beats, range_low, range_high)
+    ornaments = _ornaments(notes, figures, scale, tonic, f"{seed if free else 0}", phrase_beats, range_low, high)
     return _write(notes, total, amount.dynamics, phrase_beats, dyn_rng, ornaments)
 
 

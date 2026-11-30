@@ -914,7 +914,16 @@ _GENRE_INTRO_INTENSITY = {"rocknroll": "normal", **{g: "normal" for g in ("pop",
                                                                               "hiphop", "polka", "mazurka", "fusion", "newwave")}}
 # dove il fiato suona pieno: sopra si va solo nel ritornello piu' intenso, come grido voluto (MIDI, suoni reali)
 # il flauto sopra il do6 (84) diventa stridulo: la melodia resta nella sua ottava piena (il ritornello sale al massimo di una terza minore)
-_COMFORT_HIGH = {"Tenor_Sax": 75, "Alto_Sax": 80, "Baritone_Sax": 68, "Soprano_Sax": 87, "Flute": 84}
+# gli altri strumenti della melodia, misurati in ogni genere (tools/misura_melodie.py, test_every_melody_instrument_stays_below_its_ceiling):
+# dove cominciano a stridere (chitarre a nylon e acciaio sopra il do6, il violino sopra il mi6, l'oboe sopra il mi6 scarso, la tromba
+# sopra il do6, il trombone sopra il re5, il corno sopra il sol5, l'armonica sopra il do6...)
+_COMFORT_HIGH = {"Tenor_Sax": 75, "Alto_Sax": 80, "Baritone_Sax": 68, "Soprano_Sax": 87, "Flute": 84,
+                 "Trumpet": 84, "Clarinet": 86, "Oboe": 88, "Harmonica": 84, "Accordion": 86, "Trombone": 72, "French_Horn": 79,
+                 "Fiddle": 86, "Violin": 91, "Sitar": 84, "Vibraphone": 89,
+                 "Nylon_Guitar": 84, "Clean_Guitar": 84, "Acoustic_Guitar_Steel": 84, "Overdriven_Guitar": 88, "Distortion_Guitar": 88,
+                 "Lead_1_square": 88, "Lead_2_sawtooth": 88}
+# senza tetto: tastiere e organi, che suonano pieni su tutta la tastiera
+_NO_COMFORT_HIGH = ("Piano", "Electric_Piano_1", "Electric_Piano_2", "Church_Organ", "Rock_Organ", "Polysynth", "Lead")
 # fin dove sale l'ultimo ritornello spostato all'ottava sopra (MIDI), per gli strumenti che sopra diventano stridenti
 _OCTAVE_LIFT_HIGH = {"Harmonica": 86, "Trumpet": 86, "Clarinet": 89, "Oboe": 89, "Accordion": 88, "Trombone": 74,
                      "Lead_1_square": 91, "Lead_2_sawtooth": 91}

@@ -1,4 +1,4 @@
-"""Misura le melodie di «Un brano in 60 secondi»: genera brani (8 generi x 5 semi di solito) e stampa, per la traccia della
+"""Misura le melodie di «Un brano in 60 secondi»: genera brani (tutti i generi x 5 semi; --generi per sceglierne) e stampa, per la traccia della
 melodia, le misure di core.melody_generate.melody_measures: intervalli per grado, ribattute, terze, salti, battute con lo stesso
 ritmo / le stesse note (anche trasposte), durate diverse, culmine e cadenza; poi le stesse misure sul solo ritornello.
 
@@ -13,7 +13,15 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-GENRES = ("pop", "ballata", "rock", "country", "soul", "valzer", "bossa", "blues")
+BASE_GENRES = ("pop", "ballata", "rock", "country", "soul", "valzer", "bossa", "blues")   # gli otto del confronto prima/dopo
+
+
+def _all_genres() -> tuple:
+    from core.quicksong import GENRES
+    return tuple(GENRES)
+
+
+GENRES = _all_genres()      # tutti i generi: quelli senza melodia (strumentali) si saltano da soli
 KEYS = ("step", "repeat", "third", "leap", "same_rhythm", "same_notes", "same_notes_transposed")
 LABELS = {"step": "grado", "repeat": "ribattute", "third": "terze", "leap": "salti", "same_rhythm": "ritmo uguale",
           "same_notes": "note uguali", "same_notes_transposed": "note uguali (trasp.)"}
@@ -82,9 +90,6 @@ def main():
     a, _, b = args.semi.partition("-")
     seeds = range(int(a), int(b or a) + 1)
     genres = args.generi.split(",")
-    if args.per_genere and args.generi == ",".join(GENRES):
-        from core.quicksong import GENRES_DATA
-        genres = list(GENRES_DATA)
     rows, choruses, secs = measure_all(genres, seeds, args.dettaglio)
     if args.per_genere:
         print(f"{'genere':13}{'grado':>7}{'ribat.':>7}{'terze':>7}{'salti':>7}{'note=':>7}{'levare':>7}{'sincopi':>8}{'brevi':>7}{'durate':>7}")
