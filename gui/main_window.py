@@ -378,6 +378,18 @@ class MainWindow(AccessibilityMixin, MixerMixin, ProjectMixin, PlaybackMixin, QM
     def _build_menu(self):
         menubar = self.menuBar()
 
+        self._build_file_menu(menubar)
+        self._build_edit_menu(menubar)
+        self._build_view_menu(menubar)
+        self._build_track_menu(menubar)
+        self._build_compose_menu(menubar)
+        self._build_playback_menu(menubar)
+        self._build_sounds_menu(menubar)
+        self._build_options_menu(menubar)
+        self._build_help_menu(menubar)
+        self._build_toolbar()
+
+    def _build_file_menu(self, menubar):
         # Ordine: Progetto, Modifica, Vista, Traccia, Componi, Riproduzione,
         # Suoni, Opzioni, Aiuto. Import ed export stanno in sottomenu (del
         # progetto e della traccia): la palette dei comandi (Ctrl+K) li
@@ -446,6 +458,7 @@ class MainWindow(AccessibilityMixin, MixerMixin, ProjectMixin, PlaybackMixin, QM
         file_menu.addSeparator()
         file_menu.addAction(self._action(tr("Esci"), self.close, "Ctrl+Q"))
 
+    def _build_edit_menu(self, menubar):
         edit_menu = menubar.addMenu(tr("&Modifica"))
         self.undo_action = self._action(tr("Annulla"), self.undo, tooltip=tr("Annulla l'ultima modifica al progetto."))
         self.undo_action.setShortcuts([QKeySequence(QKeySequence.Undo)])
@@ -472,6 +485,7 @@ class MainWindow(AccessibilityMixin, MixerMixin, ProjectMixin, PlaybackMixin, QM
         edit_menu.addAction(self._action(tr("Dove sono?"), self.where_am_i, "Ctrl+Shift+W",
                                          tr("Dice dove sta il cursore: traccia, battuta, tempo, nota o accordo e box.")))
 
+    def _build_view_menu(self, menubar):
         view_menu = menubar.addMenu(tr("&Vista"))
         self.arrangement_action = QAction(tr("Struttura brano (a box)"), self, checkable=True)
         self.arrangement_action.setShortcut(QKeySequence("Ctrl+Shift+B"))
@@ -510,6 +524,7 @@ class MainWindow(AccessibilityMixin, MixerMixin, ProjectMixin, PlaybackMixin, QM
         self._view_action("Play/Pausa", self.toggle_play_pause, ["Space"])
         self._view_action(tr("Registra nella traccia audio"), lambda: self.record_into_audio_track(), ["R"])
 
+    def _build_track_menu(self, menubar):
         track_menu = menubar.addMenu(tr("&Traccia"))
         add_menu = track_menu.addMenu(tr("Aggiungi"))
         add_menu.addAction(self._action(tr("Traccia..."), self.add_track, "Ctrl+T"))
@@ -566,6 +581,7 @@ class MainWindow(AccessibilityMixin, MixerMixin, ProjectMixin, PlaybackMixin, QM
             tooltip=tr("Registra una performance suonata con la tastiera del computer e la converte in notazione.")
         ))
 
+    def _build_compose_menu(self, menubar):
         compose_menu = menubar.addMenu(tr("&Componi"))
         generate_menu = compose_menu.addMenu(tr("Genera nella traccia selezionata"))
         generate_menu.addAction(self._action(
@@ -662,6 +678,7 @@ class MainWindow(AccessibilityMixin, MixerMixin, ProjectMixin, PlaybackMixin, QM
             tooltip=tr("Scrive per intero le abbreviazioni delle percussioni (bd diventa kick): sulla "
                        "selezione, se c'e', altrimenti su tutto il brano.")))
 
+    def _build_playback_menu(self, menubar):
         playback_menu = menubar.addMenu(tr("&Riproduzione"))
         self.play_pause_action = self._action(tr("Play ensemble"), self.toggle_play_pause, "F5")
         playback_menu.addAction(self.play_pause_action)
@@ -722,6 +739,7 @@ class MainWindow(AccessibilityMixin, MixerMixin, ProjectMixin, PlaybackMixin, QM
         self.humanize_checkbox.toggled.connect(self._on_humanize_toggled)
         playback_menu.addAction(self.humanize_checkbox)
 
+    def _build_sounds_menu(self, menubar):
         # Suoni: tutto cio' che decide come suonano le tracce.
         sounds_menu = menubar.addMenu(tr("&Suoni"))
         sounds_menu.addAction(self._action(tr("Gestisci strumenti..."), self.manage_instruments,
@@ -769,6 +787,7 @@ class MainWindow(AccessibilityMixin, MixerMixin, ProjectMixin, PlaybackMixin, QM
             tooltip=tr("Strumenti campionati SFZ, plugin VST3, profili e casse NAM, il motore NAM veloce e "
                     "il motore SFZ interno, in un'unica finestra.")))
 
+    def _build_options_menu(self, menubar):
         options_menu = menubar.addMenu(tr("&Opzioni"))
         options_menu.addAction(self._action(
             tr("Metronomo..."), self.show_metronome_settings,
@@ -849,6 +868,7 @@ class MainWindow(AccessibilityMixin, MixerMixin, ProjectMixin, PlaybackMixin, QM
             language_group.addAction(act)
             language_menu.addAction(act)
 
+    def _build_help_menu(self, menubar):
         help_menu = menubar.addMenu(tr("&Aiuto"))
         self.command_palette_action = self._action(
             tr("Cerca un comando..."), self.open_command_palette, "Ctrl+K",
@@ -877,6 +897,7 @@ class MainWindow(AccessibilityMixin, MixerMixin, ProjectMixin, PlaybackMixin, QM
         help_menu.addSeparator()
         help_menu.addAction(self._action(tr("Informazioni su SoundText..."), self.show_about))
 
+    def _build_toolbar(self):
         self._toolbar_icons = []   # (pulsante, icona, colore o None = colore del testo): vedi _refresh_toolbar_icons
         toolbar = QToolBar("Comandi")
         toolbar.setMovable(False)
@@ -1057,6 +1078,7 @@ class MainWindow(AccessibilityMixin, MixerMixin, ProjectMixin, PlaybackMixin, QM
 
         self._build_bottom_row()
         self._refresh_toolbar_icons()
+
 
     def _build_bottom_row(self):
         """In fondo, sotto le due viste: la riga del Master (gui.master_strip),

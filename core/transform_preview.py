@@ -8,6 +8,7 @@ e testo del progetto. Qui stanno anche il suffisso .arpeggio degli accordi e
 Congela la trasformazione, che scrive per esteso le note di un richiamo.
 """
 
+import logging
 from dataclasses import dataclass
 from typing import Dict, List, Optional, Tuple
 
@@ -20,6 +21,8 @@ from .model import Project, copy_synth
 from .notation import (NotationError, RE_ARP, RE_ARPEGGIO_SUFFIX, RE_CHORD, RE_KEY_MODE, all_token_spans,
                        compute_token_spans, context_prefix_before, find_references, parse_track_text,
                        pattern_state_effect, split_note_value, tokenize)
+
+log = logging.getLogger(__name__)
 
 MAX_NOTES_SHOWN = 12        # per ogni passo della catena
 
@@ -62,7 +65,7 @@ def reference_point(text: str, start: int, patterns, instrument, meter=None, ori
         spans = compute_token_spans(text, patterns, default_octave=octave, meter=meter, origin_beat=origin_beat)
         point.position = origin_beat + min((span[2] for span in spans if span[0] >= start), default=0.0)
     except Exception:           # si sta scrivendo: l'anteprima resta con i default
-        pass
+        log.debug("reference_point: errore ignorato", exc_info=True)
     for cs, ce in all_token_spans(text):
         if cs >= start:
             break

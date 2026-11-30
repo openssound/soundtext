@@ -8,6 +8,7 @@ computer, i generatori e i comandi; la riscrittura vera e' della libreria
 st_language (normalize_track_text, PERCUSSION_ALIASES).
 """
 
+import logging
 import re
 from typing import Optional, Tuple
 
@@ -16,6 +17,8 @@ from st_language.notation import comment_spans
 
 from . import settings
 from .instruments import PERCUSSION_ALIASES, PERCUSSION_MAP, percussion_short_name
+
+log = logging.getLogger(__name__)
 
 # Quello che chiude un token mentre si scrive; il token e' quello che precede.
 CLOSERS = frozenset(" \t\n|])}")
@@ -46,7 +49,7 @@ def styled(text: str) -> str:
         try:
             text = normalize_track_text(text, "symbols")
         except Exception:                  # testo che la libreria non legge: com'e'
-            pass
+            log.debug("styled: errore ignorato", exc_info=True)
     return text
 
 

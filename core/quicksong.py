@@ -11,6 +11,7 @@ quello, e una parte con il lucchetto tiene il suo. Le scelte si salvano nel bran
 con le stesse scelte e gli stessi semi esce lo stesso brano.
 """
 
+import logging
 import json
 import random
 import re
@@ -18,6 +19,8 @@ from typing import Dict, List, Optional, Tuple
 
 from core.humanize_text import humanize_drums, humanize_part
 from core.i18n import tr
+
+log = logging.getLogger(__name__)
 
 # ------------------------------------------------------------ valori
 
@@ -911,7 +914,16 @@ _GENRE_INTRO_INTENSITY = {"rocknroll": "normal", **{g: "normal" for g in ("pop",
                                                                               "hiphop", "polka", "mazurka", "fusion", "newwave")}}
 # dove il fiato suona pieno: sopra si va solo nel ritornello piu' intenso, come grido voluto (MIDI, suoni reali)
 # il flauto sopra il do6 (84) diventa stridulo: la melodia resta nella sua ottava piena (il ritornello sale al massimo di una terza minore)
-_COMFORT_HIGH = {"Tenor_Sax": 75, "Alto_Sax": 80, "Baritone_Sax": 68, "Soprano_Sax": 87, "Flute": 84}
+# gli altri strumenti della melodia, misurati in ogni genere (tools/misura_melodie.py, test_every_melody_instrument_stays_below_its_ceiling):
+# dove cominciano a stridere (chitarre a nylon e acciaio sopra il do6, il violino sopra il mi6, l'oboe sopra il mi6 scarso, la tromba
+# sopra il do6, il trombone sopra il re5, il corno sopra il sol5, l'armonica sopra il do6...)
+_COMFORT_HIGH = {"Tenor_Sax": 75, "Alto_Sax": 80, "Baritone_Sax": 68, "Soprano_Sax": 87, "Flute": 84,
+                 "Trumpet": 84, "Clarinet": 86, "Oboe": 88, "Harmonica": 84, "Accordion": 86, "Trombone": 72, "French_Horn": 79,
+                 "Fiddle": 86, "Violin": 91, "Sitar": 84, "Vibraphone": 89,
+                 "Nylon_Guitar": 84, "Clean_Guitar": 84, "Acoustic_Guitar_Steel": 84, "Overdriven_Guitar": 88, "Distortion_Guitar": 88,
+                 "Lead_1_square": 88, "Lead_2_sawtooth": 88}
+# senza tetto: tastiere e organi, che suonano pieni su tutta la tastiera
+_NO_COMFORT_HIGH = ("Piano", "Electric_Piano_1", "Electric_Piano_2", "Church_Organ", "Rock_Organ", "Polysynth", "Lead")
 # fin dove sale l'ultimo ritornello spostato all'ottava sopra (MIDI), per gli strumenti che sopra diventano stridenti
 _OCTAVE_LIFT_HIGH = {"Harmonica": 86, "Trumpet": 86, "Clarinet": 89, "Oboe": 89, "Accordion": 88, "Trombone": 74,
                      "Lead_1_square": 91, "Lead_2_sawtooth": 91}
@@ -1011,7 +1023,7 @@ def quick_choices() -> dict:
             for name in us.user_style_names(kind):
                 styles[target].append({"value": us.style_key(name), "label": tr("{name} (personale)", name=name)})
     except Exception:
-        pass
+        log.debug("quick_choices: errore ignorato", exc_info=True)
     genres = []
     for g in GENRES:
         d = GENRES_DATA[g]
@@ -2110,7 +2122,8 @@ def quick_song(options: Optional[dict] = None) -> dict:
                         parse_project_text(grown, "Brano")
                         reg_text = grown
                     except Exception:
-                        pass                                   # il registro e' solo un riguardo: senza, l'accompagnamento resta com'era
+                        # il registro e' solo un riguardo: senza, l'accompagnamento resta com'era
+                        log.debug("quick_song: errore ignorato", exc_info=True)
             harmony[cache] = bodies
         bodies = dict(harmony[cache])
         brk_kind = _GENRE_BREAK[c["genre"]][1] if role == "break" else None

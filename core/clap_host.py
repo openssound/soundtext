@@ -34,6 +34,8 @@ import numpy as np
 
 from .i18n import tr
 
+log = logging.getLogger(__name__)
+
 BLOCK = 1024
 
 c_void = ctypes.c_void_p
@@ -715,7 +717,7 @@ class ClapInstance:
         try:
             self.close()
         except Exception:
-            pass
+            log.debug("__del__: errore ignorato", exc_info=True)
 
     # -- stato -----------------------------------------------------------------
     def save_state(self) -> bytes:

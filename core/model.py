@@ -199,7 +199,7 @@ class Track:
             return InstrumentProfile(**self.instrument_def.__dict__)
         return get_instrument(self.instrument_name)
 
-    def parsed_events(self, patterns: Dict[str, Pattern], midi_dir: str = None,
+    def parsed_events(self, patterns: Dict[str, Pattern], midi_dir: str | None = None,
                       meter: Optional[Meter] = None) -> List[Event]:
         instr = self.instrument
         return parse_track_text(self.text, patterns, default_octave=instr.default_octave,

@@ -33,7 +33,7 @@ _KEEP_TOGETHER = {"bl", "br", "cl", "cr", "dr", "fl", "fr", "gl", "gr", "pl", "p
                   "ch", "gh", "gn", "sc", "qu", "ph", "th", "sh"}
 UNSTRESSED = {"il", "lo", "la", "i", "gli", "le", "un", "uno", "una", "di", "a", "da", "in", "con", "su",
               "per", "tra", "fra", "e", "o", "ma", "che", "mi", "ti", "si", "ci", "vi", "ne", "se", "del",
-              "dal", "al", "nel", "sul", "col", "non", "the", "a", "an", "of", "to", "and", "in", "my"}
+              "dal", "al", "nel", "sul", "col", "non", "the", "an", "of", "to", "and", "my"}
 
 SLOT = 0.5                     # una croma
 PHRASE_BARS = 2

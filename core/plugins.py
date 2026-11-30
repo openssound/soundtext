@@ -139,7 +139,7 @@ class _Host:
                 proc.kill()
                 proc.wait(timeout=5)
             except Exception:
-                pass
+                log.debug("stop: errore ignorato", exc_info=True)
 
     def call(self, request: tuple, timeout: float):
         with self._lock:

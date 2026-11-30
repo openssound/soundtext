@@ -13,6 +13,7 @@ casse/ dei profili NAM (vedi core.nam_profiles), che non e' versionata:
 ognuno li scarica sul proprio computer, insieme al testo della licenza.
 """
 
+import logging
 import os
 import urllib.parse
 import urllib.request
@@ -20,6 +21,8 @@ from typing import Callable, List, Optional
 
 from .nam_profiles import DEFAULT_NAM_DIR, USER_NAM_DIR
 from .version import pick_writable_dir
+
+log = logging.getLogger(__name__)
 
 SOURCE_REPO = "https://github.com/brummer10/guitarix"
 SOURCE_REVISION = "a4c561ad9d411748589287c3834f1b921726f3fa"
@@ -125,6 +128,6 @@ def download_cabinets(folder: Optional[str] = None,
             with open(license_path, "wb") as f:
                 f.write(text)
         except Exception:
-            pass                                    # il LEGGIMI indica comunque la licenza
+            log.debug("download_cabinets: errore ignorato", exc_info=True)                                    # il LEGGIMI indica comunque la licenza
     _readme(folder)
     return result

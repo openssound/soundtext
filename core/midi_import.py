@@ -31,7 +31,7 @@ from .i18n import tr
 
 def import_midi_file(path: str, project_name: str = "Import MIDI",
                       recognize_chords: bool = False,
-                      min_bend_semitones: float = None,
+                      min_bend_semitones: float | None = None,
                       channel_names=None, bend_curve: bool = False,
                       fine_rhythm: bool = False) -> Project:
     """channel_names (canale -> nome, porta * 16 + canale oltre i 16
@@ -163,9 +163,9 @@ def track_volume_from_cc(cc_volume: int) -> int:
     return round(math.sqrt(100 * max(0, cc_volume)))
 
 
-def import_midi_channel_into_track(path: str, channel: int = None,
+def import_midi_channel_into_track(path: str, channel: int | None = None,
                                     recognize_chords: bool = False,
-                                    min_bend_semitones: float = None, bend_curve: bool = False,
+                                    min_bend_semitones: float | None = None, bend_curve: bool = False,
                                     fine_rhythm: bool = False):
     """Import a singola traccia (funzionalita' 3): ritorna (tokens_text,
     instrument_name_suggerito) per il canale indicato, o per il canale

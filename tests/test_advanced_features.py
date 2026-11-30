@@ -46,7 +46,7 @@ def test_add_and_use_custom_instrument():
 def test_cannot_remove_default_instrument():
     try:
         remove_custom_instrument("Piano")
-        assert False, "doveva sollevare ValueError"
+        raise AssertionError("doveva sollevare ValueError")
     except ValueError:
         pass
 
@@ -59,7 +59,7 @@ def test_rename_and_change_instrument():
     assert t.instrument_name == "Piano"
     try:
         p.get_track("Chitarra")
-        assert False
+        raise AssertionError()
     except KeyError:
         pass
 
@@ -70,7 +70,7 @@ def test_duplicate_rename_rejected():
     p.add_track("B", "Guitar")
     try:
         p.update_track("A", "B", "Piano")
-        assert False
+        raise AssertionError()
     except ValueError:
         pass
 

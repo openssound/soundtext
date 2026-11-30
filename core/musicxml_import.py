@@ -817,7 +817,7 @@ def _chords_text(harmonies, end: Fraction) -> str:
 
 
 def import_musicxml_file(path: str, project_name: Optional[str] = None,
-                         recognize_chords: bool = False, min_bend_semitones: float = None):
+                         recognize_chords: bool = False, min_bend_semitones: float | None = None):
     """Il progetto (core.model.Project) della partitura in path."""
     score = parse_score(path)
     if not any(score.notes.values()) and not any(s for _t, s in score.harmonies):
@@ -826,7 +826,7 @@ def import_musicxml_file(path: str, project_name: Optional[str] = None,
 
 
 def project_from_score(score: ScoreData, path: str, project_name: Optional[str] = None,
-                       recognize_chords: bool = False, min_bend_semitones: float = None):
+                       recognize_chords: bool = False, min_bend_semitones: float | None = None):
     """Il progetto di una partitura gia' letta (MusicXML o ABC): passa da un
     MIDI temporaneo e dall'import MIDI, poi aggiunge la traccia delle sigle."""
     from .midi_import import import_midi_file

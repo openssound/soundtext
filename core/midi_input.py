@@ -10,9 +10,12 @@ registrate) e vengono passati a una callback; e' il chiamante a riportarli
 nel thread della GUI (vedi gui.midi_keyboard).
 """
 
+import logging
 import time
 from typing import Callable, List, Optional, Tuple
 from .i18n import tr
+
+log = logging.getLogger(__name__)
 
 # Messaggi usati: note_on/note_off, pedale del sustain (control_change 64) e
 # leva del pitch bend (pitchwheel). Il resto (clock, aftertouch, sysex...)
@@ -64,7 +67,7 @@ class MidiInput:
             try:
                 self._port.close()
             except Exception:
-                pass
+                log.debug("close: errore ignorato", exc_info=True)
             self._port = None
 
     @property

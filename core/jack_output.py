@@ -31,6 +31,8 @@ import numpy as np
 
 from . import settings
 
+log = logging.getLogger(__name__)
+
 try:
     import jack as _jack
 except Exception:  # ImportError, o libjack assente (OSError)
@@ -61,7 +63,7 @@ def jack_available() -> bool:
     try:
         client.close()
     except Exception:
-        pass
+        log.debug("jack_available: errore ignorato", exc_info=True)
     return True
 
 
@@ -261,7 +263,7 @@ class JackOutputStream:
             try:
                 self._client.deactivate()
             except Exception:
-                pass
+                log.debug("abort: errore ignorato", exc_info=True)
 
     def close(self):
         if self._closed:
@@ -274,7 +276,7 @@ class JackOutputStream:
         try:
             self._client.close()
         except Exception:
-            pass
+            log.debug("close: errore ignorato", exc_info=True)
 
     def _on_shutdown(self, *_args):
         """Il server JACK e' stato chiuso: il flusso finisce."""

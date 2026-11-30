@@ -80,7 +80,7 @@ class ProjectMixin:
 
     APP_TITLE = APP_NAME
 
-    def _update_window_title(self, filename: str = None):
+    def _update_window_title(self, filename: str | None = None):
         if filename:
             self.setWindowTitle(f"{self.APP_TITLE} — {filename}")
         else:

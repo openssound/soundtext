@@ -15,6 +15,7 @@ marca, modello, tipo e autore nei metadati (la licenza GPL lo consente),
 cosi' nel pannello Effetti la card mostra che cosa si sta usando.
 """
 
+import hashlib
 import json
 import os
 import urllib.parse
@@ -54,6 +55,7 @@ class Profile:
     gear_type: str       # "amp", "amp_cab" o "pedal"
     modeled_by: str
     use: str             # a che cosa serve (per il README e la guida)
+    sha256: str = ""     # se c'e', il file scaricato (cosi' com'e' nella raccolta) deve avere questo SHA-256
 
 
 PROFILES: List[Profile] = [
@@ -318,7 +320,10 @@ def download_profiles(folder: Optional[str] = None,
         tmp = path + ".part"
         try:
             with opener(url, timeout=60) as response:
-                data = json.loads(response.read().decode("utf-8"))
+                raw = response.read()
+            if profile.sha256 and hashlib.sha256(raw).hexdigest() != profile.sha256:
+                raise ValueError("il profilo scaricato non e' quello atteso (SHA-256 diverso)")
+            data = json.loads(raw.decode("utf-8"))
             with open(tmp, "w", encoding="utf-8") as f:
                 json.dump(_with_metadata(data, profile), f, separators=(",", ":"))
             problem = nam_problem(tmp)

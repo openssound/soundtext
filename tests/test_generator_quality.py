@@ -15,7 +15,7 @@ import pytest  # noqa: E402
 
 from core import rhythm_generate as rg  # noqa: E402
 from core.project_io import parse_project_text  # noqa: E402
-from core.quicksong import GENRES_DATA, quick_song  # noqa: E402
+from core.quicksong import _COMFORT_HIGH, GENRES_DATA, quick_song  # noqa: E402
 
 SEEDS = (1, 2)
 _cache = {}
@@ -248,3 +248,94 @@ def test_jazz_and_big_band_develop_the_motif_in_sequence():
     sequence = _group(("jazz", "swing", "bigband"), "same_notes_transposed")
     assert sequence >= 0.6
     assert sequence >= _group(("pop", "rock", "country", "valzer", "marcia"), "same_notes_transposed") + 0.15
+
+
+def test_every_genre_with_a_melody_keeps_steps_leaps_and_repeats_in_range():
+    """Misure per genere (semi 1-5, tools/misura_melodie.py --per-genere): grado da 0.32 (etnico 6/8) a 0.62, salti fino a 0.16,
+    ribattute fino a 0.26 (0.33 coi semi 1 e 2 dell'etnico 6/8): nessun genere diventa un arpeggio, una scala o una nota ripetuta."""
+    genres = sorted({genre for (genre, _seed), _m in _melody_measures()})
+    assert len(genres) >= 30, genres
+    for genre in genres:
+        assert _group((genre,), "step") >= 0.30, genre
+        assert _group((genre,), "leap") <= 0.22, genre
+        assert _group((genre,), "repeat") <= 0.36, genre
+
+
+def test_the_rock_genres_and_the_tarantella_leap_more_than_jazz_waltzes_and_the_minuet():
+    """Misure: salti 0.14 in rock, punk, metal, grunge e tarantella; 0.06 in jazz, big band, bossa, valzer, mazurka e minuetto."""
+    leaping = _group(("rock", "punk", "metal", "grunge", "tarantella"), "leap")
+    calm = _group(("jazz", "bigband", "bossa", "valzer", "mazurka", "minuetto"), "leap")
+    assert leaping >= 0.11, leaping
+    assert calm <= 0.08, calm
+    assert leaping >= calm + 0.05
+
+
+def test_the_minuet_and_the_waltzes_move_by_step_more_than_the_rock_genres():
+    """Misure: grado 0.58 nel minuetto, nel valzer e nella mazurka, 0.47 in rock, punk, metal e grunge."""
+    smooth = _group(("minuetto", "valzer", "mazurka"), "step")
+    rock = _group(("rock", "punk", "metal", "grunge"), "step")
+    assert smooth >= 0.52, smooth
+    assert smooth >= rock + 0.05, (smooth, rock)
+
+
+# ---------------------------------------------------------------------------
+# La tessitura della melodia: ogni strumento resta sotto il suo tetto (dove comincia a stridere)
+# ---------------------------------------------------------------------------
+
+def _melody_instruments():
+    """Tutti gli strumenti che la melodia di un brano in 60 secondi puo' avere: organici, alternative, strumenti dei generi."""
+    from core import quicksong as q
+    found = {v["melody"] for v in q._ENSEMBLE_PARTS.values() if v.get("melody")}
+    for pools in q._INSTRUMENT_ALTS.values():
+        found.update(pools.get("melody", ()))
+    for pools in q._INSTRUMENT_ALTS_GENRE.values():
+        found.update(pools.get("melody", ()))
+    return sorted(found)
+
+
+def _top_note(made, instrument):
+    from st_language.midi import resolve_event_notes, sounding_events
+    project = parse_project_text(made["text"], "Prova")
+    track = next((t for t in project.tracks if t.name == instrument), None)
+    if track is None:
+        return None
+    top = None
+    for ev in sounding_events(track.parsed_events(project.patterns, meter=project.meter())):
+        if ev.kind in ("control", "sustain", "tempo_marker", "rest") or ev.duration <= 0:
+            continue
+        pitches, _v = resolve_event_notes(ev, track.instrument)
+        if pitches:
+            top = max(pitches) if top is None else max(top, max(pitches))
+    return top
+
+
+def test_every_melody_instrument_has_a_ceiling_or_is_a_keyboard():
+    from core import quicksong as q
+    for name in _melody_instruments():
+        assert name in q._COMFORT_HIGH or name in q._NO_COMFORT_HIGH, name
+    assert not set(q._COMFORT_HIGH) & set(q._NO_COMFORT_HIGH)
+
+
+# generi con ritmi, forme e registri diversi: il tetto vale dappertutto, nel verso, nel ritornello e nell'ultimo ritornello
+_CEILING_GENRES = (("punk", "grintosa"), ("ska", "allegra"), ("newwave", "malinconica"), ("country", "allegra"),
+                   ("tarantella", "energica"), ("orchestrale", "calma"), ("rock", "energica"), ("afro68", "energica"))
+
+
+@pytest.mark.parametrize("instrument", sorted(_COMFORT_HIGH))
+def test_every_melody_instrument_stays_below_its_ceiling(instrument):
+    from core.quicksong import _SCREAM
+    limit = _COMFORT_HIGH[instrument] + _SCREAM         # il grido voluto dell'ultimo ritornello piu' intenso
+    for genre, mood in _CEILING_GENRES:
+        for seed in SEEDS:
+            made = quick_song({"genre": genre, "mood": mood, "duration": 60, "seed": seed,
+                               "parts": {"melody": {"instrument": instrument}}})
+            top = _top_note(made, instrument)
+            if top is not None and made["choices"]["instruments"].get("melody") == instrument:
+                assert top <= limit, (instrument, genre, mood, seed, top, limit)
+
+
+def test_the_flute_of_the_ethnic_six_eight_stays_below_d_sharp_six():
+    for seed in range(1, 13):
+        made = quick_song({"genre": "afro68", "mood": "energica", "duration": 60, "seed": seed,
+                           "parts": {"melody": {"instrument": "Flute"}}})
+        assert _top_note(made, "Flute") <= 87, seed                 # MIDI 87 = re diesis 6

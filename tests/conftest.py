@@ -102,7 +102,7 @@ def pytest_sessionfinish(session, exitstatus):
     alive = [w for w in QApplication.topLevelWidgets() if isinstance(w, cls)]
     if len(alive) >= 10:
         import warnings
-        warnings.warn(f"{len(alive)} finestre principali ancora vive a fine test")
+        warnings.warn(f"{len(alive)} finestre principali ancora vive a fine test", stacklevel=2)
 
 
 @pytest.fixture(autouse=True)

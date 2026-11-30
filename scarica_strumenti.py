@@ -578,7 +578,7 @@ def estrai(file: Path, cartella: Path):
                 t.extractall(cartella, filter="data")
             else:
                 for membro in t.getmembers():
-                    if not _dentro(cartella, membro.name) or membro.issym() or membro.islnk():
+                    if not _dentro(cartella, membro.name) or membro.issym() or membro.islnk() or membro.isdev():
                         raise Errore(tr("percorso non valido nell'archivio: {}", membro.name))
                 t.extractall(cartella)
     elif nome.endswith(".7z"):
@@ -1607,7 +1607,7 @@ def installa_e_prova(src: Path, dest: Path) -> str:
     dest.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(src, dest)
     try:
-        ctypes.CDLL(str(dest)).sfizz_create_synth
+        ctypes.CDLL(str(dest)).sfizz_create_synth  # noqa: B018  (si controlla solo che la funzione ci sia)
     except (OSError, AttributeError) as e:
         try:
             dest.unlink()
@@ -1645,7 +1645,7 @@ def scarica_libreria_precompilata(dest: Path) -> bool:
     return True
 
 
-def installa_libreria(compila: bool = False, cartella: Path = None):
+def installa_libreria(compila: bool = False, cartella: Path | None = None):
     """Il motore SFZ interno nella cartella dell'utente: gia' compilato se
     c'e' per questo sistema, altrimenti (o con compila=True) dai sorgenti.
     Con 'cartella' (le build degli installer) solo quello gia' compilato, li'."""
