@@ -188,6 +188,8 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
 #humText { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 10px; }
 #humRecord[aria-pressed="true"] { background: var(--danger); border-color: var(--danger); color: #fff; }
 .wrap-toggle[aria-pressed="true"] { color: var(--on-accent); }
+.toggle-help { margin: 0; padding: 4px 16px 8px; font-size: 14px; color: var(--dim); }
+.toggle-help[hidden] { display: none; }
 #text.wrap { white-space: pre-wrap; overflow-wrap: anywhere; }
 .warn-button { color: #1c1c1c; background: #f0b854; border-color: #f0b854; font-weight: 600; }
 .warnings { list-style: none; margin: 0 16px 6px; padding: 0; max-height: 30vh; overflow-y: auto;

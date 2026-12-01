@@ -3674,5 +3674,9 @@
  "Grunge in minore (i-iv-III-VI)": "Grunge en mineur (i-iv-III-VI)",
  "Volume della traccia {name}": "Volume de la piste {name}",
  "Avvio del motore… ancora qualche secondo, poi si può creare.": "Démarrage du moteur… encore quelques secondes, puis vous pourrez créer.",
- "Preparo il suono…": "Je prépare le son…"
+ "Preparo il suono…": "Je prépare le son…",
+ "A capo automatico: le righe lunghe vanno a capo.": "Retour à la ligne automatique : les longues lignes passent à la ligne.",
+ "A capo automatico spento: le righe lunghe si leggono scorrendo di lato.": "Retour à la ligne désactivé : faites défiler sur le côté pour lire les longues lignes.",
+ "Percussioni abbreviate: il kick si scrive bd.": "Percussions abrégées : la grosse caisse s'écrit bd.",
+ "Percussioni con il nome intero: kick.": "Percussions avec le nom complet : kick."
 }

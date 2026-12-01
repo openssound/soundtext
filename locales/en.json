@@ -3674,5 +3674,9 @@
  "Grunge in minore (i-iv-III-VI)": "Minor grunge (i-iv-III-VI)",
  "Volume della traccia {name}": "Volume of track {name}",
  "Avvio del motore… ancora qualche secondo, poi si può creare.": "Starting the engine… a few more seconds, then you can create.",
- "Preparo il suono…": "Preparing the sound…"
+ "Preparo il suono…": "Preparing the sound…",
+ "A capo automatico: le righe lunghe vanno a capo.": "Automatic wrapping on: long lines wrap.",
+ "A capo automatico spento: le righe lunghe si leggono scorrendo di lato.": "Automatic wrapping off: scroll sideways to read long lines.",
+ "Percussioni abbreviate: il kick si scrive bd.": "Abbreviated percussion: the kick is written bd.",
+ "Percussioni con il nome intero: kick.": "Percussion with the full name: kick."
 }

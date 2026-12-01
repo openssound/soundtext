@@ -685,6 +685,16 @@ function setWrap(on) {
   try { localStorage.setItem(WRAP_KEY, on ? "1" : "0"); } catch (e) {}
 }
 
+// Una riga di aiuto sotto la barra: dice che cosa ha appena fatto il tasto (♭♯, bd, ↵) e sparisce da sola.
+let toggleHelpTimer = null;
+function toggleHelp(text) {
+  const box = $("toggleHelp");
+  box.textContent = text;
+  box.hidden = false;
+  clearTimeout(toggleHelpTimer);
+  toggleHelpTimer = setTimeout(() => { box.hidden = true; }, 7000);
+}
+
 function setStylePref(name, on) {
   stylePrefs[name] = on;
   $(name === "symbols" ? "symToggle" : "abbrToggle").setAttribute("aria-pressed", String(on));
@@ -724,11 +734,20 @@ function setupMusicBar() {
     try { const saved = localStorage.getItem(key); if (saved !== null) on = saved === "1"; } catch (e) {}
     stylePrefs[name] = on;
     $(name === "symbols" ? "symToggle" : "abbrToggle").setAttribute("aria-pressed", String(on));
-    $(name === "symbols" ? "symToggle" : "abbrToggle").onclick = () => setStylePref(name, !stylePrefs[name]);
+    $(name === "symbols" ? "symToggle" : "abbrToggle").onclick = () => {
+      setStylePref(name, !stylePrefs[name]);
+      toggleHelp(name === "symbols"
+        ? (stylePrefs.symbols ? t("Bemolli e diesis scritti con ♭ e ♯.") : t("Bemolli e diesis scritti con b e #."))
+        : (stylePrefs.abbreviations ? t("Percussioni abbreviate: il kick si scrive bd.") : t("Percussioni con il nome intero: kick.")));
+    };
   }
   call("percussion_keys", { args: [] }).then((r) => { stylePrefs.drumShort = r.result || {}; renderKeys(); }).catch(() => {});
   $("newTrack").onclick = () => chooseNewTrack().catch(showError);
-  $("wrapToggle").onclick = () => setWrap(!$("text").classList.contains("wrap"));
+  $("wrapToggle").onclick = () => {
+    setWrap(!$("text").classList.contains("wrap"));
+    toggleHelp($("text").classList.contains("wrap") ? t("A capo automatico: le righe lunghe vanno a capo.")
+                                                    : t("A capo automatico spento: le righe lunghe si leggono scorrendo di lato."));
+  };
   // I tasti non prendono il fuoco: il cursore e la tastiera restano nel testo.
   $("musicbar").addEventListener("pointerdown", (ev) => {
     if (ev.target.closest("button")) ev.preventDefault();
