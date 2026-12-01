@@ -40,6 +40,15 @@ async function renderSongs() {
       [t("Mostra QR code"), async () => showQr(await exampleDoc(file))],
     ]));
   }
+  filterSongs();
+}
+
+// La casella «Cerca» nasconde i brani e gli esempi il cui titolo non contiene quello che si scrive.
+function filterSongs() {
+  const q = $("songSearch").value.trim().toLowerCase();
+  for (const li of document.querySelectorAll("#mySongs li, #examples li")) {
+    li.hidden = !!q && !li.querySelector(".open span").textContent.toLowerCase().includes(q);
+  }
 }
 
 function songItem(title, subtitle, current, onOpen, actions) {

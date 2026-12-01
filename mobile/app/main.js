@@ -79,6 +79,7 @@ async function main() {
   state.examples = files.examples;
   voice.models = files.voice || [];
   $("newSong").onclick = () => newSong().catch(showError);
+  $("songSearch").addEventListener("input", filterSongs);
   $("file").onchange = (ev) => {
     const f = ev.target.files[0];
     ev.target.value = "";
