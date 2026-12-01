@@ -163,6 +163,10 @@ button, select, .button {
 .button input { display: none; }
 button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px; }
+.main-actions button { flex: 1 1 100%; min-height: 52px; font-size: 17px; }
+.more-actions { display: grid; grid-template-columns: 1fr 1fr; }
+.more-actions > * { min-width: 0; width: auto; min-height: 48px; font-size: 15px; text-align: center; justify-content: center; }
+#mySongsTitle[hidden] { display: none; }
 .hint { color: var(--dim); font-size: 13px; }
 
 .songs { list-style: none; margin: 0; padding: 0; }

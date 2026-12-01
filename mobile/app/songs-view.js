@@ -12,7 +12,8 @@ async function renderSongs() {
   const list = await Songs.list().catch(() => []);
   const ul = $("mySongs");
   ul.innerHTML = "";
-  $("noSongs").hidden = list.length > 0;
+  $("noSongs").hidden = true;                    // senza brani suoi niente titolo e niente avviso: gli esempi stanno subito sotto
+  $("mySongsTitle").hidden = list.length === 0;
   for (const song of list) {
     ul.append(songItem(song.name, t("modificato {date}", { date: formatDate(song.updated) }),
                        state.doc && state.doc.kind === "song" && state.doc.id === song.id,

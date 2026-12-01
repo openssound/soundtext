@@ -42,21 +42,17 @@
 <main>
   <!-- Brani -->
   <section id="view-brani" class="view" aria-label="Brani">
-    <div class="actions">
-      <button id="exOpen" class="ex-open" data-i18n>Esercizi di oggi</button>
-    </div>
-    <div class="actions">
+    <div class="actions main-actions">
+      <button id="newSong" class="primary"><span aria-hidden="true">＋ </span><span data-i18n>Nuovo brano</span></button>
       <button id="quickSong" class="quick-song"><span aria-hidden="true">✦ </span><span data-i18n>Un brano in 60 secondi</span></button>
     </div>
-    <div class="actions">
+    <div class="actions more-actions">
+      <button id="exOpen" class="ex-open" data-i18n>Esercizi di oggi</button>
       <button id="quickDaily" class="quick-song"><span aria-hidden="true">☀ </span><span data-i18n>Brano del giorno</span></button>
-    </div>
-    <div class="actions">
-      <button id="newSong" class="primary"><span aria-hidden="true">＋ </span><span data-i18n>Nuovo brano</span></button>
       <label class="button"><span data-i18n>Apri file…</span><input id="file" type="file" accept=".st,text/plain,application/octet-stream"></label>
       <label class="button"><span data-i18n>Importa MIDI…</span><input id="midiFile" type="file" accept=".mid,.midi,audio/midi,audio/mid,application/octet-stream"></label>
     </div>
-    <h2 data-i18n>I miei brani</h2>
+    <h2 id="mySongsTitle" data-i18n>I miei brani</h2>
     <ul id="mySongs" class="songs"></ul>
     <p id="noSongs" class="hint" data-i18n>Ancora nessun brano: creane uno nuovo, apri un file .st o modifica un esempio.</p>
     <h2 data-i18n>Esempi</h2>
