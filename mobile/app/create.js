@@ -192,13 +192,16 @@ async function loadGenChoices() {
 async function showCrea() {
   if (!document.body.classList.contains("view-crea")) return;
   const first = !gen.choices;
+  $("genStatus").classList.toggle("loading", first);
   if (first) $("genStatus").textContent = t("Carico…");
   try {
     await loadGenChoices();
   } catch (e) {
+    $("genStatus").classList.remove("loading");
     $("genStatus").textContent = shortError(e);
     return;
   }
+  $("genStatus").classList.remove("loading");
   if (first) $("genStatus").textContent = "";
   try { await loadSections(); } catch (e) { gen.sections = null; }
   renderGenForm();

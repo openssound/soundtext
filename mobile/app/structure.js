@@ -19,7 +19,7 @@ async function showStructure() {
   }
   const text = state.doc.text;
   if (struct.infoFor !== text) {
-    if (!struct.info) $("structure").replaceChildren(hint(t("Carico…")));
+    if (!struct.info) $("structure").replaceChildren(hint(t("Carico…"), false, true));
     await state.booted;
     try {
       struct.info = (await call("structure", { args: [text] })).result;
@@ -33,9 +33,9 @@ async function showStructure() {
   renderStructure();
 }
 
-function hint(text, error = false) {
+function hint(text, error = false, loading = false) {
   const p = document.createElement("p");
-  p.className = error ? "hint error" : "hint";
+  p.className = error ? "hint error" : loading ? "hint loading" : "hint";
   p.style.padding = "0 16px";
   p.textContent = text;
   return p;

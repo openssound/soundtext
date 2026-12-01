@@ -500,6 +500,9 @@ summary:focus-visible, .button:focus-within {
 .sounds-loading[hidden] { display: none; }
 .sounds-spinner { flex: none; width: 22px; height: 22px; border: 3px solid currentColor; border-top-color: transparent; opacity: .9;
   border-radius: 50%; animation: sounds-spin 1s linear infinite; }
+.hint.loading { display: flex; align-items: center; gap: 10px; }
+.hint.loading::before { content: ""; flex: none; width: 16px; height: 16px; border: 3px solid currentColor; border-top-color: transparent;
+  border-radius: 50%; opacity: .8; animation: sounds-spin 1s linear infinite; }
 @keyframes sounds-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .sounds-spinner { animation-duration: 4s; } }
 body.loading-sounds #play { opacity: .5; }
