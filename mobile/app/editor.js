@@ -716,8 +716,8 @@ function setupMusicBar() {
   $("playBarKey").onclick = run(playBarAtCaret);
   $("undoKey").onclick = run(() => historyStep("undo"));
   $("redoKey").onclick = run(() => historyStep("redo"));
-  let wrap = false;
-  try { wrap = localStorage.getItem(WRAP_KEY) === "1"; } catch (e) {}
+  let wrap = true;                       // di partenza le righe vanno a capo: sul telefono niente scorrimento di lato
+  try { const saved = localStorage.getItem(WRAP_KEY); if (saved !== null) wrap = saved === "1"; } catch (e) {}
   setWrap(wrap);
   for (const [name, key, fallback] of [["symbols", SYMBOLS_KEY, true], ["abbreviations", ABBR_KEY, false]]) {
     let on = fallback;

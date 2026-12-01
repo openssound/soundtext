@@ -506,8 +506,11 @@ body.loading-sounds #play { opacity: .5; }
 @media (prefers-reduced-motion: reduce) { #quickMake.busy::before { animation-duration: 4s; } }
 
 /* Il pacchetto consigliato per il brano che si e' aperto, e il pulsante per scaricarlo */
-.pack-hint { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 16px; font-size: 15px;
+.pack-hint { display: flex; gap: 8px; align-items: center; padding: 6px 12px; font-size: 14px; line-height: 1.3;
   background: var(--card, #223); border-bottom: 1px solid var(--line); }
+.pack-hint span { flex: 1 1 0; min-width: 0; }
+/* dove si scrive o si guarda il brano lo spazio serve al contenuto: l'avviso compare in Brani, Crea e Lettore */
+body.view-testo .pack-hint, body.view-struttura .pack-hint, body.view-partitura .pack-hint { display: none; }
 .pack-hint[hidden] { display: none; }
 .pack-hint button { min-height: 44px; }
 /* chi apre un link condiviso: ascoltare, fare un remix, salvare */
