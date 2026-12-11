@@ -93,6 +93,24 @@ def _chord_pcs(span: ChordSpan) -> List[int]:
     return pcs
 
 
+def _jazz_tensions(span: ChordSpan, scale_pcs) -> List[int]:
+    """Le tensioni che la melodia jazz puo' tenere sul tempo forte sopra l'accordo 'span': la nona (sempre), la sesta o
+    tredicesima sugli accordi maggiori e di settima, l'undicesima sui minori. Solo quelle della scala del brano (corretta con le
+    note dell'accordo, vedi _allowed_pcs) e mai sugli accordi senza quinta giusta (diminuiti, aumentati): li' le note restano
+    quelle dell'accordo. Negli standard (1919-1930) settima e tensioni sono un quarto delle note sul primo tempo."""
+    if span.third is None or not span.has_fifth:
+        return []
+    root = span.root_pc
+    wanted = [2]
+    if span.third == 4 or span.seventh == 10:
+        wanted.append(9)
+    if span.third == 3:
+        wanted.append(5)
+    allowed = set(_allowed_pcs(list(scale_pcs), span))
+    chord = set(_chord_pcs(span))
+    return [(root + i) % 12 for i in wanted if (root + i) % 12 in allowed and (root + i) % 12 not in chord]
+
+
 def estimate_key(chords: List[ChordSpan]) -> Tuple[int, str]:
     """(tonica, 'major'/'minor') che meglio spiega gli accordi: note degli
     accordi dentro la scala, pesate per durata, piu' un premio se il giro
@@ -293,11 +311,13 @@ def _choose(candidates: List[int], cost, rng: random.Random, freedom: float) -> 
 def _realize(rhythm, start: float, harmony: _Harmony, bar_beats: float, compound: bool,
              targets: List[float], ending: str, tonic: int, prev: Optional[int], prev2: Optional[int],
              rng: random.Random, freedom: float, contour_weight: float = 0.5,
-             fixed: Optional[Dict[int, int]] = None, ceiling: Optional[int] = None, soft_tonic: bool = False) -> List[int]:
+             fixed: Optional[Dict[int, int]] = None, ceiling: Optional[int] = None, soft_tonic: bool = False,
+             tensions: bool = False) -> List[int]:
     """Le altezze delle note della frase: 'targets' e' il profilo voluto
     (nota MIDI "ideale" per ogni nota), 'fixed' le note gia' decise (indice
     -> nota: il motivo ripreso cosi' com'e'), 'ceiling' la nota piu' alta
-    che la frase puo' toccare (il culmine del brano resta alla frase B)."""
+    che la frase puo' toccare (il culmine del brano resta alla frase B);
+    'tensions': sul tempo forte anche le tensioni del jazz (_jazz_tensions)."""
     out = []
     last = len(rhythm) - 1
     for i, (onset, duration) in enumerate(rhythm):
@@ -325,6 +345,8 @@ def _realize(rhythm, start: float, harmony: _Harmony, bar_beats: float, compound
                 # le note dell'accordo a un semitono da un'altra (fondamentale e settima di un maj7) stridono con l'accompagnamento che suona
                 # l'altra: sul tempo forte la terza e la quinta
                 strong = [pc for pc in chord if not any((pc - other) % 12 in (1, 11) for other in chord if other != pc)] or chord
+                if tensions and duration >= 1.0 - 1e-6:
+                    strong = strong + [pc for pc in _jazz_tensions(span, harmony.scale_pcs) if pc not in strong]   # sulle note lunghe
                 candidates = harmony.notes(strong)
             else:
                 candidates = harmony.notes(_allowed_pcs(harmony.scale_pcs, span))
@@ -456,7 +478,13 @@ def _arch(rhythm, phrase_beats: float, base: float, height: float, ending: str, 
 #  step, leap, repeat -> le quote volute di intervalli per grado, di salti e di note ribattute (il punteggio le preferisce);
 #  hook_leap -> il gancio del ritornello parte con un salto ampio; speech -> la strofa a note ribattute (parlato);
 #  breath  -> beat di pausa alla fine delle frasi; final -> "short" (la nota di cadenza di un tempo, il resto pausa, come il
-#             punk e il funk) o "long"; density -> piu' o meno note (-1, 0, 1); verse -> il carattere della strofa.
+#             punk e il funk) o "long"; density -> piu' o meno note (-1, 0, 1); verse -> il carattere della strofa;
+#  tensions -> il linguaggio del jazz: sui tempi forti anche la settima (pure sul primo tempo), la nona, la sesta e
+#             l'undicesima sui minori (vedi _jazz_tensions), e al cambio d'accordo la linea delle note guida (la settima che
+#             scende alla terza); salti fino alla sesta (negli standard i salti sono il 15 %);
+#  pickup  -> quanti motivi partono sul «e» dell'1 invece che sul primo tempo: il motivo torna in molte battute, cosi' 0.12
+#             da' circa una battuta su cinque in levare, come negli standard;
+#  bebop_end -> quante frasi (non l'ultima) chiudono su una nota breve in levare, il «du-BA» del bebop.
 MELODY_CHARACTERS: Dict[str, dict] = {
     "pop": {"form": "sentence", "rhythm": "mixed"},
     "rock": {"form": "sentence", "rhythm": "straight", "leap": 0.16, "step": 0.5, "hook_leap": True, "final": "short"},
@@ -468,7 +496,8 @@ MELODY_CHARACTERS: Dict[str, dict] = {
     "funk": {"form": "call", "rhythm": "synco", "step": 0.5, "repeat": 0.35, "final": "short"},
     "soul": {"form": "sentence", "rhythm": "synco", "step": 0.6, "hook_leap": True},
     "disco": {"form": "sentence", "rhythm": "synco", "step": 0.6, "repeat": 0.25},
-    "jazz": {"form": "sequence", "rhythm": "synco", "step": 0.65, "leap": 0.12},
+    "jazz": {"form": "sequence", "rhythm": "synco", "step": 0.65, "leap": 0.15, "tensions": True, "pickup": 0.12,
+             "bebop_end": 0.35},
     "latin": {"form": "sequence", "rhythm": "synco", "step": 0.6},
     "offbeat": {"form": "call", "rhythm": "offbeat", "step": 0.55, "repeat": 0.3},
     "speech": {"form": "ostinato", "rhythm": "straight", "step": 0.4, "repeat": 0.5, "leap": 0.08, "speech": True},
@@ -480,7 +509,8 @@ MELODY_CHARACTERS: Dict[str, dict] = {
     "metal": {"form": "sentence", "rhythm": "straight", "step": 0.5, "leap": 0.16, "hook_leap": True},
     "grunge": {"form": "sentence", "rhythm": "straight", "step": 0.5, "leap": 0.14, "hook_leap": True, "verse": "speech"},
     "hypnotic": {"form": "ostinato", "rhythm": "mixed", "step": 0.65, "repeat": 0.3},
-    "bigband": {"form": "sequence", "rhythm": "synco", "step": 0.6, "leap": 0.12},
+    "bigband": {"form": "sequence", "rhythm": "synco", "step": 0.6, "leap": 0.15, "tensions": True, "pickup": 0.12,
+                "bebop_end": 0.35},
     "afro": {"form": "call", "rhythm": "straight", "step": 0.55, "repeat": 0.25},
 }
 
@@ -541,6 +571,9 @@ def _new_motif(bar_beats: float, compound: bool, density: int, rng: random.Rando
         if score >= (6 if mode == "synco" else 4):
             break
     rhythm = best[1]
+    if ch.get("pickup") and not compound and rng.random() < ch["pickup"]:
+        # il jazz: il motivo parte sul «e» dell'1 (negli standard una battuta su cinque parte in levare)
+        rhythm = [(t + 0.5, min(d, bar_beats - t - 0.5)) for t, d in rhythm if t + 0.5 < bar_beats - 1e-6] or rhythm
     n = len(rhythm)
     if simple:
         steps = [0, 1, 2, 1, 0, -1][:n]
@@ -569,9 +602,9 @@ def _new_motif(bar_beats: float, compound: bool, density: int, rng: random.Rando
             steps.append(steps[-1] + rng.choices(keys, weights=[w[k] for k in keys])[0])
         if all(x == steps[0] for x in steps):
             steps[-1] += 1
-        if not hook and n >= 4 and rng.random() < 0.3:
+        if not hook and n >= 4 and rng.random() < (0.6 if ch.get("tensions") else 0.3):
             j = rng.randrange(1, n - 1)                      # l'imprevisto: una nota lontana (una sesta o una settima), poi si torna
-            steps[j] += rng.choice((-4, 4, 5))
+            steps[j] += rng.choice((-4, 4, 5))               # (nel jazz piu' spesso: negli standard i salti sono il 15 %)
     return {"rhythm": rhythm, "steps": steps}
 
 
@@ -644,6 +677,8 @@ def _random_ops(bars: int, rng: random.Random, contrast: bool = False, bar_beats
         ops["final_len"] = 1.0                               # la nota di cadenza di un tempo, poi la pausa (punk, funk, rock)
     if form == "call" and not last_phrase:
         ops["final_len"] = 1.0
+    if ch.get("bebop_end") and not last_phrase and bar_beats >= 4 - 1e-6 and rng.random() < ch["bebop_end"]:
+        ops["cut_extra"], ops["final_len"] = 0.5, 1.0          # il «du-BA» del bebop: la nota finale in levare, breve, poi la pausa
     return ops
 
 
@@ -676,6 +711,8 @@ def melody_score(notes, chords, role: str = "", bar_beats: float = 4.0, previous
     cost += 6.0 * max(0.0, ch.get("step", 0.65) - step_share)
     leaps = [i for i, s in enumerate(steps) if abs(s) >= 5]
     cost += 8.0 * max(0.0, len(leaps) / n - ch.get("leap", 0.10))
+    if ch.get("tensions"):
+        cost += 6.0 * max(0.0, ch.get("leap", 0.10) - len(leaps) / n)   # il jazz salta anche: troppo pochi salti costano
     for i in leaps:
         if i + 1 < len(steps) and steps[i + 1] * steps[i] >= 0:
             cost += 1.2                                    # un salto non seguito da un moto contrario
@@ -716,8 +753,24 @@ def melody_score(notes, chords, role: str = "", bar_beats: float = 4.0, previous
             for c in spans:
                 if c.start_beat <= s + 1e-6:
                     span = c
-            if p % 12 not in _chord_pcs(span):
+            good = set(_chord_pcs(span))
+            if ch.get("tensions"):
+                good |= set(_jazz_tensions(span, range(12)))     # nel jazz la nona e la sesta sul tempo forte non sono da risolvere
+            if p % 12 not in good:
                 cost += 0.2 if i + 1 < len(notes) and abs(notes[i + 1][2] - p) <= 2 else 1.5
+        if ch.get("tensions"):
+            # la linea delle note guida: al cambio d'accordo la prima nota forte e' la terza o la settima del nuovo accordo, a un
+            # semitono o un tono dalla nota prima (la settima di Dm7 che scende alla terza di G7)
+            for span in spans[1:]:
+                if not begin < span.start_beat < end:
+                    continue
+                at = next((k for k, n in enumerate(notes) if n[0] >= span.start_beat - 1e-6
+                           and _strength(n[0], n[1], bar_beats, compound) == "strong"), None)
+                if at is None or at == 0 or notes[at][0] >= span.start_beat + span.duration_beats - 1e-6:
+                    continue
+                interval = (notes[at][2] - span.root_pc) % 12
+                if interval in (span.third, span.seventh) and abs(notes[at][2] - notes[at - 1][2]) <= 2:
+                    cost -= 0.6
     last = notes[-1]
     if last[1] < 1.0 - 1e-6:
         cost += 2.0                                       # la cadenza e' una nota lunga
@@ -835,7 +888,11 @@ class _PhraseBuilder:
         chord = _chord_pcs(span)
         if strength == "strong":
             pcs = [pc for pc in chord if not any((pc - other) % 12 in (1, 11) for other in chord if other != pc)] or chord
-            if abs(onset_abs % bar_beats) < 1e-6 and span.seventh is not None:
+            if self.ch.get("tensions"):
+                # il jazz: la settima anche sul primo tempo (l'accompagnamento la suona); le tensioni sulle note lunghe
+                if duration >= 1.0 - 1e-6:
+                    pcs = pcs + [pc for pc in _jazz_tensions(span, harmony.scale_pcs) if pc not in pcs]
+            elif abs(onset_abs % bar_beats) < 1e-6 and span.seventh is not None:
                 # sul primo tempo meglio la fondamentale, la terza o la quinta: la settima l'accompagnamento non sempre la suona
                 pcs = [pc for pc in pcs if (pc - span.root_pc) % 12 != span.seventh] or pcs
         else:
@@ -913,7 +970,8 @@ class _PhraseBuilder:
             targets = [fixed.get(i, before) for i in range(len(items))]
             targets[-1] = (before + base + (0 if ending == "closed" else 2)) / 2     # la chiusa un po' piu' in basso, la domanda sospesa un po' sopra
             pitches = _realize(rhythm, start, harmony, bar_beats, compound, targets, ending, tonic, prev, prev2,
-                               random.Random(0), 0.0, fixed=fixed, soft_tonic=not last_phrase)
+                               random.Random(0), 0.0, fixed=fixed, soft_tonic=not last_phrase,
+                               tensions=bool(ch.get("tensions")))
             phrase_notes = [(start + t, d, m) for (t, d), m in zip(rhythm, pitches)]
             cost = -melody_score(phrase_notes, harmony.chords, role, bar_beats,
                                  previous=[(a, b, c) for a, b, c, _x in notes], lead=prev,
@@ -929,7 +987,8 @@ class _PhraseBuilder:
                 if same_first:                     # stessi accordi: il motivo (la prima battuta, o tutta la frase) torna identico
                     held = {t: m for t, m in stored["notes"] if t < hold_until}
                     cost += 6.0 * sum(held.get(round(t, 3), m) != m for (t, _d), m in zip(rhythm, pitches) if t < hold_until)
-            cost += 1.5 * sum(abs(b - a) >= 7 for a, b in zip(pitches, pitches[1:]))      # niente salti di quinta e oltre
+            # niente salti di quinta e oltre; nel jazz la sesta si', come negli standard (niente salti di settima e oltre)
+            cost += 1.5 * sum(abs(b - a) >= (10 if ch.get("tensions") else 7) for a, b in zip(pitches, pitches[1:]))
             cost += 0.12 * moved + 3.0 * sum(m > top_ok for m in pitches)
             cost += 0.25 * abs(statistics_mean(pitches) - wanted_mean)
             cost += 1.0 * sum(m < base - 2 for m in pitches)          # la melodia non scende sotto il suo centro: li' sta l'accompagnamento
@@ -952,7 +1011,8 @@ class _PhraseBuilder:
         contour = rng.choices(("arch", "early", "late"), weights=(3, 2, 1) if letter == "A" else (2, 0, 1))[0]
         targets = _arch(rhythm, phrase_beats_p, base, height, ending, CONTOURS[contour])
         pitches = _realize(rhythm, start, harmony, bar_beats, compound, targets, ending, tonic,
-                           prev, prev2, rng, amount.notes, ceiling=ceiling, soft_tonic=p < n_phrases - 1)
+                           prev, prev2, rng, amount.notes, ceiling=ceiling, soft_tonic=p < n_phrases - 1,
+                           tensions=bool(self.ch.get("tensions")))
         motifs[(letter, density, phrase_bars_p)] = {"rhythm": rhythm, "pitches": pitches, "start": start}
         return rhythm, pitches
 
@@ -998,7 +1058,7 @@ class _PhraseBuilder:
         # ripreso su altri accordi: piu' vicino al profilo del motivo, meno liberta'
         pitches = _realize(rhythm, start, harmony, bar_beats, compound, targets, ending, tonic,
                            prev, prev2, rng, 0.5 * amount.notes, contour_weight=1.6, fixed=fixed, ceiling=ceiling,
-                           soft_tonic=p < n_phrases - 1)
+                           soft_tonic=p < n_phrases - 1, tensions=bool(self.ch.get("tensions")))
         return rhythm, pitches
 
 
@@ -1009,9 +1069,10 @@ def _finish_phrase_melody(notes, harmony, bar_beats, compound, amount, appoggiat
     if amount.rhythm > 0 and not compound:                   # prima delle ripetizioni: una sezione che torna copia anche le sue anacrusi interne
         notes = _add_pickups(notes, starts[1:], scale, 0.5 * amount.rhythm, random.Random(f"{seed}/pickup"), range_low, range_high)
     figures = [f for f in (figure or "").split(",") if f]
-    approach = next((f for f in figures if f in ("approach", "approach_below")), "")
+    approach = next((f for f in figures if f in ("approach", "approach_below", "enclosure")), "")
     if approach and not compound:                            # anche questa prima delle ripetizioni: una sezione che torna copia le sue figure
-        notes = _add_approaches(notes, approach, 0.3, random.Random(f"{seed if free else 0}/figure"), range_low, range_high)
+        notes = _add_approaches(notes, approach, 0.3, random.Random(f"{seed if free else 0}/figure"), range_low, range_high,
+                                scale)
     notes = _apply_repeats(notes, repeats)
     ornaments = _ornaments(notes, figures, scale, tonic, f"{seed if free else 0}", phrase_beats, range_low, high)
     return _write(notes, total, amount.dynamics, phrase_beats, dyn_rng, ornaments)
@@ -1164,7 +1225,7 @@ def _add_pickups(notes, phrase_starts, scale, probability: float, rng: random.Ra
     return sorted(notes)
 
 
-FIGURES = ("approach", "approach_below", "grace_above", "grace_below", "blue_bend")
+FIGURES = ("approach", "approach_below", "enclosure", "grace_above", "grace_below", "blue_bend")
 ORNAMENT_PROBABILITY = {"grace_above": 0.15, "grace_below": 0.15, "blue_bend": 0.3}
 BEND_MIN_BEATS = 1.5          # il bend solo sulle note lunghe: poche, e che si sentono
 
@@ -1203,10 +1264,12 @@ def _ornaments(notes, figures, scale, tonic: int, seed: str, phrase_beats: float
     return out
 
 
-def _add_approaches(notes, figure: str, probability: float, rng: random.Random, range_low: int, range_high: int):
+def _add_approaches(notes, figure: str, probability: float, rng: random.Random, range_low: int, range_high: int, scale=()):
     """Note di avvicinamento cromatiche (8.9): davanti a una nota sul tempo, l'ultimo ottavo della nota lunga che la precede diventa
     la nota un semitono sotto (figure="approach_below": il passaggio del blues) o, a caso, sotto o sopra ("approach": il jazz).
-    Solo dove la nota prima dura almeno un tempo e non e' gia' quella: cade sul levare, fuori dai tempi forti."""
+    Solo dove la nota prima dura almeno un tempo e non e' gia' quella: cade sul levare, fuori dai tempi forti.
+    "enclosure" (il jazz): come "approach", ma dove la nota prima dura almeno un tempo e mezzo, una volta su due
+    l'accerchiamento: gli ultimi due ottavi diventano la nota della scala sopra l'arrivo e il semitono sotto."""
     if figure not in FIGURES:
         return notes
     notes = sorted(notes)
@@ -1214,9 +1277,17 @@ def _add_approaches(notes, figure: str, probability: float, rng: random.Random, 
         previous = next((i for i, n in enumerate(notes) if abs(n[0] + n[1] - target[0]) < 1e-6 and n[1] >= 1.0 - 1e-6), None)
         if previous is None or rng.random() >= probability:
             continue
+        t, d, p, b = notes[previous]
+        if figure == "enclosure" and d >= 1.5 - 1e-6 and rng.random() < 0.5:
+            above = next((target[2] + s for s in (1, 2) if (target[2] + s) % 12 in scale), target[2] + 2)
+            below = target[2] - 1
+            if above != p and range_low <= below and above <= range_high:
+                notes[previous] = (t, d - 1.0, p, b)
+                notes.append((target[0] - 1.0, 0.5, above, target[3]))
+                notes.append((target[0] - 0.5, 0.5, below, target[3]))
+                continue
         step = -1 if figure == "approach_below" else rng.choice((-1, 1))
         approach = target[2] + step
-        t, d, p, b = notes[previous]
         if approach == p or not range_low <= approach <= range_high:
             continue
         notes[previous] = (t, d - 0.5, p, b)
