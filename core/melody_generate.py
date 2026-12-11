@@ -878,10 +878,11 @@ def _corpus_cost(pitches, notes, scale, bar_beats: float, compound: bool, ch: di
     """Il termine delle melodie vere (6): quanto gli intervalli della frase, in gradi della scala, sono meno probabili che nelle
     melodie vere (trigrammi), e la quota di battute con una figura ritmica che nelle melodie vere non c'e'. Pesa insieme alle
     regole e non al loro posto; non vale per il parlato, ne' per il jazz (le melodie del corpus sono corali e musica popolare),
-    e le figure non valgono nei generi sincopati, che il corpus non conosce."""
+    ne' sulle scale pentatoniche e blues (un grado li' e' un altro intervallo), e le figure non valgono nei generi sincopati,
+    che il corpus non conosce."""
     model = _corpus_model()
-    if not model or not scale or ch.get("speech") or ch.get("tensions"):
-        return 0.0
+    if not model or not scale or len(set(scale)) != 7 or ch.get("speech") or ch.get("tensions"):
+        return 0.0                                           # i gradi del modello sono quelli di scale di sette note
     cost = 0.0
     degrees = [_scale_degree(p, scale) for p in pitches]
     ints = [max(-7, min(7, int(round(b - a)))) for a, b in zip(degrees, degrees[1:])]

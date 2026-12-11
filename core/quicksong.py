@@ -1138,18 +1138,30 @@ def _melody_part(c, options, form, role, bars, lvl, skey, project_color, chords_
         # profilo e un altro ritmo) si riscrive con il centro spostato in su, fino a una quinta
         mean = _mean_pitch(body, c["instruments"]["melody"], c["meter"])
         if mean is not None and mean < verse_mean:
-            # si tiene il primo spostamento che sale davvero e che sui tempi forti resta sulle note
-            # dell'accordo quanto la prima versione (tre tentativi intorno a quello che serve)
+            # si tiene il primo spostamento che sale davvero, che sui tempi forti resta sulle note dell'accordo quanto la
+            # prima versione e che non salta molto piu' di lei (tre tentativi intorno a quello che serve); se nessuno ci
+            # riesce, il primo che perde al piu' una nota dell'accordo (con le note anticipate il primo tempo cambia di piu'
+            # da un'altezza all'altra). Il ritornello della ballata (seme 2) saliva con quattro salti su undici intervalli.
             spans = E._chords_of(project_color, chords_track, None)[0]
             inst_m = c["instruments"]["melody"]
             fit = _downbeat_fit(body, inst_m, c["meter"], spans, beats_per_bar)
+            leaps = _leap_share(body, inst_m, c["meter"])
             need = min(7, int(round(verse_mean + 3 - mean)))
+            fallback = None
             for extra in dict.fromkeys(max(2, min(7, need + d)) for d in (0, 1, -1, 2)):
                 higher = melody_call(base_lift + extra)
-                if ((_mean_pitch(higher, inst_m, c["meter"]) or mean) > mean + 1
-                        and _downbeat_fit(higher, inst_m, c["meter"], spans, beats_per_bar) >= fit):
+                if ((_mean_pitch(higher, inst_m, c["meter"]) or mean) <= mean + 1
+                        or _leap_share(higher, inst_m, c["meter"]) > max(0.2, leaps + 0.1)):
+                    continue
+                higher_fit = _downbeat_fit(higher, inst_m, c["meter"], spans, beats_per_bar)
+                if higher_fit >= fit:
+                    fallback = None
                     body = higher
                     break
+                if fallback is None and higher_fit >= fit - 1:
+                    fallback = higher
+            if fallback is not None:
+                body = fallback
     return body, verse_mean
 
 
@@ -1607,7 +1619,18 @@ def _second_voice(body: str, chords, scale: set, kind: str, low: int, high: int,
             continue
         letter, octave = (ev.slide_points[-1] if ev.kind == "slide" and ev.slide_points else (ev.letter, ev.octave))
         melody_pitch = pitch_to_midi(letter, octave)
-        pitch = pick(melody_pitch, chord_at(ev.start))
+        span = chord_at(ev.start)
+        later = chord_at(ev.start + 0.5)
+        if later is not span and ev.duration > 0.5 + 1e-6:
+            # la nota anticipata (entra un ottavo prima del nuovo accordo, legata): la voce sta sul nuovo accordo, e tace se
+            # nell'ottavo prima stride con l'accordo che finisce (seconda minore con le sue note, tritono col basso)
+            pitch = pick(melody_pitch, later)
+            old_bass = span.bass_pc if span.bass_pc is not None else span.root_pc
+            if pitch is not None and (any((pitch - c) % 12 in (1, 11) for c in _chord_pcs(span))
+                                      or (pitch - old_bass) % 12 == 6):
+                continue
+        else:
+            pitch = pick(melody_pitch, span)
         if pitch is None:
             continue
         while pitch < low:
@@ -1685,6 +1708,26 @@ def _mean_pitch(body: str, instrument: str, meter: str) -> Optional[float]:
         return sum(values) / len(values) if values else None
     except Exception:
         return None
+
+
+def _leap_share(body: str, instrument: str, meter: str) -> float:
+    """La quota di salti (una quarta o piu') fra le note consecutive di un testo di melodia (0 se non si legge)."""
+    try:
+        from core.model import Project
+        from st_language.midi import resolve_event_notes, sounding_events
+        project = Project(name="t", time_sig=meter)
+        track = project.add_track("M", instrument, body)
+        pitches = []
+        for ev in sounding_events(track.parsed_events(project.patterns, meter=project.meter())):
+            if ev.kind in ("control", "sustain", "tempo_marker", "rest") or getattr(ev, "grace", None) or ev.duration <= 0:
+                continue
+            notes, _v = resolve_event_notes(ev, track.instrument)
+            if notes:
+                pitches.append(max(notes))
+        steps = [abs(b - a) for a, b in zip(pitches, pitches[1:])]
+        return sum(s >= 5 for s in steps) / len(steps) if steps else 0.0
+    except Exception:
+        return 0.0
 
 
 def _top_pitch(body: str, instrument: str, meter: str, lowest: bool = False) -> Optional[int]:
