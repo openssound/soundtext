@@ -1477,9 +1477,8 @@ def test_the_last_chorus_goes_up_an_octave_only_where_the_instrument_still_sound
 
 def test_the_chorus_melody_sits_above_the_verse(q):
     """Il ritornello sopra la strofa: se e' venuto piu' basso si riscrive piu' in alto (la tromba dello ska cantava il
-    ritornello fra re4 e sol4 dopo una strofa fra sol4 e re5). Conta solo un ritornello almeno mezzo semitono sotto in media:
-    rock 2 e soul 3 restano 0,07 e 0,06 sotto, cioe' alla stessa altezza; il country 2 resta 0,6 sotto perche' le versioni
-    piu' alte saltano troppo (23 % di salti contro 6 %, vedi _leap_share in core/quicksong.py)."""
+    ritornello fra re4 e sol4 dopo una strofa fra sol4 e re5). Il ritornello si alza prima trasponendolo di gradi della scala
+    (il motivo resta quello): oggi nessuno dei 24 brani ha il ritornello sotto la strofa."""
     import re
     lower = 0
     for genre in ("ska", "rock", "pop", "hiphop", "rocknroll", "country", "soul", "reggae"):
@@ -1493,7 +1492,7 @@ def test_the_chorus_melody_sits_above_the_verse(q):
                 value = q._mean_pitch(body, inst, song["choices"]["meter"])
                 if value is not None:
                     means.setdefault(m.group(1), value)
-            if "Strofa" in means and "Ritornello" in means and means["Ritornello"] < means["Strofa"] - 0.5:
+            if "Strofa" in means and "Ritornello" in means and means["Ritornello"] < means["Strofa"]:
                 lower += 1
                 # la versione piu' alta si tiene solo se sui tempi forti resta sulle note dell'accordo: qualche volta non c'e'
                 assert genre != "ska", (genre, seed)
