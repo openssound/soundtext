@@ -2281,7 +2281,8 @@ def generate_melodic_line(chords: List[ChordSpan], style: str, octave: int,
                            voice_leading: bool = False, key: Optional[str] = None,
                            meter: Optional[str] = None, repeats=(), scale_kind: str = "", figure: str = "",
                            syncopation: Optional[float] = None, appoggiatura: Optional[float] = None,
-                           bass_notes=(), comfort_high: Optional[int] = None, lift: int = 0, role: str = "", character: str = "") -> str:
+                           bass_notes=(), comfort_high: Optional[int] = None, lift: int = 0, role: str = "", character: str = "",
+                           lift_degrees: int = 0) -> str:
     """Genera una linea melodica (strumenti monofonici, vedi RIFF_STYLES) o un
     accompagnamento (strumenti polifonici, vedi COMPING_STYLES) che segue
     'chords' (vedi extract_chords_from_track), nello stile scelto -
@@ -2315,6 +2316,7 @@ def generate_melodic_line(chords: List[ChordSpan], style: str, octave: int,
                                       bar_beats=bar_beats, meter=meter, intensity=intensity,
                                       repeats=repeats, scale_kind=scale_kind, figure=figure,
                                       bass_notes=bass_notes, comfort_high=comfort_high, lift=lift, role=role, character=character,
+                                      lift_degrees=lift_degrees,
                                       **{k: v for k, v in (("syncopation", syncopation), ("appoggiatura", appoggiatura))
                                          if v is not None})
     pattern = (MELODIC_PATTERNS.get(style) or user_styles.get_user_style("comping", style)

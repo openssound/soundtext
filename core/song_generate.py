@@ -237,10 +237,10 @@ MELODY_MIN_OCTAVE = 4      # la melodia parte almeno dall'ottava 4: chitarre e a
 
 def _quick_melody(project, source: str, instrument_name: str, style: str, key: str, bars: int, seed: int,
                   intensity: str, variation: dict, comfort_high: Optional[int] = None, octave_min: Optional[int] = None,
-                  lift: int = 0) -> str:
+                  lift: int = 0, lift_degrees: int = 0) -> str:
     """La melodia di un brano veloce; 'comfort_high' (facoltativo): la nota piu' alta dove lo strumento suona pieno (un fiato),
     un tetto sopra il registro scelto (non sposta la melodia, vedi generate_phrase_melody); 'lift': lo spostamento in semitoni
-    del centro delle frasi, nello stesso registro."""
+    del centro delle frasi, nello stesso registro; 'lift_degrees': la melodia trasposta di tanti gradi della scala."""
     from core import rhythm_generate as rg
     from core.instruments import get_instrument
     chords, _track = _chords_of(project, source, None)
@@ -251,4 +251,5 @@ def _quick_melody(project, source: str, instrument_name: str, style: str, key: s
         range_low=max(instrument.range_low, REAL_LOW.get(instrument_name, 0)),
         range_high=instrument.range_high, polyphonic=False, variation_every=4, min_total_beats=bars * bar_beats,
         bar_beats=bar_beats, intensity=intensity, voice_leading=True, key=key, meter=project.time_sig, repeats=(),
-        **({"comfort_high": comfort_high} if comfort_high else {}), **({"lift": lift} if lift else {}), **variation)
+        **({"comfort_high": comfort_high} if comfort_high else {}), **({"lift": lift} if lift else {}),
+        **({"lift_degrees": lift_degrees} if lift_degrees else {}), **variation)

@@ -1211,7 +1211,8 @@ def generate_phrase_melody(chords: List[ChordSpan], style: str, octave: int, ran
                            seed: Optional[int] = None, bar_beats: float = 4.0, meter: Optional[str] = None,
                            intensity: str = "normal", repeats=(), scale_kind: str = "", figure: str = "",
                            syncopation: float = DEFAULT_SYNCOPATION, appoggiatura: float = DEFAULT_APPOGGIATURA,
-                           bass_notes=(), comfort_high: Optional[int] = None, lift: int = 0, role: str = "", character="") -> str:
+                           bass_notes=(), comfort_high: Optional[int] = None, lift: int = 0, role: str = "", character="",
+                           lift_degrees: int = 0) -> str:
     """Melodia a frasi (vedi il commento del modulo) sugli accordi 'chords',
     nella tonalita' 'key' (formato di Project.key; None = ricavata dagli
     accordi, vedi estimate_key), all'ottava 'octave' e dentro l'estensione
@@ -1225,7 +1226,8 @@ def generate_phrase_melody(chords: List[ChordSpan], style: str, octave: int, ran
     pesa la melodia non fa il tritono con quella che il basso suona;
     'comfort_high': la nota piu' alta dove lo strumento suona pieno;
     'lift': di quanti semitoni si sposta il centro delle frasi, dentro lo stesso
-    registro (la strofa del grunge, piu' bassa: il ritornello sale). 'role'
+    registro (la strofa del grunge, piu' bassa: il ritornello sale); 'lift_degrees': la melodia intera trasposta di tanti gradi
+    della scala, con le note forti riportate sull'accordo (vedi _transpose_degrees: il ritornello piu' alto della strofa). 'role'
     ("chorus", "verse" o ""): il ritornello ha un gancio (un motivo proprio, semplice e ripetuto) e il culmine
     del brano; la strofa piu' bassa e con piu' note ribattute. 'character': il carattere del genere (vedi MELODY_CHARACTERS:
     forma, ritmo, intervalli, respiro e cadenza). Solleva
@@ -1321,9 +1323,37 @@ def generate_phrase_melody(chords: List[ChordSpan], style: str, octave: int, ran
         if pitches:
             prev2, prev = (pitches[-2] if len(pitches) > 1 else prev), pitches[-1]
 
+    if lift_degrees:
+        notes = _transpose_degrees(notes, builder, scale_notes, lift_degrees)
     return _finish_phrase_melody(notes, harmony, bar_beats, compound, amount, appoggiatura, seed, free, phrase_beats, starts, scale,
                                  range_low, range_high, figure, repeats, tonic, high, total, dyn_rng,
                                  anticipation=float(ch.get("anticipation", 0.0)))
+
+
+def _transpose_degrees(notes, builder, scale_notes: List[int], degrees: int):
+    """Le note delle frasi trasposte di 'degrees' gradi della scala (una terza = 2): il motivo resta lo stesso, piu' in alto. Le
+    note che pesano (sul tempo forte o lunghe) e che sull'accordo non vanno piu' bene si spostano sulla nota ammessa piu' vicina
+    (le regole di _realize, vedi ok_pcs_for). Uno spostamento in semitoni deformava il motivo: le note forti si riagganciavano
+    ad accordi diversi e la frase si allargava a salti (il ritornello del country, seme 2: 23 % di salti contro 6 %). Se la
+    trasposizione esce dall'estensione le note restano quelle di prima."""
+    harmony = builder.harmony
+    out = []
+    for start, duration, pitch, is_b in notes:
+        below = max((i for i, m in enumerate(scale_notes) if m <= pitch), default=None)
+        if below is None or below + degrees >= len(scale_notes):
+            return notes
+        new = scale_notes[below + degrees] + (pitch - scale_notes[below])      # una nota fuori scala resta fuori scala
+        strength = _strength(start % builder.bar_beats, duration, builder.bar_beats, builder.compound)
+        if strength != "weak" or duration >= 1.0 - 1e-6:
+            pcs = builder.ok_pcs_for(harmony.chord_at(start), strength, start, duration)
+            if new % 12 not in pcs:
+                near = harmony.notes(pcs)
+                if near:
+                    new = min(near, key=lambda m: (abs(m - new), m))     # a pari distanza sotto: non raddoppia il culmine
+        if not harmony.low <= new <= harmony.high:
+            return notes
+        out.append((start, duration, new, is_b))
+    return out
 
 
 def _add_pickups(notes, phrase_starts, scale, probability: float, rng: random.Random, range_low: int, range_high: int):

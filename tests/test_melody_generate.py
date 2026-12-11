@@ -395,3 +395,22 @@ def test_the_corpus_model_prefers_steps_to_irregular_leaps():
     assert _corpus_cost(steps, notes(steps), scale, 4.0, False, {"rhythm": "straight"}) < 0.5
     assert _corpus_cost(zigzag, notes(zigzag), scale, 4.0, False, {"rhythm": "straight"}) > 2.0
     assert _corpus_cost(zigzag, notes(zigzag), scale, 4.0, False, {"tensions": True}) == 0.0
+
+
+def test_lifting_by_scale_degrees_keeps_the_rhythm_and_the_chord_tones():
+    """Il ritornello alzato per gradi della scala (lift_degrees, vedi _transpose_degrees): stesso ritmo, ogni nota piu' in alto,
+    il motivo trasposto (intervalli in gradi quasi sempre uguali) e sul primo tempo le note dell'accordo."""
+    from core.melody_generate import _scale_degree
+    prog = "4C 4Am 4F 4G 4C 4Am 4F 4G"
+    plain = _notes(_melody(prog, "melody_period", role="chorus"))
+    lifted = _notes(_melody(prog, "melody_period", role="chorus", lift_degrees=2))
+    assert [(s, d) for s, d, _p in plain] == [(s, d) for s, d, _p in lifted]
+    assert all(b > a for (_s, _d, a), (_t, _e, b) in zip(plain, lifted))
+    scale = [0, 2, 4, 5, 7, 9, 11]
+    same = sum(round(_scale_degree(b, scale) - _scale_degree(a, scale)) == 2 for (_s, _d, a), (_t, _e, b) in zip(plain, lifted))
+    assert same >= 0.6 * len(plain), (same, len(plain))
+    spans = extract_chords_from_track(prog, {})
+    for s, _d, p in lifted:
+        if abs(s % 4) < 1e-6:
+            span = next(sp for sp in spans if sp.start_beat - 1e-6 <= s < sp.start_beat + sp.duration_beats - 1e-6)
+            assert p % 12 in _chord_pcs(span), (s, p)

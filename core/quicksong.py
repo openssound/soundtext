@@ -1109,7 +1109,7 @@ def _melody_part(c, options, form, role, bars, lvl, skey, project_color, chords_
     comfort = _COMFORT_HIGH.get(c["instruments"]["melody"])
     if comfort and lvl == "full" and role != "verse" and not a_section:
         comfort += _SCREAM                                     # il ritornello piu' intenso: il grido del sax
-    melody_call = lambda lift: E._quick_melody(project_color, chords_track, c["instruments"]["melody"], mstyle, skey, bars,
+    melody_call = lambda lift, degrees=0: E._quick_melody(project_color, chords_track, c["instruments"]["melody"], mstyle, skey, bars,
                            seed_of("melody", 98 if role == "verse" or a_section else 99),
                            # il riff della strofa resta a ottavi: la strofa e' gia' piu' rada per le battute di risposta
                            "normal" if a_section else ("normal" if riff else "light") if role == "verse" else lvl,
@@ -1128,7 +1128,7 @@ def _melody_part(c, options, form, role, bars, lvl, skey, project_color, chords_
                             "figure": _figures_for(c["genre"], c["instruments"]["melody"])
                             if options.get("figures", True) not in (False, 0, "0", "no") else ""},
                            comfort_high=comfort, octave_min=_melody_octave(c["genre"], skey),
-                           lift=lift)
+                           lift=lift, lift_degrees=degrees)
     base_lift = 0 if a_section else _SECTION_LIFT.get(c["genre"], {}).get(role, 0)
     body = melody_call(base_lift)
     if role == "verse" and not a_section:
@@ -1138,30 +1138,39 @@ def _melody_part(c, options, form, role, bars, lvl, skey, project_color, chords_
         # profilo e un altro ritmo) si riscrive con il centro spostato in su, fino a una quinta
         mean = _mean_pitch(body, c["instruments"]["melody"], c["meter"])
         if mean is not None and mean < verse_mean:
-            # si tiene il primo spostamento che sale davvero, che sui tempi forti resta sulle note dell'accordo quanto la
-            # prima versione e che non salta molto piu' di lei (tre tentativi intorno a quello che serve); se nessuno ci
-            # riesce, il primo che perde al piu' una nota dell'accordo (con le note anticipate il primo tempo cambia di piu'
-            # da un'altezza all'altra). Il ritornello della ballata (seme 2) saliva con quattro salti su undici intervalli.
+            # prima le frasi riscritte con il centro piu' in alto (tre tentativi intorno a quello che serve), poi la stessa
+            # melodia trasposta di due, tre o quattro gradi della scala (il motivo resta quello). Si tiene il primo tentativo che
+            # sale davvero, arriva all'altezza della strofa, sui tempi forti resta sulle note dell'accordo quanto la prima
+            # versione e non salta molto piu' di lei; se nessuno ci riesce, quello che si avvicina di piu' (al piu' una nota
+            # dell'accordo in meno: con le note anticipate il primo tempo cambia di piu' da un'altezza all'altra). Spostate
+            # in semitoni le frasi si deformavano: il ritornello della ballata (seme 2) saliva con quattro salti su undici
+            # intervalli, quello del country (seme 2) con il 23 % di salti contro il 6 %.
             spans = E._chords_of(project_color, chords_track, None)[0]
             inst_m = c["instruments"]["melody"]
             fit = _downbeat_fit(body, inst_m, c["meter"], spans, beats_per_bar)
             leaps = _leap_share(body, inst_m, c["meter"])
+            peaks = _peak_count(body, inst_m, c["meter"])
             need = min(7, int(round(verse_mean + 3 - mean)))
-            fallback = None
-            for extra in dict.fromkeys(max(2, min(7, need + d)) for d in (0, 1, -1, 2)):
-                higher = melody_call(base_lift + extra)
-                if ((_mean_pitch(higher, inst_m, c["meter"]) or mean) <= mean + 1
-                        or _leap_share(higher, inst_m, c["meter"]) > max(0.2, leaps + 0.1)):
+            tries = [(base_lift + extra, 0) for extra in dict.fromkeys(max(2, min(7, need + d)) for d in (0, 1, -1, 2))]
+            tries += [(base_lift, degrees) for degrees in (2, 3, 4)]
+            found = []                                       # (arriva alla strofa, tiene le note dell'accordo, altezza, testo)
+            for lift_now, degrees in tries:
+                higher = melody_call(lift_now, degrees)
+                higher_mean = _mean_pitch(higher, inst_m, c["meter"]) or mean
+                if higher_mean <= mean + 1 or _leap_share(higher, inst_m, c["meter"]) > max(0.2, leaps + 0.1):
                     continue
                 higher_fit = _downbeat_fit(higher, inst_m, c["meter"], spans, beats_per_bar)
-                if higher_fit >= fit:
-                    fallback = None
-                    body = higher
-                    break
-                if fallback is None and higher_fit >= fit - 1:
-                    fallback = higher
-            if fallback is not None:
-                body = fallback
+                if higher_fit < fit - 1:
+                    continue
+                single_peak = _peak_count(higher, inst_m, c["meter"]) <= max(1, peaks)
+                found.append((higher_mean >= verse_mean, higher_fit >= fit, single_peak, degrees == 0, higher_mean, higher))
+                if all(found[-1][:3]):
+                    break                                    # arriva alla strofa, tiene le note e il culmine: basta cosi'
+            if found:
+                # prima quelli che arrivano all'altezza della strofa, poi quelli che tengono le note dell'accordo, poi quelli che
+                # non toccano il culmine piu' volte della prima versione, poi le frasi riscritte (scelte dal punteggio: la
+                # trasposizione per gradi riporta le note forti sull'accordo e allarga qualche intervallo), poi i piu' alti
+                body = max(found, key=lambda f: f[:5])[5]
     return body, verse_mean
 
 
@@ -1710,8 +1719,8 @@ def _mean_pitch(body: str, instrument: str, meter: str) -> Optional[float]:
         return None
 
 
-def _leap_share(body: str, instrument: str, meter: str) -> float:
-    """La quota di salti (una quarta o piu') fra le note consecutive di un testo di melodia (0 se non si legge)."""
+def _melody_pitches(body: str, instrument: str, meter: str) -> List[int]:
+    """Le note (MIDI, la piu' alta di ogni evento) di un testo di melodia, in ordine; [] se non si legge."""
     try:
         from core.model import Project
         from st_language.midi import resolve_event_notes, sounding_events
@@ -1724,10 +1733,22 @@ def _leap_share(body: str, instrument: str, meter: str) -> float:
             notes, _v = resolve_event_notes(ev, track.instrument)
             if notes:
                 pitches.append(max(notes))
-        steps = [abs(b - a) for a, b in zip(pitches, pitches[1:])]
-        return sum(s >= 5 for s in steps) / len(steps) if steps else 0.0
+        return pitches
     except Exception:
-        return 0.0
+        return []
+
+
+def _leap_share(body: str, instrument: str, meter: str) -> float:
+    """La quota di salti (una quarta o piu') fra le note consecutive di un testo di melodia (0 se non si legge)."""
+    pitches = _melody_pitches(body, instrument, meter)
+    steps = [abs(b - a) for a, b in zip(pitches, pitches[1:])]
+    return sum(s >= 5 for s in steps) / len(steps) if steps else 0.0
+
+
+def _peak_count(body: str, instrument: str, meter: str) -> int:
+    """Quante volte la melodia tocca la sua nota piu' alta."""
+    pitches = _melody_pitches(body, instrument, meter)
+    return pitches.count(max(pitches)) if pitches else 0
 
 
 def _top_pitch(body: str, instrument: str, meter: str, lowest: bool = False) -> Optional[int]:
