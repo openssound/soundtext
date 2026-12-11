@@ -484,33 +484,35 @@ def _arch(rhythm, phrase_beats: float, base: float, height: float, ending: str, 
 #             scende alla terza); salti fino alla sesta (negli standard i salti sono il 15 %);
 #  pickup  -> quanti motivi partono sul «e» dell'1 invece che sul primo tempo: il motivo torna in molte battute, cosi' 0.12
 #             da' circa una battuta su cinque in levare, come negli standard;
-#  bebop_end -> quante frasi (non l'ultima) chiudono su una nota breve in levare, il «du-BA» del bebop.
+#  bebop_end -> quante frasi (non l'ultima) chiudono su una nota breve in levare, il «du-BA» del bebop;
+#  anticipation -> quante note sul primo tempo di un accordo nuovo entrano un ottavo prima, legate (vedi _add_anticipations).
 MELODY_CHARACTERS: Dict[str, dict] = {
-    "pop": {"form": "sentence", "rhythm": "mixed"},
-    "rock": {"form": "sentence", "rhythm": "straight", "leap": 0.16, "step": 0.5, "hook_leap": True, "final": "short"},
+    "pop": {"form": "sentence", "rhythm": "mixed", "anticipation": 0.6},
+    "rock": {"form": "sentence", "rhythm": "straight", "leap": 0.16, "step": 0.5, "hook_leap": True, "final": "short",
+             "anticipation": 0.6},
     "ballad": {"form": "period", "rhythm": "mixed", "step": 0.72, "leap": 0.14, "hook_leap": True, "breath": 1.0, "density": -1},
-    "waltz": {"form": "period", "rhythm": "straight", "step": 0.7},
-    "country": {"form": "period", "rhythm": "straight", "step": 0.6},
+    "waltz": {"form": "period", "rhythm": "straight", "step": 0.7, "leap": 0.06},
+    "country": {"form": "period", "rhythm": "straight", "step": 0.6, "anticipation": 0.5},
     "cinematic": {"form": "period", "rhythm": "mixed", "step": 0.65, "leap": 0.15, "hook_leap": True, "breath": 1.0, "density": -1},
     "blues": {"form": "call", "rhythm": "mixed", "step": 0.55, "repeat": 0.3},
-    "funk": {"form": "call", "rhythm": "synco", "step": 0.5, "repeat": 0.35, "final": "short"},
-    "soul": {"form": "sentence", "rhythm": "synco", "step": 0.6, "hook_leap": True},
+    "funk": {"form": "call", "rhythm": "synco", "step": 0.5, "repeat": 0.35, "final": "short", "anticipation": 0.6},
+    "soul": {"form": "sentence", "rhythm": "synco", "step": 0.6, "hook_leap": True, "anticipation": 0.6},
     "disco": {"form": "sentence", "rhythm": "synco", "step": 0.6, "repeat": 0.25},
     "jazz": {"form": "sequence", "rhythm": "synco", "step": 0.65, "leap": 0.15, "tensions": True, "pickup": 0.12,
-             "bebop_end": 0.35},
-    "latin": {"form": "sequence", "rhythm": "synco", "step": 0.6},
+             "bebop_end": 0.35, "anticipation": 0.5},
+    "latin": {"form": "sequence", "rhythm": "synco", "step": 0.6, "leap": 0.07, "anticipation": 0.6},
     "offbeat": {"form": "call", "rhythm": "offbeat", "step": 0.55, "repeat": 0.3},
     "speech": {"form": "ostinato", "rhythm": "straight", "step": 0.4, "repeat": 0.5, "leap": 0.08, "speech": True},
     "march": {"form": "period", "rhythm": "straight", "step": 0.65},
     "dance": {"form": "sentence", "rhythm": "straight", "step": 0.6, "leap": 0.14},
-    "baroque": {"form": "sequence", "rhythm": "straight", "step": 0.75},
+    "baroque": {"form": "sequence", "rhythm": "straight", "step": 0.75, "leap": 0.05},
     "chorale": {"form": "period", "rhythm": "slow", "step": 0.85, "repeat": 0.05},
     "punk": {"form": "sentence", "rhythm": "straight", "step": 0.5, "repeat": 0.3, "final": "short"},
     "metal": {"form": "sentence", "rhythm": "straight", "step": 0.5, "leap": 0.16, "hook_leap": True},
     "grunge": {"form": "sentence", "rhythm": "straight", "step": 0.5, "leap": 0.14, "hook_leap": True, "verse": "speech"},
     "hypnotic": {"form": "ostinato", "rhythm": "mixed", "step": 0.65, "repeat": 0.3},
     "bigband": {"form": "sequence", "rhythm": "synco", "step": 0.6, "leap": 0.15, "tensions": True, "pickup": 0.12,
-                "bebop_end": 0.35},
+                "bebop_end": 0.35, "anticipation": 0.5},
     "afro": {"form": "call", "rhythm": "straight", "step": 0.55, "repeat": 0.25},
 }
 
@@ -598,13 +600,18 @@ def _new_motif(bar_beats: float, compound: bool, density: int, rng: random.Rando
                 w = {-1: 4.0, -2: 2.0, 0: 0.6}
             if i >= 2 and steps[-1] == steps[-2] and steps[-1] != 0 or (i >= 2 and steps[-1] - steps[-2] != 0 and abs(steps[-1] - steps[-2]) >= 3):
                 w = {k: v for k, v in w.items() if k * (steps[-1] - steps[-2]) <= 0}    # dopo un salto si torna indietro
+            if not ch.get("tensions") and not (hook and i <= 2) and any(abs(b - a) >= 2 for a, b in zip(steps, steps[1:])):
+                w = {k: v for k, v in w.items() if abs(k) <= 1} or w           # un solo salto per motivo, poi per grado
             keys = [k for k in w if w[k] > 0]
             steps.append(steps[-1] + rng.choices(keys, weights=[w[k] for k in keys])[0])
         if all(x == steps[0] for x in steps):
             steps[-1] += 1
-        if not hook and n >= 4 and rng.random() < (0.6 if ch.get("tensions") else 0.3):
-            j = rng.randrange(1, n - 1)                      # l'imprevisto: una nota lontana (una sesta o una settima), poi si torna
-            steps[j] += rng.choice((-4, 4, 5))               # (nel jazz piu' spesso: negli standard i salti sono il 15 %)
+        # l'imprevisto: una nota lontana (una sesta o una settima), poi si torna; quanto spesso dipende dai salti del carattere
+        # (il rock salta, il valzer e il minuetto quasi mai; nel jazz piu' spesso: negli standard i salti sono il 15 %)
+        surprise = 0.6 if ch.get("tensions") else min(0.5, 0.3 * ch.get("leap", 0.10) / 0.10)
+        if not hook and n >= 4 and rng.random() < surprise:
+            j = rng.randrange(1, n - 1)
+            steps[j] += rng.choice((-4, 4, 5))
     return {"rhythm": rhythm, "steps": steps}
 
 
@@ -691,14 +698,18 @@ def _bar_signatures(notes, bar_beats: float):
 
 def melody_score(notes, chords, role: str = "", bar_beats: float = 4.0, previous=(), lead: Optional[int] = None,
                  low: Optional[int] = None, high: Optional[int] = None, want_peak: bool = False,
-                 compound: bool = False, above: Optional[int] = None, character: Optional[dict] = None) -> float:
+                 compound: bool = False, above: Optional[int] = None, character: Optional[dict] = None, scale=None) -> float:
     """Il punteggio di una frase 'notes' ([(inizio in beat, durata, nota MIDI)]) sugli accordi 'chords': piu' alto e' meglio
     (0 = nessun difetto). Premia il moto per grado (60-70 %), pochi salti e seguiti da un moto contrario, poche note ribattute e
     poche terze (un arpeggio), le battute che ripetono quelle di 'previous' o della frase stessa (stesse note o in sequenza:
     nel ritornello almeno la meta', nella strofa almeno il 30 %), un solo culmine nella seconda meta' della frase (lungo e
     sul tempo se 'want_peak'), le note fuori accordo sul tempo forte risolte per grado, la nota finale lunga, l'estensione
     contenuta, un respiro (pausa o nota lunga) ogni due battute e almeno tre durate diverse. 'role': "chorus", "verse" o ""
-    (cambia le soglie delle ripetizioni e delle note ribattute); 'lead': la nota prima della frase."""
+    (cambia le soglie delle ripetizioni e delle note ribattute); 'lead': la nota prima della frase. 'scale' (le classi di altezza
+    della scala): le battute ripetute si contano per gradi della scala, cosi' vale anche la sequenza diatonica.
+    Poi, misurato su melodie vere (1.128 di pubblico dominio): al massimo tre note uguali di fila; lo stesso ritmo nel 70-90 %
+    delle battute e al massimo quattro durate diverse nella sezione; nel ritornello un solo culmine, almeno una quinta di
+    estensione e almeno tre note diverse in ogni battuta che non sia la cadenza."""
     notes = sorted(notes)
     if not notes:
         return -100.0
@@ -721,15 +732,34 @@ def melody_score(notes, chords, role: str = "", bar_beats: float = 4.0, previous
     if ch.get("speech"):
         cost += 3.0 * max(0.0, ch["repeat"] - same)            # il parlato: le note ribattute devono esserci
     cost += 2.0 * max(0.0, sum(3 <= abs(s) <= 4 for s in steps) / n - 0.2)
+    # niente martello: al massimo tre note uguali di fila (nelle melodie vere la serie piu' lunga e' in media 2,5-2,9)
+    run = longest = 1
+    for s_ in steps:
+        run = run + 1 if s_ == 0 else 1
+        longest = max(longest, run)
+    if not ch.get("speech"):
+        cost += 4.0 * max(0, longest - 3)
     # ripetizione: le battute di questa frase uguali (o in sequenza) a un'altra, qui o prima
     mine = _bar_signatures(notes, bar_beats)
-    pool = _bar_signatures(list(previous) + notes, bar_beats)
+    everything = list(previous) + notes
+    pool = _bar_signatures(everything, bar_beats)
     if len(pool) > 1:
-        def key(b):
-            return tuple((o, d, p - b[0][2]) for o, d, p in b)
+        if scale:
+            def key(b):                                    # per gradi della scala: anche la sequenza diatonica
+                first = _scale_degree(b[0][2], scale)
+                return tuple((o, d, _scale_degree(p, scale) - first) for o, d, p in b)
+        else:
+            def key(b):
+                return tuple((o, d, p - b[0][2]) for o, d, p in b)
         keys = [key(b) for b in pool.values()]
         hit = sum(keys.count(key(b)) > 1 for b in mine.values()) / len(mine)
-        cost += 5.0 * max(0.0, (0.8 if role == "chorus" else 0.5) - hit)
+        cost += (8.0 if role == "chorus" else 5.0) * max(0.0, (0.8 if role == "chorus" else 0.5) - hit)
+        # il ritmo: nelle melodie vere torna nel 70-84 % delle battute (SoundText era al 59 %); sopra il 90 % e' monotono
+        rhythms = [tuple((o, d) for o, d, _p in b) for b in pool.values()]
+        rhit = sum(rhythms.count(tuple((o, d) for o, d, _p in b)) > 1 for b in mine.values()) / len(mine)
+        cost += 4.0 * max(0.0, 0.7 - rhit) + 3.0 * max(0.0, rhit - 0.9)
+    # poche durate: nelle melodie vere 3-4 in tutto il brano (SoundText era a 4,9)
+    cost += 1.0 * max(0, len({round(d, 3) for _s, d, _p in everything}) - 4)
     # un solo culmine, nella seconda meta'
     top = max(p for _s, _d, p in notes)
     tops = [n for n in notes if n[2] == top]
@@ -789,7 +819,87 @@ def melody_score(notes, chords, role: str = "", bar_beats: float = 4.0, previous
     cost += 1.5 * max(0, 3 - len({round(d, 3) for _s, d, _p in notes}))
     if role == "chorus" and sum(d >= 1.5 - 1e-6 for _s, d, _p in notes) / len(notes) < 0.2:
         cost += 1.0
+    if role == "chorus":
+        # il gancio senza martello: almeno una quinta di estensione nel ritornello e tre note diverse in ogni battuta del motivo
+        span_all = [p for _s, _d, p in everything]
+        cost += 0.5 * max(0, 7 - (max(span_all) - min(span_all)))
+        bars_mine = sorted(mine)
+        for b in bars_mine[:-1]:
+            if len(mine[b]) >= 3 and len({p for _o, _d, p in mine[b]}) < 3:
+                cost += 1.0
+        if want_peak:
+            # la frase del culmine (la B del ritornello): la sua nota piu' alta non c'era gia' e non torna
+            peak = max(span_all)
+            cost += 1.5 * min(3, sum(p == peak for p in span_all) - 1)
+    cost += _corpus_cost(pitches, notes, scale, bar_beats, compound, ch)
     return -cost
+
+
+# Il modello delle melodie vere (core/melody_stats.py, scritto da tools/statistiche_melodie.py): None se manca
+_MODEL_CACHE: dict = {}
+CORPUS_WEIGHT = 1.5          # il peso del termine dei trigrammi in melody_score
+FIGURE_WEIGHT = 1.0          # il peso delle figure ritmiche che nelle melodie vere non ci sono
+
+
+def _corpus_model() -> Optional[dict]:
+    if "model" not in _MODEL_CACHE:
+        try:
+            from .melody_stats import MODEL
+        except ImportError:
+            MODEL = None
+        _MODEL_CACHE["model"] = MODEL
+    return _MODEL_CACHE["model"]
+
+
+def _trigram_logp(model: dict, trigram) -> float:
+    """Il logaritmo della probabilita' dell'intervallo 'trigram[2]' (in gradi della scala) dopo i due 'trigram[:2]'. Dove la
+    coppia prima e' rara la probabilita' si mescola con quella dopo il solo intervallo precedente, e questa con quella del solo
+    intervallo (backoff): un contesto visto poche volte non da' una probabilita' alta per caso, un intervallo mai visto non vale
+    meno infinito."""
+    counts = _MODEL_CACHE.get(("counts", id(model)))
+    if counts is None:                                       # coppie, intervalli dopo un intervallo, intervalli da soli
+        pairs, after, single, after_total = {}, {}, {}, {}
+        for (a, b, c), v in model["trigrams"].items():
+            pairs[(a, b)] = pairs.get((a, b), 0) + v
+            after[(b, c)] = after.get((b, c), 0) + v
+            after_total[b] = after_total.get(b, 0) + v
+            single[c] = single.get(c, 0) + v
+        counts = (pairs, after, after_total, single, sum(single.values()))
+        _MODEL_CACHE[("counts", id(model))] = counts
+    pairs, after, after_total, single, total = counts
+    a, b, c = trigram
+    p1 = (single.get(c, 0) + 0.5) / (total + 0.5 * 15)
+    p2 = (after.get((b, c), 0) + 20 * p1) / (after_total.get(b, 0) + 20)
+    p3 = (model["trigrams"].get((a, b, c), 0) + 20 * p2) / (pairs.get((a, b), 0) + 20)
+    return math.log(p3)
+
+
+def _corpus_cost(pitches, notes, scale, bar_beats: float, compound: bool, ch: dict) -> float:
+    """Il termine delle melodie vere (6): quanto gli intervalli della frase, in gradi della scala, sono meno probabili che nelle
+    melodie vere (trigrammi), e la quota di battute con una figura ritmica che nelle melodie vere non c'e'. Pesa insieme alle
+    regole e non al loro posto; non vale per il parlato, ne' per il jazz (le melodie del corpus sono corali e musica popolare),
+    e le figure non valgono nei generi sincopati, che il corpus non conosce."""
+    model = _corpus_model()
+    if not model or not scale or ch.get("speech") or ch.get("tensions"):
+        return 0.0
+    cost = 0.0
+    degrees = [_scale_degree(p, scale) for p in pitches]
+    ints = [max(-7, min(7, int(round(b - a)))) for a, b in zip(degrees, degrees[1:])]
+    trigrams = list(zip(ints, ints[1:], ints[2:]))
+    if trigrams:
+        mean = sum(_trigram_logp(model, t) for t in trigrams) / len(trigrams)
+        cost += CORPUS_WEIGHT * max(0.0, model["trigram_mean_logp"] - mean)
+    if ch.get("rhythm") in ("straight", "slow", "mixed"):
+        meter = ({3: "6/8"} if compound else {2: "2/4", 3: "3/4", 4: "4/4"}).get(int(round(bar_beats)), "")
+        figures = model["figures"].get(meter, {})
+        if figures:
+            bars: dict = {}
+            for s, _d, _p in notes:
+                bars.setdefault(int(s // bar_beats + 1e-6), []).append(s % bar_beats)
+            if bars:
+                unknown = sum(",".join(str(int(round(o * 2))) for o in sorted(set(b))) not in figures for b in bars.values())
+                cost += FIGURE_WEIGHT * unknown / len(bars)
+    return cost
 
 
 # ---------------------------------------------------------------------------
@@ -886,6 +996,12 @@ class _PhraseBuilder:
         """Le classi di altezza ammesse per una nota di un certo peso (le regole di _realize)."""
         bar_beats, compound, harmony = self.bar_beats, self.compound, self.harmony
         chord = _chord_pcs(span)
+        half_bar = (not compound and bar_beats >= 4 - 1e-6 and abs(onset_abs % bar_beats - 2.0) < 1e-6
+                    and duration <= 1.0 + 1e-6 and not self.ch.get("tensions"))
+        if strength == "strong" and half_bar:
+            # il terzo tempo del 4/4, su una nota breve: una nota dell'accordo non e' obbligatoria, una di passaggio o di volta va
+            # bene (il punteggio vuole che si risolva per grado): piu' moto per grado, come nelle melodie vere
+            strength = "beat"
         if strength == "strong":
             pcs = [pc for pc in chord if not any((pc - other) % 12 in (1, 11) for other in chord if other != pc)] or chord
             if self.ch.get("tensions"):
@@ -900,7 +1016,11 @@ class _PhraseBuilder:
             on_quarter = abs(onset_abs - round(onset_abs)) < 1e-6
             if strength == "beat" or (on_quarter and (compound or abs(bar_beats - round(bar_beats)) > 1e-6)):
                 bass = span.bass_pc if span.bass_pc is not None else span.root_pc
-                avoid = {(bass + 6) % 12} | {(pc + d) % 12 for pc in chord for d in (1, -1)}
+                avoid = {(bass + 6) % 12}
+                if duration > 0.5 + 1e-6 or self.ch.get("tensions") or half_bar:
+                    # una nota di un ottavo sul tempo e' di passaggio: la seconda minore con l'accordo resta solo sulle note piu' lunghe
+                    # e sul terzo tempo (che pesa come quello di un'appoggiatura)
+                    avoid |= {(pc + d) % 12 for pc in chord for d in (1, -1)}
                 pcs = [pc for pc in pcs if pc not in avoid or pc in chord] or pcs
         if harmony.bass and (abs(onset_abs - round(onset_abs)) < 1e-6 or duration >= 1.0 - 1e-6):
             clash = {(b + 6) % 12 for b in harmony.bass_at(onset_abs)}
@@ -919,7 +1039,8 @@ class _PhraseBuilder:
         if stored is None and intensity == "build":
             stored = next((m for (lt, _dn, nb), m in new_motifs.items() if lt == letter and nb == bars), None)
         hook = role == "chorus" and letter == "A"
-        wanted_mean = base + height * 0.55
+        # il contrasto: la strofa sta piu' in basso del ritornello (il registro medio voluto e' piu' basso)
+        wanted_mean = base + height * (0.4 if role == "verse" else 0.55)
         mid_idx = min(range(len(scale_notes)), key=lambda i: abs(scale_notes[i] - (base + height * 0.3)))
         top_ok = ceiling if ceiling is not None else harmony.high
         section_top = max((n[2] for n in notes), default=None)
@@ -976,13 +1097,17 @@ class _PhraseBuilder:
             cost = -melody_score(phrase_notes, harmony.chords, role, bar_beats,
                                  previous=[(a, b, c) for a, b, c, _x in notes], lead=prev,
                                  low=harmony.low, high=harmony.high, want_peak=role == "chorus" and letter == "B",
-                                 compound=compound, above=section_top if letter == "B" else None, character=ch)
+                                 compound=compound, above=section_top if letter == "B" else None, character=ch,
+                                 scale=harmony.scale_pcs)
             cost += 3.0 * abs(len(rhythm) / bars - (2.5, 3.5, 5.0)[density])       # la densita' ritmica dell'intensita'
             if stored:
                 # la ripresa suona come la prima volta: ogni nota che cambia, a parita' di posto nella frase, costa
                 old = [m for _t, m in stored["notes"]]
                 new = pitches[:-1]
-                cost += 0.35 * sum((a2 - a1) != (b2 - b1) for a1, a2, b1, b2 in zip(old, old[1:], new, new[1:]))
+                # per gradi della scala (la ripresa un grado sopra e' la stessa); nel ritornello il motivo deve tornare
+                od = [_scale_degree(m, harmony.scale_pcs) for m in old]
+                nd = [_scale_degree(m, harmony.scale_pcs) for m in new]
+                cost += (0.7 if role == "chorus" else 0.35) * sum((a2 - a1) != (b2 - b1) for a1, a2, b1, b2 in zip(od, od[1:], nd, nd[1:]))
                 cost += 0.2 * sum(a != b for a, b in zip(old, new))
                 if same_first:                     # stessi accordi: il motivo (la prima battuta, o tutta la frase) torna identico
                     held = {t: m for t, m in stored["notes"] if t < hold_until}
@@ -1063,11 +1188,13 @@ class _PhraseBuilder:
 
 
 def _finish_phrase_melody(notes, harmony, bar_beats, compound, amount, appoggiatura, seed, free, phrase_beats, starts, scale,
-                         range_low, range_high, figure, repeats, tonic, high, total, dyn_rng):
+                         range_low, range_high, figure, repeats, tonic, high, total, dyn_rng, anticipation: float = 0.0):
     """Dalle note delle frasi al testo: appoggiature, anacrusi, figure, ripetizioni delle sezioni, abbellimenti e dinamica."""
     notes = _add_appoggiature(notes, harmony, bar_beats, compound, appoggiatura, f"{seed if free else 0}", phrase_beats)
     if amount.rhythm > 0 and not compound:                   # prima delle ripetizioni: una sezione che torna copia anche le sue anacrusi interne
         notes = _add_pickups(notes, starts[1:], scale, 0.5 * amount.rhythm, random.Random(f"{seed}/pickup"), range_low, range_high)
+    if anticipation > 0 and not compound:                   # anche le anticipazioni prima delle ripetizioni e delle figure
+        notes = _add_anticipations(notes, harmony, bar_beats, anticipation, random.Random(f"{seed if free else 0}/anticipation"))
     figures = [f for f in (figure or "").split(",") if f]
     approach = next((f for f in figures if f in ("approach", "approach_below", "enclosure")), "")
     if approach and not compound:                            # anche questa prima delle ripetizioni: una sezione che torna copia le sue figure
@@ -1194,7 +1321,8 @@ def generate_phrase_melody(chords: List[ChordSpan], style: str, octave: int, ran
             prev2, prev = (pitches[-2] if len(pitches) > 1 else prev), pitches[-1]
 
     return _finish_phrase_melody(notes, harmony, bar_beats, compound, amount, appoggiatura, seed, free, phrase_beats, starts, scale,
-                                 range_low, range_high, figure, repeats, tonic, high, total, dyn_rng)
+                                 range_low, range_high, figure, repeats, tonic, high, total, dyn_rng,
+                                 anticipation=float(ch.get("anticipation", 0.0)))
 
 
 def _add_pickups(notes, phrase_starts, scale, probability: float, rng: random.Random, range_low: int, range_high: int):
@@ -1292,6 +1420,40 @@ def _add_approaches(notes, figure: str, probability: float, rng: random.Random, 
             continue
         notes[previous] = (t, d - 0.5, p, b)
         notes.append((target[0] - 0.5, 0.5, approach, target[3]))
+    return sorted(notes)
+
+
+def _add_anticipations(notes, harmony, bar_beats: float, probability: float, rng: random.Random):
+    """Le note anticipate (pop, rock, soul, funk, country, latino, jazz): la nota sul primo tempo di una battuta dove cambia
+    l'accordo entra un ottavo prima, legata oltre la stanghetta, presa dalla fine della nota lunga (almeno un tempo) che la precede
+    o dalla pausa (almeno un ottavo) prima.
+    Solo se e' una nota del nuovo accordo e, nell'ottavo in cui suona ancora l'accordo vecchio, non fa la seconda minore con le
+    sue note ne' il tritono col suo basso. 'probability': la quota delle battute della frase (le stesse in ogni frase) che
+    anticipano. Con lo swing l'anticipo cade sull'ultimo ottavo terzinato."""
+    if probability <= 0:
+        return notes
+    # le stesse battute di ogni frase di quattro: una frase che torna (o la sua sequenza) anticipa negli stessi punti
+    chosen = {k for k in range(4) if rng.random() < probability}
+    notes = sorted(notes)
+    for i in range(1, len(notes)):
+        start, duration, pitch, is_b = notes[i]
+        if start < bar_beats - 1e-6 or abs((start / bar_beats) - round(start / bar_beats)) > 1e-6:
+            continue
+        t, d, p, b = notes[i - 1]
+        gap = start - (t + d)                                # dopo una pausa di almeno un ottavo la nota entra nella pausa
+        if not (gap >= 0.5 - 1e-6 or (abs(gap) < 1e-6 and d >= 1.0 - 1e-6)):
+            continue
+        old, new = harmony.chord_at(start - 0.5), harmony.chord_at(start)
+        if set(_chord_pcs(old)) == set(_chord_pcs(new)) or pitch % 12 not in _chord_pcs(new):
+            continue
+        old_bass = old.bass_pc if old.bass_pc is not None else old.root_pc
+        if any((pitch - pc) % 12 in (1, 11) for pc in _chord_pcs(old)) or (pitch - old_bass) % 12 == 6:
+            continue
+        if int(round(start / bar_beats)) % 4 not in chosen:
+            continue
+        if gap < 0.5 - 1e-6:
+            notes[i - 1] = (t, d - 0.5, p, b)
+        notes[i] = (start - 0.5, duration + 0.5, pitch, is_b)
     return sorted(notes)
 
 
@@ -1462,10 +1624,25 @@ def rest_where(text: str, regions, patterns=None, min_overlap: float = 0.25) -> 
 # Misure di una melodia (punteggio e statistiche)
 # ---------------------------------------------------------------------------
 
-def melody_measures(notes, bar_beats: float = 4.0) -> dict:
+def _scale_degree(pitch: int, scale_pcs) -> float:
+    """Il grado della scala di una nota, contato dalla nota piu' bassa: (ottava x note della scala) + posto nella scala; una nota
+    fuori scala sta a mezzo grado sopra quella della scala sotto di lei."""
+    pcs = sorted(set(scale_pcs))
+    pc = pitch % 12
+    below = [i for i, s in enumerate(pcs) if s <= pc]
+    index = below[-1] if below else -1
+    degree = (pitch // 12) * len(pcs) + index
+    return degree + (0 if index >= 0 and pcs[index] == pc else 0.5)
+
+
+def melody_measures(notes, bar_beats: float = 4.0, scale=None) -> dict:
     """Le misure di una melodia 'notes' = [(inizio in beat, durata, nota MIDI)] (una voce sola): quote 0-1 di intervalli per
     grado (1-2 semitoni), ribattuti, terze (3-4), salti (5 e oltre), battute con lo stesso ritmo / le stesse note (anche
-    trasposte) di un'altra, durate diverse, quante volte compare la nota piu' alta, cadenza (ultima nota e sua durata)."""
+    trasposte) di un'altra, durate diverse, quante volte compare la nota piu' alta, cadenza (ultima nota e sua durata).
+    Poi: battute con lo stesso ritmo e lo stesso profilo (sale, scende, resta) di un'altra ("same_contour"), la serie piu' lunga
+    di note uguali di fila ("max_run") e l'estensione in semitoni ("range"); con 'scale' (le classi di altezza della scala) anche
+    le battute uguali a un'altra per gradi della scala ("same_degrees"): la sequenza diatonica, che per semitoni non torna.
+    "breath": le finestre di due battute che finiscono con una nota lunga o una pausa (il respiro a fine frase)."""
     notes = sorted(notes)
     out = {"notes": len(notes)}
     steps = [abs(b[2] - a[2]) for a, b in zip(notes, notes[1:])]
@@ -1484,11 +1661,35 @@ def melody_measures(notes, bar_beats: float = 4.0) -> dict:
     out["same_rhythm"] = shared(lambda b: tuple((o, d) for o, d, _p in b))
     out["same_notes"] = shared(lambda b: tuple((o, d, p) for o, d, p in b))
     out["same_notes_transposed"] = shared(lambda b: tuple((o, d, p - b[0][2]) for o, d, p in b))
+    out["same_contour"] = shared(lambda b: tuple((o, d) for o, d, _p in b) + tuple((y > x) - (y < x) for (_a, _b, x), (_c, _d, y) in zip(b, b[1:])))
+    if scale:
+        out["same_degrees"] = shared(lambda b: tuple((o, d, _scale_degree(p, scale) - _scale_degree(b[0][2], scale)) for o, d, p in b))
+    pitches = [p for _s, _d, p in notes]
+    run = best = 1 if pitches else 0
+    for a, b in zip(pitches, pitches[1:]):
+        run = run + 1 if a == b else 1
+        best = max(best, run)
+    out["max_run"] = best
+    out["range"] = (max(pitches) - min(pitches)) if pitches else 0
+    # respiro: le finestre di due battute che finiscono con una nota lunga (un tempo e mezzo) o con una pausa di almeno mezzo tempo
+    windows = {}
+    for start, duration, _p in notes:
+        windows.setdefault(int(start // (2 * bar_beats) + 1e-6), []).append((start, duration))
+    breaths = 0
+    for w, inside in windows.items():
+        end = (w + 1) * 2 * bar_beats
+        last_start, last_duration = max(inside)
+        following = min((s for s, _d, _p in notes if s >= end - 1e-6), default=end + 1)
+        breaths += last_duration >= 1.5 - 1e-6 or min(end, following) - (last_start + last_duration) >= 0.5 - 1e-6
+    out["breath"] = breaths / len(windows) if windows else 0.0
     out["durations"] = len({round(d, 3) for _s, d, _p in notes})
     top = max((p for _s, _d, p in notes), default=0)
     out["top_count"] = sum(p == top for _s, _d, p in notes)
     firsts = [b[0][0] for b in bars.values() if b]
-    out["offbeat_start"] = sum(f >= 0.5 - 1e-6 for f in firsts) / len(firsts) if firsts else 0.0    # battute che partono in levare
+    # battute che partono in levare; una nota anticipata e legata oltre la stanghetta e' una sincope, non una partenza in levare
+    tied = sum(1 for k, b in bars.items() if b and b[0][0] >= 0.5 - 1e-6
+               and any(s < k * bar_beats - 1e-6 and s + d > k * bar_beats + 1e-6 for s, d, _p in notes))
+    out["offbeat_start"] = (sum(f >= 0.5 - 1e-6 for f in firsts) - tied) / len(firsts) if firsts else 0.0
     out["synco"] = sum(d >= 1.0 - 1e-6 and abs(start % 1 - 0.5) < 1e-6 for start, d, _p in notes) / max(1, len(notes))
     out["short_notes"] = sum(d <= 0.5 + 1e-6 for _s, d, _p in notes) / max(1, len(notes))
     out["last_pitch"] = notes[-1][2] if notes else None
