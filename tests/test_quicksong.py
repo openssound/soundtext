@@ -1459,8 +1459,20 @@ def test_the_boogie_bass_is_a_continuous_line_of_eighths(q):
 
 
 def test_the_last_chorus_goes_up_an_octave_only_where_the_instrument_still_sounds_well(q):
-    song = q.quick_song({"genre": "rocknroll", "mood": "energica", "seed": 700730936, "duration": 60})
-    assert song["choices"]["instruments"]["melody"] == "Harmonica" and ".octave(1)" not in song["text"]
+    """L'ultimo ritornello sale di un'ottava solo se la sua nota piu' alta resta sotto il tetto dello strumento: l'armonica
+    arrivava al sol6, stridula; il suo tetto e' il re6 (_OCTAVE_LIFT_HIGH)."""
+    import re
+    from core.instruments import get_instrument
+    for seed in (700730936, 1, 2, 3):
+        song = q.quick_song({"genre": "rocknroll", "mood": "energica", "seed": seed, "duration": 60})
+        inst = song["choices"]["instruments"]["melody"]
+        pats = dict(re.findall(r"Pattern %(\S+):\n(.*?)\n\n", song["text"], re.S))
+        for name in re.findall(r"%(Melodia\w+)\.octave\(1\)", song["text"]):
+            top = q._top_pitch(pats[name], inst, song["choices"]["meter"])
+            ceiling = min(get_instrument(inst).range_high, q._OCTAVE_LIFT_HIGH.get(inst, 127),
+                          (q._COMFORT_HIGH.get(inst) or 127) + q._SCREAM)
+            assert top + 12 <= ceiling, (seed, inst, top)
+            assert inst != "Harmonica" or top + 12 <= 86, (seed, top)
 
 
 def test_the_chorus_melody_sits_above_the_verse(q):

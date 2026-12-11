@@ -1644,7 +1644,7 @@ def _fill_every(bars: int, beats_per_bar: float, bpm: float) -> int:
 
 
 def _downbeat_fit(body: str, instrument: str, meter: str, spans, bar_beats: float) -> int:
-    """Quante note della melodia sul primo tempo delle battute sono note della triade dell'accordo."""
+    """Quante note della melodia sul primo tempo delle battute (anche anticipate di un ottavo) sono note della triade dell'accordo."""
     try:
         from core.model import Project
         from st_language.midi import resolve_event_notes, sounding_events
@@ -1655,6 +1655,8 @@ def _downbeat_fit(body: str, instrument: str, meter: str, spans, bar_beats: floa
             if ev.kind in ("control", "sustain", "tempo_marker", "rest") or getattr(ev, "grace", None) or ev.duration <= 0:
                 continue
             start = float(ev.start)
+            if abs((start + 0.5) / bar_beats - round((start + 0.5) / bar_beats)) < 1e-6 and float(ev.duration) > 0.5 + 1e-6:
+                start += 0.5                                 # la nota anticipata e legata oltre la stanghetta vale per il primo tempo
             if abs(start / bar_beats - round(start / bar_beats)) > 1e-6:
                 continue
             notes, _v = resolve_event_notes(ev, track.instrument)

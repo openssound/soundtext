@@ -280,13 +280,14 @@ def test_every_genre_with_a_melody_keeps_steps_leaps_and_repeats_in_range():
 
 
 def test_the_rock_genres_and_the_tarantella_leap_more_than_waltzes_and_the_minuet():
-    """Misure: salti 0.14 in rock, punk, metal, grunge e tarantella; 0.06 in bossa, valzer, mazurka e minuetto. Il jazz non e'
-    piu' fra i calmi: negli standard i salti sono il 15 % (vedi il test qui sotto)."""
+    """Misure (semi 1 e 2): salti 0.127 in rock, punk, metal, grunge e tarantella; 0.089 in bossa, valzer, mazurka e minuetto
+    (prima del ritornello senza martello e delle note di passaggio 0.14 e 0.06: nelle melodie popolari vere i salti sono
+    l'11-17 %). Il jazz non e' piu' fra i calmi: negli standard i salti sono il 15 % (vedi il test qui sotto)."""
     leaping = _group(("rock", "punk", "metal", "grunge", "tarantella"), "leap")
     calm = _group(("bossa", "valzer", "mazurka", "minuetto"), "leap")
     assert leaping >= 0.11, leaping
-    assert calm <= 0.08, calm
-    assert leaping >= calm + 0.05
+    assert calm <= 0.10, calm
+    assert leaping >= calm + 0.035, (leaping, calm)
 
 
 def test_jazz_and_big_band_speak_jazz():

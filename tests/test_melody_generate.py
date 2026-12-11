@@ -264,11 +264,15 @@ def test_appoggiature_on_the_third_beat_resolve_by_step_and_never_clash():
                 chord = _chord_pcs(span)
                 if abs(start % 4 - 2) > 1e-6 or pitch % 12 in chord:
                     continue
-                assert amount == 1.0, (seed, start)                    # senza appoggiature il terzo tempo e' dell'accordo
-                found += 1
-                resolution = notes[i + 1][2]
-                assert resolution % 12 in chord and 1 <= abs(resolution - pitch) <= 2
                 assert not any((pitch - pc) % 12 in (1, 11) for pc in chord)    # non stride con l'accompagnamento
+                resolution = notes[i + 1][2]
+                if amount == 0.0:
+                    # senza appoggiature, fuori dall'accordo sul terzo tempo c'e' solo una nota di passaggio o di volta (una nota
+                    # breve: un tempo al massimo), raggiunta o lasciata per grado, come nelle melodie vere
+                    assert _d <= 1.0 and (1 <= abs(resolution - pitch) <= 2 or 1 <= abs(pitch - notes[i - 1][2]) <= 2), (seed, start)
+                    continue
+                found += 1
+                assert resolution % 12 in chord and 1 <= abs(resolution - pitch) <= 2
     assert found >= 5
 
 
@@ -350,3 +354,44 @@ def test_inner_phrases_over_a_major_seventh_chord_close_on_the_third_or_fifth():
             last = [n for n in notes if n[0] < end][-1]
             assert last[2] % 12 in (9, 0), (seed, last)                    # la o do, non fa
         assert notes[-1][2] % 12 == 5                                      # l'ultima: la tonica
+
+
+def test_anticipations_tie_a_tone_of_the_new_chord_over_the_bar_line_without_clashing():
+    """Le note anticipate (7): la nota sul primo tempo di un accordo nuovo entra un ottavo prima e si lega; e' una nota del
+    nuovo accordo e non fa la seconda minore con l'accordo che sta finendo. Le battute che anticipano sono le stesse in ogni
+    frase di quattro."""
+    import random
+    from core.melody_generate import _Harmony, _add_anticipations
+    spans = extract_chords_from_track("4C 4F 4G 4C 4C 4F 4G 4C", {})
+    harmony = _Harmony(spans, [0, 2, 4, 5, 7, 9, 11], 55, 88)
+    # una nota lunga per battuta, sulla quinta o sulla terza del nuovo accordo
+    pitches = [67, 69, 67, 67, 67, 69, 67, 67]
+    notes = [(4.0 * i, 4.0, p, False) for i, p in enumerate(pitches)]
+    out = _add_anticipations(notes, harmony, 4.0, 1.0, random.Random(1))
+    assert abs(sum(d for _t, d, _p, _b in out) - 32.0) < 1e-6         # niente buchi e niente sovrapposizioni
+    moved = [(t, p) for t, d, p, _b in out if abs(t % 4 - 3.5) < 1e-6]
+    assert moved, out
+    for t, p in moved:
+        new, old = harmony.chord_at(t + 0.5), harmony.chord_at(t)
+        assert p % 12 in _chord_pcs(new)
+        assert all((p - pc) % 12 not in (1, 11) for pc in _chord_pcs(old))
+    positions = {int(round((t + 0.5) / 4)) % 4 for t, _p in moved}
+    assert all(int(round((t + 0.5) / 4)) % 4 in positions for t, _p in moved)
+    assert _add_anticipations(notes, harmony, 4.0, 0.0, random.Random(1)) == notes
+
+
+def test_the_corpus_model_prefers_steps_to_irregular_leaps():
+    """Il modello delle melodie vere (6, core/melody_stats.py): una scala che sale e scende e' piu' probabile di salti
+    irregolari, e il termine in melody_score costa solo per i secondi; nel jazz e nel parlato il termine non c'e'. (Il zig-zag
+    regolare fra due corde, come 5 -6 5 gradi, nelle danze per violino del corpus e' frequente: il modello lo sa.)"""
+    from core.melody_generate import _corpus_cost, _corpus_model, _trigram_logp
+    model = _corpus_model()
+    assert model and model["tunes"] and set(model["figures"]) >= {"3/4", "4/4", "6/8"}
+    assert _trigram_logp(model, (1, 1, 1)) > _trigram_logp(model, (4, -4, 4)) + 2
+    scale = [0, 2, 4, 5, 7, 9, 11]
+    steps = [60, 62, 64, 65, 67, 65, 64, 62, 60]
+    zigzag = [60, 67, 64, 72, 62, 69, 65, 74, 60]
+    notes = lambda ps: [(float(i), 1.0, p) for i, p in enumerate(ps)]  # noqa: E731
+    assert _corpus_cost(steps, notes(steps), scale, 4.0, False, {"rhythm": "straight"}) < 0.5
+    assert _corpus_cost(zigzag, notes(zigzag), scale, 4.0, False, {"rhythm": "straight"}) > 2.0
+    assert _corpus_cost(zigzag, notes(zigzag), scale, 4.0, False, {"tensions": True}) == 0.0

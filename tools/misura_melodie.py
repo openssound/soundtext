@@ -22,9 +22,11 @@ def _all_genres() -> tuple:
 
 
 GENRES = _all_genres()      # tutti i generi: quelli senza melodia (strumentali) si saltano da soli
-KEYS = ("step", "repeat", "third", "leap", "same_rhythm", "same_notes", "same_notes_transposed")
+KEYS = ("step", "repeat", "third", "leap", "same_rhythm", "same_notes", "same_notes_transposed", "same_degrees", "same_contour",
+        "breath")
 LABELS = {"step": "grado", "repeat": "ribattute", "third": "terze", "leap": "salti", "same_rhythm": "ritmo uguale",
-          "same_notes": "note uguali", "same_notes_transposed": "note uguali (trasp.)"}
+          "same_notes": "note uguali", "same_notes_transposed": "note uguali (trasp.)", "same_degrees": "uguali per gradi",
+          "same_contour": "stesso profilo", "breath": "respiro ogni 2 batt."}
 
 
 def melody_of(genre: str, seed: int, mood=None, duration: int = 60):
@@ -46,14 +48,25 @@ def melody_of(genre: str, seed: int, mood=None, duration: int = 60):
             continue
         pitches, _v = resolve_event_notes(ev, track.instrument)
         if pitches:
-            notes.append((ev.start, ev.duration, max(pitches)))
+            # sulla griglia degli ottavi, dove la melodia e' scritta: suonata, una nota prima di una pausa si accorcia di un
+            # sedicesimo e lo swing sposta i levare (contavano come durate e ritmi diversi)
+            start = round(ev.start * 2) / 2
+            notes.append((start, max(0.5, round(ev.duration * 2) / 2), max(pitches)))
     bar = {"4/4": 4.0, "3/4": 3.0, "6/8": 3.0, "7/8": 3.5, "12/8": 6.0}.get(made["meter"], 4.0)
-    clips = sorted(track.clips, key=lambda c: c.start_beat)
+    # le sezioni per ruolo (verse, chorus, bridge...), non per nome: il nome cambia con la lingua (Ritornello, Chorus)
     spans = {}
-    for i, clip in enumerate(clips):
-        end = clips[i + 1].start_beat if i + 1 < len(clips) else float("inf")
-        spans.setdefault(clip.name, []).append((clip.start_beat, end))
+    for section in made.get("sections") or []:
+        start = section["start_bar"] * bar
+        spans.setdefault(section.get("role") or section["name"], []).append((start, start + section["bars"] * bar))
     return notes, bar, made, spans, elapsed
+
+
+def scale_of(genre: str, key: str):
+    """Le classi di altezza della scala che la melodia del genere usa nella tonalita' 'key'."""
+    from core.quicksong import _melody_scale
+    from core.rhythm_generate import parse_key
+    tonic, mode, _flats = parse_key(key)
+    return sorted(_melody_scale(genre, tonic, mode))
 
 
 def measure_all(genres=GENRES, seeds=range(1, 6), verbose=False):
@@ -65,15 +78,16 @@ def measure_all(genres=GENRES, seeds=range(1, 6), verbose=False):
             if len(notes) < 8:
                 continue
             secs.append(elapsed)
-            m = melody_measures(notes, bar)
+            scale = scale_of(genre, made["key"])
+            m = melody_measures(notes, bar, scale)
             m.update(genre=genre, seed=seed, key=made["key"])
             rows.append(m)
-            chorus = [n for a, b in spans.get("Ritornello", []) for n in notes if a <= n[0] < b]
-            if chorus:
-                first = spans["Ritornello"][0][0]
-                c = melody_measures([(s - first, d, p) for s, d, p in chorus], bar)
-                c.update(genre=genre, seed=seed)
-                choruses.append(c)
+            for a, b in spans.get("chorus", []):           # ogni ritornello per conto suo (le ripetizioni uguali non contano)
+                chorus = [n for n in notes if a <= n[0] < b]
+                if len(chorus) >= 4:
+                    c = melody_measures([(s - a, d, p) for s, d, p in chorus], bar, scale)
+                    c.update(genre=genre, seed=seed)
+                    choruses.append(c)
             if verbose:
                 print(f"{genre:8} {seed} {made['key']:3} " + " ".join(f"{LABELS[k]}={m[k]:.2f}" for k in KEYS)
                       + f" durate={m['durations']} {elapsed:.1f}s")
@@ -100,13 +114,17 @@ def main():
                       + f"{100 * statistics.mean(r['synco'] for r in mine):7.0f}%{100 * statistics.mean(r['short_notes'] for r in mine):6.0f}%"
                       + f"{statistics.mean(r['durations'] for r in mine):7.1f}")
     print(f"\n{len(rows)} brani; tempo di generazione medio {statistics.mean(secs):.2f} s, massimo {max(secs):.2f} s")
-    for title, data in (("Tutta la melodia", rows), ("Solo il ritornello", choruses)):
-        print(f"\n{title}")
+    for title, data in (("Tutta la melodia", rows), ("Solo il ritornello (ognuno per conto suo)", choruses)):
+        print(f"\n{title}" + ("" if data else ": nessuno"))
+        if not data:
+            continue
         for k in KEYS:
             print(f"  {LABELS[k]:22} {100 * statistics.mean(r[k] for r in data):5.1f} %")
         print(f"  {'durate diverse':22} {statistics.mean(r['durations'] for r in data):5.1f}")
         print(f"  {'culmine: una volta sola':22} {100 * statistics.mean(r['top_count'] == 1 for r in data):5.1f} %")
         print(f"  {'finisce su nota lunga':22} {100 * statistics.mean(r['last_duration'] >= 1.0 for r in data):5.1f} %")
+        print(f"  {'note uguali di fila':22} {statistics.mean(r['max_run'] for r in data):5.1f} in media, al massimo {max(r['max_run'] for r in data)}")
+        print(f"  {'estensione':22} {statistics.mean(r['range'] for r in data):5.1f} semitoni, al minimo {min(r['range'] for r in data)}")
     keys = {}
     for r in rows:
         keys[r["key"]] = keys.get(r["key"], 0) + 1
