@@ -358,8 +358,8 @@ def test_inner_phrases_over_a_major_seventh_chord_close_on_the_third_or_fifth():
 
 def test_anticipations_tie_a_tone_of_the_new_chord_over_the_bar_line_without_clashing():
     """Le note anticipate (7): la nota sul primo tempo di un accordo nuovo entra un ottavo prima e si lega; e' una nota del
-    nuovo accordo e non fa la seconda minore con l'accordo che sta finendo. Le battute che anticipano sono le stesse in ogni
-    frase di quattro."""
+    nuovo accordo e non fa la seconda minore con l'accordo che sta finendo. La scelta vale per la forma delle battute: dove il
+    motivo torna uguale (qui la nota lunga dopo la nota lunga) torna anche l'anticipo."""
     import random
     from core.melody_generate import _Harmony, _add_anticipations
     spans = extract_chords_from_track("4C 4F 4G 4C 4C 4F 4G 4C", {})
@@ -375,8 +375,13 @@ def test_anticipations_tie_a_tone_of_the_new_chord_over_the_bar_line_without_cla
         new, old = harmony.chord_at(t + 0.5), harmony.chord_at(t)
         assert p % 12 in _chord_pcs(new)
         assert all((p - pc) % 12 not in (1, 11) for pc in _chord_pcs(old))
-    positions = {int(round((t + 0.5) / 4)) % 4 for t, _p in moved}
-    assert all(int(round((t + 0.5) / 4)) % 4 in positions for t, _p in moved)
+    # tutte le battute hanno la stessa forma: dove l'anticipo si puo' fare, si fa ovunque o in nessun posto
+    possible = [4.0 * i for i in range(1, 8)
+                if set(_chord_pcs(harmony.chord_at(4.0 * i - 0.5))) != set(_chord_pcs(harmony.chord_at(4.0 * i)))
+                and pitches[i] % 12 in _chord_pcs(harmony.chord_at(4.0 * i))
+                and all((pitches[i] - pc) % 12 not in (1, 11) for pc in _chord_pcs(harmony.chord_at(4.0 * i - 0.5)))
+                and (pitches[i] - harmony.chord_at(4.0 * i - 0.5).root_pc) % 12 != 6]
+    assert len(moved) == len(possible), (moved, possible)
     assert _add_anticipations(notes, harmony, 4.0, 0.0, random.Random(1)) == notes
 
 

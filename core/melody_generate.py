@@ -1200,7 +1200,7 @@ def _finish_phrase_melody(notes, harmony, bar_beats, compound, amount, appoggiat
     approach = next((f for f in figures if f in ("approach", "approach_below", "enclosure")), "")
     if approach and not compound:                            # anche questa prima delle ripetizioni: una sezione che torna copia le sue figure
         notes = _add_approaches(notes, approach, 0.3, random.Random(f"{seed if free else 0}/figure"), range_low, range_high,
-                                scale)
+                                scale, bar_beats)
     notes = _apply_repeats(notes, repeats)
     ornaments = _ornaments(notes, figures, scale, tonic, f"{seed if free else 0}", phrase_beats, range_low, high)
     return _write(notes, total, amount.dynamics, phrase_beats, dyn_rng, ornaments)
@@ -1423,21 +1423,48 @@ def _ornaments(notes, figures, scale, tonic: int, seed: str, phrase_beats: float
     return out
 
 
-def _add_approaches(notes, figure: str, probability: float, rng: random.Random, range_low: int, range_high: int, scale=()):
+def _bar_shapes(notes, bar_beats: float, scale_pcs) -> Dict[int, tuple]:
+    """La forma di ogni battuta: ritmo e intervalli in gradi della scala dalla prima nota. Due battute con la stessa forma sono lo
+    stesso motivo, anche in sequenza: le figure aggiunte dopo le frasi (anticipazioni, note di avvicinamento) le trattano allo
+    stesso modo, cosi' il motivo che torna resta riconoscibile."""
+    bars: Dict[int, list] = {}
+    for start, duration, pitch, *_rest in sorted(notes):
+        bars.setdefault(int(start // bar_beats + 1e-6), []).append((start, duration, pitch))
+    out = {}
+    for k, inside in bars.items():
+        first = _scale_degree(inside[0][2], scale_pcs) if scale_pcs else inside[0][2]
+        out[k] = tuple((round(s - k * bar_beats, 3), round(d, 3),
+                        round((_scale_degree(p, scale_pcs) if scale_pcs else p) - first, 1)) for s, d, p in inside)
+    return out
+
+
+def _add_approaches(notes, figure: str, probability: float, rng: random.Random, range_low: int, range_high: int, scale=(),
+                    bar_beats: float = 4.0):
     """Note di avvicinamento cromatiche (8.9): davanti a una nota sul tempo, l'ultimo ottavo della nota lunga che la precede diventa
     la nota un semitono sotto (figure="approach_below": il passaggio del blues) o, a caso, sotto o sopra ("approach": il jazz).
     Solo dove la nota prima dura almeno un tempo e non e' gia' quella: cade sul levare, fuori dai tempi forti.
     "enclosure" (il jazz): come "approach", ma dove la nota prima dura almeno un tempo e mezzo, una volta su due
-    l'accerchiamento: gli ultimi due ottavi diventano la nota della scala sopra l'arrivo e il semitono sotto."""
+    l'accerchiamento: gli ultimi due ottavi diventano la nota della scala sopra l'arrivo e il semitono sotto.
+    Le scelte (se, sotto o sopra, accerchiamento) valgono per la forma delle battute (_bar_shapes): il motivo che torna riceve
+    la stessa figura (prima, scelte a caso posto per posto, toglievano un quinto delle battute uguali per gradi del ritornello)."""
     if figure not in FIGURES:
         return notes
     notes = sorted(notes)
+    shapes = _bar_shapes(notes, bar_beats, scale)
+    decided: dict = {}
     for target in [n for n in notes if abs(n[0] - round(n[0])) < 1e-6]:
         previous = next((i for i, n in enumerate(notes) if abs(n[0] + n[1] - target[0]) < 1e-6 and n[1] >= 1.0 - 1e-6), None)
-        if previous is None or rng.random() >= probability:
+        if previous is None:
             continue
         t, d, p, b = notes[previous]
-        if figure == "enclosure" and d >= 1.5 - 1e-6 and rng.random() < 0.5:
+        bar = int(target[0] // bar_beats + 1e-6)
+        key = (shapes.get(int(t // bar_beats + 1e-6)), round(target[0] - bar * bar_beats, 3), shapes.get(bar))
+        if key not in decided:
+            decided[key] = (rng.random() < probability, rng.random() < 0.5, rng.choice((-1, 1)))
+        use, enclose, direction = decided[key]
+        if not use:
+            continue
+        if figure == "enclosure" and d >= 1.5 - 1e-6 and enclose:
             above = next((target[2] + s for s in (1, 2) if (target[2] + s) % 12 in scale), target[2] + 2)
             below = target[2] - 1
             if above != p and range_low <= below and above <= range_high:
@@ -1445,7 +1472,7 @@ def _add_approaches(notes, figure: str, probability: float, rng: random.Random, 
                 notes.append((target[0] - 1.0, 0.5, above, target[3]))
                 notes.append((target[0] - 0.5, 0.5, below, target[3]))
                 continue
-        step = -1 if figure == "approach_below" else rng.choice((-1, 1))
+        step = -1 if figure == "approach_below" else direction
         approach = target[2] + step
         if approach == p or not range_low <= approach <= range_high:
             continue
@@ -1459,13 +1486,15 @@ def _add_anticipations(notes, harmony, bar_beats: float, probability: float, rng
     l'accordo entra un ottavo prima, legata oltre la stanghetta, presa dalla fine della nota lunga (almeno un tempo) che la precede
     o dalla pausa (almeno un ottavo) prima.
     Solo se e' una nota del nuovo accordo e, nell'ottavo in cui suona ancora l'accordo vecchio, non fa la seconda minore con le
-    sue note ne' il tritono col suo basso. 'probability': la quota delle battute della frase (le stesse in ogni frase) che
-    anticipano. Con lo swing l'anticipo cade sull'ultimo ottavo terzinato."""
+    sue note ne' il tritono col suo basso. 'probability': la quota dei passaggi di battuta che anticipano; la scelta vale per la
+    forma delle due battute (_bar_shapes): il motivo che torna, anche in sequenza, anticipa negli stessi punti (scelte posto
+    per posto toglievano un sesto delle battute uguali per gradi del ritornello). Con lo swing l'anticipo cade sull'ultimo
+    ottavo terzinato."""
     if probability <= 0:
         return notes
-    # le stesse battute di ogni frase di quattro: una frase che torna (o la sua sequenza) anticipa negli stessi punti
-    chosen = {k for k in range(4) if rng.random() < probability}
     notes = sorted(notes)
+    shapes = _bar_shapes(notes, bar_beats, harmony.scale_pcs)
+    decided: dict = {}
     for i in range(1, len(notes)):
         start, duration, pitch, is_b = notes[i]
         if start < bar_beats - 1e-6 or abs((start / bar_beats) - round(start / bar_beats)) > 1e-6:
@@ -1480,7 +1509,11 @@ def _add_anticipations(notes, harmony, bar_beats: float, probability: float, rng
         old_bass = old.bass_pc if old.bass_pc is not None else old.root_pc
         if any((pitch - pc) % 12 in (1, 11) for pc in _chord_pcs(old)) or (pitch - old_bass) % 12 == 6:
             continue
-        if int(round(start / bar_beats)) % 4 not in chosen:
+        bar = int(round(start / bar_beats))
+        key = (shapes.get(bar - 1), shapes.get(bar))
+        if key not in decided:
+            decided[key] = rng.random() < probability
+        if not decided[key]:
             continue
         if gap < 0.5 - 1e-6:
             notes[i - 1] = (t, d - 0.5, p, b)
