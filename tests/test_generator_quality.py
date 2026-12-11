@@ -66,10 +66,18 @@ def test_registers_of_the_parts_do_not_overlap(genre):
         assert min(n[2][0] for n in parts["bass"]) >= 28, genre          # nessuna nota sotto il mi basso del contrabbasso
 
 
+def _jazz_genre(genre):
+    """Il genere ha il carattere del jazz (MELODY_CHARACTERS: "tensions"): sul tempo forte la melodia tiene anche le tensioni."""
+    from core.melody_generate import MELODY_CHARACTERS
+    from core.quicksong import _GENRE_CHARACTER
+    return bool(MELODY_CHARACTERS.get(_GENRE_CHARACTER.get(genre, ""), {}).get("tensions"))
+
+
 def _strong_beat_hits(genre, seed):
     parts, bar = _song(genre, seed)
     comping = parts.get("comp", []) + parts.get("comp2", [])
     harmony = comping + parts.get("bass", [])
+    jazz = _jazz_genre(genre)
     hits = total = 0
     for start, _dur, notes in parts.get("melody", []):
         if abs(start % bar) > 1e-6:
@@ -77,6 +85,16 @@ def _strong_beat_hits(genre, seed):
         index = int(start // bar)
         pitch_classes = {n % 12 for s, _d, ns in harmony if index * bar - 1e-6 <= s < (index + 1) * bar - 1e-6 for n in ns}
         chord = {n % 12 for s, _d, ns in comping if index * bar - 1e-6 <= s < (index + 1) * bar - 1e-6 for n in ns}
+        root = next((ns[0] % 12 for s, _d, ns in parts.get("bass", []) if abs(s - start) < 1e-6), None)
+        if jazz and root is not None:
+            # le tensioni del jazz sopra la fondamentale del basso (core.melody_generate._jazz_tensions): la nona, la sesta sugli
+            # accordi maggiori e di settima, l'undicesima sui minori. Negli standard sono un quarto delle note sul primo tempo.
+            intervals = {(pc - root) % 12 for pc in chord}
+            pitch_classes |= {(root + 2) % 12}
+            if 4 in intervals or 10 in intervals:
+                pitch_classes |= {(root + 9) % 12}
+            if 3 in intervals:
+                pitch_classes |= {(root + 5) % 12}
         if len(pitch_classes) < 2 or len(chord) < 2:
             # nella battuta l'accordo non si sente: solo la fondamentale del basso, o l'accompagnamento a note singole sopra un basso
             # che cammina (il rock'n'roll nostalgico: la e sol nella battuta di la minore, dove il do della melodia e' giusto)
@@ -261,13 +279,36 @@ def test_every_genre_with_a_melody_keeps_steps_leaps_and_repeats_in_range():
         assert _group((genre,), "repeat") <= 0.36, genre
 
 
-def test_the_rock_genres_and_the_tarantella_leap_more_than_jazz_waltzes_and_the_minuet():
-    """Misure: salti 0.14 in rock, punk, metal, grunge e tarantella; 0.06 in jazz, big band, bossa, valzer, mazurka e minuetto."""
+def test_the_rock_genres_and_the_tarantella_leap_more_than_waltzes_and_the_minuet():
+    """Misure: salti 0.14 in rock, punk, metal, grunge e tarantella; 0.06 in bossa, valzer, mazurka e minuetto. Il jazz non e'
+    piu' fra i calmi: negli standard i salti sono il 15 % (vedi il test qui sotto)."""
     leaping = _group(("rock", "punk", "metal", "grunge", "tarantella"), "leap")
-    calm = _group(("jazz", "bigband", "bossa", "valzer", "mazurka", "minuetto"), "leap")
+    calm = _group(("bossa", "valzer", "mazurka", "minuetto"), "leap")
     assert leaping >= 0.11, leaping
     assert calm <= 0.08, calm
     assert leaping >= calm + 0.05
+
+
+def test_jazz_and_big_band_speak_jazz():
+    """Il linguaggio del jazz, misurato sugli standard del 1919-1930 (OpenEWLD, pubblico dominio negli Stati Uniti): settima e
+    tensioni sono un quarto delle note sul primo tempo, i salti il 15 %, una battuta su cinque parte in levare. Misure di oggi (semi
+    1 e 2): salti 0.10 in jazz e big band; prima delle tensioni 0.06, e sul primo tempo la settima e le tensioni non c'erano mai."""
+    from core.melody_generate import MELODY_CHARACTERS
+    assert all(MELODY_CHARACTERS[name].get("tensions") for name in ("jazz", "bigband"))
+    assert _group(("jazz", "bigband"), "leap") >= 0.08
+    assert _group(("jazz", "swing", "bigband"), "offbeat_start") >= 0.05
+    beyond = total = 0
+    for genre in ("jazz", "swing", "bigband"):
+        for seed in SEEDS:
+            parts, bar = _song(genre, seed)
+            for start, _d, notes in parts.get("melody", []):
+                root = next((ns[0] % 12 for s, _dd, ns in parts.get("bass", []) if abs(s - start) < 1e-6), None)
+                if abs(start % bar) > 1e-6 or root is None:
+                    continue
+                total += 1
+                beyond += (notes[-1] - root) % 12 not in (0, 3, 4, 7)     # settima o tensione sopra la fondamentale del basso
+    assert total >= 60, total
+    assert 0.12 <= beyond / total <= 0.45, (beyond, total)
 
 
 def test_the_minuet_and_the_waltzes_move_by_step_more_than_the_rock_genres():

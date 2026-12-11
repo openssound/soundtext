@@ -328,8 +328,9 @@ _GENRE_SCALE = {"blues": "blues", "rocknroll": "blues", "country": "pentatonic",
                 "minuetto": "classical", "corale": "classical", "bigband": "bebop", "fusion": "modal", "psichedelico": "modal"}
 
 # le figure della melodia per genere (8.9): note di avvicinamento cromatiche sul levare, prima di una nota sul tempo
-# (core.melody_generate._add_approaches): sopra o sotto nel jazz, sotto nel blues e nei generi che lo prendono
-_GENRE_FIGURE = {"jazz": "approach", "swing": "approach", "blues": "approach_below,blue_bend", "rocknroll": "approach_below,blue_bend",
+# (core.melody_generate._add_approaches): sopra o sotto nel jazz, anche come accerchiamento («enclosure»: la nota sopra e il
+# semitono sotto), sotto nel blues e nei generi che lo prendono
+_GENRE_FIGURE = {"jazz": "enclosure", "swing": "enclosure", "blues": "approach_below,blue_bend", "rocknroll": "approach_below,blue_bend",
                  "funk": "approach_below", "soul": "approach_below,blue_bend", "disco": "approach_below",
                  "bossa": "approach", "samba": "approach,grace_above", "chacha": "approach", "country": "approach_below,grace_below",
                  "rock": "approach_below,blue_bend", "balcanico78": "grace_above", "valzer": "grace_above",
@@ -338,7 +339,7 @@ _GENRE_FIGURE = {"jazz": "approach", "swing": "approach", "blues": "approach_bel
                  "metal": "approach_below,blue_bend", "reggae": "grace_below", "punk": "approach_below", "ska": "approach",
                  "grunge": "approach_below,blue_bend", "hiphop": "grace_below", "polka": "grace_above", "mazurka": "grace_above",
                  "tarantella": "grace_above", "pianosolo": "grace_above", "chitarrasola": "grace_below", "minuetto": "grace_above",
-                 "bigband": "approach", "fusion": "approach", "psichedelico": "approach_below,blue_bend"}
+                 "bigband": "enclosure", "fusion": "enclosure", "psichedelico": "approach_below,blue_bend"}
 
 # i generi dove il tritono fra melodia e basso e' di casa (accordi di settima di dominante, blue note, boogie)
 TRITONE_GENRES = ("blues", "rocknroll", "jazz", "swing", "soul", "funk", "bigband", "fusion")
