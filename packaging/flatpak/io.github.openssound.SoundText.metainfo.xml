@@ -58,6 +58,17 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.25.0" date="2026-12-12">
+      <description>
+        <p>Melodies that follow their genre, learnt from real tunes, and a richer jazz language.</p>
+        <ul>
+          <li>Each genre has its own melodic shape, rhythm, leaps and endings, and every melody instrument stays within a comfortable range</li>
+          <li>Melodies closer to real tunes: fewer repeated notes, notes that anticipate the next chord, and a chorus that always sits above the verse</li>
+          <li>Jazz, swing and big band: sevenths and tensions on strong beats, guide tones, wider leaps and upbeat phrases</li>
+          <li>SoundText Mobile: a volume slider for every track, and visible progress while a song in 60 seconds is being made</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.24.0" date="2026-11-29">
       <description>
         <p>Melodies with a recognisable motif, and generators closer to the artists they take after.</p>
