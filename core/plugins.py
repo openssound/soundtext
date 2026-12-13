@@ -831,6 +831,11 @@ def open_editor(ref: str, params: dict, state: str) -> Tuple[Dict[str, float], s
     return result["params"], result["state"]
 
 
+# come il motore SFZ carica i file: si alza quando lo stesso file comincia a suonare diverso, per non riusare l'audio
+# salvato su disco (la Shinyguitar, muta fino alla 1.25.0)
+SFZ_LOADING = 2
+
+
 def signature(ref: str, params: dict, state: str) -> tuple:
     """Parte delle chiavi di cache che dipende dal plugin e dalla sua
     configurazione (e dal file del plugin, se cambia su disco)."""
@@ -841,8 +846,11 @@ def signature(ref: str, params: dict, state: str) -> tuple:
     else:       # LV2: i file scelti (es. l'SFZ di sfizz) se cambiano su disco
         from .lv2_host import decode_state
         stamp = max([_bundle_stamp(f) for f in decode_state(state).values()], default=0.0)
-    return (ref, stamp, tuple(sorted((k, float(v)) for k, v in (params or {}).items())),
-            hashlib.sha1((state or "").encode()).hexdigest() if state else "")
+    out = (ref, stamp, tuple(sorted((k, float(v)) for k, v in (params or {}).items())),
+           hashlib.sha1((state or "").encode()).hexdigest() if state else "")
+    if fmt == "sfz":
+        out += (SFZ_LOADING,)
+    return out
 
 
 def _timeout_for(seconds: float) -> float:
