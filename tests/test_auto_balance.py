@@ -140,3 +140,18 @@ def test_mobile_mixer_sets_one_track_volume_by_hand():
     text = engine.set_track_volume(HAND, name, 150)["text"]
     assert engine.Engine().load(text)["tracks"][0]["volume"] == 150
     assert engine.Engine().load(engine.set_track_volume(HAND, name, 900)["text"])["tracks"][0]["volume"] == 200
+
+
+def test_a_track_that_cannot_reach_its_level_brings_the_others_down():
+    """Il contrabbasso campionato restava a 200 e sotto di 8 dB: la tromba, mai abbassata, sporgeva su tutto."""
+    project = parse_project_text(HAND, "x")
+    roles = ab.track_roles(project, HAND)
+    project.find_track("Bass").volume = ab.MAX_VOLUME
+    levels = {name: -30.0 for name in roles}
+    levels["Bass"] = -40.0                                   # vorrebbe -32: 8 dB oltre il massimo
+    volumes = ab.target_volumes(project, levels, roles)
+    assert volumes["Bass"] == ab.MAX_VOLUME
+    assert volumes["Flute"] == round(100 * 10 ** (-8 / ab.SLOPE_DB))
+    assert volumes["Strings"] == round(100 * 10 ** (-18 / ab.SLOPE_DB))
+    levels["Bass"] = -90.0                                   # irraggiungibile: non si ammutolisce il brano
+    assert ab.target_volumes(project, levels, roles)["Flute"] == round(100 * 10 ** (-ab.MAX_CUT_DB / ab.SLOPE_DB))

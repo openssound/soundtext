@@ -270,3 +270,28 @@ def test_a_file_written_for_windows_still_loads_its_samples(tmp_path):
     assert _rms(y) > 1e-3
     assert os.listdir(programs) == ["electric.sfz"]                     # nessuna copia lasciata
     assert sfz.read_text().count("\\") == 3                              # e l'originale e' com'era
+
+
+@needs_lib
+def test_a_program_meant_to_be_included_finds_its_samples(tmp_path):
+    """Programs/electric_one.sfz della Shinyguitar non ha default_path (lo mette chi lo include) e i campioni stanno in
+    ../Samples: caricato da solo restava muto."""
+    import wave
+    samples = tmp_path / "Samples" / "electric"
+    samples.mkdir(parents=True)
+    t = np.arange(RATE) / RATE
+    data = (np.sin(2 * np.pi * 440 * t) * 20000).astype("<i2")
+    with wave.open(str(samples / "a.wav"), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(RATE)
+        w.writeframes(data.tobytes())
+    programs = tmp_path / "Programs"
+    programs.mkdir()
+    sfz = programs / "electric_one.sfz"
+    sfz.write_text("<group>\nkey=69\n\n<region>\nsample=electric\\a.wav\n")
+    inst = SfzInstance(str(sfz), RATE)
+    assert inst.regions == 1
+    y = inst.render([(0.0, bytes([0x90, 69, 100])), (0.5, bytes([0x80, 69, 0]))], 0.8)
+    assert _rms(y) > 1e-3
+    assert os.listdir(programs) == ["electric_one.sfz"]                  # nessuna copia lasciata

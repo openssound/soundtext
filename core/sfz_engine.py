@@ -328,6 +328,21 @@ def library_path() -> str:
 
 _SAMPLE = re.compile(r"\bsample\s*=\s*(\S)")
 _INCLUDE = re.compile(r'#include\s+"([^"]+)"')
+_SAMPLE_PATH = re.compile(r"(?m)^\s*(?:<\w+>\s*)?sample\s*=\s*([^*\r\n][^\r\n]*?)(?=\s+\w+=|\s*(?://|$))")
+
+
+def _missing_sample_root(folder: str, text: str) -> str:
+    """La cartella da premettere ai campioni di un programma che da solo non li trova: "../Samples/" se li' c'e' il
+    primo campione che cita e accanto al file no; "" se non serve (o il file ha gia' un suo default_path)."""
+    if re.search(r"\bdefault_path\s*=", text):
+        return ""
+    found = _SAMPLE_PATH.search(text)
+    if not found:
+        return ""
+    sample = found.group(1)
+    if os.path.isfile(os.path.join(folder, sample)):
+        return ""
+    return "../Samples/" if os.path.isfile(os.path.join(folder, "..", "Samples", sample)) else ""
 
 
 def placeholder_only(path: str) -> bool:
@@ -382,17 +397,18 @@ class SfzInstance:
             self.close()
             raise SfzError(tr("il file SFZ non si puo' caricare: {path}", path=path))
         self.regions = lib.sfizz_get_num_regions(self._synth)
-        if self.regions == 0 and sys.platform != "win32":
-            self._reload_with_slashes(path)
+        if self.regions == 0:
+            self._reload_fixed(path)
         self._left = np.zeros(self.block, dtype=np.float32)
         self._right = np.zeros(self.block, dtype=np.float32)
         ptr = ctypes.POINTER(ctypes.c_float)
         self._channels = (ptr * 2)(self._left.ctypes.data_as(ptr), self._right.ctypes.data_as(ptr))
 
-    def _reload_with_slashes(self, path: str):
-        """Un file .sfz scritto per Windows ('sample=electric\\db2.wav', come la Shinyguitar) su Linux e macOS non
-        trova nessun campione e non carica nessuna regione: si ricarica una copia, accanto all'originale (i percorsi
-        restano quelli giusti), con la barra al posto del backslash. La copia si toglie subito: sfizz l'ha gia' letta."""
+    def _reload_fixed(self, path: str):
+        """Un file che non carica nessuna regione si ricarica da una copia corretta, accanto all'originale (i percorsi
+        restano quelli giusti). Due casi, tutti e due della Shinyguitar: i percorsi scritti per Windows
+        ('sample=electric\\db2.wav') e i programmi senza «default_path», fatti per essere inclusi da un file che lo
+        indica, con i campioni in ../Samples. La copia si toglie subito: sfizz l'ha gia' letta."""
         try:
             with open(path, encoding="utf-8", errors="replace") as f:
                 text = f.read()
@@ -400,9 +416,12 @@ class SfzInstance:
             return
         fixed = re.sub(r"(?im)^(\s*(?:sample|default_path)\s*=.*)$", lambda m: m.group(1).replace("\\", "/"), text)
         fixed = re.sub(r'(?m)^(\s*#include\s+"[^"]*")', lambda m: m.group(1).replace("\\", "/"), fixed)
+        folder, name = os.path.split(path)
+        root = _missing_sample_root(folder, fixed)
+        if root:
+            fixed = f"<control>\ndefault_path={root}\n{fixed}"
         if fixed == text:
             return
-        folder, name = os.path.split(path)
         copy = os.path.join(folder, f".soundtext-{os.getpid()}-{name}")
         try:
             with open(copy, "w", encoding="utf-8") as f:
