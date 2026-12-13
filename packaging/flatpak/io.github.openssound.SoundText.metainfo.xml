@@ -58,6 +58,16 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.26.0" date="2026-12-13">
+      <description>
+        <p>A whole track in one go, following the sections of the song.</p>
+        <ul>
+          <li>Generate riff or melody (and accompaniment) on an empty track writes one box for each section: a fuller, higher chorus, and sections that come back unchanged</li>
+          <li>The sampled jazz guitar (Shinyguitar) is no longer silent</li>
+          <li>Balance volumes now lowers the whole song when a quiet instrument cannot reach its level, so the melody no longer sticks out</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.25.0" date="2026-12-12">
       <description>
         <p>Melodies that follow their genre, learnt from real tunes, and a richer jazz language.</p>
