@@ -15,6 +15,7 @@ basso e accompagnamento ripetono il disegno su battute della durata giusta.
 
 import dataclasses
 import random
+import re
 from typing import Optional
 
 from PySide6.QtGui import QFont
@@ -24,6 +25,7 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtCore import Qt
 
+from core import section_track
 from core.accidental_style import styled
 from core.instruments import get_instrument
 from core.key_detect import detect_key_of_text
@@ -978,32 +980,121 @@ class MelodyGenerateDialog(_GeneratedTrackDialogBase):
 
     def _generate_text(self, seed=None) -> str:
         chords, source_text = _chords_of_source(self, *self.other_tracks[self.source_combo.currentIndex()])
+        is_melody = self.style_combo.currentData() in MELODY_STYLES
+        self.variation_every_spin.setEnabled(not is_melody)   # le melodie a frasi hanno la loro forma
+        return self._line(chords, source_text, self.bars_spin.value() * self.bar_beats,
+                          self._repeats() if is_melody else (), self._variation_kwargs(seed))
+
+    def _line(self, chords, source_text, total_beats, repeats, variation, start_beat=0.0, intensity=None,
+              role="", lift=0) -> str:
+        """Il testo sugli accordi 'chords', lungo 'total_beats' e che comincia al beat 'start_beat' del brano."""
         style = self.style_combo.currentData()
         is_melody = style in MELODY_STYLES
-        self.variation_every_spin.setEnabled(not is_melody)   # le melodie a frasi hanno la loro forma
         range_low, range_high = self._register()
         text = generate_melodic_line(
             chords, style, octave=self.octave_spin.value(),
             range_low=range_low, range_high=range_high, polyphonic=self.polyphonic,
             variation_every=self.variation_every_spin.value(),
-            min_total_beats=self.bars_spin.value() * self.bar_beats, bar_beats=self.bar_beats,
-            intensity=self._intensity(), voice_leading=self._voice_leading(),
+            min_total_beats=total_beats, bar_beats=self.bar_beats,
+            intensity=intensity or self._intensity(), voice_leading=self._voice_leading(),
             key=self._melody_key(source_text) if is_melody else None, meter=self.project.time_sig,
-            repeats=self._repeats() if is_melody else (), **self._variation_kwargs(seed),
+            repeats=repeats, role=role, lift=lift, **variation,
         )
         if self.polyphonic and not is_melody and self._as_symbols():
             from core.chord_symbols import chords_as_symbols, progression_symbols
             from core.rhythm_generate import _expand_chords_to_cover
-            text = progression_symbols(text, _expand_chords_to_cover(chords, self.bars_spin.value() * self.bar_beats))
+            text = progression_symbols(text, _expand_chords_to_cover(chords, total_beats))
             try:
                 text = chords_as_symbols(text, get_instrument(self.instrument_name))
             except ValueError:
                 pass
-        regions = self._voice_regions()
+        regions = [(a - start_beat, b - start_beat) for a, b in self._voice_regions()
+                   if b > start_beat and a < start_beat + total_beats]
         if regions:
             from core.melody_generate import rest_where
             text = rest_where(text, regions, self.project.patterns)
         return text
+
+    # ------------------------------------------------------------ tutto il brano, sezione per sezione
+
+    def _destination_is_empty(self) -> bool:
+        track = self.project.find_track(self.track_name) if self.track_name else None
+        return track is None or (not track.clips and not track.text.strip())
+
+    def _song_sections(self) -> list:
+        """Le sezioni della sorgente scelta, se la traccia di destinazione e' vuota e ce ne sono almeno due."""
+        name, source = self.other_tracks[self.source_combo.currentIndex()]
+        if not isinstance(source, str) or not self._destination_is_empty():
+            return []
+        return section_track.sections_of(self.project, name)
+
+    def _whole_song(self) -> list:
+        sections = self._song_sections()
+        self.song_check.setEnabled(bool(sections))
+        whole = bool(sections) and self.song_check.isChecked()
+        self.bars_spin.setEnabled(not whole)
+        return sections if whole else []
+
+    def _compose_text(self) -> str:
+        sections = self._whole_song()
+        self._parts = []
+        if not sections:
+            return super()._compose_text()
+        source_text = self.other_tracks[self.source_combo.currentIndex()][1]
+        is_melody = self.style_combo.currentData() in MELODY_STYLES
+        self.variation_every_spin.setEnabled(not is_melody)
+        if not self._swing_taken:                             # la prima volta: lo swing degli accordi
+            self._swing_taken = True
+            found = re.search(r"\bswing=(\d+)", " ".join(s.text for s in sections))
+            if found:
+                self.swing_spin.blockSignals(True)
+                self.swing_spin.setValue(int(found.group(1)))
+                self.swing_spin.blockSignals(False)
+        chosen = self._intensity()
+
+        def make(chords, section, role, lift, seed):
+            level = chosen
+            if chosen == "normal":                            # «Normale»: decide il nome della sezione
+                level = {"full": "full", "intro": "light", "build": "build"}.get(section.intensity, "normal")
+            variation = {**self._variation_kwargs(seed), "seed": seed}
+            text = self._line(chords, source_text, section.length_beats, (), variation, section.start_beat,
+                              level, role if is_melody else "", lift if is_melody else 0)
+            return self._performed(text)
+
+        self._parts = section_track.build(self.project, sections, make, self._seed,
+                                          recognizable=not hasattr(self, "repeat_check")
+                                          or self.repeat_check.isChecked())
+        return with_swing(section_track.preview_text(self._parts), self.swing_spin.value())
+
+    def _update_bar_spins(self, text: str):
+        super()._update_bar_spins(text)
+        if getattr(self, "_parts", None) and hasattr(self, "regen_bars_btn"):
+            self.regen_bars_btn.setEnabled(False)             # le battute da rigenerare valgono per un pezzo solo
+            self.undo_bars_btn.setEnabled(False)
+
+    def accept(self):
+        self.sections = None
+        if not getattr(self, "_parts", None):
+            return super().accept()
+        word, plain = split_swing(self.preview_edit.toPlainText())
+        split = section_track.split_preview(plain, self._parts)
+        if split is None:                                     # righe aggiunte o tolte a mano: un box solo
+            return super().accept()
+        boxes = []
+        for name, start, line in split:
+            ok, msg = validate_track_text(line, self.project.patterns)
+            if ok and self.compact_check.isChecked():
+                from core.compact_text import compact_into_project
+                line = compact_into_project(self.project, line, self._compact_label())
+                ok, msg = validate_track_text(line, self.project.patterns)
+            if not ok:
+                QMessageBox.critical(self, tr("Errore di sintassi"),
+                                     tr("Correggi l'anteprima prima di confermare:\n{msg}", msg=msg))
+                return
+            boxes.append((name, start, styled((word + " " if word else "") + line)))
+        self.sections = boxes
+        self._result_text = self.preview_edit.toPlainText()
+        QDialog.accept(self)
 
     def _voice_regions(self):
         """Dove canta la traccia audio scelta in "Suona nei silenzi di"
@@ -1071,6 +1162,21 @@ class MelodyGenerateDialog(_GeneratedTrackDialogBase):
         return check is not None and check.isChecked()
 
     def _build_options(self, options_row):
+        self.sections = None
+        self._parts = []
+        self._swing_taken = False
+        self.song_check = QCheckBox(tr("Tutto il brano, sezione per sezione"))
+        self.song_check.setChecked(True)
+        self.song_check.setToolTip(tr(
+            "Un box per ogni sezione della traccia degli accordi (Strofa, Ritornello, Ponte...), con lo stesso "
+            "nome: il ritornello pieno e piu' alto, le sezioni che tornano uguali. Vale su una traccia vuota."))
+        self.song_check.toggled.connect(self._regenerate_preview)
+        options_row.addWidget(self.song_check)
+        options_row.addSpacing(12)
+        if not self.polyphonic and self._song_sections():     # su tutto il brano: di partenza una melodia a frasi,
+            self.style_combo.blockSignals(True)               # che distingue strofa e ritornello (un riff no)
+            self.style_combo.setCurrentIndex(max(0, self.style_combo.findData("melody_period")))
+            self.style_combo.blockSignals(False)
         self._add_intensity_combo(
             options_row,
             tr("Leggera: restano le note sul 1 e sul 3 (piu' lunghe), per strofe e intro.\n"

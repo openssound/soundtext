@@ -3674,5 +3674,7 @@
  "Grunge in minore (i-iv-III-VI)": "Minor grunge (i-iv-III-VI)",
  "Volume della traccia {name}": "Volume of track {name}",
  "Avvio del motore… ancora qualche secondo, poi si può creare.": "Starting the engine… a few more seconds, then you can create.",
- "Preparo il suono…": "Preparing the sound…"
+ "Preparo il suono…": "Preparing the sound…",
+  "Tutto il brano, sezione per sezione": "Whole song, section by section",
+  "Un box per ogni sezione della traccia degli accordi (Strofa, Ritornello, Ponte...), con lo stesso nome: il ritornello pieno e piu' alto, le sezioni che tornano uguali. Vale su una traccia vuota.": "One box for each section of the chord track (Verse, Chorus, Bridge...), with the same name: a fuller, higher chorus, and sections that come back unchanged. Works on an empty track."
 }

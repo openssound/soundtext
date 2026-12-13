@@ -212,8 +212,10 @@ class TrackGenerators:
         )
         if dlg.exec() != QDialog.Accepted:
             return
-        self.add_text(track, dlg.result_text(),
-                                           tr("Accompagnamento") if instrument.polyphonic else tr("Riff"))
+        if getattr(dlg, "sections", None):
+            window.arrangement_view.add_section_boxes(track.name, dlg.sections)
+        else:
+            self.add_text(track, dlg.result_text(), tr("Accompagnamento") if instrument.polyphonic else tr("Riff"))
         window.refresh_mixer()
         window.select_track(track.name)
         kind = tr("Accompagnamento") if instrument.polyphonic else tr("Riff/melodia")
@@ -298,5 +300,10 @@ class TrackGenerators:
                 track_name=name)
         if dlg.exec() != QDialog.Accepted:
             return
-        window._add_filled_track(name, instrument, dlg.result_text(), box)
+        if getattr(dlg, "sections", None):
+            track = window._add_filled_track(name, instrument, "", box)
+            track.clips = []                                  # al posto del box vuoto, uno per sezione
+            window.arrangement_view.add_section_boxes(name, dlg.sections)
+        else:
+            window._add_filled_track(name, instrument, dlg.result_text(), box)
         window.statusBar().showMessage(tr("Traccia '{name}' creata e generata.", name=name), 4000)

@@ -1938,7 +1938,16 @@ class ArrangementView(AudioClipActions, QWidget):
         )
         if dlg.exec() != MelodyGenerateDialog.Accepted:
             return
+        if getattr(dlg, "sections", None):
+            self.add_section_boxes(track_name, dlg.sections)
+            return
         self._create_box_from_recorded_text(track_name, self.end_of_track_beat(track_name), dlg.result_text())
+
+    def add_section_boxes(self, track_name: str, sections):
+        """Un box per sezione (nome, inizio, testo) su una traccia vuota: «Genera riff/melodia» su tutto il brano."""
+        track = self.host.project.get_track(track_name)
+        track.clips.extend(Clip(name=name, text=text, start_beat=start) for name, start, text in sections)
+        self.on_clip_changed(track_name)
 
     def _lyrics_melody_for_new_box(self, track_name: str):
         """Melodia dal testo (gui.rhythm_generate_dialog.LyricsMelodyDialog)
