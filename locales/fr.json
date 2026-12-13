@@ -3678,5 +3678,7 @@
  "A capo automatico: le righe lunghe vanno a capo.": "Retour à la ligne automatique : les longues lignes passent à la ligne.",
  "A capo automatico spento: le righe lunghe si leggono scorrendo di lato.": "Retour à la ligne désactivé : faites défiler sur le côté pour lire les longues lignes.",
  "Percussioni abbreviate: il kick si scrive bd.": "Percussions abrégées : la grosse caisse s'écrit bd.",
- "Percussioni con il nome intero: kick.": "Percussions avec le nom complet : kick."
+ "Percussioni con il nome intero: kick.": "Percussions avec le nom complet : kick.",
+  "Tutto il brano, sezione per sezione": "Tout le morceau, section par section",
+  "Un box per ogni sezione della traccia degli accordi (Strofa, Ritornello, Ponte...), con lo stesso nome: il ritornello pieno e piu' alto, le sezioni che tornano uguali. Vale su una traccia vuota.": "Un bloc pour chaque section de la piste des accords (Couplet, Refrain, Pont...), avec le même nom : un refrain plus plein et plus haut, et les sections qui reviennent à l'identique. Sur une piste vide."
 }

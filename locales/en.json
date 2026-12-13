@@ -3678,5 +3678,7 @@
  "A capo automatico: le righe lunghe vanno a capo.": "Automatic wrapping on: long lines wrap.",
  "A capo automatico spento: le righe lunghe si leggono scorrendo di lato.": "Automatic wrapping off: scroll sideways to read long lines.",
  "Percussioni abbreviate: il kick si scrive bd.": "Abbreviated percussion: the kick is written bd.",
- "Percussioni con il nome intero: kick.": "Percussion with the full name: kick."
+ "Percussioni con il nome intero: kick.": "Percussion with the full name: kick.",
+  "Tutto il brano, sezione per sezione": "Whole song, section by section",
+  "Un box per ogni sezione della traccia degli accordi (Strofa, Ritornello, Ponte...), con lo stesso nome: il ritornello pieno e piu' alto, le sezioni che tornano uguali. Vale su una traccia vuota.": "One box for each section of the chord track (Verse, Chorus, Bridge...), with the same name: a fuller, higher chorus, and sections that come back unchanged. Works on an empty track."
 }

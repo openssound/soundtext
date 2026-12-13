@@ -24,6 +24,8 @@ ROLE_OFFSETS = {"melody": 0.0, "drums": -1.0, "bass": -2.0, "comp": -4.0, "comp2
 SLOPE_DB = 77.0            # dB per decade di volume di una traccia di note (velocity e CC7 insieme)
 GAIN_SLOPE_DB = 20.0       # traccia audio o strumento plugin: il volume e' un guadagno
 MIN_VOLUME, MAX_VOLUME = 10, 200
+MAX_CUT_DB = 12.0          # di quanto al massimo scende tutto il brano per una traccia che non arriva al suo livello
+CUT_FROM_DB = 1.0          # sotto questo scarto non si abbassa niente
 SILENCE_DB = -60.0         # una finestra sotto questa soglia non suona: non conta nella media
 WINDOW_SECONDS = 0.1
 
@@ -139,7 +141,8 @@ def _slope(track) -> float:
 
 def target_volumes(project, levels: Dict[str, Optional[float]], roles: Dict[str, str]) -> Dict[str, int]:
     """I volumi nuovi (0-200) delle tracce misurate: ognuna al livello del suo ruolo (ROLE_OFFSETS) rispetto alla melodia,
-    che resta com'e'. Senza melodia il riferimento e' la traccia che ci si avvicina di piu' (il primo accompagnamento...)."""
+    che resta com'e'. Se una traccia non ci arriva nemmeno a MAX_VOLUME (un contrabbasso campionato e' piano) scendono
+    tutte, melodia compresa, di quanto le manca (fino a MAX_CUT_DB): le distanze restano quelle. Senza melodia il riferimento e' la traccia che ci si avvicina di piu' (il primo accompagnamento...)."""
     measured = {n: l for n, l in levels.items() if l is not None and n in roles}
     if not measured:
         return {}
@@ -147,13 +150,19 @@ def target_volumes(project, levels: Dict[str, Optional[float]], roles: Dict[str,
     if ref_name is None:
         ref_name = min(measured, key=lambda n: -ROLE_OFFSETS.get(roles[n], -6.0))
     reference = measured[ref_name] - ROLE_OFFSETS.get(roles[ref_name], -6.0)
-    out = {}
+    gains, cut = {}, 0.0
     for name, level in measured.items():
         track = project.find_track(name)
         if track is None:
             continue
-        wanted = reference + ROLE_OFFSETS.get(roles[name], ROLE_OFFSETS["other"])
-        factor = 10 ** ((wanted - level) / _slope(track))
+        gains[name] = reference + ROLE_OFFSETS.get(roles[name], ROLE_OFFSETS["other"]) - level
+        headroom = _slope(track) * math.log10(MAX_VOLUME / max(1, track.volume))
+        cut = max(cut, gains[name] - headroom)
+    cut = min(cut, MAX_CUT_DB) if cut > CUT_FROM_DB else 0.0
+    out = {}
+    for name, gain in gains.items():
+        track = project.find_track(name)
+        factor = 10 ** ((gain - cut) / _slope(track))
         out[name] = int(round(max(MIN_VOLUME, min(MAX_VOLUME, max(1, track.volume) * factor))))
     return out
 
