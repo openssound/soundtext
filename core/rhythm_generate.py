@@ -2270,7 +2270,7 @@ def _resolve_roles(role, span: ChordSpan, next_root_pc: Optional[int]) -> List[T
     return out
 
 
-_STRICT_STYLES = ("prelude_arpeggio", "alberti", "travis", "chorale")
+_STRICT_STYLES = ("prelude_arpeggio", "alberti", "travis", "chorale", "boom_chick")
 
 
 def generate_melodic_line(chords: List[ChordSpan], style: str, octave: int,

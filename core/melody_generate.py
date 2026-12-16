@@ -504,7 +504,7 @@ MELODY_CHARACTERS: Dict[str, dict] = {
     "offbeat": {"form": "call", "rhythm": "offbeat", "step": 0.55, "repeat": 0.3},
     "speech": {"form": "ostinato", "rhythm": "straight", "step": 0.4, "repeat": 0.5, "leap": 0.08, "speech": True},
     "march": {"form": "period", "rhythm": "straight", "step": 0.65},
-    "dance": {"form": "sentence", "rhythm": "straight", "step": 0.6, "leap": 0.14},
+    "dance": {"form": "sentence", "rhythm": "straight", "step": 0.6, "leap": 0.14, "density": 1},
     "baroque": {"form": "sequence", "rhythm": "straight", "step": 0.75, "leap": 0.05},
     "chorale": {"form": "period", "rhythm": "slow", "step": 0.85, "repeat": 0.05},
     "punk": {"form": "sentence", "rhythm": "straight", "step": 0.5, "repeat": 0.3, "final": "short"},

@@ -33,7 +33,7 @@ from .quicksong_data import (  # noqa: F401  (i dati stanno in quicksong_data.py
     _BUSY_DRUM_GENRES, _MELODY_ALTS, _GENRE_SWING, _SWING_PARTS, _GENRE_FX, _GENRE_KIT, _PLAIN_CHORD, _ROOT_PC, _ENTER,
     _ENTER_FADE, _FADE_PARTS, _HORN_ANSWER_GENRES, _GENRE_ENTER, _GROOVE_INTRO, _GENRE_BREAK, _BREAK_PARTS, _GENRE_ENDING,
     _FINAL_CHORD, _FINAL_HITS, _LAST_CHORD, _FINAL_INTERVAL, _NOTE_IN_CHORD, _FINAL_SYMBOL, _CHORD_TOKEN, _GENRE_SECOND_VOICE,
-    _VERSE_MELODY_STYLE, _GENRE_VERSE_MELODY, _BLUES_HEAD_ROLES, _GENRE_INTRO_INTENSITY, _COMFORT_HIGH, _NO_COMFORT_HIGH,
+    _VERSE_MELODY_STYLE, _GENRE_VERSE_MELODY, _DANCE_VERSE_GENRES, _BLUES_HEAD_ROLES, _GENRE_INTRO_INTENSITY, _COMFORT_HIGH, _NO_COMFORT_HIGH,
     _OCTAVE_LIFT_HIGH, _SCREAM, _NAMES_SHARP, _NAMES_FLAT, _KEYS, _KEY_WEIGHTS, _KEY_FAMILY, _GENRE_FLAVORS, _CHART_GENRES,
     _LEVELS, _ORGAN_VELOCITY, _INSTRUMENT_VELOCITY, _PART_VELOCITY, _PART_INSTRUMENT_VELOCITY, _CLASSICAL, _GENRE_CHORD_STYLE,
     _KEY_NAMES, _SYMBOL_NOTE, _FILL_SECONDS,
@@ -1112,7 +1112,9 @@ def _melody_part(c, options, form, role, bars, lvl, skey, project_color, chords_
     melody_call = lambda lift, degrees=0: E._quick_melody(project_color, chords_track, c["instruments"]["melody"], mstyle, skey, bars,
                            seed_of("melody", 98 if role == "verse" or a_section else 99),
                            # il riff della strofa resta a ottavi: la strofa e' gia' piu' rada per le battute di risposta
-                           "normal" if a_section else ("normal" if riff else "light") if role == "verse" else lvl,
+                           # nei balli (polka, tarantella) la strofa resta ballabile: le note lunghe del livello leggero la fermano
+                           "normal" if a_section else ("normal" if riff or c["genre"] in _DANCE_VERSE_GENRES else "light")
+                           if role == "verse" else lvl,
                            {**E._variation({"seed": seed_of("melody", 99)}),
                             "scale_kind": c.get("scale") or _GENRE_SCALE.get(c["genre"], ""),
                             "character": _GENRE_CHARACTER.get(c["genre"], ""),

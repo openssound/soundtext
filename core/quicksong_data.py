@@ -264,8 +264,9 @@ _LOW_COMP_STYLES = ("power_chords", "metal_gallop")
 
 _GENRE_HORN_OCTAVE = {"bigband": 3}
 
-# il basso che martella la fondamentale a ottavi, senza pause, rivolti o note di passaggio: il punk
-_STEADY_BASS_GENRES = ("punk", "grunge")
+# il basso che martella la fondamentale a ottavi, senza pause, rivolti o note di passaggio: il punk; e l'«um-pa» della polka
+# (fondamentale sull'1, quinta sul 3), che la variazione casuale rompeva con pause e note tolte
+_STEADY_BASS_GENRES = ("punk", "grunge", "polka")
 
 _ACOUSTIC_BASSES = ("Contrabass", "Acoustic_Bass")
 
@@ -737,6 +738,9 @@ _VERSE_MELODY_STYLE = {"melody_lively": "melody_period", "melody_period": "melod
 
 # ...ma nei generi del sax che risponde la strofa e' un riff a botta e risposta, non una melodia lenta
 _GENRE_VERSE_MELODY = {"rocknroll": "melody_riff", "blues": "melody_riff", "swing": "melody_riff"}
+
+# ...e nei balli la strofa non scende al livello leggero (quarti e minime): resta a ottavi come il ritornello
+_DANCE_VERSE_GENRES = ("polka", "tarantella")
 
 # il blues: nei giri del tema (non nell'assolo) la melodia e' il verso A A B di dodici battute (vedi melody_blues)
 _BLUES_HEAD_ROLES = ("verse", "chorus", "end", "loop")
