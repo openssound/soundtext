@@ -437,7 +437,7 @@ _GENRE_FLAVORS["psichedelico"] = (
      "alts": {"melody": ("Overdriven_Guitar", "Rock_Organ", "Sitar"), "comp": ("Rock_Organ",), "comp2": ("Clean_Guitar", "Sitar"),
               "bass": ("Bass",)},
      "bass_alts": ("riff8",)},
-    # Jimi Hendrix: il trio, la chitarra distorta che accompagna e quella che canta con le note blue, il basso sul riff
+    # il trio, la chitarra distorta che accompagna e quella che canta con le note blue, il basso sul riff
     {"moods": ("epica", "allegra", "avventurosa"),
      "recipe": {"bpm": 108, "drums": "rock", "bass": "riff8", "comp": "block_chords", "comp2": "sustained", "melody": "vivace",
                 "prog": {"major": ("mixolydian", "rock", "borrowed_flat6"), "minor": ("minor_rock", "minor_blues_12", "andalusian")},
