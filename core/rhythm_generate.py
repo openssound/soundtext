@@ -2098,6 +2098,11 @@ MELODIC_PATTERNS: Dict[str, dict] = {
                          (2.0, ["third", "seventh", "ninth"]), (2.75, ["third", "seventh", "ninth"]), (3.25, "rest")],
                  "variant": [(0.0, ["seventh", "ninth", "third_up"]), (1.0, "rest"), (1.75, ["third", "seventh", "ninth"]),
                              (2.5, ["third", "seventh", "ninth"]), (3.0, "rest"), (3.5, ["seventh", "ninth", "third_up"])]},
+    # Il pianoforte della big band: pochi accordi corti in levare (terza, settima, nona), dove la chitarra batte i quattro quarti e
+    # i fiati suonano il tema; un intervento a battuta, a volte due, il resto silenzio.
+    "piano_fills": {"grid": "8:", "polyphonic": True,
+                    "bar": [(1.5, ["third", "seventh", "ninth"]), (2.0, "rest")],
+                    "variant": [(2.5, ["seventh", "ninth", "third_up"]), (3.0, "rest"), (3.5, ["third", "seventh", "ninth"])]},
     # Rullo di banjo (country): otto note per battuta in gruppi di tre, tre e due (fondamentale, terza, quinta).
     "banjo_roll": {"grid": "8:", "polyphonic": True,
                    "bar": [(0.0, "root"), (0.5, "third"), (1.0, "fifth"), (1.5, "root"), (2.0, "third"), (2.5, "fifth"),

@@ -32,6 +32,7 @@ from .rhythm_generate import (
     _note_token, _variability, parse_key,
 )
 from .i18n import tr
+from .melody_bigband import chart_notes
 from .melody_polka import polka_notes
 
 # Tessiture vocali (estensioni di un cantante di coro, MIDI): una melodia da
@@ -512,6 +513,9 @@ MELODY_CHARACTERS: Dict[str, dict] = {
     # terze 28-30 %, salti 14-17 %, ribattute 4-6 %, note brevi 86-95 %
     # la polka da liscio: la melodia la scrive core.melody_polka, con le figure della polka (volate, arpeggi, note di volta)
     "polka": {"form": "period", "rhythm": "straight", "step": 0.5, "leap": 0.16, "polka": True},
+    # il balcanico in 7/8 tiene il carattere da ballo di prima: gli arpeggi dei reel, sulla scala frigia dominante e sui tempi
+    # zoppi, scontravano con gli accordi (il 16 % delle note che pesano, tests/test_harmony_check.py)
+    "balkan": {"form": "sentence", "rhythm": "straight", "step": 0.6, "leap": 0.14},
     "dance": {"form": "sentence", "rhythm": "straight", "step": 0.5, "leap": 0.16, "third": 0.3, "repeat": 0.1,
               "arpeggio": 0.6, "density": 1, "breath_rule": False, "long_share": 0.0, "run_on": 0.5,
               "notes_per_bar": (3.5, 5.0, 6.5), "dotted": False},
@@ -521,8 +525,9 @@ MELODY_CHARACTERS: Dict[str, dict] = {
     "metal": {"form": "sentence", "rhythm": "straight", "step": 0.5, "leap": 0.16, "hook_leap": True},
     "grunge": {"form": "sentence", "rhythm": "straight", "step": 0.5, "leap": 0.14, "hook_leap": True, "verse": "speech"},
     "hypnotic": {"form": "ostinato", "rhythm": "mixed", "step": 0.65, "repeat": 0.3},
+    # la big band: nelle sezioni del tema il riff (core.melody_bigband), nell'assolo la linea del jazz
     "bigband": {"form": "sequence", "rhythm": "synco", "step": 0.6, "leap": 0.15, "tensions": True, "pickup": 0.12,
-                "bebop_end": 0.35, "anticipation": 0.5},
+                "bebop_end": 0.35, "anticipation": 0.5, "chart": True},
     "afro": {"form": "call", "rhythm": "straight", "step": 0.55, "repeat": 0.25},
 }
 
@@ -1297,6 +1302,14 @@ def generate_phrase_melody(chords: List[ChordSpan], style: str, octave: int, ran
         harmony.bass = sorted(bass_notes or ())
         return _finish_phrase_melody(notes, harmony, bar_beats, False, amount, 0.0, seed, free, phrase_beats, starts, scale,
                                      range_low, range_high, figure, repeats, tonic, harmony.high, total, random.Random(seed))
+    if ch.get("chart") and role in ("theme", "bridge", "end") and not compound_meter and abs(bar_beats - 4.0) < 1e-6:
+        # il tema della big band: il riff nelle A, la linea delle note guida nel ponte (core.melody_bigband); senza figure ne'
+        # anacrusi aggiunte, che cambierebbero il riff da una ripetizione all'altra
+        notes, harmony, starts, phrase_beats = chart_notes(_Harmony, chords, scale, tonic, total, bar_beats, range_low, range_high,
+                                                           comfort_high, role, seed if free else 0, lift)
+        harmony.bass = sorted(bass_notes or ())
+        return _finish_phrase_melody(notes, harmony, bar_beats, False, amount, 0.0, seed, free, phrase_beats, starts, scale,
+                                     range_low, range_high, "", repeats, tonic, harmony.high, total, random.Random(seed))
     rng = random.Random(seed if free else 0)
     dyn_rng = random.Random(seed)
 

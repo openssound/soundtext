@@ -2574,7 +2574,7 @@ dell'accordo, ci sono quattro stili che scrivono una **vera melodia**:
 - **Il carattere del genere** (brano in 60 secondi): ogni genere sviluppa il
   motivo a modo suo. Pop e rock a **frase** (motivo, ripresa, frammento che
   accelera, cadenza); ballata, valzer, country e marcia a **periodo** (domanda e
-  risposta che scende); jazz, swing e big band a **sequenza** (il motivo un
+  risposta che scende); jazz e swing (e l'assolo della big band) a **sequenza** (il motivo un
   grado sotto o sopra, sempre nello stesso verso); blues, funk, afro e reggae a
   **botta e risposta** (il motivo e una pausa per la band); new wave, lo-fi e
   psichedelico a **ostinato** (il motivo che torna uguale). Anche il ritmo cambia:
@@ -2582,7 +2582,12 @@ dell'accordo, ci sono quattro stili che scrivono una **vera melodia**:
   marcia e valzer; reggae e ska partono in levare; il corale ha note lunghe. Il
   rock e la ballata aprono il gancio con un salto largo; il rap e la strofa del
   grunge sono a note ribattute, come un parlato; punk, rock e funk chiudono la
-  frase con una nota breve e una pausa, la ballata respira di più.
+  frase con una nota breve e una pausa, la ballata respira di più. La big band
+  suona il tema a **riff**: una figura corta e sincopata di due battute, ripetuta
+  tre volte sugli accordi di ogni A, con gli ottoni che rispondono nei buchi e la
+  sezione dei sassofoni che la armonizza a blocchi (accordi stretti sotto la
+  melodia); il ponte canta sulle terze e sulle settime degli accordi, l'ultima A
+  è lo «shout», con tutti gli ottoni sopra la sezione.
 - **Armonia**: sui tempi forti (primo tempo e metà battuta, e le note lunghe)
   la melodia usa note dell'accordo; sugli altri tempi preferisce le note
   dell'accordo; in levare le note della scala, di preferenza per grado

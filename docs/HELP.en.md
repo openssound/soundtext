@@ -2506,7 +2506,7 @@ notes, there are four styles that write a **real melody**:
 - **The character of the genre** (60-second song): each genre develops the
   motif in its own way. Pop and rock use a **sentence** (motif, repeat, a
   fragment that speeds up, cadence); ballad, waltz, country and march a
-  **period** (question and a falling answer); jazz, swing and big band a
+  **period** (question and a falling answer); jazz and swing (and the big band solo) a
   **sequence** (the motif a step lower or higher, always in the same
   direction); blues, funk, Afro and reggae **call and response** (the motif, then
   a rest for the band); new wave, lo-fi and psychedelic an **ostinato** (the
@@ -2515,7 +2515,12 @@ notes, there are four styles that write a **real melody**:
   waltz; reggae and ska start on the upbeat; the chorale has long notes. Rock
   and ballad open the hook with a wide leap; rap and the grunge verse use
   repeated notes, like speech; punk, rock and funk end a phrase with a short
-  note and a rest, the ballad breathes longer.
+  note and a rest, the ballad breathes longer. The big band plays its theme as
+  a **riff**: a short, syncopated two-bar figure, repeated three times over the
+  chords of each A, with the brass answering in the gaps and the sax section
+  harmonizing it in block chords (close voicings under the melody); the bridge
+  sings on the thirds and sevenths of the chords, and the last A is the
+  "shout", with all the brass above the section.
 - **Harmony**: on the strong beats (first beat and half bar, and long notes)
   the melody uses chord notes; on the other beats it prefers chord notes;
   on the off-beats scale notes, preferably by step. Chord notes outside the

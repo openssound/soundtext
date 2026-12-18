@@ -1544,8 +1544,9 @@ def test_power_chords_have_the_fifth_above_a_low_root_and_the_punk_bass_hammers_
 
 
 def test_a_big_band_chart_has_an_intro_a_solo_chorus_backgrounds_and_ends_with_a_hit(q):
-    """La big band: intro degli ottoni, il tema AABA con la seconda voce in ogni A, l'assolo sugli stessi accordi (ogni giro
-    nuovo), i background degli ottoni sotto la melodia, il colpo finale (non lo sfumato)."""
+    """La big band: intro degli ottoni, il tema AABA con la sezione dei sassofoni in ogni A, l'assolo sugli stessi accordi (ogni
+    giro nuovo), gli ottoni che non salgono oltre la prima tromba (la5), il colpo finale (non lo sfumato). Il riff, la sezione a
+    blocchi e i colpi degli ottoni: tests/test_bigband.py."""
     import re
     song = q.quick_song({"genre": "bigband", "mood": "allegra", "seed": 1415902730, "duration": 120})
     text, horn = song["text"], song["choices"]["instruments"]["horn"]
@@ -1562,7 +1563,7 @@ def test_a_big_band_chart_has_an_intro_a_solo_chorus_backgrounds_and_ends_with_a
     pcs = {"c": 0, "d": 2, "e": 4, "f": 5, "g": 7, "a": 9, "b": 11}
     background = re.findall(r'Box %s "A" \|\d+:\n(.*?)\n' % horn, text)[0]
     top = max(pcs[n[0]] + n.count("#") + 12 * int(o) for n, o in re.findall(r"([a-g]#?)\*(\d)", background))
-    assert top <= 69                                                             # sotto il tema (la4 al massimo)
+    assert top <= 69                                                             # la5 al massimo (qui l'ottava conta da 0)
     assert "8r\n" not in "".join(re.findall(r"Pattern %\S+:\n(.*?\n)", text))
 
 

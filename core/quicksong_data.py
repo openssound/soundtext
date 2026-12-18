@@ -232,8 +232,9 @@ GENRES_DATA = {
                    ens="orchestra", form="binaria", tracks={"melody": "soprano", "comp": "inner", "bass": "pedal"},
                    moods=("solenne", "serena", "calma", "malinconica", "epica", "intima", "romantica"),
                    prog={"major": ("canon", "plagal", "ballad"), "minor": ("minor_cadence", "minor_plagal", "minor_circle")}),
-    # big band: la sezione dei fiati (la tromba con il contralto in terze, i colpi degli ottoni), la chitarra a quattro colpi
-    "bigband": dict(meter="4/4", bpm=150, drums="swing", bass="walking", comp="quarter_chords", comp2="block_chords", melody="aaba",
+    # big band: il tema a riff (core.melody_bigband) con la sezione dei sassofoni a blocchi sotto, gli ottoni che rispondono nei
+    # buchi del riff, la chitarra a quattro colpi, il pianoforte rado in levare (core.bigband)
+    "bigband": dict(meter="4/4", bpm=150, drums="swing", bass="walking", comp="quarter_chords", comp2="piano_fills", melody="aaba",
                     ens="acustica", form="aaba", moods=("allegra", "festosa", "romantica", "nostalgica", "energica", "giocosa", "sensuale"),
                     prog={"major": ("rhythm_changes", "jazz_251", "turnaround"), "minor": ("minor_251", "minor_circle", "minor_251")}),
     # fusion: il groove funk, accordi con le none e le tredicesime, il lead synth, la scala modale
@@ -313,7 +314,7 @@ _GENRE_CHARACTER = {
     "lofi": "hypnotic", "elettronica": "hypnotic", "newwave": "hypnotic", "psichedelico": "hypnotic",
     "orchestrale": "cinematic", "blues": "blues", "rocknroll": "rock", "reggae": "offbeat", "ska": "offbeat",
     "country": "country", "punk": "punk", "metal": "metal", "grunge": "grunge", "hiphop": "speech",
-    "valzer": "waltz", "mazurka": "waltz", "marcia": "march", "polka": "polka", "tarantella": "dance", "balcanico78": "dance",
+    "valzer": "waltz", "mazurka": "waltz", "marcia": "march", "polka": "polka", "tarantella": "dance", "balcanico78": "balkan",
     "afro68": "afro", "minuetto": "baroque", "preludio": "baroque", "pianosolo": "ballad", "chitarrasola": "ballad",
     "corale": "chorale",
 }
@@ -818,9 +819,14 @@ _GENRE_FLAVORS = {
     ),
 }
 
-# l'arrangiamento della big band: intro degli ottoni, il tema (AABA) suonato dalla sezione, un giro di assolo con i fiati
-# dietro, il tema di nuovo con l'ultimo A all'ottava sopra (lo «shout») e il colpo finale
+# l'arrangiamento della big band: intro degli ottoni (il ritmo del charleston), il tema (AABA) suonato dalla sezione con gli
+# ottoni che rispondono, un giro di assolo con i fiati dietro, il tema di nuovo con l'ultima A suonata da tutti gli ottoni sopra
+# la sezione (lo «shout») e il colpo finale (core.bigband)
 _CHART_GENRES = ("bigband",)
+# il ruolo della melodia nelle sezioni del tema (core.melody_bigband): il riff nelle A, le note guida nel ponte, la tonica alla fine
+_CHART_MELODY_ROLE = {"verse": "theme", "chorus": "theme", "end": "end", "bridge": "bridge"}
+# lo strumento delle voci della sezione (core.bigband.sax_section) sotto quello del tema: un sassofono piu' grave
+_CHART_SECTION = {"Trumpet": "Alto_Sax", "Alto_Sax": "Tenor_Sax", "Tenor_Sax": "Baritone_Sax", "Trombone": "Baritone_Sax"}
 
 # ------------------------------------------------------------ il brano
 

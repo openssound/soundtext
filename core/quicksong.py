@@ -36,7 +36,7 @@ from .quicksong_data import (  # noqa: F401  (i dati stanno in quicksong_data.py
     _VERSE_MELODY_STYLE, _GENRE_VERSE_MELODY, _DANCE_VERSE_GENRES, _BLUES_HEAD_ROLES, _GENRE_INTRO_INTENSITY, _COMFORT_HIGH, _NO_COMFORT_HIGH,
     _OCTAVE_LIFT_HIGH, _SCREAM, _NAMES_SHARP, _NAMES_FLAT, _KEYS, _KEY_WEIGHTS, _KEY_FAMILY, _GENRE_FLAVORS, _CHART_GENRES,
     _LEVELS, _ORGAN_VELOCITY, _INSTRUMENT_VELOCITY, _PART_VELOCITY, _PART_INSTRUMENT_VELOCITY, _CLASSICAL, _GENRE_CHORD_STYLE,
-    _KEY_NAMES, _SYMBOL_NOTE, _FILL_SECONDS,
+    _KEY_NAMES, _SYMBOL_NOTE, _FILL_SECONDS, _CHART_MELODY_ROLE, _CHART_SECTION,
 )
 
 
@@ -1118,7 +1118,9 @@ def _melody_part(c, options, form, role, bars, lvl, skey, project_color, chords_
                            {**E._variation({"seed": seed_of("melody", 99)}),
                             "scale_kind": c.get("scale") or _GENRE_SCALE.get(c["genre"], ""),
                             "character": _GENRE_CHARACTER.get(c["genre"], ""),
-                            "role": "chorus" if role in ("chorus", "end") and not a_section
+                            # la big band: le sezioni del tema (il riff, il ponte, l'ultima A) le scrive core.melody_bigband
+                            "role": _CHART_MELODY_ROLE.get(role, "") if c["genre"] in _CHART_GENRES
+                            else "chorus" if role in ("chorus", "end") and not a_section
                             else "verse" if role == "verse" and not a_section else "",
                             # nei generi del blues il tritono col basso e' il loro suono (la settima sulla terza
                             # del basso, la terza minore sulla sesta del boogie): li' la melodia non lo evita
@@ -1236,6 +1238,16 @@ def _section_bodies(c, options, form, key, bars, role, beats_per_bar, bar_beats,
                                                 "voice_leading": options.get("voice_leading", True) not in (False, 0, "0", "no"),
                                                 "symbols": options.get("symbols", True) not in (False, 0, "0", "no")
                                                 and not (part == "horn" and "melody" in bodies)})["text"]
+            if part == "horn" and c["genre"] in _CHART_GENRES:
+                # la big band: i colpi degli ottoni (l'introduzione, le risposte al riff, lo shout dell'ultima A); nel ponte e
+                # nell'assolo restano i background, piu' piano
+                from .bigband import brass_part
+                made = brass_part(role, bodies.get("melody"), E._chords_of(project_color, chords_track, None)[0],
+                                  bars * bar_beats, bar_beats, seed_of(part, p + 1))
+                if made:
+                    body, bodies["_hits"] = made
+                else:
+                    body = _scale_velocity(body, 0.8)
             if part == "horn" and "melody" in bodies and c["styles"].get("horn") == "horn_stabs":
                 # nel soul i fiati rispondono alla voce dappertutto; negli altri generi nella strofa, e nel ritornello spingono
                 body = _horns_in_gaps(body, bodies["melody"], answer=role == "verse" or c["genre"] in _HORN_ANSWER_GENRES)
@@ -1258,7 +1270,15 @@ def _section_bodies(c, options, form, key, bars, role, beats_per_bar, bar_beats,
             if body is None:
                 continue
         bodies[part] = body
-        if part == "melody" and role == "chorus" and "harm" in active:
+        if part == "melody" and c["genre"] in _CHART_GENRES and "harm" in active and role in _CHART_MELODY_ROLE:
+            # la big band: la sezione dei sassofoni a blocchi sotto il tema (anche nel ponte e nell'ultima A)
+            from .bigband import sax_section
+            from core.instruments import get_instrument as _gi
+            section = sax_section(body, E._chords_of(project_color, chords_track, None)[0], bars * bar_beats,
+                                  max(_gi(c["instruments"]["harm"]).range_low, E.REAL_LOW.get(c["instruments"]["harm"], 0)))
+            if section:
+                bodies["harm"] = section
+        elif part == "melody" and role == "chorus" and "harm" in active:
             from core.instruments import get_instrument as _gi
             voice_kind = auto_voice or "thirds"
             harm_instrument = _gi(c["instruments"]["harm"])
@@ -1305,7 +1325,7 @@ def _write_part(c, active, auto_voice, bar_beats, bars, beats_per_bar, boxes, bp
         body = compact(body, bar_beats, part, make_patterns=False)["text"]
     if compact_on and role != "fade":                 # barre e pattern: il testo si legge e si modifica, il suono e' lo stesso
         from .compact_text import compact
-        label = {"melody": "Melodia"}.get(part) or (bass_style if part == "bass" else c["styles"].get(part)) or part
+        label = {"melody": "Melodia", "harm": "Sezione"}.get(part) or ("Ottoni" if part == "horn" and c["genre"] in _CHART_GENRES else None) or (bass_style if part == "bass" else c["styles"].get(part)) or part
         made_text = compact(body, bar_beats, label, existing=raw_patterns)
         raw_patterns.update(made_text["patterns"])
         patterns.update({n: (humanize_drums(b, c["styles"]["drums"], human) if part == "drums" else b)
@@ -1492,6 +1512,8 @@ def quick_song(options: Optional[dict] = None) -> dict:
     if develop and "melody" in c["instruments"] and (asked in (True, 1, "1", "si") or auto_voice):
         taken = {c["instruments"][p] for p in active if p in c["instruments"]}
         harm = _GENRE_HARM.get(c["genre"]) if _GENRE_HARM.get(c["genre"]) not in taken else None
+        if c["genre"] in _CHART_GENRES and _CHART_SECTION.get(c["instruments"]["melody"]) not in taken | {None}:
+            harm = _CHART_SECTION[c["instruments"]["melody"]]     # la sezione dei sassofoni sotto lo strumento del tema
         harm = harm or _HARM_FOR.get(c["instruments"]["melody"], "Flute")
         if harm in taken:                                     # due parti non possono avere lo stesso strumento (il nome della traccia)
             harm = next((h for h in ("Flute", "Clarinet", "Oboe", "Violin", "Alto_Sax") if h not in taken), harm)
@@ -1538,6 +1560,9 @@ def quick_song(options: Optional[dict] = None) -> dict:
         bodies = dict(harmony[cache])
         _section_drums(c, active, bars, beats_per_bar, role, form, idx, last, sections, section_filled, drum_texts, cache, base, closing, lvl,
                        variability, bodies)
+        if bodies.get("_hits") and bodies.get("drums"):
+            from .bigband import add_kicks
+            bodies["drums"] = add_kicks(bodies["drums"], bodies["_hits"])        # la cassa sotto i colpi degli ottoni
         sec_start = start_bar * beats_per_bar
         for part in active:
             if part not in bodies:
@@ -1545,8 +1570,9 @@ def quick_song(options: Optional[dict] = None) -> dict:
             dev_pattern, harm_body = _write_part(c, active, auto_voice, bar_beats, bars, beats_per_bar, boxes, bpm, chorus_ids, compact_on, develop,
                                                  fading, human, patterns, raw_patterns, role, swing, bass_style, bodies, closing, idx, part,
                                                  sec_start, skey, sname, dev_pattern, harm_body)
-        if harm_body and "harm" in active and (idx == chorus_ids[-1] or (auto_voice and role == "chorus")
-                                               or (c["genre"] in _CHART_GENRES and role == "end")):
+        # (la big band ha la sua sezione dei sassofoni, scritta come le altre parti: bodies["harm"])
+        if harm_body and "harm" in active and c["genre"] not in _CHART_GENRES and (idx == chorus_ids[-1]
+                                                                                   or (auto_voice and role == "chorus")):
             boxes.append(E._box_header(part_track(c, "harm"), sname, sec_start) + "\n" + E._indent((swing + " " if swing else "") + harm_body))
         out_sections.append({"name": sname, "role": role, "bars": bars, "start_bar": start_bar, "key": skey})
         start_bar += bars

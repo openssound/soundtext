@@ -90,6 +90,7 @@ def generator_labels() -> dict:
         ("chuck_guitar", tr("Shuffle di chitarra (quinta e sesta a ottavi)")),
         ("chorale", tr("Corale (voci interne)")),
         ("rootless", tr("Accordi senza fondamentale (3ª, 7ª, 9ª)")),
+        ("piano_fills", tr("Pianoforte rado in levare (big band)")),
         ("organ_ostinato", tr("Ostinato d'organo con la settima (psichedelico)")),
         ("alberti", tr("Basso albertino (classico)")),
         ("stride", tr("Stride (pianoforte)")),
