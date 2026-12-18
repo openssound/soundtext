@@ -1354,7 +1354,7 @@ BASS_PATTERNS: Dict[str, dict] = {
     "blues": {"grid": "4:", "bar": [(0.0, "root"), (1.0, "third"), (2.0, "fifth"), (3.0, "sixth")],
               "variant": [(0.0, "root"), (1.0, "third"), (2.0, "fifth"), (3.0, "flat7")]},
     # Ottavi sulla fondamentale (rock, pop, punk).
-    # Il riff melodico della new wave (il basso che porta il tema, alla Cure): ottavi su fondamentale, quinta, ottava e terza
+    # Il riff melodico della new wave (il basso che porta il tema): ottavi su fondamentale, quinta, ottava e terza
     "riff8": {"grid": "8:", "bar": [(0.0, "root"), (0.5, "root"), (1.0, "fifth_up"), (1.5, "root_hi"), (2.0, "third_hi"),
                                     (2.5, "root_hi"), (3.0, "fifth_up"), (3.5, "root")],
               "variant": [(0.0, "root"), (0.5, "root_hi"), (1.0, "fifth_up"), (1.5, "root_hi"), (2.0, "root"),
@@ -2017,7 +2017,7 @@ MELODIC_PATTERNS: Dict[str, dict] = {
                       "bar": [(0.0, _CHORD), (2.0, _CHORD)],
                       "variant": [(0.0, _CHORD), (2.0, ["root", "third", "seventh"])]},
     # Note dell'accordo in sequenza ascendente, in ottavi (arpeggio classico).
-    # L'ostinato dell'organo psichedelico (i Doors): l'arpeggio a ottavi con la settima dell'accordo, su e giu'
+    # L'ostinato dell'organo psichedelico: l'arpeggio a ottavi con la settima dell'accordo, su e giu'
     "organ_ostinato": {"grid": "8:", "polyphonic": True,
                        "bar": [(0.0, "root"), (0.5, "third"), (1.0, "fifth"), (1.5, "seventh"),
                                (2.0, "root_hi"), (2.5, "seventh"), (3.0, "fifth"), (3.5, "third")],
@@ -2490,11 +2490,11 @@ PROGRESSION_STYLES: Dict[str, dict] = {
     "borrowed_flat6": {"mode": "major", "flats": True, "chords": [(0, "", 1), (8, "", 1), (10, "", 1), (0, "", 1)]},  # I-bVI-bVII-I
     "minor_deceptive": {"mode": "minor", "chords": [(0, "m", 1), (5, "m", 1), (7, "", 1), (8, "", 1)]},  # i-iv-V-VI
     "minor_plagal": {"mode": "minor", "chords": [(0, "m", 1), (8, "", 1), (5, "m", 1), (0, "m", 1)]},   # i-VI-iv-i
-    # i power chord che scivolano del grunge («Smells Like Teen Spirit»): I-IV-bIII-bVI
+    # i power chord che scivolano del grunge: I-IV-bIII-bVI
     "grunge_chromatic": {"mode": "major", "flats": True, "chords": [(0, "", 1), (5, "", 1), (3, "", 1), (8, "", 1)]},
     # lo stesso giro in minore (i-iv-III-VI): i power chord del grunge nelle atmosfere scure
     "minor_grunge": {"mode": "minor", "chords": [(0, "m", 1), (5, "m", 1), (3, "", 1), (8, "", 1)]},
-    # gli accordi sospesi degli Who («Pinball Wizard», «Won't Get Fooled Again»): Isus4-I-IV-Vsus4
+    # gli accordi sospesi: Isus4-I-IV-Vsus4
     "sus_rock": {"mode": "major", "chords": [(0, "sus4", 1), (0, "", 1), (5, "", 1), (7, "sus4", 1)]},
 }
 

@@ -427,8 +427,8 @@ def _phrases(bars: float, minimum: int = 4) -> int:
 
 
 _GENRE_FLAVORS["psichedelico"] = (
-    # i Doors e i primi Pink Floyd: l'organo che ripete il suo arpeggio, il basso che gira sul riff, i giri modali (dorico,
-    # frigio, andaluso: «Light My Fire», «White Rabbit», «Spanish Caravan»), la chitarra pulita arpeggiata, il charleston fisso
+    # l'organo che ripete il suo arpeggio, il basso che gira sul riff, i giri modali (dorico,
+    # frigio, andaluso, la chitarra pulita arpeggiata, il charleston fisso
     {"moods": ("sognante", "misteriosa", "ipnotica", "oscura", "tesa"),
      "recipe": {"bpm": 112, "drums": "rock", "bass": "riff8", "comp": "organ_ostinato", "comp2": "broken_chord", "melody": "cantabile",
                 "prog": {"major": ("mixolydian", "borrowed_flat6", "mixolydian"), "minor": ("dorian_vamp", "phrygian", "andalusian")},
@@ -449,7 +449,7 @@ _GENRE_FLAVORS["psichedelico"] = (
 
 
 _GENRE_FLAVORS["hiphop"] = (
-    # Public Enemy e Run-DMC: il beat dritto della drum machine, la chitarra distorta a colpi, i fiati campionati, l'808 sulla
+    # il beat dritto della drum machine, la chitarra distorta a colpi, i fiati campionati, l'808 sulla
     # cassa, un accordo solo che gira, il riff ripetuto (le atmosfere morbide restano al boom bap jazzato)
     {"moods": ("tesa", "oscura", "energica", "allegra", "misteriosa", "grintosa"),
      "recipe": {"bpm": 102, "drums": "hiphop", "bass": "root", "comp": "funk_stab", "comp2": "horn_stabs", "melody": "vivace",
@@ -461,20 +461,20 @@ _GENRE_FLAVORS["hiphop"] = (
      "bass_alts": ("root",)},
 )
 _GENRE_FLAVORS["rock"] = (
-    # i Led Zeppelin: il riff in minore col basso che lo raddoppia, la chitarra che canta con le note blue
+    # il riff in minore col basso che lo raddoppia, la chitarra che canta con le note blue
     {"moods": ("tesa", "epica", "oscura", "drammatica"),
      "recipe": {"bpm": 112, "bass": "riff8", "comp": "power_chords", "comp2": "block_chords", "melody": "vivace",
                 "prog": {"major": ("mixolydian", "rock", "borrowed_flat6"), "minor": ("minor_rock", "andalusian", "minor_three")},
                 "scale": "blues"},
      "bass_alts": ("riff8",)},
-    # gli Who: gli accordi pieni con la quarta sospesa, l'organo che arpeggia («Baba O'Riley»), il basso a ottave
+    # gli accordi pieni con la quarta sospesa, l'organo che arpeggia, il basso a ottave
     {"moods": ("allegra", "energica", "festosa", "avventurosa"),
      "recipe": {"bpm": 130, "bass": "octaves", "comp": "block_chords", "comp2": "arpeggio_up", "melody": "vivace", "dist": False,
                 "prog": {"major": ("sus_rock", "rock", "mixolydian"), "minor": ("minor_rock", "minor_pop", "minor_epic")}},
      "instruments": {"comp": "Overdriven_Guitar", "comp2": "Rock_Organ", "melody": "Distortion_Guitar"},
      "alts": {"melody": ("Distortion_Guitar",), "comp": ("Overdriven_Guitar",), "comp2": ("Rock_Organ",)},
      "bass_alts": ("octaves", "eighths")},
-    # Lou Reed: la chitarra pulita a quarti, tre accordi, il basso a ottavi
+    # la chitarra pulita a quarti, tre accordi, il basso a ottavi
     {"moods": ("malinconica",),
      "recipe": {"bpm": 100, "bass": "eighths", "comp": "quarter_chords", "comp2": "sustained", "melody": "cantabile", "dist": False,
                 "steady_parts": ("bass", "comp"),
@@ -636,7 +636,7 @@ def resolve(options: Optional[dict] = None) -> dict:
     if variety > 0 and not options.get("chords") and _PROG_POOL_OF.get(genre, "default") is not None:
         pool = _PROG_POOLS[_PROG_POOL_OF.get(genre, "default")][mode]
         if flavor and flavor["recipe"].get("prog"):
-            pool = list(flavor["recipe"]["prog"][mode])         # i giri del sapore (il vamp dei Talking Heads), non quelli del rock
+            pool = list(flavor["recipe"]["prog"][mode])         # i giri del sapore, non quelli del rock
         prog_triple = tuple(vrng.choice(pool) if vrng.random() < 0.75 * variety else base for base in prog_triple)
     meter = options.get("meter") or recipe["meter"]
     bpm = _int(options.get("bpm"), 0) or int(round(recipe["bpm"] * tempo_factor * (1 + variety * vrng.uniform(-0.08, 0.08))))
@@ -722,7 +722,7 @@ def resolve(options: Optional[dict] = None) -> dict:
             elif not (part == "comp" and name == "Overdriven_Guitar" and instruments.get("comp") == "Distortion_Guitar"):
                 instruments[part] = name
     if flavor and ensemble == recipe["ens"]:
-        instruments.update(flavor.get("instruments", {}))   # gli strumenti del sapore del genere (la new wave alla Cure)
+        instruments.update(flavor.get("instruments", {}))   # gli strumenti del sapore del genere 
     if styles["comp"] == "boogie_piano" and instruments.get("comp") not in (None, "Piano"):
         instruments["comp"] = "Piano"                        # il boogie-woogie si suona al pianoforte
     if variety > 0:                                          # strumenti alternativi (sceglie il seme di ogni parte)

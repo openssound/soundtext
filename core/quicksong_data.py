@@ -195,7 +195,7 @@ GENRES_DATA = {
                 ens="elettrica", form="canzone", moods=("allegra", "festosa", "giocosa", "energica", "tesa", "grintosa"),
                 prog={"major": ("three_chord", "pop", "doo_wop"), "minor": ("minor_three", "minor_pop", "minor_cadence")}),
     # grunge: la strofa pulita e piano (la chitarra pulita in arpeggio), il ritornello distorto e forte
-    # il grunge di Nirvana, Pixies e Pearl Jam: i power chord che scivolano (I-IV-bIII-bVI), la strofa pulita e il ritornello
+    # il grunge con i power chord che scivolano (I-IV-bIII-bVI), la strofa pulita e il ritornello
     # distorto, il basso che martella a ottavi
     "grunge": dict(meter="4/4", bpm=112, drums="rock", bass="eighths", comp="power_chords", comp2="arpeggio_up", melody="vivace",
                    ens="elettrica", form="canzone", dist=True, moods=("tesa", "malinconica", "oscura", "drammatica", "epica", "grintosa"),
@@ -274,7 +274,7 @@ _ALWAYS_NORMAL = ("pianosolo", "chitarrasola", "preludio", "corale", "minuetto")
 
 # le parti che non si diradano nelle sezioni leggere: l'arpeggio pulito della strofa del grunge (leggero diventava note lunghe,
 # e la strofa e' proprio la chitarra pulita che arpeggia)
-# (e l'ostinato dell'organo dei Doors, l'arpeggio della chitarra dei Cure: l'arpeggio leggero diventava note lunghe)
+# (e l'ostinato dell'organo, l'arpeggio della chitarra: l'arpeggio leggero diventava note lunghe)
 _PART_ALWAYS_NORMAL = {("grunge", "comp2"), ("psichedelico", "comp"), ("newwave", "comp")}
 
 # lo spostamento del centro delle frasi per sezione, in semitoni: nel grunge il ritornello sale sopra la chitarra distorta
@@ -793,9 +793,9 @@ _KEY_FAMILY = {**{g: "guitar" for g in ("rock", "blues", "country", "metal", "pu
                                          "psichedelico", "chitarrasola")},
                **{g: "horn" for g in ("jazz", "swing", "bigband", "soul", "funk", "ska", "fusion")}}
 
-# i «sapori» di un genere, scelti dall'atmosfera: la new wave cupa alla Cure (minore, il basso che porta il riff, la chitarra
+# i «sapori» di un genere, scelti dall'atmosfera: la new wave cupa (minore, il basso che porta il riff, la chitarra
 # pulita che arpeggia col chorus, il tappeto di archi sintetici, il charleston a ottavi anche nel ritornello) e quella
-# nervosa e ballabile alla Talking Heads (giri di uno o due accordi, la chitarra stoppata a sedicesimi, il basso sincopato)
+# nervosa e ballabile (giri di uno o due accordi, la chitarra stoppata a sedicesimi, il basso sincopato)
 _GENRE_FLAVORS = {
     "newwave": (
         {"moods": ("malinconica", "oscura", "sognante", "tesa", "misteriosa", "nostalgica"),
