@@ -2671,7 +2671,7 @@ notes de l'accord, il y a quatre styles qui écrivent une **vraie mélodie** :
 - **Le caractère du genre** (morceau de 60 secondes) : chaque genre développe le
   motif à sa façon. Pop et rock en **phrase** (motif, reprise, un fragment qui
   accélère, cadence) ; ballade, valse, country et marche en **période** (question
-  et réponse qui descend) ; jazz, swing et big band en **séquence** (le motif un
+  et réponse qui descend) ; jazz et swing (et le solo du big band) en **séquence** (le motif un
   degré plus bas ou plus haut, toujours dans le même sens) ; blues, funk, afro et
   reggae en **question-réponse** (le motif, puis un silence pour le groupe) ; new
   wave, lo-fi et psychédélique en **ostinato** (le motif qui revient identique).
@@ -2680,7 +2680,12 @@ notes de l'accord, il y a quatre styles qui écrivent une **vraie mélodie** :
   ska partent en contretemps ; le choral a des notes longues. Le rock et la ballade
   ouvrent l'accroche par un grand saut ; le rap et le couplet grunge utilisent des
   notes répétées, comme une parole ; punk, rock et funk finissent la phrase par une
-  note brève et un silence, la ballade respire plus longtemps.
+  note brève et un silence, la ballade respire plus longtemps. Le big band joue
+  son thème en **riff** : une figure courte et syncopée de deux mesures, répétée
+  trois fois sur les accords de chaque A, avec les cuivres qui répondent dans les
+  trous et la section de saxophones qui l'harmonise en blocs (accords serrés sous
+  la mélodie) ; le pont chante sur les tierces et les septièmes des accords, et le
+  dernier A est le « shout », avec tous les cuivres au-dessus de la section.
 - **Harmonie** : sur les temps forts (premier temps et demi-mesure, et les
   notes longues) la mélodie utilise des notes de l'accord ; sur les autres
   temps elle préfère les notes de l'accord ; en levée les notes de la

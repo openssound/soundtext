@@ -93,6 +93,8 @@ engine.hum_to_text(source, pcm, 16000, {"track": "Piano"})
 engine.strip_comments(source)
 for genre in engine.QUICK_GENRES:
     engine.quick_song({"genre": genre, "mood": "allegra", "duration": 15, "seed": 1})
+# l'arrangiamento della big band (intro, tema, assolo, shout: core.bigband) c'e' solo nei brani piu' lunghi di 20 secondi
+engine.quick_song({"genre": "bigband", "mood": "allegra", "duration": 60, "seed": 1})
 # le altre scelte portano i loro moduli: finale che rallenta, modulazione, giro scritto, loop, anteprime
 engine.quick_song({"genre": "pop", "mood": "calma", "duration": 30, "ending": "rallentando", "modulation": True, "seed": 1})
 engine.quick_song({"genre": "pop", "mood": "calma", "duration": 30, "ending": "sfumato", "chords": "Am F C G", "seed": 1})

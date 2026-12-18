@@ -2618,7 +2618,7 @@ de verdad**:
 - **El carácter del género** (canción de 60 segundos): cada género desarrolla
   el motivo a su manera. Pop y rock, por **frase** (motivo, repetición, un
   fragmento que acelera, cadencia); balada, vals, country y marcha, por
-  **período** (pregunta y respuesta que desciende); jazz, swing y big band, por
+  **período** (pregunta y respuesta que desciende); jazz y swing (y el solo de la big band), por
   **secuencia** (el motivo un grado más abajo o más arriba, siempre en el mismo
   sentido); blues, funk, afro y reggae, a **pregunta y respuesta** (el motivo y una
   pausa para la banda); new wave, lo-fi y psicodélico, en **ostinato** (el motivo
@@ -2627,7 +2627,12 @@ de verdad**:
   ska empiezan a contratiempo; el coral tiene notas largas. Rock y balada abren el
   gancho con un salto amplio; el rap y la estrofa del grunge usan notas repetidas,
   como un habla; punk, rock y funk cierran la frase con una nota breve y una
-  pausa, la balada respira más.
+  pausa, la balada respira más. La big band toca el tema como un **riff**: una
+  figura corta y sincopada de dos compases, repetida tres veces sobre los acordes
+  de cada A, con los metales respondiendo en los huecos y la sección de saxofones
+  armonizándola en bloque (acordes cerrados bajo la melodía); el puente canta
+  sobre las terceras y las séptimas de los acordes, y la última A es el «shout»,
+  con todos los metales por encima de la sección.
 - **Armonía**: en los tiempos fuertes (primer tiempo y mitad del compás, y
   las notas largas) la melodía usa notas del acorde; en los demás tiempos
   prefiere las notas del acorde; a contratiempo las notas de la escala,

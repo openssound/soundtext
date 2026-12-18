@@ -33,10 +33,10 @@ from .quicksong_data import (  # noqa: F401  (i dati stanno in quicksong_data.py
     _BUSY_DRUM_GENRES, _MELODY_ALTS, _GENRE_SWING, _SWING_PARTS, _GENRE_FX, _GENRE_KIT, _PLAIN_CHORD, _ROOT_PC, _ENTER,
     _ENTER_FADE, _FADE_PARTS, _HORN_ANSWER_GENRES, _GENRE_ENTER, _GROOVE_INTRO, _GENRE_BREAK, _BREAK_PARTS, _GENRE_ENDING,
     _FINAL_CHORD, _FINAL_HITS, _LAST_CHORD, _FINAL_INTERVAL, _NOTE_IN_CHORD, _FINAL_SYMBOL, _CHORD_TOKEN, _GENRE_SECOND_VOICE,
-    _VERSE_MELODY_STYLE, _GENRE_VERSE_MELODY, _BLUES_HEAD_ROLES, _GENRE_INTRO_INTENSITY, _COMFORT_HIGH, _NO_COMFORT_HIGH,
+    _VERSE_MELODY_STYLE, _GENRE_VERSE_MELODY, _DANCE_VERSE_GENRES, _BLUES_HEAD_ROLES, _GENRE_INTRO_INTENSITY, _COMFORT_HIGH, _NO_COMFORT_HIGH,
     _OCTAVE_LIFT_HIGH, _SCREAM, _NAMES_SHARP, _NAMES_FLAT, _KEYS, _KEY_WEIGHTS, _KEY_FAMILY, _GENRE_FLAVORS, _CHART_GENRES,
     _LEVELS, _ORGAN_VELOCITY, _INSTRUMENT_VELOCITY, _PART_VELOCITY, _PART_INSTRUMENT_VELOCITY, _CLASSICAL, _GENRE_CHORD_STYLE,
-    _KEY_NAMES, _SYMBOL_NOTE, _FILL_SECONDS,
+    _KEY_NAMES, _SYMBOL_NOTE, _FILL_SECONDS, _CHART_MELODY_ROLE, _CHART_SECTION,
 )
 
 
@@ -427,8 +427,8 @@ def _phrases(bars: float, minimum: int = 4) -> int:
 
 
 _GENRE_FLAVORS["psichedelico"] = (
-    # i Doors e i primi Pink Floyd: l'organo che ripete il suo arpeggio, il basso che gira sul riff, i giri modali (dorico,
-    # frigio, andaluso: «Light My Fire», «White Rabbit», «Spanish Caravan»), la chitarra pulita arpeggiata, il charleston fisso
+    # l'organo che ripete il suo arpeggio, il basso che gira sul riff, i giri modali (dorico,
+    # frigio, andaluso, la chitarra pulita arpeggiata, il charleston fisso
     {"moods": ("sognante", "misteriosa", "ipnotica", "oscura", "tesa"),
      "recipe": {"bpm": 112, "drums": "rock", "bass": "riff8", "comp": "organ_ostinato", "comp2": "broken_chord", "melody": "cantabile",
                 "prog": {"major": ("mixolydian", "borrowed_flat6", "mixolydian"), "minor": ("dorian_vamp", "phrygian", "andalusian")},
@@ -437,7 +437,7 @@ _GENRE_FLAVORS["psichedelico"] = (
      "alts": {"melody": ("Overdriven_Guitar", "Rock_Organ", "Sitar"), "comp": ("Rock_Organ",), "comp2": ("Clean_Guitar", "Sitar"),
               "bass": ("Bass",)},
      "bass_alts": ("riff8",)},
-    # Jimi Hendrix: il trio, la chitarra distorta che accompagna e quella che canta con le note blue, il basso sul riff
+    # il trio, la chitarra distorta che accompagna e quella che canta con le note blue, il basso sul riff
     {"moods": ("epica", "allegra", "avventurosa"),
      "recipe": {"bpm": 108, "drums": "rock", "bass": "riff8", "comp": "block_chords", "comp2": "sustained", "melody": "vivace",
                 "prog": {"major": ("mixolydian", "rock", "borrowed_flat6"), "minor": ("minor_rock", "minor_blues_12", "andalusian")},
@@ -449,7 +449,7 @@ _GENRE_FLAVORS["psichedelico"] = (
 
 
 _GENRE_FLAVORS["hiphop"] = (
-    # Public Enemy e Run-DMC: il beat dritto della drum machine, la chitarra distorta a colpi, i fiati campionati, l'808 sulla
+    # il beat dritto della drum machine, la chitarra distorta a colpi, i fiati campionati, l'808 sulla
     # cassa, un accordo solo che gira, il riff ripetuto (le atmosfere morbide restano al boom bap jazzato)
     {"moods": ("tesa", "oscura", "energica", "allegra", "misteriosa", "grintosa"),
      "recipe": {"bpm": 102, "drums": "hiphop", "bass": "root", "comp": "funk_stab", "comp2": "horn_stabs", "melody": "vivace",
@@ -461,20 +461,20 @@ _GENRE_FLAVORS["hiphop"] = (
      "bass_alts": ("root",)},
 )
 _GENRE_FLAVORS["rock"] = (
-    # i Led Zeppelin: il riff in minore col basso che lo raddoppia, la chitarra che canta con le note blue
+    # il riff in minore col basso che lo raddoppia, la chitarra che canta con le note blue
     {"moods": ("tesa", "epica", "oscura", "drammatica"),
      "recipe": {"bpm": 112, "bass": "riff8", "comp": "power_chords", "comp2": "block_chords", "melody": "vivace",
                 "prog": {"major": ("mixolydian", "rock", "borrowed_flat6"), "minor": ("minor_rock", "andalusian", "minor_three")},
                 "scale": "blues"},
      "bass_alts": ("riff8",)},
-    # gli Who: gli accordi pieni con la quarta sospesa, l'organo che arpeggia («Baba O'Riley»), il basso a ottave
+    # gli accordi pieni con la quarta sospesa, l'organo che arpeggia, il basso a ottave
     {"moods": ("allegra", "energica", "festosa", "avventurosa"),
      "recipe": {"bpm": 130, "bass": "octaves", "comp": "block_chords", "comp2": "arpeggio_up", "melody": "vivace", "dist": False,
                 "prog": {"major": ("sus_rock", "rock", "mixolydian"), "minor": ("minor_rock", "minor_pop", "minor_epic")}},
      "instruments": {"comp": "Overdriven_Guitar", "comp2": "Rock_Organ", "melody": "Distortion_Guitar"},
      "alts": {"melody": ("Distortion_Guitar",), "comp": ("Overdriven_Guitar",), "comp2": ("Rock_Organ",)},
      "bass_alts": ("octaves", "eighths")},
-    # Lou Reed: la chitarra pulita a quarti, tre accordi, il basso a ottavi
+    # la chitarra pulita a quarti, tre accordi, il basso a ottavi
     {"moods": ("malinconica",),
      "recipe": {"bpm": 100, "bass": "eighths", "comp": "quarter_chords", "comp2": "sustained", "melody": "cantabile", "dist": False,
                 "steady_parts": ("bass", "comp"),
@@ -636,7 +636,7 @@ def resolve(options: Optional[dict] = None) -> dict:
     if variety > 0 and not options.get("chords") and _PROG_POOL_OF.get(genre, "default") is not None:
         pool = _PROG_POOLS[_PROG_POOL_OF.get(genre, "default")][mode]
         if flavor and flavor["recipe"].get("prog"):
-            pool = list(flavor["recipe"]["prog"][mode])         # i giri del sapore (il vamp dei Talking Heads), non quelli del rock
+            pool = list(flavor["recipe"]["prog"][mode])         # i giri del sapore, non quelli del rock
         prog_triple = tuple(vrng.choice(pool) if vrng.random() < 0.75 * variety else base for base in prog_triple)
     meter = options.get("meter") or recipe["meter"]
     bpm = _int(options.get("bpm"), 0) or int(round(recipe["bpm"] * tempo_factor * (1 + variety * vrng.uniform(-0.08, 0.08))))
@@ -722,7 +722,7 @@ def resolve(options: Optional[dict] = None) -> dict:
             elif not (part == "comp" and name == "Overdriven_Guitar" and instruments.get("comp") == "Distortion_Guitar"):
                 instruments[part] = name
     if flavor and ensemble == recipe["ens"]:
-        instruments.update(flavor.get("instruments", {}))   # gli strumenti del sapore del genere (la new wave alla Cure)
+        instruments.update(flavor.get("instruments", {}))   # gli strumenti del sapore del genere 
     if styles["comp"] == "boogie_piano" and instruments.get("comp") not in (None, "Piano"):
         instruments["comp"] = "Piano"                        # il boogie-woogie si suona al pianoforte
     if variety > 0:                                          # strumenti alternativi (sceglie il seme di ogni parte)
@@ -1112,11 +1112,15 @@ def _melody_part(c, options, form, role, bars, lvl, skey, project_color, chords_
     melody_call = lambda lift, degrees=0: E._quick_melody(project_color, chords_track, c["instruments"]["melody"], mstyle, skey, bars,
                            seed_of("melody", 98 if role == "verse" or a_section else 99),
                            # il riff della strofa resta a ottavi: la strofa e' gia' piu' rada per le battute di risposta
-                           "normal" if a_section else ("normal" if riff else "light") if role == "verse" else lvl,
+                           # nei balli (polka, tarantella) la strofa resta ballabile: le note lunghe del livello leggero la fermano
+                           "normal" if a_section else ("normal" if riff or c["genre"] in _DANCE_VERSE_GENRES else "light")
+                           if role == "verse" else lvl,
                            {**E._variation({"seed": seed_of("melody", 99)}),
                             "scale_kind": c.get("scale") or _GENRE_SCALE.get(c["genre"], ""),
                             "character": _GENRE_CHARACTER.get(c["genre"], ""),
-                            "role": "chorus" if role in ("chorus", "end") and not a_section
+                            # la big band: le sezioni del tema (il riff, il ponte, l'ultima A) le scrive core.melody_bigband
+                            "role": _CHART_MELODY_ROLE.get(role, "") if c["genre"] in _CHART_GENRES
+                            else "chorus" if role in ("chorus", "end") and not a_section
                             else "verse" if role == "verse" and not a_section else "",
                             # nei generi del blues il tritono col basso e' il loro suono (la settima sulla terza
                             # del basso, la terza minore sulla sesta del boogie): li' la melodia non lo evita
@@ -1234,6 +1238,16 @@ def _section_bodies(c, options, form, key, bars, role, beats_per_bar, bar_beats,
                                                 "voice_leading": options.get("voice_leading", True) not in (False, 0, "0", "no"),
                                                 "symbols": options.get("symbols", True) not in (False, 0, "0", "no")
                                                 and not (part == "horn" and "melody" in bodies)})["text"]
+            if part == "horn" and c["genre"] in _CHART_GENRES:
+                # la big band: i colpi degli ottoni (l'introduzione, le risposte al riff, lo shout dell'ultima A); nel ponte e
+                # nell'assolo restano i background, piu' piano
+                from .bigband import brass_part
+                made = brass_part(role, bodies.get("melody"), E._chords_of(project_color, chords_track, None)[0],
+                                  bars * bar_beats, bar_beats, seed_of(part, p + 1))
+                if made:
+                    body, bodies["_hits"] = made
+                else:
+                    body = _scale_velocity(body, 0.8)
             if part == "horn" and "melody" in bodies and c["styles"].get("horn") == "horn_stabs":
                 # nel soul i fiati rispondono alla voce dappertutto; negli altri generi nella strofa, e nel ritornello spingono
                 body = _horns_in_gaps(body, bodies["melody"], answer=role == "verse" or c["genre"] in _HORN_ANSWER_GENRES)
@@ -1256,7 +1270,15 @@ def _section_bodies(c, options, form, key, bars, role, beats_per_bar, bar_beats,
             if body is None:
                 continue
         bodies[part] = body
-        if part == "melody" and role == "chorus" and "harm" in active:
+        if part == "melody" and c["genre"] in _CHART_GENRES and "harm" in active and role in _CHART_MELODY_ROLE:
+            # la big band: la sezione dei sassofoni a blocchi sotto il tema (anche nel ponte e nell'ultima A)
+            from .bigband import sax_section
+            from core.instruments import get_instrument as _gi
+            section = sax_section(body, E._chords_of(project_color, chords_track, None)[0], bars * bar_beats,
+                                  max(_gi(c["instruments"]["harm"]).range_low, E.REAL_LOW.get(c["instruments"]["harm"], 0)))
+            if section:
+                bodies["harm"] = section
+        elif part == "melody" and role == "chorus" and "harm" in active:
             from core.instruments import get_instrument as _gi
             voice_kind = auto_voice or "thirds"
             harm_instrument = _gi(c["instruments"]["harm"])
@@ -1303,7 +1325,7 @@ def _write_part(c, active, auto_voice, bar_beats, bars, beats_per_bar, boxes, bp
         body = compact(body, bar_beats, part, make_patterns=False)["text"]
     if compact_on and role != "fade":                 # barre e pattern: il testo si legge e si modifica, il suono e' lo stesso
         from .compact_text import compact
-        label = {"melody": "Melodia"}.get(part) or (bass_style if part == "bass" else c["styles"].get(part)) or part
+        label = {"melody": "Melodia", "harm": "Sezione"}.get(part) or ("Ottoni" if part == "horn" and c["genre"] in _CHART_GENRES else None) or (bass_style if part == "bass" else c["styles"].get(part)) or part
         made_text = compact(body, bar_beats, label, existing=raw_patterns)
         raw_patterns.update(made_text["patterns"])
         patterns.update({n: (humanize_drums(b, c["styles"]["drums"], human) if part == "drums" else b)
@@ -1490,6 +1512,8 @@ def quick_song(options: Optional[dict] = None) -> dict:
     if develop and "melody" in c["instruments"] and (asked in (True, 1, "1", "si") or auto_voice):
         taken = {c["instruments"][p] for p in active if p in c["instruments"]}
         harm = _GENRE_HARM.get(c["genre"]) if _GENRE_HARM.get(c["genre"]) not in taken else None
+        if c["genre"] in _CHART_GENRES and _CHART_SECTION.get(c["instruments"]["melody"]) not in taken | {None}:
+            harm = _CHART_SECTION[c["instruments"]["melody"]]     # la sezione dei sassofoni sotto lo strumento del tema
         harm = harm or _HARM_FOR.get(c["instruments"]["melody"], "Flute")
         if harm in taken:                                     # due parti non possono avere lo stesso strumento (il nome della traccia)
             harm = next((h for h in ("Flute", "Clarinet", "Oboe", "Violin", "Alto_Sax") if h not in taken), harm)
@@ -1536,6 +1560,9 @@ def quick_song(options: Optional[dict] = None) -> dict:
         bodies = dict(harmony[cache])
         _section_drums(c, active, bars, beats_per_bar, role, form, idx, last, sections, section_filled, drum_texts, cache, base, closing, lvl,
                        variability, bodies)
+        if bodies.get("_hits") and bodies.get("drums"):
+            from .bigband import add_kicks
+            bodies["drums"] = add_kicks(bodies["drums"], bodies["_hits"])        # la cassa sotto i colpi degli ottoni
         sec_start = start_bar * beats_per_bar
         for part in active:
             if part not in bodies:
@@ -1543,8 +1570,9 @@ def quick_song(options: Optional[dict] = None) -> dict:
             dev_pattern, harm_body = _write_part(c, active, auto_voice, bar_beats, bars, beats_per_bar, boxes, bpm, chorus_ids, compact_on, develop,
                                                  fading, human, patterns, raw_patterns, role, swing, bass_style, bodies, closing, idx, part,
                                                  sec_start, skey, sname, dev_pattern, harm_body)
-        if harm_body and "harm" in active and (idx == chorus_ids[-1] or (auto_voice and role == "chorus")
-                                               or (c["genre"] in _CHART_GENRES and role == "end")):
+        # (la big band ha la sua sezione dei sassofoni, scritta come le altre parti: bodies["harm"])
+        if harm_body and "harm" in active and c["genre"] not in _CHART_GENRES and (idx == chorus_ids[-1]
+                                                                                   or (auto_voice and role == "chorus")):
             boxes.append(E._box_header(part_track(c, "harm"), sname, sec_start) + "\n" + E._indent((swing + " " if swing else "") + harm_body))
         out_sections.append({"name": sname, "role": role, "bars": bars, "start_bar": start_bar, "key": skey})
         start_bar += bars
