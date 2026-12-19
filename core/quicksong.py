@@ -639,6 +639,8 @@ def resolve(options: Optional[dict] = None) -> dict:
         if flavor and flavor["recipe"].get("prog"):
             pool = list(flavor["recipe"]["prog"][mode])         # i giri del sapore, non quelli del rock
         prog_triple = tuple(vrng.choice(pool) if vrng.random() < 0.75 * variety else base for base in prog_triple)
+        if genre == "polka":                                 # il trio e' sempre in maggiore
+            prog_triple = (*prog_triple[:2], _random.Random(f"{seeds['progression']}/trio").choice(_PROG_POOLS["liscio"]["major"]))
         if genre in _SOLO_CHORUS_GENRES and (options.get("form") or recipe["form"]) == "aaba":
             prog_triple = (prog_triple[0], prog_triple[1], vrng.choice(_STANDARD_BRIDGES[mode]))
     meter = options.get("meter") or recipe["meter"]
@@ -676,7 +678,8 @@ def resolve(options: Optional[dict] = None) -> dict:
     if "melody" not in options and color.get("melody_style") and melody not in ("nessuna", "aaba"):
         melody = color["melody_style"]                       # la calma canta piano, l'energia a ottavi: lo stile della melodia segue l'atmosfera
     form = options.get("form") or recipe["form"]
-    if not options.get("form") and variety > 0 and recipe["form"] in ("canzone", "ponte") and vrng.random() < 0.4 * variety:
+    if not options.get("form") and variety > 0 and recipe["form"] in ("canzone", "ponte") \
+            and vrng.random() < 0.4 * variety and genre != "polka":
         form = "ponte" if recipe["form"] == "canzone" else "canzone"
     if form not in FORMS:
         raise ValueError(f"forma sconosciuta: {form}")
@@ -1105,6 +1108,18 @@ def _standard_role(c, role: str) -> str:
     return name + ("/lyric" if c["mood"] in _LYRIC_MOODS else "")
 
 
+def _polka_role(c, role: str) -> str:
+    """Il ruolo per core.melody_polka: la ripresa fiorita ha un 2 in coda, il ponte e' il trio."""
+    if role == "bridge":
+        return "trio"
+    return ("verse" if role == "verse" else "chorus") + ("2" if c.get("_turn") else "")
+
+
+def _trio_key(key: str) -> str:
+    """Il trio della polka: una quarta sopra; in minore alla relativa maggiore."""
+    return _shift_key(key[:-1], 3) if key.endswith("m") else _shift_key(key, 5)
+
+
 def _ska_seed(c) -> int:
     return (c["seeds"]["melody"] % 2 ** 27) * 8 + c.get("_turn", 0) % 8
 
@@ -1129,6 +1144,7 @@ def _melody_part(c, options, form, role, bars, lvl, skey, project_color, chords_
                            _ska_seed(c) if c["genre"] == "ska"
                            # l'AABA del jazz: un seme solo, cosi' l'assolo riparte dalla testa del tema
                            else c["seeds"]["melody"] % 2 ** 31 if _GENRE_CHARACTER.get(c["genre"]) == "standard" and form == "aaba"
+                           else c["seeds"]["melody"] % 2 ** 31 if c["genre"] == "polka"     # le riprese tornano sullo stesso tema
                            else seed_of("melody", 98 if role == "verse" or a_section else 99),
                            # il riff della strofa resta a ottavi: la strofa e' gia' piu' rada per le battute di risposta
                            # nei balli (polka, tarantella) la strofa resta ballabile: le note lunghe del livello leggero la fermano
@@ -1139,6 +1155,7 @@ def _melody_part(c, options, form, role, bars, lvl, skey, project_color, chords_
                             "character": _GENRE_CHARACTER.get(c["genre"], ""),
                             # la big band: le sezioni del tema (il riff, il ponte, l'ultima A) le scrive core.melody_bigband
                             "role": _CHART_MELODY_ROLE.get(role, "") if c["genre"] in _CHART_GENRES
+                            else _polka_role(c, role) if c["genre"] == "polka"
                             else _standard_role(c, role) if _GENRE_CHARACTER.get(c["genre"]) == "standard"
                             else _ROCKNROLL_MELODY_ROLE.get(role, "verse") if c["genre"] in ("rocknroll", "punk", "metal", "ska")
                             else "chorus" if role in ("chorus", "end") and not a_section
@@ -1208,8 +1225,8 @@ def _section_bodies(c, options, form, key, bars, role, beats_per_bar, bar_beats,
     progression = written or E.generate(base, "progression", {
         "key": skey, "style": styles[h_role], "bars": bars, "chord_bars": 1.0,
         "seed": (c["seeds"]["progression"] * 1000 + h_sidx * 17) % (2 ** 31),
-        "ending": closing and c["ending"] != "sfumato", "variability": variability,
-        "inversions": _float(options.get("inversions"), 0.35)})["text"]
+        "ending": closing and c["ending"] != "sfumato", "variability": 0 if c["genre"] == "polka" else variability,
+        "inversions": _float(options.get("inversions"), 0.0 if c["genre"] == "polka" else 0.35)})["text"]
     colored = progression
     how = _MOOD_COLOR.get(c["mood"], {}).get("chords") or _GENRE_CHORD_COLOR.get(c["genre"])
     if how and not written:
@@ -1306,7 +1323,7 @@ def _section_bodies(c, options, form, key, bars, role, beats_per_bar, bar_beats,
                                   max(_gi(c["instruments"]["harm"]).range_low, E.REAL_LOW.get(c["instruments"]["harm"], 0)))
             if section:
                 bodies["harm"] = section
-        elif part == "melody" and role == "chorus" and "harm" in active:
+        elif part == "melody" and (role == "chorus" or c["genre"] == "polka" and role in ("bridge", "end")) and "harm" in active:
             from core.instruments import get_instrument as _gi
             voice_kind = auto_voice or "thirds"
             harm_instrument = _gi(c["instruments"]["harm"])
@@ -1314,7 +1331,7 @@ def _section_bodies(c, options, form, key, bars, role, beats_per_bar, bar_beats,
             voice = _second_voice(body, E._chords_of(project_color, chords_track, None)[0],
                                   _melody_scale(c["genre"], tonic_pc, mode_now), voice_kind,
                                   max(harm_instrument.range_low, E.REAL_LOW.get(c["instruments"]["harm"], 0)),
-                                  harm_instrument.range_high, bars * bar_beats)
+                                  harm_instrument.range_high, bars * bar_beats, held_on_chord=c["genre"] == "polka")
             if voice:
                 bodies["_voice"] = voice
         if part in ("bass", "melody") and role != "break":
@@ -1366,7 +1383,7 @@ def _write_part(c, active, auto_voice, bar_beats, bars, beats_per_bar, boxes, bp
         body = humanize_part(body, part, c["genre"], human)
     if role == "fade":
         body = _fade_velocity(body, bars * beats_per_bar)
-    if develop and part == "melody" and role == "chorus":
+    if develop and part == "melody" and role == "chorus" and not (c["genre"] == "polka" and c.get("_turn")):
         from .compact_text import _camel
         dev_pattern = dev_pattern or "Melodia" + _camel(sname)
         patterns.setdefault(dev_pattern, body)
@@ -1443,6 +1460,8 @@ def quick_song(options: Optional[dict] = None) -> dict:
         # l'assolo del punk dura otto battute: le altre otto sono una strofa
         sections = [s for name, role, b in sections
                     for s in ([(tr("Strofa"), "verse", 8), (name, role, 8)] if role == "solo" and b == 16 else [(name, role, b)])]
+    elif c["genre"] == "polka" and not c["chords"]:
+        sections = [(tr("Trio"), role, b) if role == "bridge" else (name, role, b) for name, role, b in sections]
     total_bars = sum(b for _n, _r, b in sections)
 
     # l'intensita' di ogni ruolo, spostata dalla densita'
@@ -1459,6 +1478,10 @@ def quick_song(options: Optional[dict] = None) -> dict:
     styles = {"verse": c["prog"][0], "intro": c["prog"][0], "chorus": c["prog"][1], "solo": c["prog"][0], "bridge": c["prog"][2],
               "end": c["prog"][1], "loop": c["prog"][0]}
 
+    if c["genre"] == "polka":                                # le frasi di due e quattro battute: I-V7-V7-I
+        for role in styles:
+            if any(r == role and b % 8 for _n, r, b in sections):
+                styles[role] = "liscio_minor_short" if parse_key_now(key)[1] == "minor" and role != "bridge" else "liscio_short"
     if c["genre"] == "rocknroll":
         # il blues di dodici battute solo dove ci sta: le frasi di quattro e otto battute fanno I-IV-I-V e la chiusa I-IV-V-I
         minor_key = parse_key_now(key)[1] == "minor"
@@ -1562,6 +1585,8 @@ def quick_song(options: Optional[dict] = None) -> dict:
         harm = _GENRE_HARM.get(c["genre"]) if _GENRE_HARM.get(c["genre"]) not in taken else None
         if c["genre"] in _CHART_GENRES and _CHART_SECTION.get(c["instruments"]["melody"]) not in taken | {None}:
             harm = _CHART_SECTION[c["instruments"]["melody"]]     # la sezione dei sassofoni sotto lo strumento del tema
+        if c["genre"] == "polka" and harm is None and "Accordion" not in taken:
+            harm = "Accordion"                               # la fisarmonica c'e' sempre: se canta il clarinetto, gli fa la voce
         harm = harm or _HARM_FOR.get(c["instruments"]["melody"], "Flute")
         if harm in taken:                                     # due parti non possono avere lo stesso strumento (il nome della traccia)
             harm = next((h for h in ("Flute", "Clarinet", "Oboe", "Violin", "Alto_Sax") if h not in taken), harm)
@@ -1572,15 +1597,17 @@ def quick_song(options: Optional[dict] = None) -> dict:
     verse_mean = None                                       # l'altezza media della melodia della strofa
     for idx, (sname, role, bars) in enumerate(sections):
         skey = _shift_key(key, 2) if 0 <= mod_from <= idx else key
+        if c["genre"] == "polka" and role == "bridge" and not c["chords"]:
+            skey = _trio_key(key)
         closing = idx == last and not fading or (fading and role == "end")
         base = header(skey)
         sidx = 0 if form == "loop" else idx                  # in un loop l'armonia e' sempre la stessa
-        if form in ("aaba", "binaria"):                      # l'AABA, la binaria: ogni A (ogni B) e' la prima (stessi accordi e tema)
+        if form in ("aaba", "binaria") or c["genre"] == "polka" and form != "loop":        # l'AABA, la binaria: ogni A (ogni B) e' la prima (stessi accordi e tema)
             sidx = next(i for i, (n, _r, _b) in enumerate(sections) if n == sname)
         seed_of = lambda part, offset=0: (c["seeds"][part] * 1000 + sidx * 17 + offset) % (2 ** 31)
         lvl = section_level.get(idx, intensity[role])
         # il ponte di un'atmosfera quieta, sul pedale (8.5): il basso tiene la tonica sotto gli accordi che cambiano
-        pedal_bridge = role == "bridge" and MOODS_DATA[c["mood"]][4] <= 2
+        pedal_bridge = role == "bridge" and c["genre"] != "polka" and MOODS_DATA[c["mood"]][4] <= 2
         pedal_verse = role in ("verse", "intro") and _MOOD_COLOR.get(c["mood"], {}).get("pedal_verse")      # la tesa: la tonica tenuta sotto la strofa
         pedal_ok = not (c["parts"].get("bass") or {}).get("style") and c["styles"]["bass"] not in ("walking", "blues", "shuffle", "boogie",
                                                                                                     "riff8")
@@ -1600,7 +1627,10 @@ def quick_song(options: Optional[dict] = None) -> dict:
             sidx = idx
             seed_of = lambda part, offset=0: (c["seeds"][part] * 1000 + sidx * 17 + offset) % (2 ** 31)
         c["_turn"] = sum(1 for s in out_sections if s["role"] == "verse") if c["genre"] == "ska" and role == "verse" else (
-            sum(1 for s in out_sections if s["role"] == "solo") if c["genre"] in _SOLO_CHORUS_GENRES and role == "solo" else 0)
+            sum(1 for s in out_sections if s["role"] == "solo") if c["genre"] in _SOLO_CHORUS_GENRES and role == "solo" else
+            # la polka: la ripresa della strofa e l'ultimo ritornello, fioriti
+            int(any(s["role"] == role for s in out_sections) and (role == "verse" or role == "chorus" and idx == chorus_ids[-1]))
+            if c["genre"] == "polka" else 0)
         cache = ("loop" if form == "loop" else sname, role, bars, skey, closing, lvl, bass_style, tonic_bass, solo_turn, c["_turn"])
         if cache not in harmony:
             bodies, verse_mean = _section_bodies(c, options, form, key, bars, role, beats_per_bar, bar_beats, active, styles, variability, verse_melody,
@@ -1624,6 +1654,9 @@ def quick_song(options: Optional[dict] = None) -> dict:
                 _ska_seed(c), c["seeds"]["horn"], c["_turn"], bool(chorus_ids) and idx == chorus_ids[-1])
             if made:
                 bodies["horn"] = made
+        if c["genre"] == "polka" and closing and c["ending"] == "cadenza" and idx == last:
+            from .polka import snap_ending                       # la chiusa a tempo, tutti insieme: «ta-ta»
+            bodies.update({part: snap_ending(bodies[part], part) for part in ("comp", "bass", "drums") if bodies.get(part)})
         if c["genre"] == "metal" and bodies.get("_chords") and role != "break":            # il metal: riff, basso e batteria scritti insieme
             from .metal import rhythm_section
             made = rhythm_section(c, bodies["_chords"], bars, role, bodies["_scale"], closing and c["ending"] != "sfumato",
@@ -1636,6 +1669,10 @@ def quick_song(options: Optional[dict] = None) -> dict:
             dev_pattern, harm_body = _write_part(c, active, auto_voice, bar_beats, bars, beats_per_bar, boxes, bpm, chorus_ids, compact_on, develop,
                                                  fading, human, patterns, raw_patterns, role, swing, bass_style, bodies, closing, idx, part,
                                                  sec_start, skey, sname, dev_pattern, harm_body)
+        if c["genre"] == "polka" and "harm" in active and bodies.get("_voice") and (role in ("bridge", "end") or role == "chorus" and c["_turn"]):
+            # il trio, l'ultimo ritornello fiorito e il finale: la seconda voce scritta per esteso
+            boxes.append(E._box_header(part_track(c, "harm"), sname, sec_start) + "\n" + E._indent(bodies["_voice"]))
+            harm_body = ""
         # (la big band ha la sua sezione dei sassofoni, scritta come le altre parti: bodies["harm"])
         if harm_body and "harm" in active and c["genre"] not in _CHART_GENRES and (idx == chorus_ids[-1]
                                                                                    or (auto_voice and role == "chorus")):
@@ -1675,10 +1712,11 @@ def _float(value, default: float) -> float:
         return default
 
 
-def _second_voice(body: str, chords, scale: set, kind: str, low: int, high: int, total: float) -> Optional[str]:
+def _second_voice(body: str, chords, scale: set, kind: str, low: int, high: int, total: float,
+                  held_on_chord: bool = False) -> Optional[str]:
     """La seconda voce sotto la melodia, costruita sugli accordi: per ogni nota la nota dell'accordo una terza (o una sesta) sotto;
     se l'accordo non ce l'ha, la nota della scala a quella distanza che non sta a un semitono da una nota dell'accordo; altrimenti la
-    nota dell'accordo piu' vicina sotto. Gli abbellimenti non si raddoppiano, un bend si armonizza sulla nota d'arrivo. Il testo e'
+    nota dell'accordo piu' vicina sotto. Con 'held_on_chord' le note di un beat o piu' stanno sempre sull'accordo. Gli abbellimenti non si raddoppiano, un bend si armonizza sulla nota d'arrivo. Il testo e'
     sulla griglia dei sedicesimi; None se la melodia non ci sta (terzine): allora resta la voce per gradi della scala."""
     from core.notation import parse_track_text
     from .melody_generate import _chord_pcs
@@ -1697,12 +1735,12 @@ def _second_voice(body: str, chords, scale: set, kind: str, low: int, high: int,
                 current = span
         return current
 
-    def pick(m, span):
+    def pick(m, span, held=False):
         chord = set(_chord_pcs(span))
         for d in want:
             if (m - d) % 12 in chord:
                 return m - d
-        for d in want:
+        for d in () if held else want:
             p = m - d
             if p % 12 in scale and not any((p - c) % 12 in (1, 11) for c in chord):
                 return p
@@ -1733,7 +1771,7 @@ def _second_voice(body: str, chords, scale: set, kind: str, low: int, high: int,
                                       or (pitch - old_bass) % 12 == 6):
                 continue
         else:
-            pitch = pick(melody_pitch, span)
+            pitch = pick(melody_pitch, span, held_on_chord and ev.duration >= 1.0 - 1e-6)
         if pitch is None:
             continue
         while pitch < low:

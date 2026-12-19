@@ -2647,7 +2647,11 @@ de verdad**:
   sobre el blues de doce compases (I, IV, V): la estrofa repite una frase corta y
   deja los huecos a la banda, el estribillo grita más arriba, el solo va en
   corcheas; desde la segunda estrofa hay stop-time, con la banda marcando solo el
-  primer tiempo de los cuatro primeros compases. El **punk** se queda en dos o tres
+  primer tiempo de los cuatro primeros compases. La **polka** de
+  salón gira sobre la tónica y la séptima de dominante y tiene un **trío** una cuarta
+  más arriba (en menor, en la relativa mayor) con un tema propio y cantable; la segunda
+  estrofa y el último estribillo vuelven con adornos, el acordeón está siempre y la
+  banda cierra a tempo. El **punk** se queda en dos o tres
   acordes (I, IV, V) con la guitarra en corcheas rectas: la estrofa es casi hablada
   sobre pocas notas, el estribillo es un eslogan gritado con la respuesta del coro,
   el solo dura ocho compases. En el **metal** el riff cambia de una canción a otra
