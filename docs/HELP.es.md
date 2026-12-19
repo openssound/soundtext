@@ -2621,7 +2621,7 @@ de verdad**:
   **período** (pregunta y respuesta que desciende); jazz y swing (y el solo de la big band), por
   **secuencia** (el motivo un grado más abajo o más arriba, siempre en el mismo
   sentido); blues, funk, afro y reggae, a **pregunta y respuesta** (el motivo y una
-  pausa para la banda); new wave, lo-fi y psicodélico, en **ostinato** (el motivo
+  pausa para la banda); new wave y lo-fi, en **ostinato** (el motivo
   que vuelve igual). También cambia el ritmo: síncopas en el «y» para bossa,
   samba, jazz y funk; corcheas regulares para country, marcha y vals; reggae y
   ska empiezan a contratiempo; el coral tiene notas largas. Rock y balada abren el
@@ -2655,7 +2655,13 @@ de verdad**:
   gira sobre los acordes del son (I, IV, V7): el piano hace el montuno, el estribillo
   es un coro al que responden los vientos, el güiro y la conga marcan el paso; en las
   canciones largas está el **Montuno**, con el solo que crece y el riff de los
-  vientos, y la banda cierra a tempo con los tres golpes «chachachá». La **polka** de
+  vientos, y la banda cierra a tempo con los tres golpes «chachachá». El **rock
+  psicodélico** tiene un riff de bajo propio, distinto en cada canción, que en la
+  estrofa se queda en la tónica mientras los acordes se mueven encima; el órgano
+  mantiene el bordón (o repite su arpegio) y responde en las pausas del canto; la
+  melodía es modal, de notas largas. En las canciones de 56 compases o más está el
+  **Viaje**: todo se vacía sobre el bordón y luego el solo y la batería suben hasta la
+  cima; el último estribillo es el más lleno. La **polka** de
   salón gira sobre la tónica y la séptima de dominante y tiene un **trío** una cuarta
   más arriba (en menor, en la relativa mayor) con un tema propio y cantable; la segunda
   estrofa y el último estribillo vuelven con adornos, el acordeón está siempre y la

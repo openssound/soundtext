@@ -2509,7 +2509,7 @@ notes, there are four styles that write a **real melody**:
   **period** (question and a falling answer); jazz and swing (and the big band solo) a
   **sequence** (the motif a step lower or higher, always in the same
   direction); blues, funk, Afro and reggae **call and response** (the motif, then
-  a rest for the band); new wave, lo-fi and psychedelic an **ostinato** (the
+  a rest for the band); new wave and lo-fi an **ostinato** (the
   motif returning unchanged). The rhythm changes too: syncopation on the "and"
   for bossa, samba, jazz and funk; regular eighths for country, march and
   waltz; reggae and ska start on the upbeat; the chorale has long notes. Rock
@@ -2541,7 +2541,12 @@ notes, there are four styles that write a **real melody**:
   **cha-cha-cha** runs on the chords of the son (I, IV, V7): the piano plays the
   montuno, the chorus is a "coro" answered by the horns, the güiro and the conga mark
   the step; longer songs have the **Montuno**, with a growing solo and the horns' riff,
-  and the band ends in time with the three "cha-cha-cha" hits. The ballroom
+  and the band ends in time with the three "cha-cha-cha" hits. **Psychedelic
+  rock** has a bass riff of its own, different in every song, which in the verse stays
+  on the tonic while the chords move above it; the organ holds the drone (or repeats
+  its arpeggio) and answers in the gaps of the voice; the melody is modal, with long
+  notes. Songs of 56 bars or more have the **Trip**: everything empties onto the
+  drone, then solo and drums climb to the peak; the last chorus is the fullest. The ballroom
   **polka** runs on the tonic and the dominant seventh and has a **trio** a fourth
   higher (in minor, in the relative major) with a singing tune of its own; the second
   verse and the last chorus come back with flourishes, the accordion is always there
