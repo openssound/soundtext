@@ -172,7 +172,7 @@ GENRES_DATA = {
                   prog={"major": ("mixolydian", "rock", "mixolydian"), "minor": ("phrygian", "minor_epic", "minor_three")}),
     "rocknroll": dict(meter="4/4", bpm=150, drums="rocknroll", bass="boogie", comp="boogie_piano", comp2="chuck_guitar", melody="vivace",
                       ens="elettrica", form="canzone", moods=("allegra", "festosa", "nostalgica", "tesa", "giocosa", "energica"),
-                      prog={"major": ("doo_wop", "rock", "three_chord"), "minor": ("minor_rock", "minor_three", "minor_rock")}),
+                      prog={"major": ("blues_12", "blues_12", "blues_12"), "minor": ("minor_blues_12", "minor_blues_12", "minor_blues_12")}),
     "samba": dict(meter="4/4", bpm=100, drums="samba", bass="bossa", comp="bossa_comp", comp2="montuno", melody="vivace",
                   ens="acustica", form="canzone", moods=("allegra", "festosa", "romantica", "calma", "giocosa", "energica", "sensuale"),
                   prog={"major": ("jazz_251", "pop", "circle"), "minor": ("minor_251", "minor_circle", "minor_251")}),
@@ -312,7 +312,7 @@ _GENRE_CHARACTER = {
     "pop": "pop", "rock": "rock", "ballata": "ballad", "ballata68": "ballad", "bossa": "bossa", "samba": "latin", "chacha": "latin",
     "jazz": "standard", "swing": "standard", "bigband": "bigband", "fusion": "jazz", "funk": "funk", "soul": "soul", "disco": "disco",
     "lofi": "hypnotic", "elettronica": "hypnotic", "newwave": "hypnotic", "psichedelico": "hypnotic",
-    "orchestrale": "cinematic", "blues": "blues", "rocknroll": "rock", "reggae": "offbeat", "ska": "offbeat",
+    "orchestrale": "cinematic", "blues": "blues", "rocknroll": "rocknroll", "reggae": "offbeat", "ska": "offbeat",
     "country": "country", "punk": "punk", "metal": "metal", "grunge": "grunge", "hiphop": "speech",
     "valzer": "waltz", "mazurka": "waltz", "marcia": "march", "polka": "polka", "tarantella": "dance", "balcanico78": "balkan",
     "afro68": "afro", "minuetto": "baroque", "preludio": "baroque", "pianosolo": "ballad", "chitarrasola": "ballad",
@@ -419,7 +419,7 @@ _GENRE_HARM = {"country": "Fiddle", "polka": "Clarinet", "mazurka": "Clarinet", 
 
 # i generi che restano in maggiore anche nelle atmosfere in minore (se la tonalita' non e' scelta): i giri da usare (strofa,
 # ritornello, ponte), con il bVII misolidio al posto del minore
-_MAJOR_GENRES = {"country": ("three_chord", "mixolydian", "rock")}
+_MAJOR_GENRES = {"country": ("three_chord", "mixolydian", "rock"), "rocknroll": ("blues_12", "blues_12", "blues_12")}
 
 _HARM_FOR = {"Flute": "Clarinet", "Oboe": "Clarinet", "Clarinet": "Flute", "Lead": "Lead_2_sawtooth", "Tenor_Sax": "Alto_Sax",
              "Alto_Sax": "Tenor_Sax", "Trumpet": "Trombone", "Harmonica": "Clarinet", "Fiddle": "Violin", "Violin": "Flute",
@@ -446,7 +446,7 @@ _PROG_POOLS = {
 
 _PROG_POOL_OF = {"jazz": "jazz", "swing": "jazz", "bossa": "jazz", "samba": "jazz", "chacha": "jazz", "lofi": "jazz",
                  "funk": "funk", "soul": "soul", "disco": "groove", "reggae": "folk", "country": "folk",
-                 "rock": "rock", "punk": "rock", "metal": "rock", "rocknroll": "rock", "blues": None, "ska": "folk", "grunge": None,
+                 "rock": "rock", "punk": "rock", "metal": "rock", "rocknroll": None, "blues": None, "ska": "folk", "grunge": None,
                  "hiphop": "groove", "polka": "folk", "mazurka": "folk", "tarantella": "folk", "corale": None, "minuetto": None,
                  "preludio": None, "bigband": "jazz", "fusion": "funk", "newwave": "rock", "psichedelico": "rock"}
 
@@ -825,6 +825,7 @@ _GENRE_FLAVORS = {
 _CHART_GENRES = ("bigband",)
 # il ruolo della melodia nelle sezioni del tema (core.melody_bigband): il riff nelle A, le note guida nel ponte, la tonica alla fine
 # il ruolo che la melodia del jazz riceve per ogni sezione (core.melody_jazz); quelle che mancano: il tema
+_ROCKNROLL_MELODY_ROLE = {"chorus": "chorus", "loop": "chorus", "end": "end", "solo": "solo"}
 _STANDARD_MELODY_ROLE = {"end": "end", "bridge": "bridge", "solo": "solo"}
 # i generi che nell'ultimo giro di un'AABA fanno l'assolo sulle prime due A: il tema rientra dal ponte
 _SOLO_CHORUS_GENRES = ("jazz", "swing")

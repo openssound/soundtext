@@ -2640,7 +2640,11 @@ de verdad**:
   **jazz** y el **swing** escriben la A con una célula repetida en secuencia y una
   línea de corcheas con aproximaciones cromáticas; el puente es más alto y más
   amplio. En las canciones con al menos dos vueltas, la última empieza con el solo
-  sobre los acordes de la A, y el tema vuelve en el puente.
+  sobre los acordes de la A, y el tema vuelve en el puente. El **rock'n'roll** gira
+  sobre el blues de doce compases (I, IV, V): la estrofa repite una frase corta y
+  deja los huecos a la banda, el estribillo grita más arriba, el solo va en
+  corcheas; desde la segunda estrofa hay stop-time, con la banda marcando solo el
+  primer tiempo de los cuatro primeros compases.
 - **Armonía**: en los tiempos fuertes (primer tiempo y mitad del compás, y
   las notas largas) la melodía usa notas del acorde; en los demás tiempos
   prefiere las notas del acorde; a contratiempo las notas de la escala,
