@@ -2525,9 +2525,11 @@ notes, there are four styles that write a **real melody**:
   line and colour the chord (third, seventh, ninth); the cell returns a step or
   so lower or higher, the verse is intimate, almost spoken, and the chorus sits
   higher and comes back down to the tonic. **Jazz** and **swing** write the A with
-  a cell repeated in sequence and an eighth-note line with chromatic approaches;
-  the bridge is higher and more spacious. In songs with at least two choruses the
-  last one opens with a solo over the chords of the A, and the theme returns at
+  a cell repeated in sequence and an eighth-note line with chromatic approaches,
+  over the changes of the standards; in the quiet moods (nostalgic, romantic, calm…)
+  the theme is spacious, in long notes. The bridge is higher and more spacious. In songs with at least two choruses the
+  last one opens with a solo over the chords of the A: it starts from the head
+  of the theme and climbs to its peak the second time; the theme returns at
   the bridge. **Rock'n'roll** runs on the twelve-bar blues (I, IV, V): the verse
   repeats a short phrase and leaves the gaps to the band, the chorus shouts
   higher, the solo is in eighths; from the second verse on there is stop-time,

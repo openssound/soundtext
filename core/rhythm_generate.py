@@ -2495,6 +2495,22 @@ PROGRESSION_STYLES: Dict[str, dict] = {
     "borrowed_flat6": {"mode": "major", "flats": True, "chords": [(0, "", 1), (8, "", 1), (10, "", 1), (0, "", 1)]},  # I-bVI-bVII-I
     "minor_deceptive": {"mode": "minor", "chords": [(0, "m", 1), (5, "m", 1), (7, "", 1), (8, "", 1)]},  # i-iv-V-VI
     "minor_plagal": {"mode": "minor", "chords": [(0, "m", 1), (8, "", 1), (5, "m", 1), (0, "m", 1)]},   # i-VI-iv-i
+    # --- le A e i ponti degli standard: otto battute, i II-V incatenati ---
+    "standard_chain": {"mode": "major", "chords": [(2, "m7", 1), (7, "7", 1), (0, "maj7", 1), (5, "maj7", 1),     # ii-V-I-IV, viiø-III-vi
+                                                  (11, "m7b5", 1), (4, "7", 1), (9, "m7", 2)]},
+    "standard_turn": {"mode": "major", "chords": [(0, "maj7", 1), (9, "m7", 1), (2, "m7", 1), (7, "7", 1),        # I-vi-ii-V, iii-VI-ii-V
+                                                 (4, "m7", 1), (9, "7", 1), (2, "m7", 1), (7, "7", 1)]},
+    "standard_fourth": {"mode": "major", "chords": [(0, "maj7", 1), (0, "7", 1), (5, "maj7", 1), (5, "m7", 1),    # I-I7-IV-iv, iii-VI-ii-V
+                                                   (4, "m7", 1), (9, "7", 1), (2, "m7", 1), (7, "7", 1)]},
+    "bridge_fourth": {"mode": "major", "chords": [(7, "m7", 1), (0, "7", 1), (5, "maj7", 2),                      # ponte: al IV, poi al V
+                                                 (9, "m7", 1), (2, "7", 1), (2, "m7", 1), (7, "7", 1)]},
+    "bridge_dominants": {"mode": "major", "chords": [(4, "7", 2), (9, "7", 2), (2, "7", 2), (7, "7", 2)]},        # ponte: le dominanti in fila
+    "standard_descent": {"mode": "minor", "chords": [(0, "m", 1), (0, "mMaj7", 1), (0, "m7", 1), (5, "7", 1),    # la voce che scende, iiø-V
+                                                    (8, "maj7", 1), (5, "m7", 1), (2, "m7b5", 1), (7, "7", 1)]},
+    "standard_minor": {"mode": "minor", "chords": [(0, "m7", 1), (2, "m7b5", Fraction(1, 2)), (7, "7", Fraction(1, 2)), (0, "m7", 1),
+                                                  (0, "7", 1), (5, "m7", 1), (10, "7", 1), (2, "m7b5", 1), (7, "7", 1)]},
+    "bridge_relative": {"mode": "minor", "chords": [(5, "m7", 1), (10, "7", 1), (3, "maj7", 1), (8, "maj7", 1),   # ponte: alla relativa maggiore
+                                                   (5, "m7", 1), (10, "7", 1), (2, "m7b5", 1), (7, "7", 1)]},
     # i power chord che scivolano del grunge: I-IV-bIII-bVI
     "grunge_chromatic": {"mode": "major", "flats": True, "chords": [(0, "", 1), (5, "", 1), (3, "", 1), (8, "", 1)]},
     # lo stesso giro in minore (i-iv-III-VI): i power chord del grunge nelle atmosfere scure

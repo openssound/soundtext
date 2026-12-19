@@ -2691,9 +2691,12 @@ notes de l'accord, il y a quatre styles qui écrivent une **vraie mélodie** :
   septième, neuvième) ; la cellule revient un peu plus bas ou plus haut, le
   couplet est intime, presque parlé, et le refrain est plus haut et redescend
   à la tonique. Le **jazz** et le **swing** écrivent le A avec une cellule répétée
-  en séquence et une ligne de croches avec des approches chromatiques ; le pont
+  en séquence et une ligne de croches avec des approches chromatiques,
+  sur les grilles des standards ; dans les ambiances calmes (nostalgique, romantique,
+  calme…) le thème est ample, en notes longues. Le pont
   est plus haut et plus ample. Dans les morceaux d'au moins deux grilles, la
-  dernière commence par le solo sur les accords du A, et le thème revient au pont.
+  dernière commence par le solo sur les accords du A : il part de la tête du
+  thème et monte au sommet au second tour ; le thème revient au pont.
   Le **rock'n'roll** tourne sur le blues de douze mesures (I, IV, V) : le couplet
   répète une phrase courte et laisse les trous au groupe, le refrain crie plus
   haut, le solo est en croches ; dès le deuxième couplet il y a le stop-time, où le

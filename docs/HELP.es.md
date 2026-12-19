@@ -2638,9 +2638,12 @@ de verdad**:
   célula vuelve un poco más abajo o más arriba, la estrofa es íntima, casi
   hablada, y el estribillo está más arriba y baja de nuevo a la tónica. El
   **jazz** y el **swing** escriben la A con una célula repetida en secuencia y una
-  línea de corcheas con aproximaciones cromáticas; el puente es más alto y más
+  línea de corcheas con aproximaciones cromáticas, sobre las ruedas de los estándares; en
+  las atmósferas tranquilas (nostálgica, romántica, calmada…) el tema es amplio, de
+  notas largas. El puente es más alto y más
   amplio. En las canciones con al menos dos vueltas, la última empieza con el solo
-  sobre los acordes de la A, y el tema vuelve en el puente. El **rock'n'roll** gira
+  sobre los acordes de la A: parte de la cabeza del tema y en la segunda vuelta sube
+  a su punto más alto; el tema vuelve en el puente. El **rock'n'roll** gira
   sobre el blues de doce compases (I, IV, V): la estrofa repite una frase corta y
   deja los huecos a la banda, el estribillo grita más arriba, el solo va en
   corcheas; desde la segunda estrofa hay stop-time, con la banda marcando solo el

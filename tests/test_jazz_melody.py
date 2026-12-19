@@ -68,3 +68,30 @@ def test_the_last_chorus_is_a_solo_over_the_same_chords_and_the_theme_comes_back
     assert len(solos) == 2 and solos[0] != solos[1]
     short = q.quick_song({"genre": genre, "mood": "malinconica", "bars": 32, "form": "aaba", "seed": 4})
     assert all(s["role"] != "solo" for s in short["sections"])               # un giro solo: e' tutto tema
+
+
+@pytest.mark.parametrize("seed", range(8))
+def test_the_quiet_theme_sings_in_long_notes(seed):
+    quiet, plain = _notes("theme/lyric", seed), _notes("theme", seed)
+    long_share = lambda notes: sum(d for _s, d, _p, _b in notes if d >= 1.5) / sum(d for _s, d, _p, _b in notes)
+    assert long_share(quiet) >= 0.45 and len(quiet) <= len(plain) + 2
+    peak = max(p for _s, _d, p, _b in quiet)
+    assert any(16 <= s < 24 and p >= peak - 2 for s, _d, p, _b in quiet)      # il culmine alla terza cellula
+
+
+@pytest.mark.parametrize("seed", range(8))
+def test_the_solo_starts_from_the_head_of_the_theme_and_the_second_chorus_is_higher(seed):
+    theme, first, second = (_notes(r, seed) for r in ("theme", "solo", "solo2"))
+    assert [(s, d) for s, d, *_ in theme if s + d <= 4] == [(s, d) for s, d, *_ in first if s < 4][:len([n for n in theme if n[0] + n[1] <= 4])]
+    mean = lambda notes: sum(p for _s, _d, p, _b in notes) / len(notes)
+    assert mean(second) > mean(first)
+
+
+def test_the_bridge_goes_elsewhere_and_the_a_is_a_standard():
+    from core import quicksong as q
+    from core.quicksong_data import _PROG_POOLS, _STANDARD_BRIDGES
+    for seed in range(1, 9):
+        for mood, mode in (("nostalgica", "minor"), ("allegra", "major")):
+            verse, _chorus, bridge = q.resolve({"genre": "jazz", "mood": mood, "seed": seed})["prog"]
+            assert bridge in _STANDARD_BRIDGES["major"] + _STANDARD_BRIDGES["minor"]
+            assert verse in sum((list(p) for p in _PROG_POOLS["standard"].values()), []) + ["jazz_251", "minor_251"]
