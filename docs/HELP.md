@@ -2603,6 +2603,10 @@ dell'accordo, ci sono quattro stili che scrivono una **vera melodia**:
   una frase corta e lascia i buchi alla band, il ritornello grida più in alto,
   l'assolo è a ottavi; dalla seconda strofa c'è lo stop-time, con la band che batte
   solo il primo tempo delle prime quattro battute.
+  Il **blues** è un dialogo: la voce canta la frase e la chitarra risponde nelle due
+  battute libere (nell'ultimo giro anche l'organo); ogni giro finisce col turnaround,
+  l'assolo parte basso e cresce, e alla fine la band si ferma, la voce dice l'ultima
+  frase da sola e tutti chiudono insieme sulla settima.
   La **polka** da liscio gira su tonica e settima di dominante e ha un **trio** una quarta
   sopra (in minore, alla relativa maggiore) con un tema suo, cantabile; la ripresa
   della strofa e l'ultimo ritornello tornano fioriti, la fisarmonica c'è sempre e la

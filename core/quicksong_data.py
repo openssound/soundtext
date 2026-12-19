@@ -723,7 +723,8 @@ _GENRE_BREAK = {
 _BREAK_PARTS = {"hit": ("comp", "comp2", "horn", "bass", "drums"), "drop": ("comp", "comp2"), "fill": ("drums",)}
 
 # i finali per genere (3d): quello di partenza (se non lo si sceglie), il colore dell'ultimo accordo e i colpi finali
-_GENRE_ENDING = {"polka": "cadenza",                      # il liscio chiude a tempo, col «ta-ta» (core.polka)
+_GENRE_ENDING = {"blues": "cadenza",                      # lo stop, l'ultima frase e tutti insieme (core.blues)
+                 "polka": "cadenza",                      # il liscio chiude a tempo, col «ta-ta» (core.polka)
                  "bigband": "cadenza",                    # la big band chiude col colpo d'insieme, non sfuma
                  "funk": "sfumato", "disco": "sfumato", "reggae": "sfumato", "samba": "sfumato", "country": "rallentando",
                  "rock": "rallentando", "metal": "rallentando", "jazz": "rallentando", "orchestrale": "rallentando",
