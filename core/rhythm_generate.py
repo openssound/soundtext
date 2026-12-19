@@ -550,12 +550,12 @@ DRUM_STYLES.update({
         }),
     },
     "cha_cha": {
-        # Cha-cha-cha: campanaccio sui quarti, cassa sul 1 e sul 3, i due
-        # colpi di timbales del "cha-cha" sul 4 e sul "e" del 4.
+        # Cha-cha-cha: campanaccio sui quarti, cassa sul 1 e sul 3, il guiro "lungo, corto-corto", la conga chiusa sul 2 e i due
+        # colpi aperti del "cha-cha" sul 4 e sul suo levare, coi timbales.
         "main": _pattern({
-            0: [("kick", 95), ("cowbell", 90)], 2: [("cabasa", 60)], 4: [("cowbell", 75)],
-            6: [("conga_mute", 70), ("cabasa", 60)], 8: [("kick", 90), ("cowbell", 85)], 10: [("cabasa", 60)],
-            12: [("cowbell", 75), ("timbale_hi", 85)], 14: [("timbale_hi", 90), ("conga_open", 80)],
+            0: [("kick", 95), ("cowbell", 90), ("guiro_long", 72)], 4: [("cowbell", 75), ("conga_mute", 76), ("guiro_short", 60)],
+            6: [("guiro_short", 56)], 8: [("kick", 90), ("cowbell", 85), ("guiro_long", 68)],
+            12: [("cowbell", 75), ("conga_open", 88), ("guiro_short", 60)], 14: [("timbale_hi", 66), ("conga_open", 92), ("guiro_short", 58)],
         }),
         "fill": _pattern({
             0: [("kick", 95), ("cowbell", 90)], 4: [("cowbell", 75)], 8: [("timbale_hi", 90)],
@@ -773,10 +773,10 @@ DRUM_ALTS: Dict[str, List[list]] = {
                   12: [("rimshot", 65), ("hihat", 60)], 14: [("kick", 65), ("hihat", 65)]}),
     ],
     "cha_cha": [
-        _pattern({0: [("kick", 95), ("cowbell", 90)], 2: [("cabasa", 60)], 4: [("cowbell", 75)],
-                  6: [("conga_mute", 70), ("cabasa", 60)], 8: [("kick", 90), ("cowbell", 85)],
-                  10: [("conga_mute", 70), ("cabasa", 60)], 12: [("cowbell", 75), ("timbale_hi", 85)],
-                  14: [("timbale_hi", 90), ("conga_open", 80)]}),
+        _pattern({0: [("kick", 95), ("cowbell", 90), ("guiro_long", 72)], 4: [("cowbell", 75), ("conga_mute", 76), ("guiro_short", 60)],
+                  6: [("guiro_short", 56)], 8: [("kick", 90), ("cowbell", 85), ("guiro_long", 68)], 10: [("conga_mute", 60)],
+                  12: [("cowbell", 75), ("conga_open", 88), ("guiro_short", 60)],
+                  14: [("timbale_hi", 74), ("conga_open", 92), ("guiro_short", 58)]}),
     ],
     "rock_54": [
         _pattern({0: [("kick", 100), ("ride", 85)], 2: [("ride", 60)], 4: [("kick", 85), ("ride", 70)],
@@ -2495,6 +2495,11 @@ PROGRESSION_STYLES: Dict[str, dict] = {
     "borrowed_flat6": {"mode": "major", "flats": True, "chords": [(0, "", 1), (8, "", 1), (10, "", 1), (0, "", 1)]},  # I-bVI-bVII-I
     "minor_deceptive": {"mode": "minor", "chords": [(0, "m", 1), (5, "m", 1), (7, "", 1), (8, "", 1)]},  # i-iv-V-VI
     "minor_plagal": {"mode": "minor", "chords": [(0, "m", 1), (8, "", 1), (5, "m", 1), (0, "m", 1)]},   # i-VI-iv-i
+    # --- il son e il cha-cha-cha: tonica, sottodominante, settima di dominante ---
+    "guajira": {"mode": "major", "chords": [(0, "", 1), (5, "", 1), (7, "7", 1), (5, "", 1)]},                # I-IV-V7-IV
+    "son_vamp": {"mode": "major", "chords": [(0, "", Fraction(1, 2)), (5, "", Fraction(1, 2)), (7, "7", 1)]},                      # I IV | V7
+    "son_minor": {"mode": "minor", "chords": [(0, "m", 1), (5, "m", 1), (7, "7", 1), (0, "m", 1)]},          # i-iv-V7-i
+    "son_vamp_minor": {"mode": "minor", "chords": [(0, "m", Fraction(1, 2)), (5, "m", Fraction(1, 2)), (7, "7", 1)]},              # i iv | V7
     # --- il liscio: tonica e settima di dominante, otto battute che chiudono ---
     "liscio_long": {"mode": "major", "chords": [(0, "", 2), (7, "7", 4), (0, "", 2)]},                       # I I V7 V7 V7 V7 I I
     "liscio_short": {"mode": "major", "chords": [(0, "", 1), (7, "7", 2), (0, "", 1)]},                      # I V7 V7 I

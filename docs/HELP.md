@@ -2607,6 +2607,10 @@ dell'accordo, ci sono quattro stili che scrivono una **vera melodia**:
   battute libere (nell'ultimo giro anche l'organo); ogni giro finisce col turnaround,
   l'assolo parte basso e cresce, e alla fine la band si ferma, la voce dice l'ultima
   frase da sola e tutti chiudono insieme sulla settima.
+  Il **cha-cha-cha** gira sugli accordi del son (I, IV, V7): il pianoforte fa il
+  montuno, il ritornello è un coro a cui rispondono i fiati, il güiro e la conga
+  segnano il passo; nei brani lunghi c'è il **Montuno**, con l'assolo che cresce e il
+  riff dei fiati, e la band chiude a tempo con i tre colpi «cha-cha-cha».
   La **polka** da liscio gira su tonica e settima di dominante e ha un **trio** una quarta
   sopra (in minore, alla relativa maggiore) con un tema suo, cantabile; la ripresa
   della strofa e l'ultimo ritornello tornano fioriti, la fisarmonica c'è sempre e la

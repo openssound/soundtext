@@ -514,7 +514,7 @@ def test_new_bass_and_piano_styles_write_full_bars_in_four_four(q):
 
 
 @pytest.mark.parametrize("genre,kind", [("funk", "groove"), ("soul", "groove"), ("jazz", "bebop"), ("balcanico78", "phrygian_dominant"), ("metal", "metal"), ("rock", "rock"),
-                                        ("bossa", "classical"), ("samba", "latin"), ("chacha", "latin"), ("valzer", "classical"),
+                                        ("bossa", "classical"), ("samba", "latin"), ("chacha", "classical"), ("valzer", "classical"),
                                         ("ballata", "classical"), ("marcia", "classical"), ("elettronica", "modal"), ("orchestrale", "classical")])
 def test_the_new_scales_keep_the_strong_beats_inside_the_chord_or_the_scale(q, genre, kind):
     from core.project_io import parse_project_text
@@ -843,7 +843,7 @@ def test_more_endings_and_a_mood_ending_beats_the_genre_one(q):
     assert q.quick_song({"genre": "soul", "mood": "romantica", "duration": 90, "seed": 2, "ending": "cadenza"})["choices"]["ending"] == "cadenza"
     chacha = q.quick_song({"genre": "chacha", "mood": "allegra", "duration": 90, "seed": 2, "ending": "cadenza", "variety": 0})["text"]
     import re as _re
-    assert _re.search(r"\[snare kick\] r \d+@ \[snare kick\] r \d+@ \[crash kick\]", chacha) or "[crash kick] 11r" in chacha          # i tre colpi del cha cha
+    assert "[kick crash timbale_low] 14r" in chacha                # i tre colpi del cha cha: il 4, il suo levare e il primo tempo
     parse_project_text(chacha, "x")
 
 

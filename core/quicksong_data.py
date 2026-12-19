@@ -178,7 +178,7 @@ GENRES_DATA = {
                   prog={"major": ("jazz_251", "pop", "circle"), "minor": ("minor_251", "minor_circle", "minor_251")}),
     "chacha": dict(meter="4/4", bpm=112, drums="cha_cha", bass="tumbao", comp="montuno", comp2="block_chords", melody="cantabile",
                    ens="acustica", form="canzone", moods=("allegra", "festosa", "romantica", "nostalgica", "giocosa", "sensuale", "energica"),
-                   prog={"major": ("pop", "circle", "jazz_251"), "minor": ("minor_pop", "minor_circle", "minor_251")}),
+                   prog={"major": ("liscio_short", "guajira", "son_vamp"), "minor": ("son_minor", "son_vamp_minor", "son_minor")}),
     "valzer": dict(meter="3/4", bpm=96, drums="waltz", bass="waltz", comp="waltz_comp", comp2="sustained", melody="cantabile",
                    ens="acustica", form="canzone", moods=("allegra", "romantica", "nostalgica", "malinconica", "festosa", "epica", "solenne", "giocosa", "serena")),
     "marcia": dict(meter="4/4", bpm=112, drums="march", bass="two_feel", comp="quarter_chords", comp2="block_chords", melody="vivace",
@@ -268,7 +268,7 @@ _GENRE_HORN_OCTAVE = {"bigband": 3}
 
 # il basso che martella la fondamentale a ottavi, senza pause, rivolti o note di passaggio: il punk; e l'«um-pa» della polka
 # (fondamentale sull'1, quinta sul 3), che la variazione casuale rompeva con pause e note tolte
-_STEADY_BASS_GENRES = ("punk", "grunge", "polka")
+_STEADY_BASS_GENRES = ("chacha", "punk", "grunge", "polka")
 # la chitarra a crome tutte uguali, senza pause ne' legature a caso
 _STEADY_COMP_GENRES = ("punk",)
 
@@ -312,7 +312,7 @@ _NEW_MOODS = {"intima": ("pop", "ballata", "jazz", "bossa", "country", "soul", "
 # Il carattere della melodia di ogni genere (vedi core.melody_generate.MELODY_CHARACTERS): come si sviluppa il motivo (frase,
 # periodo, sequenza, botta e risposta), le figure ritmiche, quanto salta o ripete, il respiro e la nota finale.
 _GENRE_CHARACTER = {
-    "pop": "pop", "rock": "rock", "ballata": "ballad", "ballata68": "ballad", "bossa": "bossa", "samba": "latin", "chacha": "latin",
+    "pop": "pop", "rock": "rock", "ballata": "ballad", "ballata68": "ballad", "bossa": "bossa", "samba": "latin", "chacha": "chacha",
     "jazz": "standard", "swing": "standard", "bigband": "bigband", "fusion": "jazz", "funk": "funk", "soul": "soul", "disco": "disco",
     "lofi": "hypnotic", "elettronica": "hypnotic", "newwave": "hypnotic", "psichedelico": "hypnotic",
     "orchestrale": "cinematic", "blues": "blues", "rocknroll": "rocknroll", "reggae": "offbeat", "ska": "ska",
@@ -326,7 +326,7 @@ _GENRE_SCALE = {"blues": "blues", "rocknroll": "blues", "country": "pentatonic",
                 "rock": "rock", "metal": "metal", "balcanico78": "phrygian_dominant",
                 "funk": "groove", "soul": "groove", "lofi": "groove", "reggae": "groove",
                 "jazz": "bebop", "swing": "bebop",
-                "bossa": "classical", "samba": "latin", "chacha": "latin", "disco": "groove", "afro68": "pentatonic",
+                "bossa": "classical", "samba": "latin", "chacha": "classical", "disco": "groove", "afro68": "pentatonic",
                 "valzer": "classical", "ballata": "classical", "ballata68": "classical", "marcia": "classical",
                 "elettronica": "modal", "orchestrale": "classical", "grunge": "rock", "hiphop": "groove", "polka": "classical",
                 "mazurka": "classical", "tarantella": "classical", "pianosolo": "classical", "chitarrasola": "classical",
@@ -452,13 +452,16 @@ _PROG_POOLS = {
              "minor": ("minor_rock", "minor_three", "phrygian", "minor_epic", "minor_pop")},
     # lo ska: I-IV-V, I-vi-ii-V e in minore i-iv-V; niente I-V-vi-IV, che e' del pop
     "ska": {"major": ("three_chord", "rock", "half_cadence", "doo_wop"), "minor": ("minor_three", "minor_cadence", "andalusian")},
+    # il cha-cha-cha: i giri del son, tonica, sottodominante e settima di dominante
+    "son": {"major": ("liscio_short", "guajira", "son_vamp", "half_cadence"),
+            "minor": ("son_minor", "son_vamp_minor", "liscio_minor_short", "andalusian")},
     # il punk: tre accordi; niente I-V-vi-IV ne' bVI, che sono di dopo
     "punk": {"major": ("three_chord", "rock", "three_chord", "mixolydian"), "minor": ("minor_three", "minor_rock")},
 }
 
 # il ponte dell'AABA porta altrove: al IV, alle dominanti in fila, alla relativa maggiore
 _STANDARD_BRIDGES = {"major": ("bridge_fourth", "bridge_dominants"), "minor": ("bridge_relative",)}
-_PROG_POOL_OF = {"jazz": "standard", "swing": "standard", "bossa": "jazz", "samba": "jazz", "chacha": "jazz", "lofi": "jazz",
+_PROG_POOL_OF = {"jazz": "standard", "swing": "standard", "bossa": "jazz", "samba": "jazz", "chacha": "son", "lofi": "jazz",
                  "funk": "funk", "soul": "soul", "disco": "groove", "reggae": "folk", "country": "folk",
                  "rock": "rock", "punk": "punk", "metal": "rock", "rocknroll": None, "blues": None, "ska": "ska", "grunge": None,
                  "hiphop": "groove", "polka": "liscio", "mazurka": "folk", "tarantella": "folk", "corale": None, "minuetto": None,
@@ -550,7 +553,7 @@ _COMP_ALTS = {"pop": ("arpeggio_up", "broken_chord", "block_chords", "quarter_ch
               "swing": ("quarter_chords", "block_chords", "broken_chord", "boogie_piano"),
               "blues": ("quarter_chords", "boogie_piano"), "rocknroll": ("boogie_piano", "quarter_chords"),
               "samba": ("bossa_comp", "quarter_chords"), "bossa": ("bossa_comp", "broken_chord", "arpeggio_up"), "marcia": ("quarter_chords", "boom_chick"),
-              "metal": ("metal_gallop", "power_chords"), "chacha": ("montuno", "bossa_comp"), "punk": ("power_chords", "block_chords"),
+              "metal": ("metal_gallop", "power_chords"), "chacha": ("montuno",), "punk": ("power_chords", "block_chords"),
               "reggae": ("skank_chords", "organ_bubble"), "country": ("boom_chick", "block_chords"), "disco": ("funk_stab", "quarter_chords", "block_chords"),
               "pianosolo": ("arpeggio_up", "alberti", "stride", "broken_chord"), "chitarrasola": ("travis", "arpeggio_up"),
               "grunge": ("power_chords",), "hiphop": ("broken_chord", "sustained")}
@@ -682,7 +685,8 @@ _GENRE_ENTER = {
                   "bass": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop")},             # pianoforte, basso e batteria
     "samba": {"comp": ("verse", "chorus", "bridge", "solo", "end", "loop", "fade"),                 # l'intro e' la batucada, le percussioni sole
               "drums": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop")},
-    "chacha": {"drums": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop")},               # il cowbell e le percussioni aprono col montuno
+    "chacha": {**{part: ("intro", "verse", "chorus", "bridge", "solo", "end", "loop") for part in ("drums", "horn", "bass")},
+               "comp2": ("chorus", "solo", "end", "loop")},               # il cowbell e le percussioni aprono col montuno
     "balcanico78": {"melody": ("intro", "chorus", "solo", "end", "loop")},                          # il clarinetto apre da solo, sopra gli accordi                                 # colpi di fiati anche nella strofa
     "ballata": {"drums": ("chorus", "bridge", "solo", "end", "loop"),                    # strofa: pianoforte e melodia soli
                 "bass": ("chorus", "bridge", "solo", "end", "loop")},
@@ -723,7 +727,8 @@ _GENRE_BREAK = {
 _BREAK_PARTS = {"hit": ("comp", "comp2", "horn", "bass", "drums"), "drop": ("comp", "comp2"), "fill": ("drums",)}
 
 # i finali per genere (3d): quello di partenza (se non lo si sceglie), il colore dell'ultimo accordo e i colpi finali
-_GENRE_ENDING = {"blues": "cadenza",                      # lo stop, l'ultima frase e tutti insieme (core.blues)
+_GENRE_ENDING = {"chacha": "cadenza",                     # a tempo, «cha-cha-cha» (core.chacha)
+                 "blues": "cadenza",                      # lo stop, l'ultima frase e tutti insieme (core.blues)
                  "polka": "cadenza",                      # il liscio chiude a tempo, col «ta-ta» (core.polka)
                  "bigband": "cadenza",                    # la big band chiude col colpo d'insieme, non sfuma
                  "funk": "sfumato", "disco": "sfumato", "reggae": "sfumato", "samba": "sfumato", "country": "rallentando",
@@ -735,7 +740,7 @@ _GENRE_ENDING = {"blues": "cadenza",                      # lo stop, l'ultima fr
 
 _FINAL_CHORD = {"jazz": "6", "swing": "6", "blues": "7", "rocknroll": "7", "bossa": "maj9", "country": "6"}
 
-_FINAL_HITS = ("marcia", "chacha", "punk", "rocknroll", "swing")
+_FINAL_HITS = ("marcia", "punk", "rocknroll", "swing")
 
 _LAST_CHORD = re.compile(r"(\d*)([A-G][#b]?)([^\s|]*)(\s*\|?\s*)$")
 
@@ -934,6 +939,7 @@ _CLASSICAL = {"maj9": "", "maj7": "", "add9": "", "sus2": "", "m9": "m", "m7": "
 _GENRE_CHORD_STYLE = {"marcia": _CLASSICAL, "valzer": _CLASSICAL, "polka": _CLASSICAL, "mazurka": _CLASSICAL, "tarantella": _CLASSICAL,
                       "minuetto": _CLASSICAL, "corale": _CLASSICAL, "grunge": {"maj9": "", "maj7": "", "6": ""},
                       "ska": {"maj9": "", "maj7": ""},
+                      "chacha": {"maj9": "", "maj7": "", "add9": "", "sus2": "", "m9": "m7", "13": "7", "9": "7", "7sus4": "7"},
                       "balcanico78": {"maj9": "", "maj7": "", "add9": "", "sus2": "", "6": "", "m9": "m7"},
                       "rocknroll": {"maj9": "6", "maj7": "6"}}
 

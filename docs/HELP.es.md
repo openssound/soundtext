@@ -2651,7 +2651,11 @@ de verdad**:
   diálogo: la voz canta la frase y la guitarra responde en los dos compases libres (en
   la última vuelta también el órgano); cada vuelta acaba con el turnaround, el solo
   empieza grave y crece, y al final la banda se para, la voz dice sola la última frase
-  y todos cierran juntos en la séptima. La **polka** de
+  y todos cierran juntos en la séptima. El **chachachá**
+  gira sobre los acordes del son (I, IV, V7): el piano hace el montuno, el estribillo
+  es un coro al que responden los vientos, el güiro y la conga marcan el paso; en las
+  canciones largas está el **Montuno**, con el solo que crece y el riff de los
+  vientos, y la banda cierra a tempo con los tres golpes «chachachá». La **polka** de
   salón gira sobre la tónica y la séptima de dominante y tiene un **trío** una cuarta
   más arriba (en menor, en la relativa mayor) con un tema propio y cantable; la segunda
   estrofa y el último estribillo vuelven con adornos, el acordeón está siempre y la
