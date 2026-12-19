@@ -2690,7 +2690,10 @@ notes de l'accord, il y a quatre styles qui écrivent une **vraie mélodie** :
   partent en levée, enjambent la barre de mesure et colorent l'accord (tierce,
   septième, neuvième) ; la cellule revient un peu plus bas ou plus haut, le
   couplet est intime, presque parlé, et le refrain est plus haut et redescend
-  à la tonique.
+  à la tonique. Le **jazz** et le **swing** écrivent le A avec une cellule répétée
+  en séquence et une ligne de croches avec des approches chromatiques ; le pont
+  est plus haut et plus ample. Dans les morceaux d'au moins deux grilles, la
+  dernière commence par le solo sur les accords du A, et le thème revient au pont.
 - **Harmonie** : sur les temps forts (premier temps et demi-mesure, et les
   notes longues) la mélodie utilise des notes de l'accord ; sur les autres
   temps elle préfère les notes de l'accord ; en levée les notes de la

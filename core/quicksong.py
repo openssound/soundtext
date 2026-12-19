@@ -37,6 +37,7 @@ from .quicksong_data import (  # noqa: F401  (i dati stanno in quicksong_data.py
     _OCTAVE_LIFT_HIGH, _SCREAM, _NAMES_SHARP, _NAMES_FLAT, _KEYS, _KEY_WEIGHTS, _KEY_FAMILY, _GENRE_FLAVORS, _CHART_GENRES,
     _LEVELS, _ORGAN_VELOCITY, _INSTRUMENT_VELOCITY, _PART_VELOCITY, _PART_INSTRUMENT_VELOCITY, _CLASSICAL, _GENRE_CHORD_STYLE,
     _KEY_NAMES, _SYMBOL_NOTE, _FILL_SECONDS, _CHART_MELODY_ROLE, _CHART_SECTION,
+    _STANDARD_MELODY_ROLE, _SOLO_CHORUS_GENRES,
 )
 
 
@@ -1120,6 +1121,7 @@ def _melody_part(c, options, form, role, bars, lvl, skey, project_color, chords_
                             "character": _GENRE_CHARACTER.get(c["genre"], ""),
                             # la big band: le sezioni del tema (il riff, il ponte, l'ultima A) le scrive core.melody_bigband
                             "role": _CHART_MELODY_ROLE.get(role, "") if c["genre"] in _CHART_GENRES
+                            else _STANDARD_MELODY_ROLE.get(role, "theme") if _GENRE_CHARACTER.get(c["genre"]) == "standard"
                             else "chorus" if role in ("chorus", "end") and not a_section
                             else "verse" if role == "verse" and not a_section else "",
                             # nei generi del blues il tritono col basso e' il loro suono (la settima sulla terza
@@ -1405,6 +1407,8 @@ def quick_song(options: Optional[dict] = None) -> dict:
     sections = _form_sections(form, target, loops, short)
     if c["genre"] in _CHART_GENRES and form == "aaba" and not short:
         sections = _chart_sections(target)
+    elif c["genre"] in _SOLO_CHORUS_GENRES and form == "aaba" and len(sections) >= 8:
+        sections[-4:-2] = [(tr("Assolo A"), "solo", b) for _n, _r, b in sections[-4:-2]]
     total_bars = sum(b for _n, _r, b in sections)
 
     # l'intensita' di ogni ruolo, spostata dalla densita'
@@ -1540,13 +1544,13 @@ def quick_song(options: Optional[dict] = None) -> dict:
         # ottavi del rock tiene il suo disegno, ma sempre sulla tonica
         bass_style = "pedal" if (pedal_bridge or (pedal_verse and c["styles"]["bass"] != "eighths")) and pedal_ok else c["styles"]["bass"]
         tonic_bass = bool((pedal_bridge or pedal_verse) and pedal_ok)
-        # l'assolo della big band gira sugli accordi del tema: quelli dell'A e del B
+        # l'assolo della big band e del jazz gira sugli accordi del tema: quelli dell'A e del B
         # (ogni giro dell'assolo e' nuovo: le altre parti e la melodia hanno i semi della sezione, non quelli del tema)
         h_role, h_sidx = role, sidx
         solo_turn = None
-        if c["genre"] in _CHART_GENRES and role == "solo":
+        if role == "solo" and form == "aaba":
             h_name = sname.split()[-1]
-            h_role = "bridge" if h_name == tr("B") else "chorus"
+            h_role = next((r for n, r, _b in sections if n == h_name), "bridge" if h_name == tr("B") else "chorus")
             h_sidx = next((i for i, (n, _r, _b) in enumerate(sections) if n == h_name), sidx)
             solo_turn = idx
             sidx = idx

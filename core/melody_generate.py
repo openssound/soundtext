@@ -34,6 +34,7 @@ from .rhythm_generate import (
 from .i18n import tr
 from .melody_bigband import chart_notes
 from .melody_bossa import bossa_notes
+from .melody_jazz import jazz_notes
 from .melody_polka import polka_notes
 
 # Tessiture vocali (estensioni di un cantante di coro, MIDI): una melodia da
@@ -506,6 +507,9 @@ MELODY_CHARACTERS: Dict[str, dict] = {
     "disco": {"form": "sentence", "rhythm": "synco", "step": 0.6, "repeat": 0.25},
     "jazz": {"form": "sequence", "rhythm": "synco", "step": 0.65, "leap": 0.15, "tensions": True, "pickup": 0.12,
              "bebop_end": 0.35, "anticipation": 0.5},
+    # jazz e swing: il tema, il ponte e l'assolo li scrive core.melody_jazz (negli altri metri resta la linea del jazz)
+    "standard": {"form": "sequence", "rhythm": "synco", "step": 0.65, "leap": 0.15, "tensions": True, "pickup": 0.12,
+                 "bebop_end": 0.35, "anticipation": 0.5, "standard": True},
     "latin": {"form": "sequence", "rhythm": "synco", "step": 0.6, "leap": 0.07, "anticipation": 0.6},
     # la bossa: la melodia la scrive core.melody_bossa (cellule sincopate di due battute, note di colore, sequenze)
     "bossa": {"form": "sequence", "rhythm": "synco", "step": 0.6, "leap": 0.07, "anticipation": 0.6, "bossa": True},
@@ -1314,10 +1318,11 @@ def generate_phrase_melody(chords: List[ChordSpan], style: str, octave: int, ran
         harmony.bass = sorted(bass_notes or ())
         return _finish_phrase_melody(notes, harmony, bar_beats, False, amount, 0.0, seed, free, phrase_beats, starts, scale,
                                      range_low, range_high, "", repeats, tonic, harmony.high, total, random.Random(seed))
-    if ch.get("bossa") and not compound_meter and abs(bar_beats - 4.0) < 1e-6:
-        # le anticipazioni e le note di passaggio sono gia' nelle cellule: niente figure aggiunte, la sequenza resta riconoscibile
-        notes, harmony, starts, phrase_beats = bossa_notes(_Harmony, chords, scale, tonic, total, bar_beats, range_low, range_high,
-                                                           comfort_high, role, seed if free else 0, lift)
+    if (ch.get("bossa") or ch.get("standard")) and not compound_meter and abs(bar_beats - 4.0) < 1e-6:
+        # le anticipazioni e gli approcci sono gia' nelle cellule: niente figure aggiunte, la sequenza resta riconoscibile
+        write = bossa_notes if ch.get("bossa") else jazz_notes
+        notes, harmony, starts, phrase_beats = write(_Harmony, chords, scale, tonic, total, bar_beats, range_low, range_high,
+                                                     comfort_high, role, seed if free else 0, lift)
         harmony.bass = sorted(bass_notes or ())
         return _finish_phrase_melody(notes, harmony, bar_beats, False, amount, 0.0, seed, free, phrase_beats, [0.0], scale,
                                      range_low, range_high, "", repeats, tonic, harmony.high, total, random.Random(seed),

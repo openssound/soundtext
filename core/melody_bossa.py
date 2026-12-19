@@ -58,9 +58,12 @@ _CHORUS_CADENCES = (
 )
 
 
-class _Bossa:
-    def __init__(self, line: _Line, tonic: int, scale_pcs):
+class Cells:
+    """Scrive le cellule di due battute sugli accordi (la bossa, e il jazz di core.melody_jazz)."""
+
+    def __init__(self, line: _Line, tonic: int, scale_pcs, rootless: bool = False):
         self.line, self.tonic = line, tonic
+        self.rootless = rootless                           # il primo tempo senza fondamentale: terza, quinta e settima
         self.home = {pc % 12 for pc in scale_pcs}
         if (tonic + 3) % 12 in self.home and (tonic + 11) % 12 in self.home and (tonic + 10) % 12 not in self.home:
             # in minore la settima naturale: la sensibile la porta la dominante (vedi scale)
@@ -139,6 +142,9 @@ class _Bossa:
             at = s + 0.5 if dur >= 1.0 and abs(s % 1 - 0.5) < 1e-6 and s + 0.5 < limit - 1e-6 else s
             heard = (s, at) if at > s else (s,)            # l'anticipata suona mezzo tempo anche sull'accordo che finisce
             scale = self.scale(at)
+            if k in ("<", ">"):                            # l'approccio cromatico: si conosce quando c'e' la nota che segue
+                out.append((s, min(dur, limit - s), k, False))
+                continue
             if k is None:
                 p = land if land is not None else self.near(self.colours(at), anchor)
             else:
@@ -151,6 +157,8 @@ class _Bossa:
                     # le note tenute sono di colore, quelle di passaggio sul tempo basta che non stridano
                     if abs(s % 4) < 1e-6:                  # sul primo tempo l'accordo; i colori stanno nelle anticipate
                         pool = self.line.chord_tones(at) or scale
+                        if self.rootless:
+                            pool = [m for m in pool if m % 12 != self.line.root(at)] or pool
                     else:
                         pool = self.colours(at) if dur >= 1.0 or abs(s % 2) < 1e-6 else scale
                     p0, p = p, self.near(pool, p, avoid=moved, heard=heard)
@@ -161,21 +169,29 @@ class _Bossa:
                 elif p == moved:
                     p = self.near(scale, p + (1 if k > last else -1), avoid=moved)
                 last = k
+            if out and out[-1][2] in ("<", ">"):
+                near = p - 1 if out[-1][2] == "<" else p + 1
+                out[-1] = (out[-1][0], out[-1][1], max(self.line.lo, min(self.line.hi, near)), False)
             out.append((s, min(dur, limit - s), p, False))
             prev = p
-        return out
+        return [n for n in out if n[2] not in ("<", ">")]
 
 
-def _register(range_low: int, range_high: int, comfort_high: Optional[int], role: str, lift: int):
-    """(centro, nota piu' bassa, nota piu' alta): la strofa in un ambito stretto, il ritornello piu' su e piu' largo."""
+def register(range_low: int, range_high: int, comfort_high: Optional[int], up: int, below: int, above: int, room: int):
+    """(centro, nota piu' bassa, nota piu' alta): il centro comune delle sezioni spostato di 'up', con 'below' semitoni sotto e
+    'above' sopra; 'room': di quanto sale la sezione piu' alta del brano, che deve starci."""
     reach = min(range_high, comfort_high) if comfort_high else range_high
-    center = max(range_low + 6, min(CENTER, reach - CHORUS_UP - 8))     # sopra il centro del ritornello resta una sesta
-    center += lift + (CHORUS_UP if role == "chorus" else 0)
-    lo = max(range_low, center - (7 if role == "chorus" else 6))
-    hi = min(reach, center + (12 if role == "chorus" else 9))
+    center = max(range_low + 6, min(CENTER, reach - room - 8)) + up       # sopra la sezione piu' alta resta una sesta
+    lo = max(range_low, center - below)
+    hi = min(reach, center + above)
     if hi - lo < 12:
         lo, hi = max(range_low, hi - 12), reach
     return min(center, hi - 4), lo, hi
+
+
+def tidy(notes):
+    """Una voce sola: una nota non copre la successiva."""
+    return [(s, min(d, notes[i + 1][0] - s) if i + 1 < len(notes) else d, p, b) for i, (s, d, p, b) in enumerate(notes)]
 
 
 def bossa_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_beats: float, range_low: int, range_high: int,
@@ -184,9 +200,11 @@ def bossa_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_be
     frasi e la lunghezza della frase in beat. 'role': "chorus" (il ritornello e il finale) o la strofa e il resto."""
     rng = random.Random(f"{seed}/bossa/{role}")
     chorus = role == "chorus"
-    center, lo, hi = _register(range_low, range_high, comfort_high, role, lift)
+    # la strofa in un ambito stretto, il ritornello piu' su e piu' largo
+    center, lo, hi = register(range_low, range_high, comfort_high, lift + (CHORUS_UP if chorus else 0), 7 if chorus else 6,
+                              12 if chorus else 9, CHORUS_UP)
     harmony = harmony_cls(chords, list(scale_pcs), lo, hi)
-    bossa = _Bossa(_Line(harmony, scale_pcs, lo, hi), tonic, scale_pcs)
+    bossa = Cells(_Line(harmony, scale_pcs, lo, hi), tonic, scale_pcs)
     cell = rng.choice(CHORUS_CELLS if chorus else VERSE_CELLS)
     cadence = rng.choice(_CHORUS_CADENCES if chorus else _VERSE_CADENCES)
     shift = rng.choice((-2, -2, -3, 2))                    # la sequenza: di solito scende
@@ -232,6 +250,4 @@ def bossa_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_be
             land = bossa.near(pool, center - 1, heard=(body_end + bar_beats - 0.5, at))
             add(bossa.write(cadence, body_end, land, end, prev, land=land))
         t0 = end
-    # una nota non copre la successiva
-    tidy = [(s, min(d, notes[i + 1][0] - s) if i + 1 < len(notes) else d, p, b) for i, (s, d, p, b) in enumerate(notes)]
-    return tidy, harmony, starts, PHRASE
+    return tidy(notes), harmony, starts, PHRASE
