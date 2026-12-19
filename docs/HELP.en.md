@@ -2520,7 +2520,11 @@ notes, there are four styles that write a **real melody**:
   chords of each A, with the brass answering in the gaps and the sax section
   harmonizing it in block chords (close voicings under the melody); the bridge
   sings on the thirds and sevenths of the chords, and the last A is the
-  "shout", with all the brass above the section.
+  "shout", with all the brass above the section. The **bossa nova** sings in
+  syncopated two-bar cells: the long notes start on the off-beat, cross the bar
+  line and colour the chord (third, seventh, ninth); the cell returns a step or
+  so lower or higher, the verse is intimate, almost spoken, and the chorus sits
+  higher and comes back down to the tonic.
 - **Harmony**: on the strong beats (first beat and half bar, and long notes)
   the melody uses chord notes; on the other beats it prefers chord notes;
   on the off-beats scale notes, preferably by step. Chord notes outside the

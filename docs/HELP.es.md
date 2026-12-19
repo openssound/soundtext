@@ -2632,7 +2632,11 @@ de verdad**:
   de cada A, con los metales respondiendo en los huecos y la sección de saxofones
   armonizándola en bloque (acordes cerrados bajo la melodía); el puente canta
   sobre las terceras y las séptimas de los acordes, y la última A es el «shout»,
-  con todos los metales por encima de la sección.
+  con todos los metales por encima de la sección. La **bossa nova** canta en
+  células sincopadas de dos compases: las notas largas empiezan a contratiempo,
+  cruzan la barra de compás y dan color al acorde (tercera, séptima, novena); la
+  célula vuelve un poco más abajo o más arriba, la estrofa es íntima, casi
+  hablada, y el estribillo está más arriba y baja de nuevo a la tónica.
 - **Armonía**: en los tiempos fuertes (primer tiempo y mitad del compás, y
   las notas largas) la melodía usa notas del acorde; en los demás tiempos
   prefiere las notas del acorde; a contratiempo las notas de la escala,

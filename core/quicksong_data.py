@@ -309,7 +309,7 @@ _NEW_MOODS = {"intima": ("pop", "ballata", "jazz", "bossa", "country", "soul", "
 # Il carattere della melodia di ogni genere (vedi core.melody_generate.MELODY_CHARACTERS): come si sviluppa il motivo (frase,
 # periodo, sequenza, botta e risposta), le figure ritmiche, quanto salta o ripete, il respiro e la nota finale.
 _GENRE_CHARACTER = {
-    "pop": "pop", "rock": "rock", "ballata": "ballad", "ballata68": "ballad", "bossa": "latin", "samba": "latin", "chacha": "latin",
+    "pop": "pop", "rock": "rock", "ballata": "ballad", "ballata68": "ballad", "bossa": "bossa", "samba": "latin", "chacha": "latin",
     "jazz": "jazz", "swing": "jazz", "bigband": "bigband", "fusion": "jazz", "funk": "funk", "soul": "soul", "disco": "disco",
     "lofi": "hypnotic", "elettronica": "hypnotic", "newwave": "hypnotic", "psichedelico": "hypnotic",
     "orchestrale": "cinematic", "blues": "blues", "rocknroll": "rock", "reggae": "offbeat", "ska": "offbeat",
@@ -323,7 +323,7 @@ _GENRE_SCALE = {"blues": "blues", "rocknroll": "blues", "country": "pentatonic",
                 "rock": "rock", "metal": "metal", "balcanico78": "phrygian_dominant",
                 "funk": "groove", "soul": "groove", "lofi": "groove", "reggae": "groove",
                 "jazz": "bebop", "swing": "bebop",
-                "bossa": "latin", "samba": "latin", "chacha": "latin", "disco": "groove", "afro68": "pentatonic",
+                "bossa": "classical", "samba": "latin", "chacha": "latin", "disco": "groove", "afro68": "pentatonic",
                 "valzer": "classical", "ballata": "classical", "ballata68": "classical", "marcia": "classical",
                 "elettronica": "modal", "orchestrale": "classical", "grunge": "rock", "hiphop": "groove", "polka": "classical",
                 "mazurka": "classical", "tarantella": "classical", "pianosolo": "classical", "chitarrasola": "classical",

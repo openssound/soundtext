@@ -33,6 +33,7 @@ from .rhythm_generate import (
 )
 from .i18n import tr
 from .melody_bigband import chart_notes
+from .melody_bossa import bossa_notes
 from .melody_polka import polka_notes
 
 # Tessiture vocali (estensioni di un cantante di coro, MIDI): una melodia da
@@ -506,6 +507,8 @@ MELODY_CHARACTERS: Dict[str, dict] = {
     "jazz": {"form": "sequence", "rhythm": "synco", "step": 0.65, "leap": 0.15, "tensions": True, "pickup": 0.12,
              "bebop_end": 0.35, "anticipation": 0.5},
     "latin": {"form": "sequence", "rhythm": "synco", "step": 0.6, "leap": 0.07, "anticipation": 0.6},
+    # la bossa: la melodia la scrive core.melody_bossa (cellule sincopate di due battute, note di colore, sequenze)
+    "bossa": {"form": "sequence", "rhythm": "synco", "step": 0.6, "leap": 0.07, "anticipation": 0.6, "bossa": True},
     "offbeat": {"form": "call", "rhythm": "offbeat", "step": 0.55, "repeat": 0.3},
     "speech": {"form": "ostinato", "rhythm": "straight", "step": 0.4, "repeat": 0.5, "leap": 0.08, "speech": True},
     "march": {"form": "period", "rhythm": "straight", "step": 0.65},
@@ -1229,7 +1232,8 @@ class _PhraseBuilder:
 
 
 def _finish_phrase_melody(notes, harmony, bar_beats, compound, amount, appoggiatura, seed, free, phrase_beats, starts, scale,
-                         range_low, range_high, figure, repeats, tonic, high, total, dyn_rng, anticipation: float = 0.0):
+                         range_low, range_high, figure, repeats, tonic, high, total, dyn_rng, anticipation: float = 0.0,
+                         close_bar: bool = False):
     """Dalle note delle frasi al testo: appoggiature, anacrusi, figure, ripetizioni delle sezioni, abbellimenti e dinamica."""
     notes = _add_appoggiature(notes, harmony, bar_beats, compound, appoggiatura, f"{seed if free else 0}", phrase_beats)
     if amount.rhythm > 0 and not compound:                   # prima delle ripetizioni: una sezione che torna copia anche le sue anacrusi interne
@@ -1243,7 +1247,7 @@ def _finish_phrase_melody(notes, harmony, bar_beats, compound, amount, appoggiat
                                 scale, bar_beats)
     notes = _apply_repeats(notes, repeats)
     ornaments = _ornaments(notes, figures, scale, tonic, f"{seed if free else 0}", phrase_beats, range_low, high)
-    return _write(notes, total, amount.dynamics, phrase_beats, dyn_rng, ornaments)
+    return _write(notes, total, amount.dynamics, phrase_beats, dyn_rng, ornaments, close_bar)
 
 
 def generate_phrase_melody(chords: List[ChordSpan], style: str, octave: int, range_low: int, range_high: int,
@@ -1310,6 +1314,14 @@ def generate_phrase_melody(chords: List[ChordSpan], style: str, octave: int, ran
         harmony.bass = sorted(bass_notes or ())
         return _finish_phrase_melody(notes, harmony, bar_beats, False, amount, 0.0, seed, free, phrase_beats, starts, scale,
                                      range_low, range_high, "", repeats, tonic, harmony.high, total, random.Random(seed))
+    if ch.get("bossa") and not compound_meter and abs(bar_beats - 4.0) < 1e-6:
+        # le anticipazioni e le note di passaggio sono gia' nelle cellule: niente figure aggiunte, la sequenza resta riconoscibile
+        notes, harmony, starts, phrase_beats = bossa_notes(_Harmony, chords, scale, tonic, total, bar_beats, range_low, range_high,
+                                                           comfort_high, role, seed if free else 0, lift)
+        harmony.bass = sorted(bass_notes or ())
+        return _finish_phrase_melody(notes, harmony, bar_beats, False, amount, 0.0, seed, free, phrase_beats, [0.0], scale,
+                                     range_low, range_high, "", repeats, tonic, harmony.high, total, random.Random(seed),
+                                     close_bar=True)
     rng = random.Random(seed if free else 0)
     dyn_rng = random.Random(seed)
 
@@ -1625,10 +1637,12 @@ def section_repeats(project, track, part_start: float = 0.0) -> List[Tuple[float
     return [r for r in out if r[2] >= 0]
 
 
-def _write(notes, total: float, dynamics: float, phrase_beats: float, rng: random.Random, ornaments=None) -> str:
+def _write(notes, total: float, dynamics: float, phrase_beats: float, rng: random.Random, ornaments=None,
+           close_bar: bool = False) -> str:
     """Token '8:' della melodia, tagliata a 'total' beat; con la dinamica,
     velocity che seguono l'arco della frase e accentano i tempi forti.
-    'ornaments' (vedi _ornaments): l'acciaccatura (d*5'g) subito prima della nota, o il bend scritto come slide (d#*4>3e*4)."""
+    'ornaments' (vedi _ornaments): l'acciaccatura (d*5'g) subito prima della nota, o il bend scritto come slide (d#*4>3e*4).
+    'close_bar': il respiro dopo l'ultima nota si scrive come pausa, fino a 'total'."""
     ornaments = ornaments or {}
     # la griglia: a ottavi; a sedicesimi se la melodia ha le semicrome (le volate della polka)
     unit = 0.25 if any(abs(x * 2 - round(x * 2)) > 1e-6 for n in notes for x in n[:2]) else 0.5
@@ -1660,6 +1674,9 @@ def _write(notes, total: float, dynamics: float, phrase_beats: float, rng: rando
         else:
             tokens.append((f"{mult}" if mult > 1 else "") + note)
         t = start + mult * unit
+    if close_bar and total > t + 1e-6:
+        rest = round((total - t) / unit)
+        tokens.append(f"{rest}r" if rest > 1 else "r")
     return " ".join(tokens)
 
 

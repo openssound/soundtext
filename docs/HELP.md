@@ -2587,7 +2587,11 @@ dell'accordo, ci sono quattro stili che scrivono una **vera melodia**:
   tre volte sugli accordi di ogni A, con gli ottoni che rispondono nei buchi e la
   sezione dei sassofoni che la armonizza a blocchi (accordi stretti sotto la
   melodia); il ponte canta sulle terze e sulle settime degli accordi, l'ultima A
-  è lo «shout», con tutti gli ottoni sopra la sezione.
+  è lo «shout», con tutti gli ottoni sopra la sezione. La **bossa nova** canta a
+  cellule sincopate di due battute: le note lunghe partono in levare, scavalcano
+  la stanghetta e colorano l'accordo (terza, settima, nona); la cellula torna un
+  gradino più sotto o più sopra, la strofa è raccolta, quasi parlata, il ritornello
+  sta più in alto e ridiscende alla tonica.
 - **Armonia**: sui tempi forti (primo tempo e metà battuta, e le note lunghe)
   la melodia usa note dell'accordo; sugli altri tempi preferisce le note
   dell'accordo; in levare le note della scala, di preferenza per grado
