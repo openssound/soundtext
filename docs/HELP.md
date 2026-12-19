@@ -2613,7 +2613,8 @@ dell'accordo, ci sono quattro stili che scrivono una **vera melodia**:
   riff dei fiati, e la band chiude a tempo con i tre colpi «cha-cha-cha».
   La **new wave** apre con un riff di synth, diverso per ogni brano, che risponde nelle
   pause del canto e nell'ultimo ritornello suona sotto la voce; il basso va dritto a
-  crome, la chitarra pulita suona figure di poche note con la loro eco, la batteria è
+  crome (nelle atmosfere cupe canta nel registro alto), la chitarra pulita suona figure
+  di poche note con la loro eco, gli archi sintetici tengono l'armonia, la batteria è
   una drum machine. La strofa è quasi parlata, il ritornello ampio. Nei brani da 56
   battute in su c'è la parte **Strumentale**, dove gli strumenti rientrano uno alla
   volta; la chiusura è un colpo solo di tutti. Nelle atmosfere accese un brano su tre

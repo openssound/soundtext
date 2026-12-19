@@ -80,7 +80,10 @@ OPEN = (((0, 6), (6, 2), (8, 8)), ((0, 3), (3, 3), (6, 4), (10, 6)), ((0, 8), (8
 
 # il basso a crome, in semitoni ("3" e' la terza dell'accordo)
 PULSES = {"pulsante": (0, 0, 0, 0, 0, 0, 0, 0), "ottave": (0, 12, 0, 12, 0, 12, 0, 12), "spinta": (0, 0, 0, 7, 0, 0, 7, 12)}
-MELODIC = {"discesa": (12, 12, 7, 7, "3", "3", 7, 0), "giro": (0, 0, 7, 12, 7, "3", 7, 0), "salita": (0, 0, "3", "3", 7, 7, 12, 7)}
+# il basso cupo porta lui la melodia, nel registro alto: i gradi 2 e 14 passano per la scala
+MELODIC = {"discesa": (12, 12, 14, 12, 7, 7, "3", 2), "giro": (0, 0, 7, 12, 14, 12, 7, "3"), "salita": (0, 2, "3", 7, 7, "3", 7, 12),
+           "dondolo": (7, 7, 12, 12, 7, "3", 2, 0)}
+MELODIC_LOW = 35
 DRY = (((0, 2, 0), (3, 1, 0), (6, 1, 12), (8, 2, 0), (14, 1, 7)), ((0, 2, 0), (4, 1, 0), (7, 1, 12), (10, 2, 7), (14, 1, 0)))
 
 # la drum machine: {sedicesimo: pezzi}
@@ -220,20 +223,22 @@ def riff_events(chords, a: float, b: float, riff, scale, tonic: int, low: int, v
     return out
 
 
-def _bass(chords, total: float, pattern, velocity: int, scale) -> list:
+def _bass(chords, total: float, pattern, velocity: int, scale, low: int = 28) -> list:
     """Il basso a crome; l'ultima croma prima di un accordo nuovo ci arriva per grado."""
     from .bigband import _chord_at
     out = []
     for k in range(int(round(total * 2))):
         t = 0.5 * k
         span = _chord_at(chords, t)
-        root = _at(span.root_pc, 28)
+        root = _at(span.root_pc, low)
         step = pattern[k % 8]
         note = root + ((span.third or 4) if step == "3" else step)
+        if step in (2, 14):
+            note = _settle(note, _pcs(span), scale, low, low + 30, False)
         after = _chord_at(chords, t + 0.5)
         if after.root_pc != span.root_pc and k % 2 and t + 0.5 < total:
-            goal = _at(after.root_pc, 28)
-            near = [m for m in range(goal - 2, goal + 3) if m != goal and m >= 28 and m % 12 in _scale_on(_pcs(span), scale)]
+            goal = _at(after.root_pc, low)
+            near = [m for m in range(goal - 2, goal + 3) if m != goal and m >= low and m % 12 in _scale_on(_pcs(span), scale)]
             note = min(near, key=lambda m: (abs(m - note), m)) if near else note
         out.append((t, 0.5, [note], velocity - (0 if k % 2 == 0 else 7)))
     return out
@@ -328,8 +333,8 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
         """Nella parte strumentale ogni strumento entra al suo turno, nell'introduzione a meta'."""
         return [e for e in events if e[0] >= start - 1e-6]
     quarter = 4.0 * max(1, round(total / 16.0))
-    entry = {"bass": quarter, "comp2": 2 * quarter, "comp": 3 * quarter} if role == "solo" else (
-        {"bass": 4.0 * (int(total / 4) // 2), "comp": 4.0 * (int(total / 4) // 2)} if role == "intro" else {})
+    entry = {"bass": quarter, "comp2": 2 * quarter, "comp": 3 * quarter, "pad": 3 * quarter} if role == "solo" else (
+        {"bass": 4.0 * (int(total / 4) // 2), "comp": 4.0 * (int(total / 4) // 2), "pad": 0.0 if dark else 4.0 * (int(total / 4) // 2)} if role == "intro" else {})
 
     if free("bass"):
         rng = random.Random(f"{c['seeds']['bass']}/newwave")
@@ -339,14 +344,15 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
             calm, full = rng.choice(sorted(MELODIC if dark else PULSES)), rng.choice(sorted(PULSES))
             if calm == full:
                 full = "ottave" if calm != "ottave" else "spinta"
-            events = _bass(chords, total, (PULSES if loud else MELODIC if dark else PULSES)[full if loud else calm], 102 - down, scale)
+            events = _bass(chords, total, (PULSES if loud else MELODIC if dark else PULSES)[full if loud else calm], 102 - down, scale,
+                           MELODIC_LOW if dark and not loud else 28)
         made["bass"] = (events, 16 if nervous else 8, 28)
     if free("comp") and "Guitar" in c["instruments"]["comp"]:
         rng = random.Random(f"{c['seeds']['comp']}/newwave")
         kind = "aperta" if loud else "nervosa" if nervous else "arpeggio" if dark else "figura"
         figure = {"aperta": OPEN, "nervosa": NERVOUS, "arpeggio": ARPEGGIOS, "figura": FIGURES}
         picks = {k: rng.choice(v) for k, v in sorted(figure.items())}
-        made["comp"] = (_guitar(chords, total, kind, picks[kind], 90 - down), 16, 55)
+        made["comp"] = (_guitar(chords, total, kind, picks[kind], (78 if kind == "nervosa" else 90) - down), 16, 55)
     if free("comp2"):
         rng = random.Random(f"{c['seeds']['comp2']}/newwave")
         riff = rng.choice(RIFFS_DARK if dark else RIFFS_BRIGHT)
@@ -365,6 +371,16 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
                 if b - a >= 2.0 - 1e-6:
                     events += riff_events(chords, a, min(b, a + 4.0), riff, scale, tonic, 60, 94 - down, whole=False)
             made["comp2"] = (events, 8, 60) if events else ([], 8, 60)
+    if free("pad"):                                        # gli archi sintetici: quinte aperte con la nona, nel ritornello la triade
+        changes = sorted({4.0 * b for b in range(int(total / 4))} | {s.start_beat for s in chords if s.start_beat < total})
+        held = []
+        for a, b in zip(changes, changes[1:] + [total]):
+            span = _chord_at(chords, a)
+            root = _at(span.root_pc, 55)
+            ninth = [root + 14 - 12 * (root > 60)] if (span.root_pc + 2) % 12 in scale else []
+            fifth = [root + 7] if (span.root_pc + 7) % 12 in _pcs(span) else []
+            held.append((a, b - a, _triad(span, 60) if loud else [root] + fifth + ninth, 104 - down))
+        made["pad"] = (held, 8, 60)
     out: Dict[str, str] = {}
     for part, (events, grid, low) in made.items():
         events = since(events, entry.get(part, 0.0))
@@ -374,7 +390,7 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
             events = [(t, min(d, total - 4.0 - t), n, v) for t, d, n, v in events if t < total - 4.0 - 1e-6] + [(total - 4.0, final, notes, 104)]
         out[part] = _write(events, total, grid) if events else ""
     if final:                                              # tappeti e fiati si fermano con gli altri
-        for part in ("pad", "horn"):
+        for part in (p for p in ("pad", "horn") if p not in made):
             text = _keep(bodies[part], [(total - 4.0, final, _triad(_chord_at(chords, total - 4.0), 60), 80)], [(total - 4.0, total)]) if free(part) else None
             if text:
                 out[part] = text

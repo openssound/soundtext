@@ -1277,7 +1277,7 @@ def _section_bodies(c, options, form, key, bars, role, beats_per_bar, bar_beats,
                 and not (part == "melody" and form == "aaba" and role == "bridge")      # l'AABA: il ponte e' meta' del tema
                 and not (part == "melody" and form == "binaria")):                    # la binaria: la melodia sempre
             continue
-        if (part == "comp2" and role != "fade" and "pad" in active and c["styles"].get("comp2") == "sustained"
+        if (part == "comp2" and c["genre"] != "newwave" and role != "fade" and "pad" in active and c["styles"].get("comp2") == "sustained"
                 and c["styles"].get("pad") == "sustained" and role in _enters(c["genre"], "pad")):
             continue            # due tappeti di accordi tenuti: nelle sezioni del tappeto resta lui (gli archi), l'organo tace
         part_lvl = "normal" if lvl == "light" and ((c["genre"], part) in _PART_ALWAYS_NORMAL

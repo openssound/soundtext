@@ -286,7 +286,8 @@ _PART_ALWAYS_NORMAL = {("grunge", "comp2"), ("psichedelico", "comp"), ("newwave"
 _SECTION_LIFT = {"grunge": {"chorus": 4, "end": 4}}
 
 # la chitarra pulita del grunge e' l'accompagnamento della strofa (la distorta tace): misurata 11 dB sotto il suo posto
-_GENRE_PART_VELOCITY = {("grunge", "comp2"): 1.25}
+# la new wave: gli archi sintetici e il riff del synth stavano dieci e tre dB sotto la band
+_GENRE_PART_VELOCITY = {("grunge", "comp2"): 1.25, ("newwave", "pad"): 0.82, ("newwave", "comp2"): 0.82}
 
 # l'ottava di partenza della melodia (la mano destra del pianoforte sta sopra la sinistra) e dell'accompagnamento
 # l'hip hop: il «campione» sopra il pianoforte; lo ska: il fiato sopra lo skank della chitarra e dell'organo (all'ottava 4
@@ -408,7 +409,7 @@ _GENRE_INSTRUMENTS = {
     "corale": {"comp": "Church_Organ", "melody": "Church_Organ", "bass": "Church_Organ", "comp2": None, "horn": None},
     "bigband": {"comp": "Jazz_Guitar", "comp2": "Piano", "bass": "Acoustic_Bass", "melody": "Trumpet", "horn": "Brass_Section"},
     "fusion": {"comp": "Electric_Piano_1", "comp2": "Pad_3_polysynth", "bass": "Fretless_Bass", "melody": "Lead_2_sawtooth"},
-    "newwave": {"comp": "Clean_Guitar", "comp2": "Polysynth", "bass": "Synth_Bass_1", "melody": "Lead_1_square"},
+    "newwave": {"comp": "Clean_Guitar", "comp2": "Pad_3_polysynth", "bass": "Synth_Bass_1", "melody": "Lead_1_square"},
     "psichedelico": {"comp": "Rock_Organ", "comp2": "Clean_Guitar", "bass": "Bass", "melody": "Overdriven_Guitar"},
 }
 
@@ -534,7 +535,7 @@ _INSTRUMENT_ALTS_GENRE = {
     "bigband": {"melody": ("Trumpet", "Alto_Sax", "Tenor_Sax", "Trombone"), "comp": ("Jazz_Guitar",), "comp2": ("Piano",)},
     "fusion": {"melody": ("Lead_2_sawtooth", "Alto_Sax", "Overdriven_Guitar", "Lead_1_square"), "comp": ("Electric_Piano_1", "Electric_Piano_2"),
                "comp2": ("Pad_3_polysynth", "Synth_Strings_1"), "bass": ("Fretless_Bass", "Slap_Bass_1")},
-    "newwave": {"melody": ("Lead_1_square", "Polysynth", "Clean_Guitar"), "comp": ("Clean_Guitar",), "comp2": ("Polysynth", "Synth_Strings_1"),
+    "newwave": {"melody": ("Lead_1_square", "Pad_3_polysynth", "Clean_Guitar"), "comp": ("Clean_Guitar",), "comp2": ("Pad_3_polysynth", "Synth_Strings_1"),
                 "bass": ("Synth_Bass_1", "Bass")},
     "psichedelico": {"melody": ("Overdriven_Guitar", "Sitar", "Rock_Organ"), "comp": ("Rock_Organ",), "comp2": ("Clean_Guitar", "Sitar")},
 }
@@ -544,7 +545,7 @@ _INSTRUMENT_ALTS = {
                  "comp": ("Piano", "Acoustic_Guitar_Steel", "Nylon_Guitar"), "comp2": ("Nylon_Guitar", "Piano", "Acoustic_Guitar_Steel")},
     "elettrica": {"melody": ("Lead", "Clean_Guitar", "Overdriven_Guitar", "Electric_Piano_1", "Rock_Organ"),
                   "comp": ("Clean_Guitar", "Electric_Piano_1", "Drawbar_Organ"), "comp2": ("Electric_Piano_1", "Clean_Guitar", "Drawbar_Organ", "Electric_Piano_2")},
-    "elettronica": {"melody": ("Lead", "Lead_2_sawtooth", "Lead_1_square", "Polysynth"), "comp": ("Pad", "Polysynth"),
+    "elettronica": {"melody": ("Lead", "Lead_2_sawtooth", "Lead_1_square", "Pad_3_polysynth"), "comp": ("Pad", "Pad_3_polysynth"),
                     "comp2": ("Electric_Piano_1", "Electric_Piano_2", "Pad"), "bass": ("Synth_Bass_1", "Synth_Bass_2")},
     "orchestra": {"melody": ("Oboe", "Flute", "Clarinet", "Violin", "Trumpet", "French_Horn"), "comp2": ("Harp", "Pizzicato_Strings")},
 }
@@ -688,7 +689,7 @@ _GENRE_ENTER = {
                   "bass": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop")},             # pianoforte, basso e batteria
     "samba": {"comp": ("verse", "chorus", "bridge", "solo", "end", "loop", "fade"),                 # l'intro e' la batucada, le percussioni sole
               "drums": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop")},
-    "newwave": {part: ("intro", "verse", "chorus", "bridge", "solo", "end", "loop", "fade") for part in ("comp2", "bass", "drums")},
+    "newwave": {part: ("intro", "verse", "chorus", "bridge", "solo", "end", "loop", "fade") for part in ("comp2", "bass", "drums", "pad")},
     "psichedelico": {part: ("intro", "verse", "chorus", "bridge", "solo", "end", "loop", "fade") for part in ("comp2", "bass", "drums")},
     "chacha": {**{part: ("intro", "verse", "chorus", "bridge", "solo", "end", "loop") for part in ("drums", "horn", "bass")},
                "comp2": ("chorus", "solo", "end", "loop")},               # il cowbell e le percussioni aprono col montuno
@@ -790,7 +791,7 @@ _COMFORT_HIGH = {"Tenor_Sax": 75, "Alto_Sax": 80, "Baritone_Sax": 68, "Soprano_S
                  "Lead_1_square": 88, "Lead_2_sawtooth": 88}
 
 # senza tetto: tastiere e organi, che suonano pieni su tutta la tastiera
-_NO_COMFORT_HIGH = ("Piano", "Electric_Piano_1", "Electric_Piano_2", "Church_Organ", "Rock_Organ", "Polysynth", "Lead")
+_NO_COMFORT_HIGH = ("Piano", "Electric_Piano_1", "Electric_Piano_2", "Church_Organ", "Rock_Organ", "Pad_3_polysynth", "Polysynth", "Lead")
 
 # fin dove sale l'ultimo ritornello spostato all'ottava sopra (MIDI), per gli strumenti che sopra diventano stridenti
 _OCTAVE_LIFT_HIGH = {"Harmonica": 86, "Trumpet": 86, "Clarinet": 89, "Oboe": 89, "Accordion": 88, "Trombone": 74,
@@ -829,29 +830,28 @@ _GENRE_FLAVORS = {
     "newwave": (
         {"moods": ("malinconica", "oscura", "sognante", "tesa", "misteriosa", "nostalgica"),
          "recipe": {"bpm": 140, "drums": "rock", "bass": "riff8", "comp": "arpeggio_up", "comp2": "sustained", "melody": "cantabile",
-                    "prog": {"major": ("pop", "borrowed_flat6", "royal_road"), "minor": ("minor_pop", "minor_epic", "minor_three")},
+                    "prog": {"major": ("pop", "borrowed_flat6", "royal_road"), "minor": ("minor_epic", "minor_pop", "minor_plagal")},
                     "keep_hat": True},
-         "instruments": {"comp": "Clean_Guitar", "comp2": "Synth_Strings_1", "bass": "Bass", "melody": "Lead_2_sawtooth"},
-         "alts": {"melody": ("Lead_2_sawtooth", "Polysynth", "Clean_Guitar"), "comp": ("Clean_Guitar",), "comp2": ("Synth_Strings_1",
-                                                                                                                  "Pad_3_polysynth"),
+         "instruments": {"comp": "Clean_Guitar", "comp2": "Pad_3_polysynth", "bass": "Bass", "melody": "Lead_2_sawtooth", "pad": "Synth_Strings_1"},
+         "alts": {"melody": ("Lead_2_sawtooth", "Lead_1_square"), "comp": ("Clean_Guitar",), "comp2": ("Pad_3_polysynth",),
                   "bass": ("Bass",)},
          "bass_alts": ("riff8",)},
         {"moods": ("allegra", "energica"),
          "recipe": {"bpm": 116, "drums": "funk", "bass": "funk16", "comp": "scratch", "comp2": "sustained", "melody": "vivace",
                     "prog": {"major": ("funk_vamp", "mixolydian", "funk_vamp"), "minor": ("funk_minor", "dorian_vamp", "funk_minor")},
                     "keep_hat": True},
-         "instruments": {"comp": "Clean_Guitar", "comp2": "Polysynth", "bass": "Bass", "melody": "Lead_1_square"},
-         "alts": {"melody": ("Lead_1_square", "Polysynth", "Marimba"), "comp": ("Clean_Guitar",), "comp2": ("Polysynth", "Rock_Organ"),
+         "instruments": {"comp": "Clean_Guitar", "comp2": "Pad_3_polysynth", "bass": "Bass", "melody": "Lead_1_square", "pad": "Synth_Strings_1"},
+         "alts": {"melody": ("Lead_1_square", "Lead_2_sawtooth"), "comp": ("Clean_Guitar",), "comp2": ("Pad_3_polysynth", "Rock_Organ"),
                   "bass": ("Bass", "Synth_Bass_1")},
          "bass_alts": ("funk16", "octaves")},
         # la dritta (senza atmosfere sue: la sceglie il seme della batteria, due brani accesi su tre): basso a crome, drum machine
         {"moods": (),
          "recipe": {"bpm": 128, "drums": "rock", "bass": "eighths", "comp": "arpeggio_up", "comp2": "sustained", "melody": "vivace",
-                    "prog": {"major": ("mixolydian", "pop", "borrowed_flat6", "rock"), "minor": ("minor_epic", "minor_pop", "minor_three")},
+                    "prog": {"major": ("mixolydian", "psych_climb", "borrowed_flat6"), "minor": ("minor_epic", "minor_pop", "minor_plagal")},
                     "keep_hat": True},
-         "instruments": {"comp": "Clean_Guitar", "comp2": "Polysynth", "bass": "Synth_Bass_1", "melody": "Lead_1_square"},
-         "alts": {"melody": ("Lead_1_square", "Lead_2_sawtooth", "Polysynth"), "comp": ("Clean_Guitar",),
-                  "comp2": ("Polysynth", "Lead_2_sawtooth"), "bass": ("Synth_Bass_1", "Bass")},
+         "instruments": {"comp": "Clean_Guitar", "comp2": "Pad_3_polysynth", "bass": "Synth_Bass_1", "melody": "Lead_2_sawtooth", "pad": "Synth_Strings_1"},
+         "alts": {"melody": ("Lead_2_sawtooth", "Lead_1_square"), "comp": ("Clean_Guitar",),
+                  "comp2": ("Pad_3_polysynth",), "bass": ("Synth_Bass_1", "Bass")},
          "bass_alts": ("eighths", "octaves")},
     ),
 }

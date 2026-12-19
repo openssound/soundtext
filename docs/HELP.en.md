@@ -2543,8 +2543,9 @@ notes, there are four styles that write a **real melody**:
   the step; longer songs have the **Montuno**, with a growing solo and the horns' riff,
   and the band ends in time with the three "cha-cha-cha" hits. **New wave** opens with a
   synth riff, different in every song, that answers in the gaps of the voice and plays
-  under it in the last chorus; the bass drives in straight eighths, the clean guitar
-  plays figures of a few notes with their echo, the drums are a drum machine. The verse
+  under it in the last chorus; the bass drives in straight eighths (in the dark moods it
+  sings in its high register), the clean guitar plays figures of a few notes with their
+  echo, synth strings hold the harmony, the drums are a drum machine. The verse
   is almost spoken, the chorus wide. Songs of 56 bars or more have the **Instrumental**
   section, where the instruments come back one at a time; the ending is a single hit by
   everybody. In the bright moods about one song in three is in the nervous variant, in

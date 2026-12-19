@@ -2657,8 +2657,9 @@ de verdad**:
   canciones largas está el **Montuno**, con el solo que crece y el riff de los
   vientos, y la banda cierra a tempo con los tres golpes «chachachá». La **new wave** abre
   con un riff de sintetizador, distinto en cada canción, que responde en las pausas del
-  canto y en el último estribillo suena bajo la voz; el bajo va recto en corcheas, la
-  guitarra limpia toca figuras de pocas notas con su eco, la batería es una caja de
+  canto y en el último estribillo suena bajo la voz; el bajo va recto en corcheas (en las
+  atmósferas oscuras canta en el registro agudo), la guitarra limpia toca figuras de
+  pocas notas con su eco, las cuerdas sintéticas sostienen la armonía, la batería es una caja de
   ritmos. La estrofa es casi hablada, el estribillo amplio. En las canciones de 56
   compases o más está la parte **Instrumental**, donde los instrumentos vuelven de uno
   en uno; el cierre es un solo golpe de todos. En las atmósferas vivas más o menos una

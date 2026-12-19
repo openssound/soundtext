@@ -2711,8 +2711,9 @@ notes de l'accord, il y a quatre styles qui écrivent une **vraie mélodie** :
   le riff des cuivres, et le groupe finit en mesure sur les trois coups
   « cha-cha-cha ». La **new wave** s'ouvre sur un
   riff de synthé, différent à chaque morceau, qui répond dans les silences du chant et
-  joue sous la voix au dernier refrain ; la basse avance en croches droites, la guitare
-  claire joue des figures de quelques notes avec leur écho, la batterie est une boîte à
+  joue sous la voix au dernier refrain ; la basse avance en croches droites (dans les
+  ambiances sombres elle chante dans l'aigu), la guitare claire joue des figures de
+  quelques notes avec leur écho, les cordes synthétiques tiennent l'harmonie, la batterie est une boîte à
   rythmes. Le couplet est presque parlé, le refrain ample. Les morceaux de 56 mesures ou
   plus ont la partie **Instrumental**, où les instruments reviennent un à un ; la fin
   est un seul coup de tous. Dans les ambiances vives, environ un morceau sur trois est

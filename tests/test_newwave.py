@@ -148,3 +148,34 @@ def test_the_chosen_styles_win():
     for part in ("bass", "drums"):
         assert _boxes(song, part)["Strofa"] != _boxes(plain, part)["Strofa"]
     assert "rimshot" in _boxes(song, "drums")["Strofa"][0]
+
+
+def test_the_strings_hold_the_harmony_under_the_verse():
+    for mood in ("allegra", "malinconica"):
+        song = _song(mood=mood)
+        assert song["choices"]["instruments"]["pad"] == "Synth_Strings_1"
+        items = _parse(_boxes(song, "pad")["Strofa"][0])
+        assert not any(i.rest for i in items) and all(len(_midi(i)) >= 2 for i in items)
+
+
+def test_the_dark_bass_sings_in_its_high_register():
+    song = _song(mood="malinconica")
+    notes = [m for i in _sounding(_boxes(song, "bass")["Strofa"][0]) for m in _midi(i)]
+    assert min(notes) >= 33 and len(set(notes)) >= 6
+
+
+def test_a_reopened_song_keeps_every_track():
+    """In una sessione nuova (nessuno strumento registrato) il brano riletto ha tutte le sue tracce, anche i brani vecchi col
+    Polysynth, che sparivano."""
+    import os
+    import subprocess
+    import sys
+    code = ("import sys; from core.project_io import parse_project_text\n"
+            "p = parse_project_text(sys.stdin.read(), 'x')\n"
+            "print(*sorted(t.name for t in p.tracks if t.clips))")
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    song = _song()
+    for text, names in ((song["text"], {song["choices"]["instruments"][p] for p in song["parts"]}),
+                        ('ST: 2.6\nTempo: 120 BPM\nMetrica: 4/4\n\nPolysynth:\n\nBox Polysynth "Intro" |0:\n  4: c*4 d*4 e*4 f*4\n', {"Polysynth"})):
+        done = subprocess.run([sys.executable, "-c", code], input=text, capture_output=True, text=True, cwd=root)
+        assert set(done.stdout.split()) == names, done.stderr
