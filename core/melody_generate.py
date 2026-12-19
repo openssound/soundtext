@@ -39,6 +39,7 @@ from .melody_polka import polka_notes
 from .melody_metal import metal_notes
 from .melody_punk import punk_notes
 from .rocknroll import rocknroll_notes
+from .ska import ska_notes
 
 # Tessiture vocali (estensioni di un cantante di coro, MIDI): una melodia da
 # cantare sta qui invece che in tutta l'estensione dello strumento.
@@ -516,6 +517,7 @@ MELODY_CHARACTERS: Dict[str, dict] = {
     "latin": {"form": "sequence", "rhythm": "synco", "step": 0.6, "leap": 0.07, "anticipation": 0.6},
     # la bossa: la melodia la scrive core.melody_bossa (cellule sincopate di due battute, note di colore, sequenze)
     "bossa": {"form": "sequence", "rhythm": "synco", "step": 0.6, "leap": 0.07, "anticipation": 0.6, "bossa": True},
+    "ska": {"form": "call", "rhythm": "offbeat", "step": 0.55, "repeat": 0.3, "ska": True},
     "offbeat": {"form": "call", "rhythm": "offbeat", "step": 0.55, "repeat": 0.3},
     "speech": {"form": "ostinato", "rhythm": "straight", "step": 0.4, "repeat": 0.5, "leap": 0.08, "speech": True},
     "march": {"form": "period", "rhythm": "straight", "step": 0.65},
@@ -1323,10 +1325,10 @@ def generate_phrase_melody(chords: List[ChordSpan], style: str, octave: int, ran
         harmony.bass = sorted(bass_notes or ())
         return _finish_phrase_melody(notes, harmony, bar_beats, False, amount, 0.0, seed, free, phrase_beats, starts, scale,
                                      range_low, range_high, "", repeats, tonic, harmony.high, total, random.Random(seed))
-    if (ch.get("bossa") or ch.get("standard") or ch.get("rocknroll") or ch.get("punk") or ch.get("metal")) and not compound_meter and abs(bar_beats - 4.0) < 1e-6:
+    if (ch.get("bossa") or ch.get("standard") or ch.get("rocknroll") or ch.get("punk") or ch.get("metal") or ch.get("ska")) and not compound_meter and abs(bar_beats - 4.0) < 1e-6:
         # le anticipazioni e gli approcci sono gia' nelle cellule: niente figure aggiunte, la sequenza resta riconoscibile
         write = (bossa_notes if ch.get("bossa") else jazz_notes if ch.get("standard") else rocknroll_notes if ch.get("rocknroll")
-                 else metal_notes if ch.get("metal") else punk_notes)
+                 else metal_notes if ch.get("metal") else ska_notes if ch.get("ska") else punk_notes)
         notes, harmony, starts, phrase_beats = write(_Harmony, chords, scale, tonic, total, bar_beats, range_low, range_high,
                                                      comfort_high, role, seed if free else 0, lift)
         harmony.bass = sorted(bass_notes or ())

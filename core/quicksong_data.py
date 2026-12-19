@@ -193,7 +193,7 @@ GENRES_DATA = {
     # --- quinta revisione: generi nuovi ---
     "ska": dict(meter="4/4", bpm=160, drums="ska", bass="walking", comp="skank_chords", comp2="skank_chords", melody="vivace",
                 ens="elettrica", form="canzone", moods=("allegra", "festosa", "giocosa", "energica", "tesa", "grintosa"),
-                prog={"major": ("three_chord", "pop", "doo_wop"), "minor": ("minor_three", "minor_pop", "minor_cadence")}),
+                prog={"major": ("three_chord", "half_cadence", "doo_wop"), "minor": ("minor_three", "minor_cadence", "andalusian")}),
     # grunge: la strofa pulita e piano (la chitarra pulita in arpeggio), il ritornello distorto e forte
     # il grunge con i power chord che scivolano (I-IV-bIII-bVI), la strofa pulita e il ritornello
     # distorto, il basso che martella a ottavi
@@ -314,7 +314,7 @@ _GENRE_CHARACTER = {
     "pop": "pop", "rock": "rock", "ballata": "ballad", "ballata68": "ballad", "bossa": "bossa", "samba": "latin", "chacha": "latin",
     "jazz": "standard", "swing": "standard", "bigband": "bigband", "fusion": "jazz", "funk": "funk", "soul": "soul", "disco": "disco",
     "lofi": "hypnotic", "elettronica": "hypnotic", "newwave": "hypnotic", "psichedelico": "hypnotic",
-    "orchestrale": "cinematic", "blues": "blues", "rocknroll": "rocknroll", "reggae": "offbeat", "ska": "offbeat",
+    "orchestrale": "cinematic", "blues": "blues", "rocknroll": "rocknroll", "reggae": "offbeat", "ska": "ska",
     "country": "country", "punk": "punk", "metal": "metal", "grunge": "grunge", "hiphop": "speech",
     "valzer": "waltz", "mazurka": "waltz", "marcia": "march", "polka": "polka", "tarantella": "dance", "balcanico78": "balkan",
     "afro68": "afro", "minuetto": "baroque", "preludio": "baroque", "pianosolo": "ballad", "chitarrasola": "ballad",
@@ -444,13 +444,15 @@ _PROG_POOLS = {
              "minor": ("minor_three", "minor_pop", "minor_cadence", "andalusian")},
     "rock": {"major": ("rock", "mixolydian", "three_chord", "pop", "borrowed_flat6"),
              "minor": ("minor_rock", "minor_three", "phrygian", "minor_epic", "minor_pop")},
+    # lo ska: I-IV-V, I-vi-ii-V e in minore i-iv-V; niente I-V-vi-IV, che e' del pop
+    "ska": {"major": ("three_chord", "rock", "half_cadence", "doo_wop"), "minor": ("minor_three", "minor_cadence", "andalusian")},
     # il punk: tre accordi; niente I-V-vi-IV ne' bVI, che sono di dopo
     "punk": {"major": ("three_chord", "rock", "three_chord", "mixolydian"), "minor": ("minor_three", "minor_rock")},
 }
 
 _PROG_POOL_OF = {"jazz": "jazz", "swing": "jazz", "bossa": "jazz", "samba": "jazz", "chacha": "jazz", "lofi": "jazz",
                  "funk": "funk", "soul": "soul", "disco": "groove", "reggae": "folk", "country": "folk",
-                 "rock": "rock", "punk": "punk", "metal": "rock", "rocknroll": None, "blues": None, "ska": "folk", "grunge": None,
+                 "rock": "rock", "punk": "punk", "metal": "rock", "rocknroll": None, "blues": None, "ska": "ska", "grunge": None,
                  "hiphop": "groove", "polka": "folk", "mazurka": "folk", "tarantella": "folk", "corale": None, "minuetto": None,
                  "preludio": None, "bigband": "jazz", "fusion": "funk", "newwave": "rock", "psichedelico": "rock"}
 
@@ -661,6 +663,7 @@ _GENRE_ENTER = {
                "drums": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop")},
     "afro68": {"comp": ("verse", "chorus", "bridge", "solo", "end", "loop", "fade"),
                "drums": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop")},
+    "ska": {"horn": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop")},                    # i fiati: riff e risposte
     "metal": {"drums": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop")},                # l'attacco: batteria e riff insieme
     "punk": {"drums": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop")},                 # il conto e l'attacco
     "lofi": {"comp2": ("verse", "chorus", "bridge", "solo", "end", "loop")},                          # il Rhodes da solo, poi il pad

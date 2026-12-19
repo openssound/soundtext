@@ -248,9 +248,11 @@ def _group(genres, key):
     return statistics.mean(m[key] for m in rows)
 
 
-def test_reggae_and_ska_start_in_the_upbeat_and_the_other_genres_do_not():
-    """Misure (semi 1-4): reggae e ska 1.0, tutti gli altri 0.0."""
-    assert _group(("reggae", "ska"), "offbeat_start") >= 0.9
+def test_reggae_starts_in_the_upbeat_ska_sometimes_and_the_other_genres_do_not():
+    """Misure (semi 1-4): reggae 1.0, tutti gli altri 0.0. Lo ska parte in levare in una parte delle battute: quando ci partivano
+    tutte, la melodia sembrava un esercizio."""
+    assert _group(("reggae",), "offbeat_start") >= 0.9
+    assert 0.1 <= _group(("ska",), "offbeat_start") <= 0.8, _group(("ska",), "offbeat_start")
     others = [g for g in GENRES_DATA if g not in ("reggae", "ska")]
     assert _group(others, "offbeat_start") <= 0.05
 

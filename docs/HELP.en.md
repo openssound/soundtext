@@ -2537,7 +2537,9 @@ notes, there are four styles that write a **real melody**:
   gang, the solo lasts eight bars. In **metal** the riff changes from song to song
   (gallop, palm-muted eighths, sixteenths, thrash, stop-start, slow) and between
   verse, chorus, bridge and solo; bass and kick follow the guitar. If you choose
-  the style of a part yourself, that one stays.
+  the style of a part yourself, that one stays. In **ska** the horns open with the
+  chorus riff, answer the soloist in the verse and carry the tune in the bridge;
+  the solo starts low and climbs to its peak.
 - **Harmony**: on the strong beats (first beat and half bar, and long notes)
   the melody uses chord notes; on the other beats it prefers chord notes;
   on the off-beats scale notes, preferably by step. Chord notes outside the
