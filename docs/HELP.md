@@ -2603,6 +2603,10 @@ dell'accordo, ci sono quattro stili che scrivono una **vera melodia**:
   una frase corta e lascia i buchi alla band, il ritornello grida più in alto,
   l'assolo è a ottavi; dalla seconda strofa c'è lo stop-time, con la band che batte
   solo il primo tempo delle prime quattro battute.
+  La **polka** da liscio gira su tonica e settima di dominante e ha un **trio** una quarta
+  sopra (in minore, alla relativa maggiore) con un tema suo, cantabile; la ripresa
+  della strofa e l'ultimo ritornello tornano fioriti, la fisarmonica c'è sempre e la
+  band chiude a tempo, col «ta-ta».
   Il **punk** sta su due o tre accordi (I, IV, V) con la chitarra a crome dritte: la
   strofa è quasi parlata su poche note, il ritornello è uno slogan gridato con la
   risposta del coro, l'assolo dura otto battute.

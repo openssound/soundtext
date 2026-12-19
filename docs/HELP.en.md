@@ -2533,7 +2533,11 @@ notes, there are four styles that write a **real melody**:
   the bridge. **Rock'n'roll** runs on the twelve-bar blues (I, IV, V): the verse
   repeats a short phrase and leaves the gaps to the band, the chorus shouts
   higher, the solo is in eighths; from the second verse on there is stop-time,
-  with the band hitting only the first beat of the first four bars. **Punk** stays
+  with the band hitting only the first beat of the first four bars. The ballroom
+  **polka** runs on the tonic and the dominant seventh and has a **trio** a fourth
+  higher (in minor, in the relative major) with a singing tune of its own; the second
+  verse and the last chorus come back with flourishes, the accordion is always there
+  and the band closes in tempo. **Punk** stays
   on two or three chords (I, IV, V) with the guitar in straight eighths: the verse
   is almost spoken on a few notes, the chorus is a shouted slogan answered by the
   gang, the solo lasts eight bars. In **metal** the riff changes from song to song

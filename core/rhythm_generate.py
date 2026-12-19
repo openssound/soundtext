@@ -2495,6 +2495,15 @@ PROGRESSION_STYLES: Dict[str, dict] = {
     "borrowed_flat6": {"mode": "major", "flats": True, "chords": [(0, "", 1), (8, "", 1), (10, "", 1), (0, "", 1)]},  # I-bVI-bVII-I
     "minor_deceptive": {"mode": "minor", "chords": [(0, "m", 1), (5, "m", 1), (7, "", 1), (8, "", 1)]},  # i-iv-V-VI
     "minor_plagal": {"mode": "minor", "chords": [(0, "m", 1), (8, "", 1), (5, "m", 1), (0, "m", 1)]},   # i-VI-iv-i
+    # --- il liscio: tonica e settima di dominante, otto battute che chiudono ---
+    "liscio_long": {"mode": "major", "chords": [(0, "", 2), (7, "7", 4), (0, "", 2)]},                       # I I V7 V7 V7 V7 I I
+    "liscio_short": {"mode": "major", "chords": [(0, "", 1), (7, "7", 2), (0, "", 1)]},                      # I V7 V7 I
+    "liscio_fourth": {"mode": "major", "chords": [(0, "", 2), (5, "", 1), (0, "", 1), (7, "7", 2), (0, "", 2)]},      # I I IV I V7 V7 I I
+    "liscio_second": {"mode": "major", "chords": [(0, "", 2), (2, "m", 1), (7, "7", 1), (0, "", 1), (5, "", 1),      # I I ii V7 I IV V7 I
+                                                 (7, "7", 1), (0, "", 1)]},
+    "liscio_minor": {"mode": "minor", "chords": [(0, "m", 2), (7, "7", 4), (0, "m", 2)]},                    # i i V7 V7 V7 V7 i i
+    "liscio_minor_short": {"mode": "minor", "chords": [(0, "m", 1), (7, "7", 2), (0, "m", 1)]},              # i V7 V7 i
+    "liscio_minor_fourth": {"mode": "minor", "chords": [(0, "m", 2), (5, "m", 1), (0, "m", 1), (7, "7", 2), (0, "m", 2)]},
     # --- le A e i ponti degli standard: otto battute, i II-V incatenati ---
     "standard_chain": {"mode": "major", "chords": [(2, "m7", 1), (7, "7", 1), (0, "maj7", 1), (5, "maj7", 1),     # ii-V-I-IV, iii-VI-ii-V-I
                                                   (4, "m7", 1), (9, "7", 1), (2, "m7", Fraction(1, 2)), (7, "7", Fraction(1, 2)),

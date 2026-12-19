@@ -205,8 +205,9 @@ GENRES_DATA = {
                    prog={"major": ("jazz_251", "gospel", "pop"), "minor": ("dorian_vamp", "minor_pop", "minor_three")}),
     # il liscio: la fisarmonica canta, il clarinetto le fa la seconda voce in terze, chitarra e basso fanno l'«um-pa»
     "polka": dict(meter="4/4", bpm=124, drums="polka", bass="polka", comp="boom_chick", comp2="sustained", melody="vivace",
-                  ens="acustica", form="canzone", moods=("allegra", "festosa", "giocosa", "nostalgica", "romantica", "serena"),
-                  prog={"major": ("three_chord", "pop", "doo_wop"), "minor": ("minor_three", "minor_cadence", "minor_three")}),
+                  ens="acustica", form="ponte", moods=("allegra", "festosa", "giocosa", "nostalgica", "romantica", "serena"),
+                  prog={"major": ("liscio_long", "liscio_fourth", "liscio_long"),
+                        "minor": ("liscio_minor", "liscio_minor_fourth", "liscio_long")}),
     "mazurka": dict(meter="3/4", bpm=150, drums="mazurka", bass="waltz", comp="waltz_comp", comp2="sustained", melody="cantabile",
                     ens="acustica", form="canzone", moods=("allegra", "romantica", "nostalgica", "malinconica", "festosa", "serena", "giocosa"),
                     prog={"major": ("three_chord", "pop", "canon"), "minor": ("minor_three", "minor_cadence", "minor_circle")}),
@@ -435,6 +436,8 @@ _PROG_POOLS = {
                 "minor": ("minor_pop", "andalusian", "minor_rock", "minor_cadence", "minor_epic", "minor_three", "minor_deceptive", "minor_plagal")},
     "jazz": {"major": ("jazz_251", "turnaround", "circle", "rhythm_changes", "royal_road"),
              "minor": ("minor_251", "minor_circle", "minor_cadence", "dorian_vamp")},
+    # la polka da liscio: tonica e dominante
+    "liscio": {"major": ("liscio_long", "liscio_fourth", "liscio_second"), "minor": ("liscio_minor", "liscio_minor_fourth")},
     # jazz e swing: le A degli standard (il ponte ha i suoi giri: _STANDARD_BRIDGES)
     "standard": {"major": ("standard_chain", "standard_turn", "standard_fourth", "circle", "rhythm_changes"),
                  "minor": ("minor_circle", "standard_descent", "standard_minor")},
@@ -458,7 +461,7 @@ _STANDARD_BRIDGES = {"major": ("bridge_fourth", "bridge_dominants"), "minor": ("
 _PROG_POOL_OF = {"jazz": "standard", "swing": "standard", "bossa": "jazz", "samba": "jazz", "chacha": "jazz", "lofi": "jazz",
                  "funk": "funk", "soul": "soul", "disco": "groove", "reggae": "folk", "country": "folk",
                  "rock": "rock", "punk": "punk", "metal": "rock", "rocknroll": None, "blues": None, "ska": "ska", "grunge": None,
-                 "hiphop": "groove", "polka": "folk", "mazurka": "folk", "tarantella": "folk", "corale": None, "minuetto": None,
+                 "hiphop": "groove", "polka": "liscio", "mazurka": "folk", "tarantella": "folk", "corale": None, "minuetto": None,
                  "preludio": None, "bigband": "jazz", "fusion": "funk", "newwave": "rock", "psichedelico": "rock"}
 
 _BASS_ALTS = {"pop": ("root_fifth", "root", "eighths"), "ballata": ("root", "root_fifth"), "country": ("walk_up", "root_fifth", "root"),
@@ -668,6 +671,7 @@ _GENRE_ENTER = {
                "drums": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop")},
     "afro68": {"comp": ("verse", "chorus", "bridge", "solo", "end", "loop", "fade"),
                "drums": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop")},
+    "polka": {"melody": ("chorus", "bridge", "solo", "end", "loop")},                    # il trio ha il suo tema
     "ska": {"horn": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop")},                    # i fiati: riff e risposte
     "metal": {"drums": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop")},                # l'attacco: batteria e riff insieme
     "punk": {"drums": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop")},                 # il conto e l'attacco
@@ -719,7 +723,8 @@ _GENRE_BREAK = {
 _BREAK_PARTS = {"hit": ("comp", "comp2", "horn", "bass", "drums"), "drop": ("comp", "comp2"), "fill": ("drums",)}
 
 # i finali per genere (3d): quello di partenza (se non lo si sceglie), il colore dell'ultimo accordo e i colpi finali
-_GENRE_ENDING = {"bigband": "cadenza",                    # la big band chiude col colpo d'insieme, non sfuma
+_GENRE_ENDING = {"polka": "cadenza",                      # il liscio chiude a tempo, col «ta-ta» (core.polka)
+                 "bigband": "cadenza",                    # la big band chiude col colpo d'insieme, non sfuma
                  "funk": "sfumato", "disco": "sfumato", "reggae": "sfumato", "samba": "sfumato", "country": "rallentando",
                  "rock": "rallentando", "metal": "rallentando", "jazz": "rallentando", "orchestrale": "rallentando",
                  "afro68": "sfumato", "soul": "sfumato", "valzer": "rallentando", "ballata": "rallentando", "ballata68": "rallentando",

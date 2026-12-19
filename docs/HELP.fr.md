@@ -2700,7 +2700,11 @@ notes de l'accord, il y a quatre styles qui écrivent une **vraie mélodie** :
   Le **rock'n'roll** tourne sur le blues de douze mesures (I, IV, V) : le couplet
   répète une phrase courte et laisse les trous au groupe, le refrain crie plus
   haut, le solo est en croches ; dès le deuxième couplet il y a le stop-time, où le
-  groupe ne frappe que le premier temps des quatre premières mesures. Le **punk**
+  groupe ne frappe que le premier temps des quatre premières mesures. La **polka** de
+  bal tourne sur la tonique et la septième de dominante et a un **trio** une quarte plus
+  haut (en mineur, au relatif majeur) avec un thème chantant ; le deuxième couplet et
+  le dernier refrain reviennent ornés, l'accordéon est toujours là et le groupe finit
+  en mesure. Le **punk**
   reste sur deux ou trois accords (I, IV, V) avec la guitare en croches droites : le
   couplet est presque parlé sur peu de notes, le refrain est un slogan crié avec la
   réponse du chœur, le solo dure huit mesures. Dans le **metal** le riff change d'un

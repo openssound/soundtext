@@ -13,7 +13,8 @@ mezze battute (una mezza battuta del 4/4 e' una battuta di 2/4, la misura della 
 La forma e' il periodo di otto battute di 2/4 (quattro di 4/4): due battute di motivo, le stesse due ripetute sugli accordi che
 seguono, due battute che salgono al culmine e la cadenza, aperta (sospesa) nella prima frase e chiusa nella seconda, che
 riprende il motivo uguale: e' la ripetizione a farla restare in testa. Il ritornello ha un suo motivo, piu' semplice (piu'
-semiminime e crome ribattute, meno semicrome) e sta piu' in alto della strofa. Il registro e' quello dove il clarinetto e la
+semiminime e crome ribattute, meno semicrome) e sta piu' in alto della strofa. Il trio, una quarta sopra, e' cantabile: note
+puntate e semiminime. La ripresa della strofa e l'ultimo ritornello tornano fioriti ("verse2", "chorus2"). Il registro e' quello dove il clarinetto e la
 fisarmonica cantano sopra l'«um-pa» (la tonica fra il La4 e il Mi5 come centro), non quello medio della canzone.
 """
 
@@ -23,12 +24,17 @@ from typing import Dict, List, Optional, Tuple
 HALF = 2.0                    # beat: la mezza battuta del 4/4, la battuta di 2/4 della polka
 PHRASE_HALVES = 8             # il periodo: otto battute di 2/4
 CENTER = 74                   # il centro cercato per la tonica della strofa (Re5); il ritornello sta piu' su
+TRIO_CENTER = 73              # il centro del trio
 CHORUS_UP = 4                 # semitoni: di quanto il centro del ritornello sta sopra quello della strofa
 
 # le figure di una mezza battuta per la strofa (piu' semicrome e volate) e per il ritornello (piu' semplice, da cantare)
 _VERSE_CELLS = {"volata": 3, "arp16": 3, "volta": 3, "arp": 2, "papa": 1}
 _CHORUS_CELLS = {"papa": 3, "salto": 3, "arp": 2, "volta": 2, "pair": 1}
 _CLIMB_CELLS = {"volata": 3, "arp": 3, "arp16": 2}          # la terza battuta del periodo: sale verso il culmine
+# il trio: cantabile, a semiminime e note puntate
+_TRIO_CELLS = {"lunga": 3, "canto": 3, "salto": 2}
+_TRIO_CLIMB = {"canto": 2, "arp": 2}
+_TRIO_BEFORE = {"lunga": 2, "salto": 2}
 _BEFORE_CADENCE = {"salto": 3, "papa": 3, "volta": 1}
 
 
@@ -112,7 +118,29 @@ def _cell(kind: str, line: _Line, t: float, prev: int, center: float, direction:
     if kind == "salto":                                      # la semiminima in alto, poi due crome che scendono per grado
         high = line.next_tone(t, first, 1, 2) if direction > 0 else line.next_tone(t, first, 1)
         return [(1.0, high), (0.5, line.step(high, -1)), (0.5, line.step(high, -2))]
+    if kind == "lunga":                                      # la semiminima puntata e la croma che porta avanti
+        return [(1.5, first), (0.5, line.step(first, direction))]
+    if kind == "canto":                                      # due semiminime sulle note dell'accordo
+        return [(1.0, first), (1.0, line.next_tone(t, first, direction))]
     raise ValueError(kind)
+
+
+def _flourish(notes, line: _Line, rng: random.Random):
+    """La ripresa fiorita: le stesse note, con la semiminima che diventa un gruppetto e le crome per salto riempite da una
+    semicroma di passaggio. Le note sui tempi restano le stesse; la cadenza non si tocca."""
+    out = []
+    for i, (s, d, p, b) in enumerate(notes):
+        later = notes[i + 1] if i + 1 < len(notes) else None
+        joined = later is not None and abs(later[0] - (s + d)) < 1e-6
+        if joined and abs(d - 1.0) < 1e-6 and p in line.scale and rng.random() < 0.7:
+            up, down = line.step(p, 1), line.step(p, -1)
+            turn = (p, up, p, down) if later[2] <= p else (p, down, p, up)
+            out += [(s + 0.25 * k, 0.25, q, b) for k, q in enumerate(turn)]
+        elif joined and abs(d - 0.5) < 1e-6 and 3 <= abs(later[2] - p) <= 5 and p in line.scale and rng.random() < 0.6:
+            out += [(s, 0.25, p, b), (s + 0.25, 0.25, line.step(p, 1 if later[2] > p else -1), b)]
+        else:
+            out.append((s, d, p, b))
+    return out
 
 
 def _cadence(kind: str, line: _Line, t: float, prev: int, tonic: int, final: bool) -> List[Tuple[float, Optional[int]]]:
@@ -147,6 +175,8 @@ def _register(tonic: int, range_low: int, range_high: int, comfort_high: Optiona
         center -= 12
     if role == "chorus":
         center += CHORUS_UP
+    elif role == "trio":                                     # dove lo strumento canta, qualunque sia la tonica del trio
+        center = max(range_low + 8, min(TRIO_CENTER, reach - 9))
     center += lift
     lo = max(range_low, center - 8)
     hi = min(reach, center + 12)
@@ -159,19 +189,23 @@ def polka_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_be
                 comfort_high: Optional[int], role: str, seed, lift: int = 0, closing: bool = True):
     """Le note [(inizio, durata, MIDI, frase-B?)] della polka su 'chords' per 'total' beat, l'armonia usata, gli inizi delle
     frasi e la lunghezza del periodo in beat. 'closing': l'ultima nota tiene (la fine del brano o della sezione)."""
+    again = role.endswith("2")                              # la ripresa: lo stesso tema, fiorito
+    role = role.rstrip("2")
     rng = random.Random(f"{seed}/polka/{role}")
     center, lo, hi = _register(tonic, range_low, range_high, comfort_high, role, lift)
     harmony = harmony_cls(chords, list(scale_pcs), lo, hi)
     line = _Line(harmony, scale_pcs, lo, hi)
     chorus = role == "chorus"
-    cells = _CHORUS_CELLS if chorus else _VERSE_CELLS
+    trio = role == "trio"
+    cells = _CHORUS_CELLS if chorus else _TRIO_CELLS if trio else _VERSE_CELLS
+    climbs, befores = (_TRIO_CLIMB, _TRIO_BEFORE) if trio else (_CLIMB_CELLS, _BEFORE_CADENCE)
     n_halves = max(1, int(round(total / HALF)))
     # il motivo (due mezze battute) e le direzioni: si sceglie una volta e torna uguale
     motif = [(_pick(cells, rng), rng.choice((1, 1, -1))) for _ in range(2)]
     if motif[0][0] == motif[1][0] and len(cells) > 1:
         motif[1] = (_pick(cells, rng, avoid=(motif[0][0],)), motif[1][1])
-    climb = [(_pick(_CLIMB_CELLS, rng), 1), (_pick(cells, rng), -1)]
-    before = (_pick(_BEFORE_CADENCE, rng), -1)
+    climb = [(_pick(climbs, rng), 1), (_pick(cells, rng), -1)]
+    before = (_pick(befores, rng), -1)
 
     notes: List[Tuple[float, float, int, bool]] = []
     starts: List[float] = []
@@ -189,7 +223,7 @@ def polka_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_be
             plan = [motif[0], motif[1], motif[0], motif[1]]
             if consequent:
                 # la seconda frase sale da un'altra parte, poi chiude
-                plan += [(_pick(_CLIMB_CELLS, rng, avoid=(climb[0][0],)), 1), climb[1], before]
+                plan += [(_pick(climbs, rng, avoid=(climb[0][0],)), 1), climb[1], before]
             else:
                 plan += [climb[0], climb[1], before]
             plan += [("closed" if consequent or last_phrase else "open", 0)]
@@ -228,4 +262,6 @@ def polka_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_be
         notes += written
         h += length
         phrase += 1
+    if again:
+        notes = _flourish(notes, line, random.Random(f"{seed}/polka/{role}/fioriture"))
     return notes, harmony, starts, PHRASE_HALVES * HALF
