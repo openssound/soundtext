@@ -2591,7 +2591,10 @@ dell'accordo, ci sono quattro stili che scrivono una **vera melodia**:
   cellule sincopate di due battute: le note lunghe partono in levare, scavalcano
   la stanghetta e colorano l'accordo (terza, settima, nona); la cellula torna un
   gradino più sotto o più sopra, la strofa è raccolta, quasi parlata, il ritornello
-  sta più in alto e ridiscende alla tonica.
+  sta più in alto e ridiscende alla tonica. Il **jazz** e lo **swing** scrivono
+  l'A con una cellula ripetuta in sequenza e una linea a ottavi con gli approcci
+  cromatici; il ponte è più alto e più disteso. Nei brani con almeno due giri
+  l'ultimo comincia con l'assolo sugli accordi dell'A, e il tema rientra dal ponte.
 - **Armonia**: sui tempi forti (primo tempo e metà battuta, e le note lunghe)
   la melodia usa note dell'accordo; sugli altri tempi preferisce le note
   dell'accordo; in levare le note della scala, di preferenza per grado

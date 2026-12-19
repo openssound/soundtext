@@ -310,7 +310,7 @@ _NEW_MOODS = {"intima": ("pop", "ballata", "jazz", "bossa", "country", "soul", "
 # periodo, sequenza, botta e risposta), le figure ritmiche, quanto salta o ripete, il respiro e la nota finale.
 _GENRE_CHARACTER = {
     "pop": "pop", "rock": "rock", "ballata": "ballad", "ballata68": "ballad", "bossa": "bossa", "samba": "latin", "chacha": "latin",
-    "jazz": "jazz", "swing": "jazz", "bigband": "bigband", "fusion": "jazz", "funk": "funk", "soul": "soul", "disco": "disco",
+    "jazz": "standard", "swing": "standard", "bigband": "bigband", "fusion": "jazz", "funk": "funk", "soul": "soul", "disco": "disco",
     "lofi": "hypnotic", "elettronica": "hypnotic", "newwave": "hypnotic", "psichedelico": "hypnotic",
     "orchestrale": "cinematic", "blues": "blues", "rocknroll": "rock", "reggae": "offbeat", "ska": "offbeat",
     "country": "country", "punk": "punk", "metal": "metal", "grunge": "grunge", "hiphop": "speech",
@@ -824,6 +824,10 @@ _GENRE_FLAVORS = {
 # la sezione (lo «shout») e il colpo finale (core.bigband)
 _CHART_GENRES = ("bigband",)
 # il ruolo della melodia nelle sezioni del tema (core.melody_bigband): il riff nelle A, le note guida nel ponte, la tonica alla fine
+# il ruolo che la melodia del jazz riceve per ogni sezione (core.melody_jazz); quelle che mancano: il tema
+_STANDARD_MELODY_ROLE = {"end": "end", "bridge": "bridge", "solo": "solo"}
+# i generi che nell'ultimo giro di un'AABA fanno l'assolo sulle prime due A: il tema rientra dal ponte
+_SOLO_CHORUS_GENRES = ("jazz", "swing")
 _CHART_MELODY_ROLE = {"verse": "theme", "chorus": "theme", "end": "end", "bridge": "bridge"}
 # lo strumento delle voci della sezione (core.bigband.sax_section) sotto quello del tema: un sassofono piu' grave
 _CHART_SECTION = {"Trumpet": "Alto_Sax", "Alto_Sax": "Tenor_Sax", "Tenor_Sax": "Baritone_Sax", "Trombone": "Baritone_Sax"}

@@ -2524,7 +2524,11 @@ notes, there are four styles that write a **real melody**:
   syncopated two-bar cells: the long notes start on the off-beat, cross the bar
   line and colour the chord (third, seventh, ninth); the cell returns a step or
   so lower or higher, the verse is intimate, almost spoken, and the chorus sits
-  higher and comes back down to the tonic.
+  higher and comes back down to the tonic. **Jazz** and **swing** write the A with
+  a cell repeated in sequence and an eighth-note line with chromatic approaches;
+  the bridge is higher and more spacious. In songs with at least two choruses the
+  last one opens with a solo over the chords of the A, and the theme returns at
+  the bridge.
 - **Harmony**: on the strong beats (first beat and half bar, and long notes)
   the melody uses chord notes; on the other beats it prefers chord notes;
   on the off-beats scale notes, preferably by step. Chord notes outside the

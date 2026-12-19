@@ -2636,7 +2636,11 @@ de verdad**:
   células sincopadas de dos compases: las notas largas empiezan a contratiempo,
   cruzan la barra de compás y dan color al acorde (tercera, séptima, novena); la
   célula vuelve un poco más abajo o más arriba, la estrofa es íntima, casi
-  hablada, y el estribillo está más arriba y baja de nuevo a la tónica.
+  hablada, y el estribillo está más arriba y baja de nuevo a la tónica. El
+  **jazz** y el **swing** escriben la A con una célula repetida en secuencia y una
+  línea de corcheas con aproximaciones cromáticas; el puente es más alto y más
+  amplio. En las canciones con al menos dos vueltas, la última empieza con el solo
+  sobre los acordes de la A, y el tema vuelve en el puente.
 - **Armonía**: en los tiempos fuertes (primer tiempo y mitad del compás, y
   las notas largas) la melodía usa notas del acorde; en los demás tiempos
   prefiere las notas del acorde; a contratiempo las notas de la escala,
