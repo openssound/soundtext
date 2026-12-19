@@ -43,6 +43,7 @@ from .ska import ska_notes
 from .blues import blues_notes
 from .chacha import chacha_notes
 from .psichedelia import psychedelic_notes
+from .newwave import newwave_notes
 
 # Tessiture vocali (estensioni di un cantante di coro, MIDI): una melodia da
 # cantare sta qui invece che in tutta l'estensione dello strumento.
@@ -520,6 +521,7 @@ MELODY_CHARACTERS: Dict[str, dict] = {
     "latin": {"form": "sequence", "rhythm": "synco", "step": 0.6, "leap": 0.07, "anticipation": 0.6},
     # la bossa: la melodia la scrive core.melody_bossa (cellule sincopate di due battute, note di colore, sequenze)
     "bossa": {"form": "sequence", "rhythm": "synco", "step": 0.6, "leap": 0.07, "anticipation": 0.6, "bossa": True},
+    "newwave": {"form": "sentence", "rhythm": "straight", "step": 0.55, "repeat": 0.25, "newwave": True},
     "psychedelic": {"form": "ostinato", "rhythm": "slow", "step": 0.7, "repeat": 0.2, "psychedelic": True},
     "chacha": {"form": "call", "rhythm": "synco", "step": 0.6, "repeat": 0.3, "chacha": True},
     "ska": {"form": "call", "rhythm": "offbeat", "step": 0.55, "repeat": 0.3, "ska": True},
@@ -1330,11 +1332,11 @@ def generate_phrase_melody(chords: List[ChordSpan], style: str, octave: int, ran
         harmony.bass = sorted(bass_notes or ())
         return _finish_phrase_melody(notes, harmony, bar_beats, False, amount, 0.0, seed, free, phrase_beats, starts, scale,
                                      range_low, range_high, "", repeats, tonic, harmony.high, total, random.Random(seed))
-    if (ch.get("bossa") or ch.get("standard") or ch.get("rocknroll") or ch.get("punk") or ch.get("metal") or ch.get("ska") or ch.get("blues") or ch.get("chacha") or ch.get("psychedelic")) and not compound_meter and abs(bar_beats - 4.0) < 1e-6:
+    if (ch.get("bossa") or ch.get("standard") or ch.get("rocknroll") or ch.get("punk") or ch.get("metal") or ch.get("ska") or ch.get("blues") or ch.get("chacha") or ch.get("psychedelic") or ch.get("newwave")) and not compound_meter and abs(bar_beats - 4.0) < 1e-6:
         # le anticipazioni e gli approcci sono gia' nelle cellule: niente figure aggiunte, la sequenza resta riconoscibile
         write = (bossa_notes if ch.get("bossa") else jazz_notes if ch.get("standard") else rocknroll_notes if ch.get("rocknroll")
                  else metal_notes if ch.get("metal") else ska_notes if ch.get("ska") else blues_notes if ch.get("blues")
-                 else chacha_notes if ch.get("chacha") else psychedelic_notes if ch.get("psychedelic") else punk_notes)
+                 else chacha_notes if ch.get("chacha") else psychedelic_notes if ch.get("psychedelic") else newwave_notes if ch.get("newwave") else punk_notes)
         notes, harmony, starts, phrase_beats = write(_Harmony, chords, scale, tonic, total, bar_beats, range_low, range_high,
                                                      comfort_high, role, seed if free else 0, lift)
         harmony.bass = sorted(bass_notes or ())

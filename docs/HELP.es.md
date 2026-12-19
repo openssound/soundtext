@@ -2621,7 +2621,7 @@ de verdad**:
   **período** (pregunta y respuesta que desciende); jazz y swing (y el solo de la big band), por
   **secuencia** (el motivo un grado más abajo o más arriba, siempre en el mismo
   sentido); blues, funk, afro y reggae, a **pregunta y respuesta** (el motivo y una
-  pausa para la banda); new wave y lo-fi, en **ostinato** (el motivo
+  pausa para la banda); lo-fi, en **ostinato** (el motivo
   que vuelve igual). También cambia el ritmo: síncopas en el «y» para bossa,
   samba, jazz y funk; corcheas regulares para country, marcha y vals; reggae y
   ska empiezan a contratiempo; el coral tiene notas largas. Rock y balada abren el
@@ -2655,7 +2655,17 @@ de verdad**:
   gira sobre los acordes del son (I, IV, V7): el piano hace el montuno, el estribillo
   es un coro al que responden los vientos, el güiro y la conga marcan el paso; en las
   canciones largas está el **Montuno**, con el solo que crece y el riff de los
-  vientos, y la banda cierra a tempo con los tres golpes «chachachá». El **rock
+  vientos, y la banda cierra a tempo con los tres golpes «chachachá». La **new wave** abre
+  con un riff de sintetizador, distinto en cada canción, que responde en las pausas del
+  canto y en el último estribillo suena bajo la voz; el bajo va recto en corcheas (en las
+  atmósferas oscuras canta en el registro agudo), la guitarra limpia toca figuras de
+  pocas notas con su eco, las cuerdas sintéticas sostienen la armonía, la batería es una caja de
+  ritmos. La estrofa es casi hablada, el estribillo amplio. Está casi siempre en menor,
+  también en las atmósferas vivas: la voz se queda grave, bajo el sintetizador, las
+  cuerdas sostienen una nota fija y, en las canciones oscuras, la batería golpea los toms. En las canciones de 56
+  compases o más está la parte **Instrumental**, donde los instrumentos vuelven de uno
+  en uno; el cierre es un solo golpe de todos. En las atmósferas vivas más o menos una
+  canción de cada tres es la variante nerviosa, en semicorcheas secas. El **rock
   psicodélico** tiene un riff de bajo propio, distinto en cada canción, que en la
   estrofa se queda en la tónica mientras los acordes se mueven encima; el órgano
   mantiene el bordón (o repite su arpegio) y responde en las pausas del canto; la

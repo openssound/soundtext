@@ -612,6 +612,9 @@ def resolve(options: Optional[dict] = None) -> dict:
     for part in PARTS:
         given = (parts_in.get(part) or {}).get("seed")
         seeds[part] = _int(given, 0) if given not in (None, "") else _random.Random(f"{seed}/{part}").randrange(2 ** 31)
+    if genre == "newwave" and recipe.get("comp") == "scratch" and _random.Random(f"{seeds['drums']}/nervosa").random() < 0.67:
+        flavor = _GENRE_FLAVORS["newwave"][2]                # la new wave accesa: quasi sempre dritta, qualche volta nervosa
+        recipe = {**recipe, **flavor["recipe"]}
     mode, tempo_factor, intensities, mood_prog, _energy = MOODS_DATA[mood]
     key = options.get("key") or ""
     if options.get("chords"):
@@ -621,6 +624,8 @@ def resolve(options: Optional[dict] = None) -> dict:
     minor_mood_in_major = not key and mode == "minor" and genre in _MAJOR_GENRES
     if minor_mood_in_major:
         mode = "major"                                       # il country e' in maggiore: la grinta la danno il tempo, la batteria e il bVII
+    if genre == "newwave" and not key and mode == "major" and _random.Random(f"{seeds['progression']}/notte").random() < 0.67:
+        mode = "minor"                                       # la new wave accesa balla in minore due volte su tre
     if key:
         mode = rg.parse_key(key)[1]
         prog_mood = mood if MOODS_DATA[mood][0] == mode else ("malinconica" if mode == "minor" else "allegra")
@@ -639,7 +644,7 @@ def resolve(options: Optional[dict] = None) -> dict:
         if flavor and flavor["recipe"].get("prog"):
             pool = list(flavor["recipe"]["prog"][mode])         # i giri del sapore, non quelli del rock
         prog_triple = tuple(vrng.choice(pool) if vrng.random() < 0.75 * variety else base for base in prog_triple)
-        if genre in ("chacha", "psichedelico") and prog_triple[0] == prog_triple[1]:       # il coro ha un giro suo
+        if genre in ("chacha", "psichedelico", "newwave") and prog_triple[0] == prog_triple[1]:       # il coro ha un giro suo
             prog_triple = (prog_triple[0], vrng.choice([p for p in pool if p != prog_triple[0]]), *prog_triple[2:])
         if genre == "polka":                                 # il trio e' sempre in maggiore
             prog_triple = (*prog_triple[:2], _random.Random(f"{seeds['progression']}/trio").choice(_PROG_POOLS["liscio"]["major"]))
@@ -1152,7 +1157,7 @@ def _melody_part(c, options, form, role, bars, lvl, skey, project_color, chords_
         comfort += _SCREAM                                     # il ritornello piu' intenso: il grido del sax
     melody_call = lambda lift, degrees=0: E._quick_melody(project_color, chords_track, c["instruments"]["melody"], mstyle, skey, bars,
                            # lo ska: il seme del tema e la volta della strofa (vedi core.ska), uguali in tutto il brano
-                           _ska_seed(c) if c["genre"] in ("ska", "chacha", "psichedelico")
+                           _ska_seed(c) if c["genre"] in ("ska", "chacha", "psichedelico", "newwave")
                            # l'AABA del jazz: un seme solo, cosi' l'assolo riparte dalla testa del tema
                            else c["seeds"]["melody"] % 2 ** 31 if _GENRE_CHARACTER.get(c["genre"]) == "standard" and form == "aaba"
                            else c["seeds"]["melody"] % 2 ** 31 if c["genre"] == "polka"     # le riprese tornano sullo stesso tema
@@ -1166,7 +1171,7 @@ def _melody_part(c, options, form, role, bars, lvl, skey, project_color, chords_
                             "character": _GENRE_CHARACTER.get(c["genre"], ""),
                             # la big band: le sezioni del tema (il riff, il ponte, l'ultima A) le scrive core.melody_bigband
                             "role": _CHART_MELODY_ROLE.get(role, "") if c["genre"] in _CHART_GENRES
-                            else role if c["genre"] in ("chacha", "psichedelico")
+                            else role if c["genre"] in ("chacha", "psichedelico", "newwave")
                             else _blues_role(c, role) if c["genre"] == "blues"
                             else _polka_role(c, role) if c["genre"] == "polka"
                             else _standard_role(c, role) if _GENRE_CHARACTER.get(c["genre"]) == "standard"
@@ -1238,8 +1243,8 @@ def _section_bodies(c, options, form, key, bars, role, beats_per_bar, bar_beats,
     progression = written or E.generate(base, "progression", {
         "key": skey, "style": styles[h_role], "bars": bars, "chord_bars": 1.0,
         "seed": (c["seeds"]["progression"] * 1000 + h_sidx * 17) % (2 ** 31),
-        "ending": closing and c["ending"] != "sfumato", "variability": 0 if c["genre"] in ("polka", "chacha", "psichedelico") else variability,
-        "inversions": _float(options.get("inversions"), 0.0 if c["genre"] in ("polka", "chacha", "psichedelico") else 0.35)})["text"]
+        "ending": closing and c["ending"] != "sfumato", "variability": 0 if c["genre"] in ("polka", "chacha", "psichedelico", "newwave") else variability,
+        "inversions": _float(options.get("inversions"), 0.0 if c["genre"] in ("polka", "chacha", "psichedelico", "newwave") else 0.35)})["text"]
     colored = progression
     how = _MOOD_COLOR.get(c["mood"], {}).get("chords") or _GENRE_CHORD_COLOR.get(c["genre"])
     if how and not written:
@@ -1261,7 +1266,7 @@ def _section_bodies(c, options, form, key, bars, role, beats_per_bar, bar_beats,
     if c["genre"] == "metal" and abs(bar_beats - 4.0) < 1e-6 and beats_per_bar == 4:
         bodies["_chords"] = E._chords_of(project, chords_track, None)[0]
         bodies["_scale"] = _melody_scale(c["genre"], *parse_key_now(skey))
-    if c["genre"] in ("ska", "blues", "chacha", "psichedelico") and abs(bar_beats - 4.0) < 1e-6:
+    if c["genre"] in ("ska", "blues", "chacha", "psichedelico", "newwave") and abs(bar_beats - 4.0) < 1e-6:
         bodies["_chords"] = E._chords_of(project_color, chords_track, None)[0]
         bodies["_scale"] = _melody_scale(c["genre"], *parse_key_now(skey))
     reg_text = temp_color                              # gli accompagnamenti vedono dove suonano il basso e la melodia (registri)
@@ -1274,7 +1279,7 @@ def _section_bodies(c, options, form, key, bars, role, beats_per_bar, bar_beats,
                 and not (part == "melody" and form == "aaba" and role == "bridge")      # l'AABA: il ponte e' meta' del tema
                 and not (part == "melody" and form == "binaria")):                    # la binaria: la melodia sempre
             continue
-        if (part == "comp2" and role != "fade" and "pad" in active and c["styles"].get("comp2") == "sustained"
+        if (part == "comp2" and c["genre"] != "newwave" and role != "fade" and "pad" in active and c["styles"].get("comp2") == "sustained"
                 and c["styles"].get("pad") == "sustained" and role in _enters(c["genre"], "pad")):
             continue            # due tappeti di accordi tenuti: nelle sezioni del tappeto resta lui (gli archi), l'organo tace
         part_lvl = "normal" if lvl == "light" and ((c["genre"], part) in _PART_ALWAYS_NORMAL
@@ -1387,10 +1392,10 @@ def _write_part(c, active, auto_voice, bar_beats, bars, beats_per_bar, boxes, bp
             "Riff" if part == "comp" and c["genre"] == "metal" and not (c["parts"].get("comp") or {}).get("style") else None) or (bass_style if part == "bass" else c["styles"].get(part)) or part
         made_text = compact(body, bar_beats, label, existing=raw_patterns)
         raw_patterns.update(made_text["patterns"])
-        patterns.update({n: (humanize_drums(b, c["styles"]["drums"], human) if part == "drums" else b)
+        patterns.update({n: (humanize_drums(b, c["styles"]["drums"], human) if part == "drums" and c["genre"] != "newwave" else b)
                          for n, b in made_text["patterns"].items()})
         body = made_text["text"]
-    if part == "drums":
+    if part == "drums" and not (c["genre"] == "newwave" and bodies.get("_chords")):      # la drum machine sta sulla griglia
         body = humanize_drums(body, c["styles"]["drums"], human)
     elif part in ("bass", "comp"):
         body = humanize_part(body, part, c["genre"], human)
@@ -1410,7 +1415,8 @@ def _write_part(c, active, auto_voice, bar_beats, bars, beats_per_bar, boxes, bp
                           _OCTAVE_LIFT_HIGH.get(c["instruments"]["melody"], 127),
                           (_COMFORT_HIGH.get(c["instruments"]["melody"]) or 127) + _SCREAM)
             # la seconda voce a terze (.thirds) sta sopra la melodia: la sua nota piu' alta deve stare dentro l'estensione
-            if top is not None and top + 12 + (4 if "harm" in active else 0) <= ceiling:
+            low_voice = c["genre"] == "newwave" and skey.endswith("m")          # la voce della new wave in minore resta bassa
+            if top is not None and not low_voice and top + 12 + (4 if "harm" in active else 0) <= ceiling:
                 body += ".octave(1)"
             harm_body = "%" + dev_pattern + ".thirds"
         if auto_voice:
@@ -1483,6 +1489,10 @@ def quick_song(options: Optional[dict] = None) -> dict:
         if len(sections) == 8:
             sections = [*sections[:4], (tr("Viaggio"), "solo", 16), *sections[6:]]
         sections = [(tr("Viaggio"), role, b) if role == "solo" else (name, role, b) for name, role, b in sections]
+    elif c["genre"] == "newwave" and form in ("canzone", "ponte"):
+        # l'assolo e' la parte strumentale; nei brani da 56 battute prende il posto della terza strofa (o del ponte)
+        sections = [(tr("Strumentale"), "solo", b) if role == "solo" or len(sections) == 8 and i == 5 else (name, role, b)
+                    for i, (name, role, b) in enumerate(sections)]
     elif c["genre"] == "polka" and not c["chords"]:
         sections = [(tr("Trio"), role, b) if role == "bridge" else (name, role, b) for name, role, b in sections]
     total_bars = sum(b for _n, _r, b in sections)
@@ -1649,7 +1659,7 @@ def quick_song(options: Optional[dict] = None) -> dict:
             solo_turn = idx
             sidx = idx
             seed_of = lambda part, offset=0: (c["seeds"][part] * 1000 + sidx * 17 + offset) % (2 ** 31)
-        c["_turn"] = sum(1 for s in out_sections if s["role"] == "verse") if c["genre"] in ("ska", "chacha", "psichedelico") and role == "verse" else (
+        c["_turn"] = sum(1 for s in out_sections if s["role"] == "verse") if c["genre"] in ("ska", "chacha", "psichedelico", "newwave") and role == "verse" else (
             sum(1 for s in out_sections if s["role"] == "solo") if c["genre"] in (*_SOLO_CHORUS_GENRES, "blues") and role == "solo" else
             # la polka: la ripresa della strofa e l'ultimo ritornello, fioriti
             int(any(s["role"] == role for s in out_sections) and (role == "verse" or role == "chorus" and idx == chorus_ids[-1]))
@@ -1679,6 +1689,17 @@ def quick_song(options: Optional[dict] = None) -> dict:
                 _ska_seed(c), c["seeds"]["horn"], c["_turn"], bool(chorus_ids) and idx == chorus_ids[-1])
             if made:
                 bodies["horn"] = made
+        if c["genre"] == "newwave" and bodies.get("_chords") and role != "break":
+            from .newwave import band as machine                 # il riff di synth, il basso a crome, la drum machine, il colpo finale
+            stop = 0.0 if not closing or c["loop"] or idx != last or c["ending"] == "sfumato" else 1.0 if c["ending"] == "cadenza" else 4.0
+            made = machine(c, bodies, bodies["_chords"], role, sorted(bodies["_scale"]), parse_key_now(skey)[0], bars * bar_beats, lvl,
+                           len(chorus_ids) > 1 and idx == chorus_ids[-1],
+                           idx < last and sections[idx + 1][1] not in ("break", "fade"), idx > 0 and role not in ("solo", "fade"), stop)
+            for part in active:
+                if made.get(part):
+                    bodies[part] = made[part]
+                elif part in made:
+                    bodies.pop(part, None)                       # una parte che tace: niente box vuoto
         if c["genre"] == "psichedelico" and bodies.get("_chords") and role != "break":
             from .psichedelia import band as trip                # il riff, il bordone, l'organo, la batteria che cresce
             made = trip(c, bodies, bodies["_chords"], role, sorted(bodies["_scale"]), parse_key_now(skey)[0], bars * bar_beats, lvl, c["_turn"],

@@ -1576,14 +1576,15 @@ def test_new_wave_is_cure_in_the_dark_moods_and_talking_heads_in_the_bright_ones
     import re
     dark = q.quick_song({"genre": "newwave", "mood": "malinconica", "seed": 1, "duration": 60})
     assert dark["choices"]["styles"]["bass"] == "riff8" and dark["choices"]["styles"]["comp"] == "arpeggio_up"
-    bright = q.quick_song({"genre": "newwave", "mood": "allegra", "seed": 407972299, "duration": 60})
+    options = {"genre": "newwave", "mood": "allegra", "seed": 407972299, "duration": 60}
+    bright = q.quick_song(options)
     assert bright["choices"]["styles"]["comp"] == "scratch" and bright["choices"]["styles"]["drums"] == "funk"
     for song in (dark, bright):
         drums = "".join(re.findall(r'Box Drums "Ritornello" \|\d+:\n(.*?)\n', song["text"]))
         assert drums and "ride" not in drums and "hihat" in drums
-    chords = set(re.findall(r"\b([A-G][#b]?(?:m|7|m7)?)\b", "".join(
-        re.findall(r'Box Clean_Guitar "Strofa" \|\d+:\n(.*?)\n\n', bright["text"], re.S))))
-    assert 1 <= len(chords) <= 3, chords
+    guitar = "".join(re.findall(r'Box Clean_Guitar "Strofa" \|\d+:\n(.*?)\n\n', q.quick_song({**options, "compact": False})["text"], re.S))
+    stabs = set(re.findall(r"\[[^\]]+\]", guitar))
+    assert 1 <= len(stabs) <= 3, stabs                                          # bicordi secchi su uno, due o tre accordi
 
 
 def test_psychedelic_rock_is_doors_in_the_dark_moods_and_hendrix_in_the_bright_ones(q):

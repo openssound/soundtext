@@ -508,6 +508,11 @@ _BLOCK_HEADERS = (
 _MIXER_FIELDS = ("volume", "pan", "mute", "solo", "reverb", "chorus")
 
 
+# nomi di strumento che i brani rapidi hanno scritto da soli nell'intestazione corta ("Polysynth:") e che la libreria riconosce solo
+# in "Traccia X [Polysynth]:": riaperto in una sessione nuova, il brano perdeva la traccia coi suoi box
+_OLD_SHORT_NAMES = ("Polysynth",)
+
+
 class _SongReader:
     """La lettura di un brano .st (vedi parse_project_text), in passi:
 
@@ -628,7 +633,7 @@ class _SongReader:
                 self._register_instrument(instrument, line_number)
             self._open_block("track", m.group(1).strip(), instrument)
             return True
-        header = short_track_header(line, list_instrument_names())
+        header = short_track_header(line, [*list_instrument_names(), *_OLD_SHORT_NAMES])
         if header:
             self._close_block()
             instrument, idx = header

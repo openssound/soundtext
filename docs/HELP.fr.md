@@ -2673,8 +2673,8 @@ notes de l'accord, il y a quatre styles qui écrivent une **vraie mélodie** :
   accélère, cadence) ; ballade, valse, country et marche en **période** (question
   et réponse qui descend) ; jazz et swing (et le solo du big band) en **séquence** (le motif un
   degré plus bas ou plus haut, toujours dans le même sens) ; blues, funk, afro et
-  reggae en **question-réponse** (le motif, puis un silence pour le groupe) ; new
-  wave et lo-fi en **ostinato** (le motif qui revient identique).
+  reggae en **question-réponse** (le motif, puis un silence pour le groupe) ; lo-fi
+  en **ostinato** (le motif qui revient identique).
   Le rythme change aussi : syncopes sur le « et » pour la bossa, la samba, le jazz
   et le funk ; croches régulières pour la country, la marche et la valse ; reggae et
   ska partent en contretemps ; le choral a des notes longues. Le rock et la ballade
@@ -2709,7 +2709,17 @@ notes de l'accord, il y a quatre styles qui écrivent une **vraie mélodie** :
   le refrain est un chœur auquel répondent les cuivres, le güiro et la conga marquent
   le pas ; dans les morceaux longs il y a le **Montuno**, avec le solo qui grandit et
   le riff des cuivres, et le groupe finit en mesure sur les trois coups
-  « cha-cha-cha ». Le **rock
+  « cha-cha-cha ». La **new wave** s'ouvre sur un
+  riff de synthé, différent à chaque morceau, qui répond dans les silences du chant et
+  joue sous la voix au dernier refrain ; la basse avance en croches droites (dans les
+  ambiances sombres elle chante dans l'aigu), la guitare claire joue des figures de
+  quelques notes avec leur écho, les cordes synthétiques tiennent l'harmonie, la batterie est une boîte à
+  rythmes. Le couplet est presque parlé, le refrain ample. Elle est presque toujours en
+  mineur, même dans les ambiances vives : la voix reste grave, sous le synthé, les
+  cordes tiennent une note fixe et, dans les morceaux sombres, la batterie frappe les toms. Les morceaux de 56 mesures ou
+  plus ont la partie **Instrumental**, où les instruments reviennent un à un ; la fin
+  est un seul coup de tous. Dans les ambiances vives, environ un morceau sur trois est
+  dans la variante nerveuse, en doubles croches sèches. Le **rock
   psychédélique** a son propre riff de basse, différent à chaque morceau, qui dans le
   couplet reste sur la tonique pendant que les accords bougent au-dessus ; l'orgue
   tient le bourdon (ou répète son arpège) et répond dans les silences du chant ; la

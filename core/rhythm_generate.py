@@ -2499,6 +2499,9 @@ PROGRESSION_STYLES: Dict[str, dict] = {
     "psych_flat3": {"mode": "major", "flats": True, "chords": [(0, "", 1), (3, "", 1), (5, "", 1), (0, "", 1)]},       # I-bIII-IV-I
     "psych_climb": {"mode": "major", "flats": True, "chords": [(0, "", 2), (10, "", 1), (5, "", 1)]},                  # I-I-bVII-IV
     "psych_dorian": {"mode": "minor", "flats": True, "chords": [(0, "m", 1), (10, "", 1), (5, "", 1), (0, "m", 1)]},   # i-bVII-IV-i
+    # --- la new wave cupa: il minore che non si risolve ---
+    "wave_dark": {"mode": "minor", "flats": True, "chords": [(0, "m", 2), (8, "", 1), (10, "", 1)]},                   # i-i-VI-VII
+    "wave_fall": {"mode": "minor", "flats": True, "chords": [(0, "m", 1), (10, "", 1), (8, "", 2)]},                   # i-VII-VI-VI
     # --- il son e il cha-cha-cha: tonica, sottodominante, settima di dominante ---
     "guajira": {"mode": "major", "chords": [(0, "", 1), (5, "", 1), (7, "7", 1), (5, "", 1)]},                # I-IV-V7-IV
     "son_vamp": {"mode": "major", "chords": [(0, "", Fraction(1, 2)), (5, "", Fraction(1, 2)), (7, "7", 1)]},                      # I IV | V7
