@@ -2685,7 +2685,12 @@ notes de l'accord, il y a quatre styles qui écrivent une **vraie mélodie** :
   trois fois sur les accords de chaque A, avec les cuivres qui répondent dans les
   trous et la section de saxophones qui l'harmonise en blocs (accords serrés sous
   la mélodie) ; le pont chante sur les tierces et les septièmes des accords, et le
-  dernier A est le « shout », avec tous les cuivres au-dessus de la section.
+  dernier A est le « shout », avec tous les cuivres au-dessus de la section. La
+  **bossa nova** chante en cellules syncopées de deux mesures : les notes longues
+  partent en levée, enjambent la barre de mesure et colorent l'accord (tierce,
+  septième, neuvième) ; la cellule revient un peu plus bas ou plus haut, le
+  couplet est intime, presque parlé, et le refrain est plus haut et redescend
+  à la tonique.
 - **Harmonie** : sur les temps forts (premier temps et demi-mesure, et les
   notes longues) la mélodie utilise des notes de l'accord ; sur les autres
   temps elle préfère les notes de l'accord ; en levée les notes de la

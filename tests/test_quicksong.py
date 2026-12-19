@@ -514,7 +514,7 @@ def test_new_bass_and_piano_styles_write_full_bars_in_four_four(q):
 
 
 @pytest.mark.parametrize("genre,kind", [("funk", "groove"), ("soul", "groove"), ("jazz", "bebop"), ("balcanico78", "phrygian_dominant"), ("metal", "metal"), ("rock", "rock"),
-                                        ("bossa", "latin"), ("samba", "latin"), ("chacha", "latin"), ("valzer", "classical"),
+                                        ("bossa", "classical"), ("samba", "latin"), ("chacha", "latin"), ("valzer", "classical"),
                                         ("ballata", "classical"), ("marcia", "classical"), ("elettronica", "modal"), ("orchestrale", "classical")])
 def test_the_new_scales_keep_the_strong_beats_inside_the_chord_or_the_scale(q, genre, kind):
     from core.project_io import parse_project_text
