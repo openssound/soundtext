@@ -2602,6 +2602,9 @@ dell'accordo, ci sono quattro stili che scrivono una **vera melodia**:
   Il **punk** sta su due o tre accordi (I, IV, V) con la chitarra a crome dritte: la
   strofa è quasi parlata su poche note, il ritornello è uno slogan gridato con la
   risposta del coro, l'assolo dura otto battute.
+  Nel **metal** il riff cambia da un brano all'altro (galoppo, crome stoppate,
+  sedicesimi, thrash, a scatti, lento) e fra strofa, ritornello, ponte e assolo;
+  basso e cassa seguono la chitarra. Se scegli tu lo stile di una parte, resta quello.
 - **Armonia**: sui tempi forti (primo tempo e metà battuta, e le note lunghe)
   la melodia usa note dell'accordo; sugli altri tempi preferisce le note
   dell'accordo; in levare le note della scala, di preferenza per grado
