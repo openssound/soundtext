@@ -2697,7 +2697,13 @@ notes de l'accord, il y a quatre styles qui écrivent une **vraie mélodie** :
   Le **rock'n'roll** tourne sur le blues de douze mesures (I, IV, V) : le couplet
   répète une phrase courte et laisse les trous au groupe, le refrain crie plus
   haut, le solo est en croches ; dès le deuxième couplet il y a le stop-time, où le
-  groupe ne frappe que le premier temps des quatre premières mesures.
+  groupe ne frappe que le premier temps des quatre premières mesures. Le **punk**
+  reste sur deux ou trois accords (I, IV, V) avec la guitare en croches droites : le
+  couplet est presque parlé sur peu de notes, le refrain est un slogan crié avec la
+  réponse du chœur, le solo dure huit mesures. Dans le **metal** le riff change d'un
+  morceau à l'autre (galop, croches étouffées, doubles croches, thrash, haché, lent)
+  et entre couplet, refrain, pont et solo ; la basse et la grosse caisse suivent la
+  guitare. Si tu choisis toi-même le style d'une partie, il reste.
 - **Harmonie** : sur les temps forts (premier temps et demi-mesure, et les
   notes longues) la mélodie utilise des notes de l'accord ; sur les autres
   temps elle préfère les notes de l'accord ; en levée les notes de la

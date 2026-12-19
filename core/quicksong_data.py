@@ -268,6 +268,8 @@ _GENRE_HORN_OCTAVE = {"bigband": 3}
 # il basso che martella la fondamentale a ottavi, senza pause, rivolti o note di passaggio: il punk; e l'«um-pa» della polka
 # (fondamentale sull'1, quinta sul 3), che la variazione casuale rompeva con pause e note tolte
 _STEADY_BASS_GENRES = ("punk", "grunge", "polka")
+# la chitarra a crome tutte uguali, senza pause ne' legature a caso
+_STEADY_COMP_GENRES = ("punk",)
 
 _ACOUSTIC_BASSES = ("Contrabass", "Acoustic_Bass")
 
@@ -442,11 +444,13 @@ _PROG_POOLS = {
              "minor": ("minor_three", "minor_pop", "minor_cadence", "andalusian")},
     "rock": {"major": ("rock", "mixolydian", "three_chord", "pop", "borrowed_flat6"),
              "minor": ("minor_rock", "minor_three", "phrygian", "minor_epic", "minor_pop")},
+    # il punk: tre accordi; niente I-V-vi-IV ne' bVI, che sono di dopo
+    "punk": {"major": ("three_chord", "rock", "three_chord", "mixolydian"), "minor": ("minor_three", "minor_rock")},
 }
 
 _PROG_POOL_OF = {"jazz": "jazz", "swing": "jazz", "bossa": "jazz", "samba": "jazz", "chacha": "jazz", "lofi": "jazz",
                  "funk": "funk", "soul": "soul", "disco": "groove", "reggae": "folk", "country": "folk",
-                 "rock": "rock", "punk": "rock", "metal": "rock", "rocknroll": None, "blues": None, "ska": "folk", "grunge": None,
+                 "rock": "rock", "punk": "punk", "metal": "rock", "rocknroll": None, "blues": None, "ska": "folk", "grunge": None,
                  "hiphop": "groove", "polka": "folk", "mazurka": "folk", "tarantella": "folk", "corale": None, "minuetto": None,
                  "preludio": None, "bigband": "jazz", "fusion": "funk", "newwave": "rock", "psichedelico": "rock"}
 
@@ -747,7 +751,7 @@ _DANCE_VERSE_GENRES = ("polka", "tarantella")
 _BLUES_HEAD_ROLES = ("verse", "chorus", "end", "loop")
 
 # l'intro del genere con la sua intensita' (di solito leggera): il rock'n'roll attacca col boogie pieno, pianoforte e basso
-_GENRE_INTRO_INTENSITY = {"rocknroll": "normal", **{g: "normal" for g in ("pop", "rock", "funk", "disco", "reggae", "country", "ska",
+_GENRE_INTRO_INTENSITY = {"rocknroll": "normal", **{g: "normal" for g in ("pop", "rock", "funk", "disco", "reggae", "country", "ska", "punk",
                                                                               "hiphop", "polka", "mazurka", "fusion", "newwave")}}
 
 # dove il fiato suona pieno: sopra si va solo nel ritornello piu' intenso, come grido voluto (MIDI, suoni reali)

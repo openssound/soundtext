@@ -1534,6 +1534,7 @@ def test_power_chords_have_the_fifth_above_a_low_root_and_the_punk_bass_hammers_
     text = song["text"]
     pcs = {"c": 0, "d": 2, "e": 4, "f": 5, "g": 7, "a": 9, "b": 11}
     guitar = "".join(m.group(1) for m in re.finditer(r'Box Distortion_Guitar "(?:Strofa|Ritornello)[^"]*" \|\d+:\n(.*?)\n\n', text, re.S))
+    guitar += "".join(re.findall(r"^Pattern %PowerChords\w*:\n(.*?)\n\n", text, re.S | re.M))     # le battute uguali sono pattern
     chords = re.findall(r"\[([^\]]+)\]", guitar)
     assert chords
     for chord in chords:
