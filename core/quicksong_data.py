@@ -435,6 +435,9 @@ _PROG_POOLS = {
                 "minor": ("minor_pop", "andalusian", "minor_rock", "minor_cadence", "minor_epic", "minor_three", "minor_deceptive", "minor_plagal")},
     "jazz": {"major": ("jazz_251", "turnaround", "circle", "rhythm_changes", "royal_road"),
              "minor": ("minor_251", "minor_circle", "minor_cadence", "dorian_vamp")},
+    # jazz e swing: le A degli standard (il ponte ha i suoi giri: _STANDARD_BRIDGES)
+    "standard": {"major": ("standard_chain", "standard_turn", "standard_fourth", "circle", "rhythm_changes"),
+                 "minor": ("minor_circle", "standard_descent", "standard_minor")},
     "groove": {"major": ("mixolydian", "gospel", "pop", "circle", "royal_road"),
                "minor": ("dorian_vamp", "minor_three", "minor_pop", "minor_circle")},
     "funk": {"major": ("funk_vamp", "funk_walk", "mixolydian", "gospel"), "minor": ("dorian_vamp", "funk_minor", "minor_three")},
@@ -450,7 +453,9 @@ _PROG_POOLS = {
     "punk": {"major": ("three_chord", "rock", "three_chord", "mixolydian"), "minor": ("minor_three", "minor_rock")},
 }
 
-_PROG_POOL_OF = {"jazz": "jazz", "swing": "jazz", "bossa": "jazz", "samba": "jazz", "chacha": "jazz", "lofi": "jazz",
+# il ponte dell'AABA porta altrove: al IV, alle dominanti in fila, alla relativa maggiore
+_STANDARD_BRIDGES = {"major": ("bridge_fourth", "bridge_dominants"), "minor": ("bridge_relative",)}
+_PROG_POOL_OF = {"jazz": "standard", "swing": "standard", "bossa": "jazz", "samba": "jazz", "chacha": "jazz", "lofi": "jazz",
                  "funk": "funk", "soul": "soul", "disco": "groove", "reggae": "folk", "country": "folk",
                  "rock": "rock", "punk": "punk", "metal": "rock", "rocknroll": None, "blues": None, "ska": "ska", "grunge": None,
                  "hiphop": "groove", "polka": "folk", "mazurka": "folk", "tarantella": "folk", "corale": None, "minuetto": None,
@@ -833,6 +838,8 @@ _CHART_GENRES = ("bigband",)
 # il ruolo della melodia nelle sezioni del tema (core.melody_bigband): il riff nelle A, le note guida nel ponte, la tonica alla fine
 # il ruolo che la melodia del jazz riceve per ogni sezione (core.melody_jazz); quelle che mancano: il tema
 _ROCKNROLL_MELODY_ROLE = {"chorus": "chorus", "loop": "chorus", "end": "end", "solo": "solo"}
+# le atmosfere in cui il tema del jazz respira: note lunghe, poche crome (core.melody_jazz, LYRIC_CELLS)
+_LYRIC_MOODS = ("nostalgica", "malinconica", "calma", "romantica", "sognante", "serena", "sensuale", "intima", "misteriosa")
 _STANDARD_MELODY_ROLE = {"end": "end", "bridge": "bridge", "solo": "solo"}
 # i generi che nell'ultimo giro di un'AABA fanno l'assolo sulle prime due A: il tema rientra dal ponte
 _SOLO_CHORUS_GENRES = ("jazz", "swing")

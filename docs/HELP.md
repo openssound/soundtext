@@ -2328,7 +2328,9 @@ continua a proporlo, e ogni nuovo giro va in un box dopo l'ultimo (come per
     (i-iv-i-V7), **Jazz II-V-I minore**, **Blues minore 12 battute**,
     **Minore semplice** (i-iv-v-i), **Minore epico** (i-VI-VII-i), **Vamp dorico** (i7-IV7), **Line cliché** (la voce che scende
     cromatica dentro l'accordo minore), **Circolo minore**, **Frigio**
-    (i-bII).
+    (i-bII);
+  - per l'AABA del jazz: cinque **Standard** (otto battute, con i ii-V incatenati) e
+    tre **Ponti** (al IV, di dominanti, alla relativa maggiore).
   I gradi abbassati (bVII del misolidio, bII del frigio) sono scritti con i
   bemolle (`Bb` in Do, non `A#`), tranne nelle tonalità con i diesis.
 - **Durata di ogni accordo**: mezza battuta, una o due (moltiplica la
@@ -2593,8 +2595,10 @@ dell'accordo, ci sono quattro stili che scrivono una **vera melodia**:
   gradino più sotto o più sopra, la strofa è raccolta, quasi parlata, il ritornello
   sta più in alto e ridiscende alla tonica. Il **jazz** e lo **swing** scrivono
   l'A con una cellula ripetuta in sequenza e una linea a ottavi con gli approcci
-  cromatici; il ponte è più alto e più disteso. Nei brani con almeno due giri
-  l'ultimo comincia con l'assolo sugli accordi dell'A, e il tema rientra dal ponte.
+  cromatici, sui giri degli standard; nelle atmosfere quiete (nostalgica, romantica,
+  calma…) il tema è disteso, a note lunghe. Il ponte è più alto e più disteso. Nei brani con almeno due giri
+  l'ultimo comincia con l'assolo sugli accordi dell'A: parte dalla testa del tema e
+  nel secondo giro sale al culmine; il tema rientra dal ponte.
   Il **rock'n'roll** gira sul blues di dodici battute (I, IV, V): la strofa ripete
   una frase corta e lascia i buchi alla band, il ritornello grida più in alto,
   l'assolo è a ottavi; dalla seconda strofa c'è lo stop-time, con la band che batte

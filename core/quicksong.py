@@ -37,7 +37,7 @@ from .quicksong_data import (  # noqa: F401  (i dati stanno in quicksong_data.py
     _OCTAVE_LIFT_HIGH, _SCREAM, _NAMES_SHARP, _NAMES_FLAT, _KEYS, _KEY_WEIGHTS, _KEY_FAMILY, _GENRE_FLAVORS, _CHART_GENRES,
     _LEVELS, _ORGAN_VELOCITY, _INSTRUMENT_VELOCITY, _PART_VELOCITY, _PART_INSTRUMENT_VELOCITY, _CLASSICAL, _GENRE_CHORD_STYLE,
     _KEY_NAMES, _SYMBOL_NOTE, _FILL_SECONDS, _CHART_MELODY_ROLE, _CHART_SECTION,
-    _STANDARD_MELODY_ROLE, _ROCKNROLL_MELODY_ROLE, _SOLO_CHORUS_GENRES,
+    _STANDARD_MELODY_ROLE, _LYRIC_MOODS, _STANDARD_BRIDGES, _ROCKNROLL_MELODY_ROLE, _SOLO_CHORUS_GENRES,
 )
 
 
@@ -639,6 +639,8 @@ def resolve(options: Optional[dict] = None) -> dict:
         if flavor and flavor["recipe"].get("prog"):
             pool = list(flavor["recipe"]["prog"][mode])         # i giri del sapore, non quelli del rock
         prog_triple = tuple(vrng.choice(pool) if vrng.random() < 0.75 * variety else base for base in prog_triple)
+        if genre in _SOLO_CHORUS_GENRES and (options.get("form") or recipe["form"]) == "aaba":
+            prog_triple = (prog_triple[0], prog_triple[1], vrng.choice(_STANDARD_BRIDGES[mode]))
     meter = options.get("meter") or recipe["meter"]
     bpm = _int(options.get("bpm"), 0) or int(round(recipe["bpm"] * tempo_factor * (1 + variety * vrng.uniform(-0.08, 0.08))))
     bpm = max(40, min(240, bpm))
@@ -1095,6 +1097,14 @@ def _section_drums(c, active, bars, beats_per_bar, role, form, idx, last, sectio
             bodies["drums"] = _final_hits(bodies["drums"])
 
 
+def _standard_role(c, role: str) -> str:
+    """Il ruolo per core.melody_jazz: la sezione, il giro dell'assolo e se il tema e' disteso (dall'atmosfera)."""
+    name = _STANDARD_MELODY_ROLE.get(role, "theme")
+    if name == "solo" and c.get("_turn", 0) % 2:
+        name = "solo2"
+    return name + ("/lyric" if c["mood"] in _LYRIC_MOODS else "")
+
+
 def _ska_seed(c) -> int:
     return (c["seeds"]["melody"] % 2 ** 27) * 8 + c.get("_turn", 0) % 8
 
@@ -1116,7 +1126,10 @@ def _melody_part(c, options, form, role, bars, lvl, skey, project_color, chords_
         comfort += _SCREAM                                     # il ritornello piu' intenso: il grido del sax
     melody_call = lambda lift, degrees=0: E._quick_melody(project_color, chords_track, c["instruments"]["melody"], mstyle, skey, bars,
                            # lo ska: il seme del tema e la volta della strofa (vedi core.ska), uguali in tutto il brano
-                           _ska_seed(c) if c["genre"] == "ska" else seed_of("melody", 98 if role == "verse" or a_section else 99),
+                           _ska_seed(c) if c["genre"] == "ska"
+                           # l'AABA del jazz: un seme solo, cosi' l'assolo riparte dalla testa del tema
+                           else c["seeds"]["melody"] % 2 ** 31 if _GENRE_CHARACTER.get(c["genre"]) == "standard" and form == "aaba"
+                           else seed_of("melody", 98 if role == "verse" or a_section else 99),
                            # il riff della strofa resta a ottavi: la strofa e' gia' piu' rada per le battute di risposta
                            # nei balli (polka, tarantella) la strofa resta ballabile: le note lunghe del livello leggero la fermano
                            "normal" if a_section else ("normal" if riff or c["genre"] in _DANCE_VERSE_GENRES else "light")
@@ -1126,7 +1139,7 @@ def _melody_part(c, options, form, role, bars, lvl, skey, project_color, chords_
                             "character": _GENRE_CHARACTER.get(c["genre"], ""),
                             # la big band: le sezioni del tema (il riff, il ponte, l'ultima A) le scrive core.melody_bigband
                             "role": _CHART_MELODY_ROLE.get(role, "") if c["genre"] in _CHART_GENRES
-                            else _STANDARD_MELODY_ROLE.get(role, "theme") if _GENRE_CHARACTER.get(c["genre"]) == "standard"
+                            else _standard_role(c, role) if _GENRE_CHARACTER.get(c["genre"]) == "standard"
                             else _ROCKNROLL_MELODY_ROLE.get(role, "verse") if c["genre"] in ("rocknroll", "punk", "metal", "ska")
                             else "chorus" if role in ("chorus", "end") and not a_section
                             else "verse" if role == "verse" and not a_section else "",
@@ -1586,7 +1599,8 @@ def quick_song(options: Optional[dict] = None) -> dict:
             solo_turn = idx
             sidx = idx
             seed_of = lambda part, offset=0: (c["seeds"][part] * 1000 + sidx * 17 + offset) % (2 ** 31)
-        c["_turn"] = sum(1 for s in out_sections if s["role"] == "verse") if c["genre"] == "ska" and role == "verse" else 0
+        c["_turn"] = sum(1 for s in out_sections if s["role"] == "verse") if c["genre"] == "ska" and role == "verse" else (
+            sum(1 for s in out_sections if s["role"] == "solo") if c["genre"] in _SOLO_CHORUS_GENRES and role == "solo" else 0)
         cache = ("loop" if form == "loop" else sname, role, bars, skey, closing, lvl, bass_style, tonic_bass, solo_turn, c["_turn"])
         if cache not in harmony:
             bodies, verse_mean = _section_bodies(c, options, form, key, bars, role, beats_per_bar, bar_beats, active, styles, variability, verse_melody,
