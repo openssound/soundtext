@@ -179,3 +179,40 @@ def test_a_reopened_song_keeps_every_track():
                         ('ST: 2.6\nTempo: 120 BPM\nMetrica: 4/4\n\nPolysynth:\n\nBox Polysynth "Intro" |0:\n  4: c*4 d*4 e*4 f*4\n', {"Polysynth"})):
         done = subprocess.run([sys.executable, "-c", code], input=text, capture_output=True, text=True, cwd=root)
         assert set(done.stdout.split()) == names, done.stderr
+
+
+def test_in_minor_the_voice_is_low_and_the_synth_is_above():
+    for seed in range(0, 64, 8):
+        assert max(n[2] for n in _notes("chorus", seed, minor=True)) < max(n[2] for n in _notes("chorus", seed))
+    song = _song(mood="malinconica", key="Am")
+    mean = lambda part, label: (lambda m: sum(m) / len(m))([n for i in _sounding(_boxes(song, part)[label][0]) for n in _midi(i)])
+    assert mean("melody", "Strofa") < mean("comp2", "Strofa")
+    assert ".octave(1)" not in q.quick_song({"genre": "newwave", "mood": "malinconica", "bars": 56, "seed": 1})["text"]
+
+
+def test_the_dark_songs_have_toms_a_still_note_and_no_claps():
+    for seed in range(1, 6):
+        song = _song(mood="oscura", seed=seed, key="Am")
+        drums = _boxes(song, "drums")
+        assert drums["Strofa"][0].count("floor") >= 14 and "clap" not in "".join(drums["Ritornello"])
+        held = [_midi(i) for i in _sounding(_boxes(song, "pad")["Strofa"][0])]
+        assert sum(76 in notes for notes in held) >= len(held) / 2             # il mi, la quinta del tono, fermo sopra gli accordi
+
+
+def test_the_bright_songs_often_dance_in_minor():
+    modes = [q.resolve({"genre": "newwave", "mood": "allegra", "seed": seed, "bars": 56})["key"].endswith("m") for seed in range(1, 25)]
+    assert 12 <= sum(modes) <= 21
+    assert q.resolve({"genre": "newwave", "mood": "allegra", "seed": 1, "key": "G"})["key"] == "G"        # la tonalita' scelta resta
+
+
+def test_the_low_voice_does_not_rub_against_the_band():
+    """La voce bassa sta nell'ottava di archi, chitarra e synth: loro le fanno posto, senza semitoni veri."""
+    from core import harmony_check as hc
+    from core.project_io import parse_project_text
+    clashes = weighty = 0
+    for mood, seed in (("allegra", 2), ("malinconica", 4), ("oscura", 5), ("energica", 3)):
+        song = _song(mood=mood, seed=seed, key="Am")
+        project, melody = parse_project_text(song["text"], "x"), [song["choices"]["instruments"]["melody"]]
+        clashes += len(hc.check_project(project, melody_tracks=melody))
+        weighty += hc.weighty_notes(project, melody)
+    assert clashes / weighty <= 0.04

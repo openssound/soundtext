@@ -2615,7 +2615,9 @@ dell'accordo, ci sono quattro stili che scrivono una **vera melodia**:
   pause del canto e nell'ultimo ritornello suona sotto la voce; il basso va dritto a
   crome (nelle atmosfere cupe canta nel registro alto), la chitarra pulita suona figure
   di poche note con la loro eco, gli archi sintetici tengono l'armonia, la batteria è
-  una drum machine. La strofa è quasi parlata, il ritornello ampio. Nei brani da 56
+  una drum machine. La strofa è quasi parlata, il ritornello ampio. È quasi sempre in
+  minore, anche nelle atmosfere accese: la voce sta bassa, sotto il synth, gli archi
+  tengono una nota ferma e, nei brani cupi, la batteria batte sui tom. Nei brani da 56
   battute in su c'è la parte **Strumentale**, dove gli strumenti rientrano uno alla
   volta; la chiusura è un colpo solo di tutti. Nelle atmosfere accese un brano su tre
   circa è nella variante nervosa, a sedicesimi asciutti.

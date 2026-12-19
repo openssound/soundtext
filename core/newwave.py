@@ -58,6 +58,19 @@ CHORUS_CLOSE = (
     ((0.0, 1.5, 9), (1.5, 0.5, 8), (2.0, 1.0, 7), (3.0, 1.0, 6), (4.0, 2.5, 7)),
     ((0.0, 1.0, 5), (1.0, 1.0, 6), (2.0, 1.5, 7), (3.5, 0.5, 6), (4.0, 2.5, 7)),
 )
+# in minore il ritornello non si apre: ricade
+CHORUS_DARK = (
+    (((0.0, 2.0, 4), (2.0, 0.5, 3), (2.5, 1.5, 2), (4.0, 1.5, 5), (5.5, 0.5, 4), (6.0, 1.5, 2)),
+     ((0.0, 2.0, 4), (2.0, 0.5, 3), (2.5, 1.5, 2), (4.0, 1.0, 1), (5.0, 2.0, 0))),
+    (((0.0, 1.0, 7), (1.0, 1.0, 6), (2.0, 2.0, 4), (4.0, 1.0, 5), (5.0, 0.5, 4), (5.5, 2.0, 2)),
+     ((0.0, 1.0, 7), (1.0, 1.0, 6), (2.0, 2.0, 4), (4.0, 1.0, 3), (5.0, 0.5, 2), (5.5, 2.0, 1))),
+    (((0.0, 1.5, 2), (1.5, 0.5, 3), (2.0, 2.0, 4), (4.0, 1.5, 5), (5.5, 0.5, 5), (6.0, 1.5, 4)),
+     ((0.0, 1.5, 2), (1.5, 0.5, 3), (2.0, 2.0, 4), (4.0, 1.0, 7), (5.0, 1.0, 6), (6.0, 1.5, 5))),
+)
+CHORUS_CLOSE_DARK = (
+    ((0.0, 1.5, 7), (1.5, 0.5, 6), (2.0, 1.0, 5), (3.0, 1.0, 4), (4.0, 1.0, 2), (5.0, 2.5, 0)),
+    ((0.0, 1.0, 7), (1.0, 1.0, 5), (2.0, 1.5, 4), (3.5, 0.5, 2), (4.0, 1.0, 1), (5.0, 2.5, 0)),
+)
 # la parte strumentale: il solista entra per ultimo
 RISE = (
     ((0.0, 1.0, 4), (1.0, 1.0, 5), (2.0, 2.0, 6), (4.0, 1.0, 5), (5.0, 1.0, 6), (6.0, 1.5, 7)),
@@ -103,6 +116,9 @@ _GROOVES = {
     "tom": {**_grid(_HATS, (0, 8), (4, 12)), 6: "floor hihat", 7: "floor", 14: "tom2 hihat"},
     "sedicesimi": _grid({i: "hihat" for i in range(16)}, (0, 6, 10), (4, 12)),
     "aperta": _grid(_OPEN_HATS, (0, 4, 8, 12), (4, 12)),
+    # i tom davanti a tutto, il rullante solo in fondo
+    "tribale": {0: "kick floor", 3: "floor", 4: "hihat", 6: "floor", 8: "kick tom2", 10: "floor", 12: "snare hihat", 14: "tom2"},
+    "marcia": {0: "kick floor", 2: "floor", 4: "snare", 6: "floor", 7: "floor", 8: "kick floor", 10: "floor", 12: "snare", 14: "tom2", 15: "floor"},
     "scheletro": _grid({0: "hihat", 4: "hihat", 8: "hihat", 12: "hihat"}, (0, 8), ()),
 }
 _FILLS = (
@@ -150,7 +166,8 @@ def newwave_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_
     rng = random.Random(f"{theme}/newwave/{part}")
     scale = sorted({pc % 12 for pc in scale_pcs})
     reach = min(range_high, comfort_high) if comfort_high else range_high
-    home, top = 60 + tonic, 16 if part != "verse" else 10
+    minor = (tonic + 4) % 12 not in scale
+    home, top = 53 + (tonic - 53) % 12 if minor else 60 + tonic, 16 if part != "verse" else 10        # in minore la voce e' bassa, da baritono
     while home + top > reach and home - 12 >= range_low:
         home -= 12
     while home < range_low:
@@ -159,7 +176,7 @@ def newwave_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_
     harmony = harmony_cls(chords, scale, max(range_low, home - 3), reach)
     cells, first_cell = max(1, int(round(total / CELL))), 0
     if part == "chorus":
-        (hook, answer), close = rng.choice(CHORUS), rng.choice(CHORUS_CLOSE)
+        (hook, answer), close = rng.choice(CHORUS_DARK if minor else CHORUS), rng.choice(CHORUS_CLOSE_DARK if minor else CHORUS_CLOSE)
         plan = [close if k % 4 == 3 or (k == cells - 1 and cells > 1) else (hook, answer)[k % 2] for k in range(cells)]
     elif part == "solo":
         first_cell = cells // 2 if cells >= 8 else cells - 1
@@ -254,13 +271,13 @@ def _dry_bass(chords, total: float, figure, velocity: int) -> list:
     return out
 
 
-def _guitar(chords, total: float, kind: str, figure, velocity: int) -> list:
+def _guitar(chords, total: float, kind: str, figure, velocity: int, low: int = 52) -> list:
     """La chitarra: "figura" (note smorzate con l'eco), "arpeggio", "nervosa" (bicordi secchi) o "aperta" (gli accordi)."""
     from .bigband import _chord_at
     out = []
     for bar in range(int(round(total / 4.0))):
         t0, cells = 4.0 * bar, {}
-        tones = lambda t: [m for m in range(52, 76) if m % 12 in _pcs(_chord_at(chords, t))]
+        tones = lambda t: [m for m in range(low, low + 24) if m % 12 in _pcs(_chord_at(chords, t))]
         if kind == "aperta":
             for slot, dur in figure:
                 cells[slot] = (dur, _triad(_chord_at(chords, t0 + slot / 4.0), 55), velocity - (0 if slot == 0 else 6))
@@ -285,8 +302,8 @@ def drums(bars: int, role: str, seed: int, dark: bool, nervous: bool, soft: int,
     """La drum machine: lo stesso disegno a ogni battuta, le stesse velocity, un fill solo all'ultima."""
     from .metal import _write
     song, rng = random.Random(f"{seed}/newwave"), random.Random(f"{seed}/{role}/{bars}/newwave")
-    verse = "sedicesimi" if nervous else song.choice(("macchina", "spezzata", "tom") if dark else ("macchina", "spezzata", "dritta"))
-    chorus = song.choice(("dritta", "macchina") if dark else ("aperta", "dritta") if not nervous else ("macchina", "spezzata"))
+    verse = "sedicesimi" if nervous else song.choice(("tribale", "marcia", "tom") if dark else ("macchina", "spezzata", "dritta"))
+    chorus = song.choice(("macchina", "spezzata") if dark else ("aperta", "dritta") if not nervous else ("macchina", "spezzata"))
     if chorus == verse:
         chorus = "spezzata" if verse == "macchina" else "macchina" if dark else "aperta"
     cells = {}
@@ -309,12 +326,30 @@ def drums(bars: int, role: str, seed: int, dark: bool, nervous: bool, soft: int,
             hits[0] = "kick crash"
         for i, names in hits.items():
             parts = names.split()
-            if last_chorus and "snare" in parts and i not in fill:
+            if last_chorus and not dark and "snare" in parts and i not in fill:
                 parts.append("clap")
             velocity = 110 if "snare" in parts else 104 if "kick" in parts else 92 if parts[0] in ("tom1", "tom2", "floor") else 72
             velocity = max(24, min(124, velocity - soft + (4 if last_chorus else 0)))
             cells[16 * bar + i] = (1, parts[0] if len(parts) == 1 else "[" + " ".join(parts) + "]", velocity)
     return _write(cells, bars)
+
+
+def _make_room(events: list, sung: list, chords) -> list:
+    """La voce bassa canta nell'ottava dell'accompagnamento: una nota a un semitono da lei le lascia il posto, passando (in un
+    accordo) all'ottava accanto e (da sola) alla nota dell'accordo piu' vicina."""
+    from .bigband import _chord_at
+    out = []
+    for t, dur, notes, velocity in events:
+        voice = {n[2] for n in sung if n[0] < t + dur - 1e-6 and t < n[0] + n[1] - 1e-6}
+        clear = lambda m: not any(abs(m - v) == 1 for v in voice)
+        if len(notes) == 1:
+            pcs = _pcs(_chord_at(chords, t))
+            pool = [m for m in range(notes[0] - 12, notes[0] + 13) if m % 12 in pcs and clear(m)]
+            kept = notes if clear(notes[0]) or not pool else [min(pool, key=lambda m: (abs(m - notes[0]), -m))]
+        else:
+            kept = sorted({next((m for m in (n, n + 12, n - 12) if clear(m)), n) for n in notes})
+        out.append((t, dur, kept, velocity))
+    return out
 
 
 def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: int, total: float, level: str, last_chorus: bool = False,
@@ -325,9 +360,11 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
     free = lambda part: bodies.get(part) and not (c["parts"].get(part) or {}).get("style")
     nervous, scale = is_nervous(c), sorted(pc % 12 for pc in scale_pcs)
     dark = c["styles"].get("bass") == "riff8"
+    minor = (tonic + 4) % 12 not in scale
     down = {"light": 12, "normal": 5}.get(level, 0)
     loud = role in ("chorus", "end", "loop")
     made: Dict[str, str] = {}
+    sung = _melody_notes(bodies.get("melody") or "") or []
 
     def since(events: list, start: float) -> list:
         """Nella parte strumentale ogni strumento entra al suo turno, nell'introduzione a meta'."""
@@ -352,11 +389,10 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
         kind = "aperta" if loud else "nervosa" if nervous else "arpeggio" if dark else "figura"
         figure = {"aperta": OPEN, "nervosa": NERVOUS, "arpeggio": ARPEGGIOS, "figura": FIGURES}
         picks = {k: rng.choice(v) for k, v in sorted(figure.items())}
-        made["comp"] = (_guitar(chords, total, kind, picks[kind], (78 if kind == "nervosa" else 90) - down), 16, 55)
+        made["comp"] = (_guitar(chords, total, kind, picks[kind], (78 if kind == "nervosa" else 90) - down, 57 if minor else 52), 16, 55)
     if free("comp2"):
         rng = random.Random(f"{c['seeds']['comp2']}/newwave")
-        riff = rng.choice(RIFFS_DARK if dark else RIFFS_BRIGHT)
-        sung = _melody_notes(bodies.get("melody") or "") or []
+        riff = rng.choice(RIFFS_DARK if minor else RIFFS_BRIGHT)
         if role in ("intro", "solo", "fade"):
             made["comp2"] = (riff_events(chords, 0.0, total, riff, scale, tonic, 60, 100 - down), 8, 60)
         elif loud and not last_chorus and role != "end":
@@ -376,10 +412,15 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
         held = []
         for a, b in zip(changes, changes[1:] + [total]):
             span = _chord_at(chords, a)
-            root = _at(span.root_pc, 55)
+            root = _at(span.root_pc, 43 if minor else 55)
             ninth = [root + 14 - 12 * (root > 60)] if (span.root_pc + 2) % 12 in scale else []
             fifth = [root + 7] if (span.root_pc + 7) % 12 in _pcs(span) else []
-            held.append((a, b - a, _triad(span, 60) if loud else [root] + fifth + ninth, 104 - down))
+            notes = _triad(span, 60) if loud and not minor else [root] + fifth + (_triad(span, 55) if loud else ninth)
+            if minor:                                      # la nota ferma in alto: la quinta del tono, la stessa su ogni accordo
+                still = _at(tonic + 7, 67)
+                if not any((still - pc) % 12 in (1, 11) for pc in _pcs(span)):
+                    notes = notes + [still]
+            held.append((a, b - a, notes, 104 - down))
         made["pad"] = (held, 8, 60)
     out: Dict[str, str] = {}
     for part, (events, grid, low) in made.items():
@@ -388,6 +429,8 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
             span = _chord_at(chords, total - 4.0)
             notes = [_at(span.root_pc, 28)] if part == "bass" else _triad(span, low)
             events = [(t, min(d, total - 4.0 - t), n, v) for t, d, n, v in events if t < total - 4.0 - 1e-6] + [(total - 4.0, final, notes, 104)]
+        if minor and part != "bass":
+            events = _make_room(events, sung, chords)
         out[part] = _write(events, total, grid) if events else ""
     if final:                                              # tappeti e fiati si fermano con gli altri
         for part in (p for p in ("pad", "horn") if p not in made):

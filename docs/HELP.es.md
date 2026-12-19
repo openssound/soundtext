@@ -2660,7 +2660,9 @@ de verdad**:
   canto y en el último estribillo suena bajo la voz; el bajo va recto en corcheas (en las
   atmósferas oscuras canta en el registro agudo), la guitarra limpia toca figuras de
   pocas notas con su eco, las cuerdas sintéticas sostienen la armonía, la batería es una caja de
-  ritmos. La estrofa es casi hablada, el estribillo amplio. En las canciones de 56
+  ritmos. La estrofa es casi hablada, el estribillo amplio. Está casi siempre en menor,
+  también en las atmósferas vivas: la voz se queda grave, bajo el sintetizador, las
+  cuerdas sostienen una nota fija y, en las canciones oscuras, la batería golpea los toms. En las canciones de 56
   compases o más está la parte **Instrumental**, donde los instrumentos vuelven de uno
   en uno; el cierre es un solo golpe de todos. En las atmósferas vivas más o menos una
   canción de cada tres es la variante nerviosa, en semicorcheas secas. El **rock

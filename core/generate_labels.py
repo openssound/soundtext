@@ -145,6 +145,8 @@ def generator_labels() -> dict:
         ("psych_flat3", tr("Psichedelico (I-bIII-IV-I)")),
         ("psych_climb", tr("Psichedelico (I-I-bVII-IV)")),
         ("psych_dorian", tr("Psichedelico dorico (i-bVII-IV-i)")),
+        ("wave_dark", tr("New wave cupa (i-i-VI-VII)")),
+        ("wave_fall", tr("New wave che scende (i-VII-VI-VI)")),
         ("guajira", tr("Guajira (I-IV-V7-IV)")),
         ("son_vamp", tr("Montuno del son (I IV | V7)")),
         ("son_minor", tr("Son minore (i-iv-V7-i)")),

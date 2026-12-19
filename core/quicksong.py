@@ -624,6 +624,8 @@ def resolve(options: Optional[dict] = None) -> dict:
     minor_mood_in_major = not key and mode == "minor" and genre in _MAJOR_GENRES
     if minor_mood_in_major:
         mode = "major"                                       # il country e' in maggiore: la grinta la danno il tempo, la batteria e il bVII
+    if genre == "newwave" and not key and mode == "major" and _random.Random(f"{seeds['progression']}/notte").random() < 0.67:
+        mode = "minor"                                       # la new wave accesa balla in minore due volte su tre
     if key:
         mode = rg.parse_key(key)[1]
         prog_mood = mood if MOODS_DATA[mood][0] == mode else ("malinconica" if mode == "minor" else "allegra")
@@ -1413,7 +1415,8 @@ def _write_part(c, active, auto_voice, bar_beats, bars, beats_per_bar, boxes, bp
                           _OCTAVE_LIFT_HIGH.get(c["instruments"]["melody"], 127),
                           (_COMFORT_HIGH.get(c["instruments"]["melody"]) or 127) + _SCREAM)
             # la seconda voce a terze (.thirds) sta sopra la melodia: la sua nota piu' alta deve stare dentro l'estensione
-            if top is not None and top + 12 + (4 if "harm" in active else 0) <= ceiling:
+            low_voice = c["genre"] == "newwave" and skey.endswith("m")          # la voce della new wave in minore resta bassa
+            if top is not None and not low_voice and top + 12 + (4 if "harm" in active else 0) <= ceiling:
                 body += ".octave(1)"
             harm_body = "%" + dev_pattern + ".thirds"
         if auto_voice:

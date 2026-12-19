@@ -619,7 +619,8 @@ _GENRE_FX = {
     "corale": ("riverbero: stanza=90 smorzamento=30 ampiezza=100 mix=32",),                                         # una chiesa
     "bigband": ("riverbero: stanza=40 smorzamento=45 ampiezza=100 mix=14",),                                         # una sala da ballo
     "fusion": ("compressore: soglia=-20 rapporto=3 attacco=10 rilascio=120 guadagno=3", "chorus: velocita=0.6 profondita=20 mix=25"),
-    "newwave": ("chorus: velocita=0.8 profondita=30 mix=35", "riverbero: stanza=55 smorzamento=40 ampiezza=100 mix=18"),
+    "newwave": ("chorus: velocita=0.5 profondita=40 mix=40", "delay: suddivisione=1/8p tempo=375 ripetizioni=30 mix=10",
+                "riverbero: stanza=80 smorzamento=45 ampiezza=100 mix=26"),
     "psichedelico": ("delay: suddivisione=1/8p tempo=375 ripetizioni=35 mix=22", "chorus: velocita=0.4 profondita=45 mix=40",
                      "riverbero: stanza=75 smorzamento=35 ampiezza=100 mix=24"),
 }
@@ -829,8 +830,8 @@ _KEY_FAMILY = {**{g: "guitar" for g in ("rock", "blues", "country", "metal", "pu
 _GENRE_FLAVORS = {
     "newwave": (
         {"moods": ("malinconica", "oscura", "sognante", "tesa", "misteriosa", "nostalgica"),
-         "recipe": {"bpm": 140, "drums": "rock", "bass": "riff8", "comp": "arpeggio_up", "comp2": "sustained", "melody": "cantabile",
-                    "prog": {"major": ("pop", "borrowed_flat6", "royal_road"), "minor": ("minor_epic", "minor_pop", "minor_plagal")},
+         "recipe": {"bpm": 132, "drums": "rock", "bass": "riff8", "comp": "arpeggio_up", "comp2": "sustained", "melody": "cantabile",
+                    "prog": {"major": ("pop", "borrowed_flat6", "royal_road"), "minor": ("wave_dark", "wave_fall", "minor_plagal", "phrygian")},
                     "keep_hat": True},
          "instruments": {"comp": "Clean_Guitar", "comp2": "Pad_3_polysynth", "bass": "Bass", "melody": "Lead_2_sawtooth", "pad": "Synth_Strings_1"},
          "alts": {"melody": ("Lead_2_sawtooth", "Lead_1_square"), "comp": ("Clean_Guitar",), "comp2": ("Pad_3_polysynth",),
@@ -847,7 +848,7 @@ _GENRE_FLAVORS = {
         # la dritta (senza atmosfere sue: la sceglie il seme della batteria, due brani accesi su tre): basso a crome, drum machine
         {"moods": (),
          "recipe": {"bpm": 128, "drums": "rock", "bass": "eighths", "comp": "arpeggio_up", "comp2": "sustained", "melody": "vivace",
-                    "prog": {"major": ("mixolydian", "psych_climb", "borrowed_flat6"), "minor": ("minor_epic", "minor_pop", "minor_plagal")},
+                    "prog": {"major": ("mixolydian", "psych_climb", "borrowed_flat6"), "minor": ("wave_dark", "wave_fall", "minor_epic")},
                     "keep_hat": True},
          "instruments": {"comp": "Clean_Guitar", "comp2": "Pad_3_polysynth", "bass": "Synth_Bass_1", "melody": "Lead_2_sawtooth", "pad": "Synth_Strings_1"},
          "alts": {"melody": ("Lead_2_sawtooth", "Lead_1_square"), "comp": ("Clean_Guitar",),

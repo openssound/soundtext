@@ -2546,7 +2546,9 @@ notes, there are four styles that write a **real melody**:
   under it in the last chorus; the bass drives in straight eighths (in the dark moods it
   sings in its high register), the clean guitar plays figures of a few notes with their
   echo, synth strings hold the harmony, the drums are a drum machine. The verse
-  is almost spoken, the chorus wide. Songs of 56 bars or more have the **Instrumental**
+  is almost spoken, the chorus wide. It is nearly always in a minor key, even in the
+  bright moods: the voice stays low, under the synth, the strings hold one still note
+  and, in the dark songs, the drums beat on the toms. Songs of 56 bars or more have the **Instrumental**
   section, where the instruments come back one at a time; the ending is a single hit by
   everybody. In the bright moods about one song in three is in the nervous variant, in
   dry sixteenths. **Psychedelic

@@ -2714,7 +2714,9 @@ notes de l'accord, il y a quatre styles qui écrivent une **vraie mélodie** :
   joue sous la voix au dernier refrain ; la basse avance en croches droites (dans les
   ambiances sombres elle chante dans l'aigu), la guitare claire joue des figures de
   quelques notes avec leur écho, les cordes synthétiques tiennent l'harmonie, la batterie est une boîte à
-  rythmes. Le couplet est presque parlé, le refrain ample. Les morceaux de 56 mesures ou
+  rythmes. Le couplet est presque parlé, le refrain ample. Elle est presque toujours en
+  mineur, même dans les ambiances vives : la voix reste grave, sous le synthé, les
+  cordes tiennent une note fixe et, dans les morceaux sombres, la batterie frappe les toms. Les morceaux de 56 mesures ou
   plus ont la partie **Instrumental**, où les instruments reviennent un à un ; la fin
   est un seul coup de tous. Dans les ambiances vives, environ un morceau sur trois est
   dans la variante nerveuse, en doubles croches sèches. Le **rock
