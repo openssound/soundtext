@@ -101,7 +101,7 @@ class _Singer:
         pesa si sposta di un grado della scala, dalla parte dove andava la figura."""
         scale = {pc % 12 for pc in self.harmony.scale_pcs}
         for n in range(1, len(out)):
-            (_s, _d, k0, _r0), (s, dur, k, root) = plan[n - 1], plan[n]
+            (_s, _d, k0, _r0), (_s1, _d1, k, root) = plan[n - 1], plan[n]
             if k == k0 or out[n][2] != out[n - 1][2]:
                 continue
             m = n if (k, root) not in strong else n - 1 if (k0, _r0) not in strong else None

@@ -842,7 +842,6 @@ def test_more_endings_and_a_mood_ending_beats_the_genre_one(q):
     assert q.quick_song({"genre": "soul", "mood": "romantica", "duration": 90, "seed": 2})["choices"]["ending"] == "rallentando"        # l'atmosfera e' piu' specifica
     assert q.quick_song({"genre": "soul", "mood": "romantica", "duration": 90, "seed": 2, "ending": "cadenza"})["choices"]["ending"] == "cadenza"
     chacha = q.quick_song({"genre": "chacha", "mood": "allegra", "duration": 90, "seed": 2, "ending": "cadenza", "variety": 0})["text"]
-    import re as _re
     assert "[kick crash timbale_low] 14r" in chacha                # i tre colpi del cha cha: il 4, il suo levare e il primo tempo
     parse_project_text(chacha, "x")
 
