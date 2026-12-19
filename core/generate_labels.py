@@ -141,7 +141,7 @@ def generator_labels() -> dict:
         ("borrowed_flat6", tr("Accordi in prestito (I-bVI-bVII-I)")),
         ("minor_deceptive", tr("Minore d'inganno (i-iv-V-VI)")),
         ("minor_plagal", tr("Minore plagale (i-VI-iv-i)")),
-        ("standard_chain", tr("Standard (ii-V-I-IV, iiø-V-vi)")),
+        ("standard_chain", tr("Standard (ii-V-I-IV, iii-VI-ii-V-I)")),
         ("standard_turn", tr("Standard con doppio turnaround")),
         ("standard_fourth", tr("Standard verso il IV (I-I7-IV-iv)")),
         ("bridge_fourth", tr("Ponte jazz al IV grado")),
