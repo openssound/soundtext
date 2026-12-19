@@ -2537,7 +2537,11 @@ notes, there are four styles that write a **real melody**:
   **blues** is a dialogue: the voice sings the phrase and the guitar answers in the two
   empty bars (in the last chorus the organ too); every chorus ends with the turnaround,
   the solo starts low and grows, and at the end the band stops, the voice says the last
-  phrase alone and everybody closes together on the seventh. The ballroom
+  phrase alone and everybody closes together on the seventh. The
+  **cha-cha-cha** runs on the chords of the son (I, IV, V7): the piano plays the
+  montuno, the chorus is a "coro" answered by the horns, the güiro and the conga mark
+  the step; longer songs have the **Montuno**, with a growing solo and the horns' riff,
+  and the band ends in time with the three "cha-cha-cha" hits. The ballroom
   **polka** runs on the tonic and the dominant seventh and has a **trio** a fourth
   higher (in minor, in the relative major) with a singing tune of its own; the second
   verse and the last chorus come back with flourishes, the accordion is always there

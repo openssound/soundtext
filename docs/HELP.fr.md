@@ -2704,7 +2704,12 @@ notes de l'accord, il y a quatre styles qui écrivent une **vraie mélodie** :
   est un dialogue : la voix chante la phrase et la guitare répond dans les deux mesures
   libres (au dernier tour l'orgue aussi) ; chaque tour finit par le turnaround, le solo
   part du grave et grandit, et à la fin le groupe s'arrête, la voix dit seule la dernière
-  phrase et tous concluent ensemble sur la septième. La **polka** de
+  phrase et tous concluent ensemble sur la septième. Le
+  **cha-cha-cha** tourne sur les accords du son (I, IV, V7) : le piano joue le montuno,
+  le refrain est un chœur auquel répondent les cuivres, le güiro et la conga marquent
+  le pas ; dans les morceaux longs il y a le **Montuno**, avec le solo qui grandit et
+  le riff des cuivres, et le groupe finit en mesure sur les trois coups
+  « cha-cha-cha ». La **polka** de
   bal tourne sur la tonique et la septième de dominante et a un **trio** une quarte plus
   haut (en mineur, au relatif majeur) avec un thème chantant ; le deuxième couplet et
   le dernier refrain reviennent ornés, l'accordéon est toujours là et le groupe finit
