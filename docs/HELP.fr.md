@@ -2719,8 +2719,14 @@ notes de l'accord, il y a quatre styles qui écrivent une **vraie mélodie** :
   cordes tiennent une note fixe et, dans les morceaux sombres, la batterie frappe les toms. Les morceaux de 56 mesures ou
   plus ont la partie **Instrumental**, où les instruments reviennent un à un ; la fin
   est un seul coup de tous. Dans les ambiances vives, environ un morceau sur trois est
-  dans la variante nerveuse, en doubles croches sèches. Le **rock
-  psychédélique** a son propre riff de basse, différent à chaque morceau, qui dans le
+  dans la variante nerveuse, en doubles croches sèches. Le
+  **grunge** a son propre riff de guitare saturée, différent à chaque morceau, qui
+  ouvre seul et revient à pleine force dans les refrains, doublé par une seconde
+  guitare ; la basse et la grosse caisse le suivent. Le couplet est retenu : la basse et
+  une voix grave, presque parlée, le mènent, et la guitare claire entre à mi-chemin ; un
+  roulement lance le refrain, avec une accroche brève et répétée. Les morceaux de 48
+  mesures ou plus ont un solo de huit mesures qui déforme la mélodie du couplet, et le
+  dernier accord reste à résonner. Le **rock psychédélique** a son propre riff de basse, différent à chaque morceau, qui dans le
   couplet reste sur la tonique pendant que les accords bougent au-dessus ; l'orgue
   tient le bourdon (ou répète son arpège) et répond dans les silences du chant ; la
   mélodie est modale, en notes longues. Les morceaux de 56 mesures ou plus ont le

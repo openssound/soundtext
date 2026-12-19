@@ -167,6 +167,8 @@ def generator_labels() -> dict:
         ("bridge_relative", tr("Ponte jazz alla relativa maggiore")),
         ("grunge_chromatic", tr("Grunge cromatico (I-IV-bIII-bVI)")),
         ("minor_grunge", tr("Grunge in minore (i-iv-III-VI)")),
+        ("grunge_crawl", tr("Grunge che striscia (i-i-III-bII)")),
+        ("grunge_drop", tr("Grunge che cade (i-III-VII-iv)")),
         ("sus_rock", tr("Rock sospeso (Isus4-I-IV-Vsus4)")),
     ]
     intensity_labels = [

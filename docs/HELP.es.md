@@ -2665,8 +2665,14 @@ de verdad**:
   cuerdas sostienen una nota fija y, en las canciones oscuras, la batería golpea los toms. En las canciones de 56
   compases o más está la parte **Instrumental**, donde los instrumentos vuelven de uno
   en uno; el cierre es un solo golpe de todos. En las atmósferas vivas más o menos una
-  canción de cada tres es la variante nerviosa, en semicorcheas secas. El **rock
-  psicodélico** tiene un riff de bajo propio, distinto en cada canción, que en la
+  canción de cada tres es la variante nerviosa, en semicorcheas secas. El
+  **grunge** tiene un riff de guitarra distorsionada propio, distinto en cada canción,
+  que abre solo y vuelve con toda su fuerza en los estribillos, doblado por una segunda
+  guitarra; el bajo y el bombo lo siguen. La estrofa es suave: la llevan el bajo y una
+  voz grave, casi hablada, y la guitarra limpia entra a la mitad; un redoble lanza el
+  estribillo, con un gancho breve y repetido. En las canciones de 48 compases o más hay
+  un solo de ocho compases que deforma la melodía de la estrofa, y el último acorde se
+  deja sonar. El **rock psicodélico** tiene un riff de bajo propio, distinto en cada canción, que en la
   estrofa se queda en la tónica mientras los acordes se mueven encima; el órgano
   mantiene el bordón (o repite su arpegio) y responde en las pausas del canto; la
   melodía es modal, de notas largas. En las canciones de 56 compases o más está el

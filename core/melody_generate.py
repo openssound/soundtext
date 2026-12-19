@@ -44,6 +44,7 @@ from .blues import blues_notes
 from .chacha import chacha_notes
 from .psichedelia import psychedelic_notes
 from .newwave import newwave_notes
+from .grunge import grunge_notes
 
 # Tessiture vocali (estensioni di un cantante di coro, MIDI): una melodia da
 # cantare sta qui invece che in tutta l'estensione dello strumento.
@@ -544,7 +545,7 @@ MELODY_CHARACTERS: Dict[str, dict] = {
     "rocknroll": {"form": "call", "rhythm": "straight", "step": 0.5, "repeat": 0.3, "final": "short", "rocknroll": True},
     "punk": {"form": "sentence", "rhythm": "straight", "step": 0.5, "repeat": 0.3, "final": "short", "punk": True},
     "metal": {"form": "sentence", "rhythm": "straight", "step": 0.5, "leap": 0.16, "hook_leap": True, "metal": True},
-    "grunge": {"form": "sentence", "rhythm": "straight", "step": 0.5, "leap": 0.14, "hook_leap": True, "verse": "speech"},
+    "grunge": {"form": "sentence", "rhythm": "straight", "step": 0.5, "repeat": 0.3, "grunge": True},
     "hypnotic": {"form": "ostinato", "rhythm": "mixed", "step": 0.65, "repeat": 0.3},
     # la big band: nelle sezioni del tema il riff (core.melody_bigband), nell'assolo la linea del jazz
     "bigband": {"form": "sequence", "rhythm": "synco", "step": 0.6, "leap": 0.15, "tensions": True, "pickup": 0.12,
@@ -1288,7 +1289,7 @@ def generate_phrase_melody(chords: List[ChordSpan], style: str, octave: int, ran
     pesa la melodia non fa il tritono con quella che il basso suona;
     'comfort_high': la nota piu' alta dove lo strumento suona pieno;
     'lift': di quanti semitoni si sposta il centro delle frasi, dentro lo stesso
-    registro (la strofa del grunge, piu' bassa: il ritornello sale); 'lift_degrees': la melodia intera trasposta di tanti gradi
+    registro (la strofa piu' bassa: il ritornello sale); 'lift_degrees': la melodia intera trasposta di tanti gradi
     della scala, con le note forti riportate sull'accordo (vedi _transpose_degrees: il ritornello piu' alto della strofa). 'role'
     ("chorus", "verse" o ""): il ritornello ha un gancio (un motivo proprio, semplice e ripetuto) e il culmine
     del brano; la strofa piu' bassa e con piu' note ribattute. 'character': il carattere del genere (vedi MELODY_CHARACTERS:
@@ -1332,16 +1333,17 @@ def generate_phrase_melody(chords: List[ChordSpan], style: str, octave: int, ran
         harmony.bass = sorted(bass_notes or ())
         return _finish_phrase_melody(notes, harmony, bar_beats, False, amount, 0.0, seed, free, phrase_beats, starts, scale,
                                      range_low, range_high, "", repeats, tonic, harmony.high, total, random.Random(seed))
-    if (ch.get("bossa") or ch.get("standard") or ch.get("rocknroll") or ch.get("punk") or ch.get("metal") or ch.get("ska") or ch.get("blues") or ch.get("chacha") or ch.get("psychedelic") or ch.get("newwave")) and not compound_meter and abs(bar_beats - 4.0) < 1e-6:
+    if (ch.get("bossa") or ch.get("standard") or ch.get("rocknroll") or ch.get("punk") or ch.get("metal") or ch.get("ska") or ch.get("blues") or ch.get("chacha") or ch.get("psychedelic") or ch.get("newwave") or ch.get("grunge")) and not compound_meter and abs(bar_beats - 4.0) < 1e-6:
         # le anticipazioni e gli approcci sono gia' nelle cellule: niente figure aggiunte, la sequenza resta riconoscibile
         write = (bossa_notes if ch.get("bossa") else jazz_notes if ch.get("standard") else rocknroll_notes if ch.get("rocknroll")
                  else metal_notes if ch.get("metal") else ska_notes if ch.get("ska") else blues_notes if ch.get("blues")
-                 else chacha_notes if ch.get("chacha") else psychedelic_notes if ch.get("psychedelic") else newwave_notes if ch.get("newwave") else punk_notes)
+                 else chacha_notes if ch.get("chacha") else psychedelic_notes if ch.get("psychedelic") else newwave_notes if ch.get("newwave") else grunge_notes if ch.get("grunge")
+                 else punk_notes)
         notes, harmony, starts, phrase_beats = write(_Harmony, chords, scale, tonic, total, bar_beats, range_low, range_high,
                                                      comfort_high, role, seed if free else 0, lift)
         harmony.bass = sorted(bass_notes or ())
         return _finish_phrase_melody(notes, harmony, bar_beats, False, amount, 0.0, seed, free, phrase_beats, [0.0], scale,
-                                     range_low, range_high, "blue_bend" if (ch.get("rocknroll") or ch.get("metal") or ch.get("blues") or ch.get("psychedelic")) and "blue_bend" in (figure or "") else "",
+                                     range_low, range_high, "blue_bend" if (ch.get("rocknroll") or ch.get("metal") or ch.get("blues") or ch.get("psychedelic") or ch.get("grunge")) and "blue_bend" in (figure or "") else "",
                                      repeats, tonic, harmony.high, total, random.Random(seed),
                                      close_bar=True)
     rng = random.Random(seed if free else 0)

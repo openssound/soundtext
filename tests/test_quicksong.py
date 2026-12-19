@@ -1427,8 +1427,11 @@ def test_grunge_clean_guitar_arpeggiates_the_verse_and_the_chorus_sings_higher(q
             song = q.quick_song({"genre": "grunge", "mood": "epica", "seed": seed, "duration": 90, "variety": variety})
             assert song["choices"]["instruments"]["comp2"] == "Clean_Guitar"
             text = song["text"]
-            verse_arp = re.search(r'Box Clean_Guitar "Strofa[^"]*" \|\d+:\n  (.*)', text).group(1)
-            assert verse_arp.startswith("8:") and len(re.findall(r"[a-g]#?\*\d", verse_arp.split("|")[0])) >= 5
+            verse_arp = re.search(r'Box Clean_Guitar "Strofa[^"]*" \|\d+:\n  (.*\n.*)', text).group(1)      # entra a meta'
+            bar = verse_arp.split("\n")[1].split("|")[0].strip()
+            if bar.startswith("%"):
+                bar = re.search(r"Pattern %s:\n(.*)" % bar, text).group(1)
+            assert verse_arp.startswith("8:") and len(re.findall(r"[a-g]#?\*\d", bar)) >= 5
             mel = re.escape(song["choices"]["instruments"]["melody"])
             mean = {}
             for m in re.finditer(r'Box %s "(\S+)[^"]*" \|\d+:\n(.*?)(?=\nBox |\Z)' % mel, text, re.S):
@@ -1608,9 +1611,16 @@ def test_old_school_hip_hop_grunge_progression_and_the_three_rock_flavors(q):
     assert "swing" not in old["text"].split("Box ", 1)[1]
     soft = q.quick_song({"genre": "hiphop", "mood": "calma", "seed": 1, "duration": 60})
     assert "swing16=" in soft["text"] and soft["choices"]["instruments"]["comp"] != "Distortion_Guitar"
-    grunge = q.quick_song({"genre": "grunge", "mood": "malinconica", "seed": 1, "duration": 60, "key": "Em"})
+    grunge = q.quick_song({"genre": "grunge", "mood": "malinconica", "seed": 1, "duration": 60, "key": "Em", "variety": 0, "compact": False})
     chorus = re.search(r'Box Distortion_Guitar "Ritornello" \|\d+:\n(.*?)\n', grunge["text"]).group(1)
-    assert re.findall(r"\[([a-g]#?)\*", chorus)[::8][:4] == ["e", "a", "g", "c"]
+    roots = [re.search(r"\[([a-g]#?)\*", bar).group(1) for bar in chorus.split("|")] if "|" in chorus else None
+    if roots is None:                                                             # senza barre: si contano i sedicesimi
+        roots, at = [], 0
+        for n, body in re.findall(r"(?<!\S)(\d*)(\[[^\]]*\]|[a-g]#?\*\d|r)", chorus):
+            if at % 16 == 0:
+                roots.append(re.search(r"[a-g]#?", body).group(0))
+            at += int(n or 1)
+    assert roots[:4] == ["e", "a", "g", "c"]
     bass = re.search(r'Box Bass "Strofa" \|\d+:\n(.*?)\n', grunge["text"]).group(1)
     assert not re.search(r"\b[2-8][a-g]", bass)                                   # solo ottavi
     zep = q.quick_song({"genre": "rock", "mood": "tesa", "seed": 1, "duration": 60})["choices"]

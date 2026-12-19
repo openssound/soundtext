@@ -199,7 +199,8 @@ GENRES_DATA = {
     # distorto, il basso che martella a ottavi
     "grunge": dict(meter="4/4", bpm=112, drums="rock", bass="eighths", comp="power_chords", comp2="arpeggio_up", melody="vivace",
                    ens="elettrica", form="canzone", dist=True, moods=("tesa", "malinconica", "oscura", "drammatica", "epica", "grintosa"),
-                   prog={"major": ("grunge_chromatic", "grunge_chromatic", "borrowed_flat6"), "minor": ("minor_grunge", "minor_grunge", "minor_rock")}),
+                   tracks={"pad": "Chitarra2"},
+                   prog={"major": ("grunge_chromatic", "grunge_chromatic", "borrowed_flat6"), "minor": ("minor_grunge", "minor_grunge", "grunge_crawl")}),
     "hiphop": dict(meter="4/4", bpm=90, drums="hiphop", bass="root", comp="broken_chord", comp2="sustained", melody="vivace",
                    ens="elettronica", form="canzone", moods=("tesa", "oscura", "malinconica", "calma", "misteriosa", "energica", "allegra", "sensuale", "grintosa"),
                    prog={"major": ("jazz_251", "gospel", "pop"), "minor": ("dorian_vamp", "minor_pop", "minor_three")}),
@@ -281,13 +282,15 @@ _ALWAYS_NORMAL = ("pianosolo", "chitarrasola", "preludio", "corale", "minuetto")
 # (e l'ostinato dell'organo, l'arpeggio della chitarra: l'arpeggio leggero diventava note lunghe)
 _PART_ALWAYS_NORMAL = {("grunge", "comp2"), ("psichedelico", "comp"), ("newwave", "comp")}
 
-# lo spostamento del centro delle frasi per sezione, in semitoni: nel grunge il ritornello sale sopra la chitarra distorta
+# lo spostamento del centro delle frasi per sezione, in semitoni
 # (la strofa resta dov'e': piu' in basso finirebbe dentro l'arpeggio della chitarra pulita)
-_SECTION_LIFT = {"grunge": {"chorus": 4, "end": 4}}
+_SECTION_LIFT: dict = {}
 
-# la chitarra pulita del grunge e' l'accompagnamento della strofa (la distorta tace): misurata 11 dB sotto il suo posto
+# il grunge, misurato coi suoni veri: la strofa (chitarra pulita) sta sotto, il ritornello 5 dB sopra, col muro di chitarre
+# (prima la pulita copriva tutto e il ritornello era piu' piano della strofa)
 # la new wave: gli archi sintetici e il riff del synth stavano dieci e tre dB sotto la band
-_GENRE_PART_VELOCITY = {("grunge", "comp2"): 1.25, ("newwave", "pad"): 0.82, ("newwave", "comp2"): 0.82}
+_GENRE_PART_VELOCITY = {("grunge", "comp2"): 0.72, ("grunge", "comp"): 1.02, ("grunge", "pad"): 0.8, ("grunge", "melody"): 1.5,
+                         ("newwave", "pad"): 0.82, ("newwave", "comp2"): 0.82}
 
 # l'ottava di partenza della melodia (la mano destra del pianoforte sta sopra la sinistra) e dell'accompagnamento
 # l'hip hop: il «campione» sopra il pianoforte; lo ska: il fiato sopra lo skank della chitarra e dell'organo (all'ottava 4
@@ -329,7 +332,7 @@ _GENRE_SCALE = {"blues": "blues", "rocknroll": "blues", "country": "pentatonic",
                 "jazz": "bebop", "swing": "bebop",
                 "bossa": "classical", "samba": "latin", "chacha": "classical", "disco": "groove", "afro68": "pentatonic",
                 "valzer": "classical", "ballata": "classical", "ballata68": "classical", "marcia": "classical",
-                "elettronica": "modal", "orchestrale": "classical", "grunge": "rock", "hiphop": "groove", "polka": "classical",
+                "elettronica": "modal", "orchestrale": "classical", "hiphop": "groove", "polka": "classical",
                 "mazurka": "classical", "tarantella": "classical", "pianosolo": "classical", "chitarrasola": "classical",
                 "minuetto": "classical", "corale": "classical", "bigband": "bebop", "fusion": "modal", "psichedelico": "groove"}
 
@@ -397,7 +400,7 @@ _GENRE_INSTRUMENTS = {
     "marcia": {"melody": "Trumpet", "bass": "Tuba", "comp": "Brass_Section", "comp2": "Accordion"},      # una banda: ottoni e fisarmonica, non archi e arpa
     "rocknroll": {"comp": "Piano", "comp2": "Clean_Guitar", "melody": "Tenor_Sax"},
     "ska": {"comp": "Clean_Guitar", "comp2": "Rock_Organ", "melody": "Trumpet", "horn": "Brass_Section"},
-    "grunge": {"comp": "Distortion_Guitar", "comp2": "Clean_Guitar", "melody": "Overdriven_Guitar"},
+    "grunge": {"comp": "Distortion_Guitar", "comp2": "Clean_Guitar", "pad": "Distortion_Guitar", "melody": "Overdriven_Guitar"},
     "hiphop": {"comp": "Electric_Piano_1", "comp2": "Strings", "bass": "Synth_Bass_2", "melody": "Flute"},
     "polka": {"comp": "Clean_Guitar", "comp2": None, "melody": "Accordion", "bass": "Bass"},
     "mazurka": {"comp": "Clean_Guitar", "comp2": None, "melody": "Accordion", "bass": "Bass"},
@@ -456,6 +459,8 @@ _PROG_POOLS = {
     # il rock psichedelico: solo giri modali (misolidio, dorico, frigio), niente I-V-vi-IV
     "psych": {"major": ("mixolydian", "psych_climb", "psych_flat3", "borrowed_flat6"),
               "minor": ("dorian_vamp", "psych_dorian", "phrygian", "andalusian")},
+    # il grunge: i power chord che scivolano e il semitono che striscia
+    "grunge": {"major": ("grunge_chromatic", "borrowed_flat6", "psych_flat3"), "minor": ("minor_grunge", "grunge_crawl", "grunge_drop")},
     # il cha-cha-cha: i giri del son, tonica, sottodominante e settima di dominante
     "son": {"major": ("liscio_short", "guajira", "son_vamp", "half_cadence"),
             "minor": ("son_minor", "son_vamp_minor", "liscio_minor_short", "andalusian")},
@@ -467,7 +472,7 @@ _PROG_POOLS = {
 _STANDARD_BRIDGES = {"major": ("bridge_fourth", "bridge_dominants"), "minor": ("bridge_relative",)}
 _PROG_POOL_OF = {"jazz": "standard", "swing": "standard", "bossa": "jazz", "samba": "jazz", "chacha": "son", "lofi": "jazz",
                  "funk": "funk", "soul": "soul", "disco": "groove", "reggae": "folk", "country": "folk",
-                 "rock": "rock", "punk": "punk", "metal": "rock", "rocknroll": None, "blues": None, "ska": "ska", "grunge": None,
+                 "rock": "rock", "punk": "punk", "metal": "rock", "rocknroll": None, "blues": None, "ska": "ska", "grunge": "grunge",
                  "hiphop": "groove", "polka": "liscio", "mazurka": "folk", "tarantella": "folk", "corale": None, "minuetto": None,
                  "preludio": None, "bigband": "jazz", "fusion": "funk", "newwave": "rock", "psichedelico": "psych"}
 
@@ -607,7 +612,7 @@ _GENRE_FX = {
     "balcanico78": ("riverbero: stanza=30 smorzamento=50 ampiezza=100 mix=10",),
     "afro68": ("compressore: soglia=-18 rapporto=2.5 attacco=15 rilascio=150 guadagno=2", "riverbero: stanza=20 smorzamento=50 ampiezza=100 mix=8"),
     "ska": ("riverbero: stanza=25 smorzamento=50 ampiezza=100 mix=10",),
-    "grunge": ("compressore: soglia=-20 rapporto=3 attacco=12 rilascio=120 guadagno=3", "riverbero: stanza=30 smorzamento=50 ampiezza=100 mix=10"),
+    "grunge": ("compressore: soglia=-12 rapporto=2 attacco=20 rilascio=150 guadagno=0", "riverbero: stanza=30 smorzamento=50 ampiezza=100 mix=10"),
     "hiphop": ("compressore: soglia=-20 rapporto=4 attacco=10 rilascio=120 guadagno=3", "passa_basso: frequenza=7000 pendenza=12"),
     "polka": ("riverbero: stanza=45 smorzamento=40 ampiezza=100 mix=14",),
     "mazurka": ("riverbero: stanza=45 smorzamento=40 ampiezza=100 mix=14",),
@@ -700,8 +705,10 @@ _GENRE_ENTER = {
     "ballata68": {"drums": ("chorus", "bridge", "solo", "end", "loop"), "bass": ("chorus", "bridge", "solo", "end", "loop")},
     # big band: la sezione dei fiati suona gia' nelle prime A (risponde alla melodia, poi spinge)
     "bigband": {"horn": ("intro", "verse", "chorus", "bridge", "solo", "end")},            # l'intro e' degli ottoni
-    # grunge: la strofa con la chitarra pulita, il ritornello con quella distorta
-    "grunge": {"comp": ("chorus", "bridge", "solo", "end", "loop"), "comp2": ("intro", "verse", "bridge", "fade")},
+    # grunge: la strofa con la chitarra pulita, il riff con le due distorte (core.grunge)
+    "grunge": {"comp": ("intro", "chorus", "bridge", "solo", "end", "loop"), "pad": ("intro", "chorus", "solo", "end", "loop"),
+               "comp2": ("verse", "bridge", "fade"),
+               **{part: ("intro", "verse", "chorus", "bridge", "solo", "end", "loop", "fade") for part in ("bass", "drums")}},
     # tarantella: l'intro e' il tamburello da solo
     "tarantella": {"comp": ("verse", "chorus", "bridge", "solo", "end", "loop", "fade"),
                    "drums": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop")},
@@ -743,7 +750,8 @@ _GENRE_ENDING = {"chacha": "cadenza",                     # a tempo, «cha-cha-c
                  "afro68": "sfumato", "soul": "sfumato", "valzer": "rallentando", "ballata": "rallentando", "ballata68": "rallentando",
                  "bossa": "sfumato", "lofi": "sfumato", "elettronica": "sfumato", "hiphop": "sfumato", "pianosolo": "rallentando",
                  "chitarrasola": "rallentando", "preludio": "rallentando", "corale": "rallentando", "minuetto": "rallentando",
-                 "psichedelico": "sfumato", "fusion": "sfumato"}
+                 "psichedelico": "sfumato", "fusion": "sfumato",
+                 "grunge": "cadenza"}                     # a tempo, l'accordo lasciato suonare (core.grunge)
 
 _FINAL_CHORD = {"jazz": "6", "swing": "6", "blues": "7", "rocknroll": "7", "bossa": "maj9", "country": "6"}
 
