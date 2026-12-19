@@ -432,7 +432,7 @@ _GENRE_FLAVORS["psichedelico"] = (
     # frigio, andaluso, la chitarra pulita arpeggiata, il charleston fisso
     {"moods": ("sognante", "misteriosa", "ipnotica", "oscura", "tesa"),
      "recipe": {"bpm": 112, "drums": "rock", "bass": "riff8", "comp": "organ_ostinato", "comp2": "broken_chord", "melody": "cantabile",
-                "prog": {"major": ("mixolydian", "borrowed_flat6", "mixolydian"), "minor": ("dorian_vamp", "phrygian", "andalusian")},
+                "prog": {"major": ("mixolydian", "psych_climb", "borrowed_flat6"), "minor": ("dorian_vamp", "psych_dorian", "phrygian", "andalusian")},
                 "keep_hat": True},
      "instruments": {"comp": "Rock_Organ", "comp2": "Clean_Guitar", "bass": "Bass", "melody": "Overdriven_Guitar"},
      "alts": {"melody": ("Overdriven_Guitar", "Rock_Organ", "Sitar"), "comp": ("Rock_Organ",), "comp2": ("Clean_Guitar", "Sitar"),
@@ -441,7 +441,7 @@ _GENRE_FLAVORS["psichedelico"] = (
     # il trio, la chitarra distorta che accompagna e quella che canta con le note blue, il basso sul riff
     {"moods": ("epica", "allegra", "avventurosa"),
      "recipe": {"bpm": 108, "drums": "rock", "bass": "riff8", "comp": "block_chords", "comp2": "sustained", "melody": "vivace",
-                "prog": {"major": ("mixolydian", "rock", "borrowed_flat6"), "minor": ("minor_rock", "minor_blues_12", "andalusian")},
+                "prog": {"major": ("mixolydian", "psych_flat3", "psych_climb", "borrowed_flat6"), "minor": ("psych_dorian", "minor_rock", "andalusian")},
                 "scale": "blues"},
      "instruments": {"comp": "Overdriven_Guitar", "comp2": "Rock_Organ", "bass": "Bass", "melody": "Distortion_Guitar"},
      "alts": {"melody": ("Distortion_Guitar",), "comp": ("Overdriven_Guitar",), "comp2": ("Rock_Organ",), "bass": ("Bass",)},
@@ -639,7 +639,7 @@ def resolve(options: Optional[dict] = None) -> dict:
         if flavor and flavor["recipe"].get("prog"):
             pool = list(flavor["recipe"]["prog"][mode])         # i giri del sapore, non quelli del rock
         prog_triple = tuple(vrng.choice(pool) if vrng.random() < 0.75 * variety else base for base in prog_triple)
-        if genre == "chacha" and prog_triple[0] == prog_triple[1]:       # il coro ha un giro suo
+        if genre in ("chacha", "psichedelico") and prog_triple[0] == prog_triple[1]:       # il coro ha un giro suo
             prog_triple = (prog_triple[0], vrng.choice([p for p in pool if p != prog_triple[0]]), *prog_triple[2:])
         if genre == "polka":                                 # il trio e' sempre in maggiore
             prog_triple = (*prog_triple[:2], _random.Random(f"{seeds['progression']}/trio").choice(_PROG_POOLS["liscio"]["major"]))
@@ -1152,7 +1152,7 @@ def _melody_part(c, options, form, role, bars, lvl, skey, project_color, chords_
         comfort += _SCREAM                                     # il ritornello piu' intenso: il grido del sax
     melody_call = lambda lift, degrees=0: E._quick_melody(project_color, chords_track, c["instruments"]["melody"], mstyle, skey, bars,
                            # lo ska: il seme del tema e la volta della strofa (vedi core.ska), uguali in tutto il brano
-                           _ska_seed(c) if c["genre"] in ("ska", "chacha")
+                           _ska_seed(c) if c["genre"] in ("ska", "chacha", "psichedelico")
                            # l'AABA del jazz: un seme solo, cosi' l'assolo riparte dalla testa del tema
                            else c["seeds"]["melody"] % 2 ** 31 if _GENRE_CHARACTER.get(c["genre"]) == "standard" and form == "aaba"
                            else c["seeds"]["melody"] % 2 ** 31 if c["genre"] == "polka"     # le riprese tornano sullo stesso tema
@@ -1166,7 +1166,7 @@ def _melody_part(c, options, form, role, bars, lvl, skey, project_color, chords_
                             "character": _GENRE_CHARACTER.get(c["genre"], ""),
                             # la big band: le sezioni del tema (il riff, il ponte, l'ultima A) le scrive core.melody_bigband
                             "role": _CHART_MELODY_ROLE.get(role, "") if c["genre"] in _CHART_GENRES
-                            else role if c["genre"] == "chacha"
+                            else role if c["genre"] in ("chacha", "psichedelico")
                             else _blues_role(c, role) if c["genre"] == "blues"
                             else _polka_role(c, role) if c["genre"] == "polka"
                             else _standard_role(c, role) if _GENRE_CHARACTER.get(c["genre"]) == "standard"
@@ -1238,8 +1238,8 @@ def _section_bodies(c, options, form, key, bars, role, beats_per_bar, bar_beats,
     progression = written or E.generate(base, "progression", {
         "key": skey, "style": styles[h_role], "bars": bars, "chord_bars": 1.0,
         "seed": (c["seeds"]["progression"] * 1000 + h_sidx * 17) % (2 ** 31),
-        "ending": closing and c["ending"] != "sfumato", "variability": 0 if c["genre"] in ("polka", "chacha") else variability,
-        "inversions": _float(options.get("inversions"), 0.0 if c["genre"] in ("polka", "chacha") else 0.35)})["text"]
+        "ending": closing and c["ending"] != "sfumato", "variability": 0 if c["genre"] in ("polka", "chacha", "psichedelico") else variability,
+        "inversions": _float(options.get("inversions"), 0.0 if c["genre"] in ("polka", "chacha", "psichedelico") else 0.35)})["text"]
     colored = progression
     how = _MOOD_COLOR.get(c["mood"], {}).get("chords") or _GENRE_CHORD_COLOR.get(c["genre"])
     if how and not written:
@@ -1261,7 +1261,7 @@ def _section_bodies(c, options, form, key, bars, role, beats_per_bar, bar_beats,
     if c["genre"] == "metal" and abs(bar_beats - 4.0) < 1e-6 and beats_per_bar == 4:
         bodies["_chords"] = E._chords_of(project, chords_track, None)[0]
         bodies["_scale"] = _melody_scale(c["genre"], *parse_key_now(skey))
-    if c["genre"] in ("ska", "blues", "chacha") and abs(bar_beats - 4.0) < 1e-6:
+    if c["genre"] in ("ska", "blues", "chacha", "psichedelico") and abs(bar_beats - 4.0) < 1e-6:
         bodies["_chords"] = E._chords_of(project_color, chords_track, None)[0]
         bodies["_scale"] = _melody_scale(c["genre"], *parse_key_now(skey))
     reg_text = temp_color                              # gli accompagnamenti vedono dove suonano il basso e la melodia (registri)
@@ -1478,6 +1478,11 @@ def quick_song(options: Optional[dict] = None) -> dict:
         extra = len(sections) == 8 and form == "canzone"
         sections = [("Montuno", "solo", b) if role == "solo" or extra and i == 5 else (name, role, b)
                     for i, (name, role, b) in enumerate(sections)]
+    elif c["genre"] == "psichedelico" and form in ("canzone", "ponte"):
+        # l'assolo e' il viaggio, sedici battute: nei brani da 56 prende il posto di un ritornello e della terza strofa (o del ponte)
+        if len(sections) == 8:
+            sections = [*sections[:4], (tr("Viaggio"), "solo", 16), *sections[6:]]
+        sections = [(tr("Viaggio"), role, b) if role == "solo" else (name, role, b) for name, role, b in sections]
     elif c["genre"] == "polka" and not c["chords"]:
         sections = [(tr("Trio"), role, b) if role == "bridge" else (name, role, b) for name, role, b in sections]
     total_bars = sum(b for _n, _r, b in sections)
@@ -1644,7 +1649,7 @@ def quick_song(options: Optional[dict] = None) -> dict:
             solo_turn = idx
             sidx = idx
             seed_of = lambda part, offset=0: (c["seeds"][part] * 1000 + sidx * 17 + offset) % (2 ** 31)
-        c["_turn"] = sum(1 for s in out_sections if s["role"] == "verse") if c["genre"] in ("ska", "chacha") and role == "verse" else (
+        c["_turn"] = sum(1 for s in out_sections if s["role"] == "verse") if c["genre"] in ("ska", "chacha", "psichedelico") and role == "verse" else (
             sum(1 for s in out_sections if s["role"] == "solo") if c["genre"] in (*_SOLO_CHORUS_GENRES, "blues") and role == "solo" else
             # la polka: la ripresa della strofa e l'ultimo ritornello, fioriti
             int(any(s["role"] == role for s in out_sections) and (role == "verse" or role == "chorus" and idx == chorus_ids[-1]))
@@ -1674,6 +1679,12 @@ def quick_song(options: Optional[dict] = None) -> dict:
                 _ska_seed(c), c["seeds"]["horn"], c["_turn"], bool(chorus_ids) and idx == chorus_ids[-1])
             if made:
                 bodies["horn"] = made
+        if c["genre"] == "psichedelico" and bodies.get("_chords") and role != "break":
+            from .psichedelia import band as trip                # il riff, il bordone, l'organo, la batteria che cresce
+            made = trip(c, bodies, bodies["_chords"], role, sorted(bodies["_scale"]), parse_key_now(skey)[0], bars * bar_beats, lvl, c["_turn"],
+                        bool(chorus_ids) and len(chorus_ids) > 1 and idx == chorus_ids[-1],
+                        idx < last and sections[idx + 1][1] not in ("break", "fade"), idx > 0 and role not in ("solo", "fade"))
+            bodies.update({part: text for part, text in made.items() if part in active and text})
         if c["genre"] == "chacha" and bodies.get("_chords") and role not in ("break", "fade"):
             from .chacha import band as son                      # il montuno, i fiati, i tre colpi finali
             made = son(c, bodies, bodies["_chords"], role, sorted(bodies["_scale"]), parse_key_now(skey)[0], bars * bar_beats, bar_beats, lvl,

@@ -2495,6 +2495,10 @@ PROGRESSION_STYLES: Dict[str, dict] = {
     "borrowed_flat6": {"mode": "major", "flats": True, "chords": [(0, "", 1), (8, "", 1), (10, "", 1), (0, "", 1)]},  # I-bVI-bVII-I
     "minor_deceptive": {"mode": "minor", "chords": [(0, "m", 1), (5, "m", 1), (7, "", 1), (8, "", 1)]},  # i-iv-V-VI
     "minor_plagal": {"mode": "minor", "chords": [(0, "m", 1), (8, "", 1), (5, "m", 1), (0, "m", 1)]},   # i-VI-iv-i
+    # --- il rock psichedelico: giri modali, senza la sensibile ---
+    "psych_flat3": {"mode": "major", "flats": True, "chords": [(0, "", 1), (3, "", 1), (5, "", 1), (0, "", 1)]},       # I-bIII-IV-I
+    "psych_climb": {"mode": "major", "flats": True, "chords": [(0, "", 2), (10, "", 1), (5, "", 1)]},                  # I-I-bVII-IV
+    "psych_dorian": {"mode": "minor", "flats": True, "chords": [(0, "m", 1), (10, "", 1), (5, "", 1), (0, "m", 1)]},   # i-bVII-IV-i
     # --- il son e il cha-cha-cha: tonica, sottodominante, settima di dominante ---
     "guajira": {"mode": "major", "chords": [(0, "", 1), (5, "", 1), (7, "7", 1), (5, "", 1)]},                # I-IV-V7-IV
     "son_vamp": {"mode": "major", "chords": [(0, "", Fraction(1, 2)), (5, "", Fraction(1, 2)), (7, "7", 1)]},                      # I IV | V7

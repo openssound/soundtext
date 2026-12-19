@@ -249,7 +249,7 @@ GENRES_DATA = {
     # rock psichedelico: l'organo, la chitarra arpeggiata, il fuzz o il sitar, i giri modali, delay e riverbero lunghi
     "psichedelico": dict(meter="4/4", bpm=104, drums="rock", bass="root_fifth", comp="block_chords", comp2="arpeggio_up", melody="vivace",
                          ens="elettrica", form="ponte", moods=("sognante", "misteriosa", "ipnotica", "oscura", "tesa", "epica", "allegra", "avventurosa"),
-                         prog={"major": ("mixolydian", "borrowed_flat6", "mixolydian"), "minor": ("dorian_vamp", "phrygian", "minor_epic")}),
+                         prog={"major": ("mixolydian", "psych_flat3", "psych_climb"), "minor": ("dorian_vamp", "psych_dorian", "phrygian")}),
 }
 
 # i generi a strumento solo e quelli della classica: niente seconda voce, tappeto o fiati aggiunti dall'atmosfera
@@ -314,7 +314,7 @@ _NEW_MOODS = {"intima": ("pop", "ballata", "jazz", "bossa", "country", "soul", "
 _GENRE_CHARACTER = {
     "pop": "pop", "rock": "rock", "ballata": "ballad", "ballata68": "ballad", "bossa": "bossa", "samba": "latin", "chacha": "chacha",
     "jazz": "standard", "swing": "standard", "bigband": "bigband", "fusion": "jazz", "funk": "funk", "soul": "soul", "disco": "disco",
-    "lofi": "hypnotic", "elettronica": "hypnotic", "newwave": "hypnotic", "psichedelico": "hypnotic",
+    "lofi": "hypnotic", "elettronica": "hypnotic", "newwave": "hypnotic", "psichedelico": "psychedelic",
     "orchestrale": "cinematic", "blues": "blues", "rocknroll": "rocknroll", "reggae": "offbeat", "ska": "ska",
     "country": "country", "punk": "punk", "metal": "metal", "grunge": "grunge", "hiphop": "speech",
     "valzer": "waltz", "mazurka": "waltz", "marcia": "march", "polka": "polka", "tarantella": "dance", "balcanico78": "balkan",
@@ -330,7 +330,7 @@ _GENRE_SCALE = {"blues": "blues", "rocknroll": "blues", "country": "pentatonic",
                 "valzer": "classical", "ballata": "classical", "ballata68": "classical", "marcia": "classical",
                 "elettronica": "modal", "orchestrale": "classical", "grunge": "rock", "hiphop": "groove", "polka": "classical",
                 "mazurka": "classical", "tarantella": "classical", "pianosolo": "classical", "chitarrasola": "classical",
-                "minuetto": "classical", "corale": "classical", "bigband": "bebop", "fusion": "modal", "psichedelico": "modal"}
+                "minuetto": "classical", "corale": "classical", "bigband": "bebop", "fusion": "modal", "psichedelico": "groove"}
 
 # le figure della melodia per genere (8.9): note di avvicinamento cromatiche sul levare, prima di una nota sul tempo
 # (core.melody_generate._add_approaches): sopra o sotto nel jazz, anche come accerchiamento («enclosure»: la nota sopra e il
@@ -452,6 +452,9 @@ _PROG_POOLS = {
              "minor": ("minor_rock", "minor_three", "phrygian", "minor_epic", "minor_pop")},
     # lo ska: I-IV-V, I-vi-ii-V e in minore i-iv-V; niente I-V-vi-IV, che e' del pop
     "ska": {"major": ("three_chord", "rock", "half_cadence", "doo_wop"), "minor": ("minor_three", "minor_cadence", "andalusian")},
+    # il rock psichedelico: solo giri modali (misolidio, dorico, frigio), niente I-V-vi-IV
+    "psych": {"major": ("mixolydian", "psych_climb", "psych_flat3", "borrowed_flat6"),
+              "minor": ("dorian_vamp", "psych_dorian", "phrygian", "andalusian")},
     # il cha-cha-cha: i giri del son, tonica, sottodominante e settima di dominante
     "son": {"major": ("liscio_short", "guajira", "son_vamp", "half_cadence"),
             "minor": ("son_minor", "son_vamp_minor", "liscio_minor_short", "andalusian")},
@@ -465,7 +468,7 @@ _PROG_POOL_OF = {"jazz": "standard", "swing": "standard", "bossa": "jazz", "samb
                  "funk": "funk", "soul": "soul", "disco": "groove", "reggae": "folk", "country": "folk",
                  "rock": "rock", "punk": "punk", "metal": "rock", "rocknroll": None, "blues": None, "ska": "ska", "grunge": None,
                  "hiphop": "groove", "polka": "liscio", "mazurka": "folk", "tarantella": "folk", "corale": None, "minuetto": None,
-                 "preludio": None, "bigband": "jazz", "fusion": "funk", "newwave": "rock", "psichedelico": "rock"}
+                 "preludio": None, "bigband": "jazz", "fusion": "funk", "newwave": "rock", "psichedelico": "psych"}
 
 _BASS_ALTS = {"pop": ("root_fifth", "root", "eighths"), "ballata": ("root", "root_fifth"), "country": ("walk_up", "root_fifth", "root"),
               "rock": ("eighths", "root_fifth", "octaves"), "rocknroll": ("boogie", "walking"), "chacha": ("tumbao", "bossa"), "blues": ("blues", "boogie", "walking"), "soul": ("motown", "motown", "root_fifth"),
@@ -685,6 +688,7 @@ _GENRE_ENTER = {
                   "bass": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop")},             # pianoforte, basso e batteria
     "samba": {"comp": ("verse", "chorus", "bridge", "solo", "end", "loop", "fade"),                 # l'intro e' la batucada, le percussioni sole
               "drums": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop")},
+    "psichedelico": {part: ("intro", "verse", "chorus", "bridge", "solo", "end", "loop", "fade") for part in ("comp2", "bass", "drums")},
     "chacha": {**{part: ("intro", "verse", "chorus", "bridge", "solo", "end", "loop") for part in ("drums", "horn", "bass")},
                "comp2": ("chorus", "solo", "end", "loop")},               # il cowbell e le percussioni aprono col montuno
     "balcanico78": {"melody": ("intro", "chorus", "solo", "end", "loop")},                          # il clarinetto apre da solo, sopra gli accordi                                 # colpi di fiati anche nella strofa
@@ -939,6 +943,7 @@ _CLASSICAL = {"maj9": "", "maj7": "", "add9": "", "sus2": "", "m9": "m", "m7": "
 _GENRE_CHORD_STYLE = {"marcia": _CLASSICAL, "valzer": _CLASSICAL, "polka": _CLASSICAL, "mazurka": _CLASSICAL, "tarantella": _CLASSICAL,
                       "minuetto": _CLASSICAL, "corale": _CLASSICAL, "grunge": {"maj9": "", "maj7": "", "6": ""},
                       "ska": {"maj9": "", "maj7": ""},
+                      "psichedelico": {"maj9": "", "maj7": "", "6": ""},       # modale: niente sensibile
                       "chacha": {"maj9": "", "maj7": "", "add9": "", "sus2": "", "m9": "m7", "13": "7", "9": "7", "7sus4": "7"},
                       "balcanico78": {"maj9": "", "maj7": "", "add9": "", "sus2": "", "6": "", "m9": "m7"},
                       "rocknroll": {"maj9": "6", "maj7": "6"}}

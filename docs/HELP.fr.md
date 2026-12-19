@@ -2674,7 +2674,7 @@ notes de l'accord, il y a quatre styles qui écrivent une **vraie mélodie** :
   et réponse qui descend) ; jazz et swing (et le solo du big band) en **séquence** (le motif un
   degré plus bas ou plus haut, toujours dans le même sens) ; blues, funk, afro et
   reggae en **question-réponse** (le motif, puis un silence pour le groupe) ; new
-  wave, lo-fi et psychédélique en **ostinato** (le motif qui revient identique).
+  wave et lo-fi en **ostinato** (le motif qui revient identique).
   Le rythme change aussi : syncopes sur le « et » pour la bossa, la samba, le jazz
   et le funk ; croches régulières pour la country, la marche et la valse ; reggae et
   ska partent en contretemps ; le choral a des notes longues. Le rock et la ballade
@@ -2709,7 +2709,13 @@ notes de l'accord, il y a quatre styles qui écrivent une **vraie mélodie** :
   le refrain est un chœur auquel répondent les cuivres, le güiro et la conga marquent
   le pas ; dans les morceaux longs il y a le **Montuno**, avec le solo qui grandit et
   le riff des cuivres, et le groupe finit en mesure sur les trois coups
-  « cha-cha-cha ». La **polka** de
+  « cha-cha-cha ». Le **rock
+  psychédélique** a son propre riff de basse, différent à chaque morceau, qui dans le
+  couplet reste sur la tonique pendant que les accords bougent au-dessus ; l'orgue
+  tient le bourdon (ou répète son arpège) et répond dans les silences du chant ; la
+  mélodie est modale, en notes longues. Les morceaux de 56 mesures ou plus ont le
+  **Voyage** : tout se vide sur le bourdon, puis le solo et la batterie montent
+  jusqu'au sommet ; le dernier refrain est le plus plein. La **polka** de
   bal tourne sur la tonique et la septième de dominante et a un **trio** une quarte plus
   haut (en mineur, au relatif majeur) avec un thème chantant ; le deuxième couplet et
   le dernier refrain reviennent ornés, l'accordéon est toujours là et le groupe finit
