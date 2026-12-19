@@ -37,7 +37,7 @@ from .quicksong_data import (  # noqa: F401  (i dati stanno in quicksong_data.py
     _OCTAVE_LIFT_HIGH, _SCREAM, _NAMES_SHARP, _NAMES_FLAT, _KEYS, _KEY_WEIGHTS, _KEY_FAMILY, _GENRE_FLAVORS, _CHART_GENRES,
     _LEVELS, _ORGAN_VELOCITY, _INSTRUMENT_VELOCITY, _PART_VELOCITY, _PART_INSTRUMENT_VELOCITY, _CLASSICAL, _GENRE_CHORD_STYLE,
     _KEY_NAMES, _SYMBOL_NOTE, _FILL_SECONDS, _CHART_MELODY_ROLE, _CHART_SECTION,
-    _STANDARD_MELODY_ROLE, _SOLO_CHORUS_GENRES,
+    _STANDARD_MELODY_ROLE, _ROCKNROLL_MELODY_ROLE, _SOLO_CHORUS_GENRES,
 )
 
 
@@ -1122,6 +1122,7 @@ def _melody_part(c, options, form, role, bars, lvl, skey, project_color, chords_
                             # la big band: le sezioni del tema (il riff, il ponte, l'ultima A) le scrive core.melody_bigband
                             "role": _CHART_MELODY_ROLE.get(role, "") if c["genre"] in _CHART_GENRES
                             else _STANDARD_MELODY_ROLE.get(role, "theme") if _GENRE_CHARACTER.get(c["genre"]) == "standard"
+                            else _ROCKNROLL_MELODY_ROLE.get(role, "verse") if c["genre"] == "rocknroll"
                             else "chorus" if role in ("chorus", "end") and not a_section
                             else "verse" if role == "verse" and not a_section else "",
                             # nei generi del blues il tritono col basso e' il loro suono (la settima sulla terza
@@ -1409,6 +1410,9 @@ def quick_song(options: Optional[dict] = None) -> dict:
         sections = _chart_sections(target)
     elif c["genre"] in _SOLO_CHORUS_GENRES and form == "aaba" and len(sections) >= 8:
         sections[-4:-2] = [(tr("Assolo A"), "solo", b) for _n, _r, b in sections[-4:-2]]
+    elif c["genre"] == "rocknroll" and form in ("canzone", "ponte") and not short and target >= 14:
+        from .rocknroll import sections as twelve_bars       # i giri del blues: dodici battute per sezione
+        sections = twelve_bars(target, (tr("Intro"), tr("Strofa"), tr("Ritornello"), tr("Assolo"), tr("Finale")))
     total_bars = sum(b for _n, _r, b in sections)
 
     # l'intensita' di ogni ruolo, spostata dalla densita'
@@ -1424,6 +1428,16 @@ def quick_song(options: Optional[dict] = None) -> dict:
     variability = float(variability)
     styles = {"verse": c["prog"][0], "intro": c["prog"][0], "chorus": c["prog"][1], "solo": c["prog"][0], "bridge": c["prog"][2],
               "end": c["prog"][1], "loop": c["prog"][0]}
+
+    if c["genre"] == "rocknroll":
+        # il blues di dodici battute solo dove ci sta: le frasi di quattro e otto battute fanno I-IV-I-V e la chiusa I-IV-V-I
+        minor_key = parse_key_now(key)[1] == "minor"
+        short_prog = "minor_cadence" if minor_key else "rock"
+        for role in ("verse", "chorus", "solo", "bridge", "loop"):
+            if any(r == role and b % 12 for _n, r, b in sections):
+                styles[role] = short_prog
+        styles["end"] = styles["end"] if any(r == "end" and b % 12 == 0 for _n, r, b in sections) else (
+            "minor_three" if minor_key else "three_chord")
 
     # quali parti suonano
     active = [p for p in PARTS if p != "progression" and p in c["instruments"]]
@@ -1567,6 +1581,10 @@ def quick_song(options: Optional[dict] = None) -> dict:
         if bodies.get("_hits") and bodies.get("drums"):
             from .bigband import add_kicks
             bodies["drums"] = add_kicks(bodies["drums"], bodies["_hits"])        # la cassa sotto i colpi degli ottoni
+        if c["genre"] == "rocknroll" and role == "verse" and bars == 12 and any(s["role"] == "verse" for s in out_sections):
+            from .rocknroll import stop_time                 # dalla seconda strofa: la band batte solo il primo tempo, la voce scoperta
+            bodies.update({part: stop_time(bodies[part], drums=part == "drums") for part in ("drums", "bass", "comp", "comp2")
+                           if bodies.get(part)})
         sec_start = start_bar * beats_per_bar
         for part in active:
             if part not in bodies:

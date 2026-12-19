@@ -2595,6 +2595,10 @@ dell'accordo, ci sono quattro stili che scrivono una **vera melodia**:
   l'A con una cellula ripetuta in sequenza e una linea a ottavi con gli approcci
   cromatici; il ponte è più alto e più disteso. Nei brani con almeno due giri
   l'ultimo comincia con l'assolo sugli accordi dell'A, e il tema rientra dal ponte.
+  Il **rock'n'roll** gira sul blues di dodici battute (I, IV, V): la strofa ripete
+  una frase corta e lascia i buchi alla band, il ritornello grida più in alto,
+  l'assolo è a ottavi; dalla seconda strofa c'è lo stop-time, con la band che batte
+  solo il primo tempo delle prime quattro battute.
 - **Armonia**: sui tempi forti (primo tempo e metà battuta, e le note lunghe)
   la melodia usa note dell'accordo; sugli altri tempi preferisce le note
   dell'accordo; in levare le note della scala, di preferenza per grado
