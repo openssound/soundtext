@@ -1120,6 +1120,13 @@ def _trio_key(key: str) -> str:
     return _shift_key(key[:-1], 3) if key.endswith("m") else _shift_key(key, 5)
 
 
+def _blues_role(c, role: str) -> str:
+    """Il ruolo per core.blues: l'ultimo giro (con lo stop), i giri alti, gli assoli (dal secondo, "solo2") o la strofa."""
+    if role == "solo":
+        return "solo2" if c.get("_turn") else "solo"
+    return ("end" if c.get("_stop") else "chorus") if role in ("chorus", "end", "loop") else "verse"
+
+
 def _ska_seed(c) -> int:
     return (c["seeds"]["melody"] % 2 ** 27) * 8 + c.get("_turn", 0) % 8
 
@@ -1155,6 +1162,7 @@ def _melody_part(c, options, form, role, bars, lvl, skey, project_color, chords_
                             "character": _GENRE_CHARACTER.get(c["genre"], ""),
                             # la big band: le sezioni del tema (il riff, il ponte, l'ultima A) le scrive core.melody_bigband
                             "role": _CHART_MELODY_ROLE.get(role, "") if c["genre"] in _CHART_GENRES
+                            else _blues_role(c, role) if c["genre"] == "blues"
                             else _polka_role(c, role) if c["genre"] == "polka"
                             else _standard_role(c, role) if _GENRE_CHARACTER.get(c["genre"]) == "standard"
                             else _ROCKNROLL_MELODY_ROLE.get(role, "verse") if c["genre"] in ("rocknroll", "punk", "metal", "ska")
@@ -1248,7 +1256,7 @@ def _section_bodies(c, options, form, key, bars, role, beats_per_bar, bar_beats,
     if c["genre"] == "metal" and abs(bar_beats - 4.0) < 1e-6 and beats_per_bar == 4:
         bodies["_chords"] = E._chords_of(project, chords_track, None)[0]
         bodies["_scale"] = _melody_scale(c["genre"], *parse_key_now(skey))
-    if c["genre"] == "ska" and abs(bar_beats - 4.0) < 1e-6:
+    if c["genre"] in ("ska", "blues") and abs(bar_beats - 4.0) < 1e-6:
         bodies["_chords"] = E._chords_of(project_color, chords_track, None)[0]
         bodies["_scale"] = _melody_scale(c["genre"], *parse_key_now(skey))
     reg_text = temp_color                              # gli accompagnamenti vedono dove suonano il basso e la melodia (registri)
@@ -1627,10 +1635,12 @@ def quick_song(options: Optional[dict] = None) -> dict:
             sidx = idx
             seed_of = lambda part, offset=0: (c["seeds"][part] * 1000 + sidx * 17 + offset) % (2 ** 31)
         c["_turn"] = sum(1 for s in out_sections if s["role"] == "verse") if c["genre"] == "ska" and role == "verse" else (
-            sum(1 for s in out_sections if s["role"] == "solo") if c["genre"] in _SOLO_CHORUS_GENRES and role == "solo" else
+            sum(1 for s in out_sections if s["role"] == "solo") if c["genre"] in (*_SOLO_CHORUS_GENRES, "blues") and role == "solo" else
             # la polka: la ripresa della strofa e l'ultimo ritornello, fioriti
             int(any(s["role"] == role for s in out_sections) and (role == "verse" or role == "chorus" and idx == chorus_ids[-1]))
             if c["genre"] == "polka" else 0)
+        # il blues: l'ultimo giro si ferma all'undicesima battuta (non se sfuma)
+        c["_stop"] = c["genre"] == "blues" and closing and c["ending"] != "sfumato" and bars == 12
         cache = ("loop" if form == "loop" else sname, role, bars, skey, closing, lvl, bass_style, tonic_bass, solo_turn, c["_turn"])
         if cache not in harmony:
             bodies, verse_mean = _section_bodies(c, options, form, key, bars, role, beats_per_bar, bar_beats, active, styles, variability, verse_melody,
@@ -1657,6 +1667,10 @@ def quick_song(options: Optional[dict] = None) -> dict:
         if c["genre"] == "polka" and closing and c["ending"] == "cadenza" and idx == last:
             from .polka import snap_ending                       # la chiusa a tempo, tutti insieme: «ta-ta»
             bodies.update({part: snap_ending(bodies[part], part) for part in ("comp", "bass", "drums") if bodies.get(part)})
+        if c["genre"] == "blues" and bodies.get("_chords") and role != "break":
+            from .blues import band                              # le risposte, il turnaround, lo stop
+            bodies.update(band(c, bodies, bodies["_chords"], role, sorted(bodies["_scale"]), parse_key_now(skey)[0],
+                               closing and c["ending"] != "sfumato", seed_of("comp"), bars))
         if c["genre"] == "metal" and bodies.get("_chords") and role != "break":            # il metal: riff, basso e batteria scritti insieme
             from .metal import rhythm_section
             made = rhythm_section(c, bodies["_chords"], bars, role, bodies["_scale"], closing and c["ending"] != "sfumato",

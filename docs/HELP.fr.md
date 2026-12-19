@@ -2700,7 +2700,11 @@ notes de l'accord, il y a quatre styles qui écrivent une **vraie mélodie** :
   Le **rock'n'roll** tourne sur le blues de douze mesures (I, IV, V) : le couplet
   répète une phrase courte et laisse les trous au groupe, le refrain crie plus
   haut, le solo est en croches ; dès le deuxième couplet il y a le stop-time, où le
-  groupe ne frappe que le premier temps des quatre premières mesures. La **polka** de
+  groupe ne frappe que le premier temps des quatre premières mesures. Le **blues**
+  est un dialogue : la voix chante la phrase et la guitare répond dans les deux mesures
+  libres (au dernier tour l'orgue aussi) ; chaque tour finit par le turnaround, le solo
+  part du grave et grandit, et à la fin le groupe s'arrête, la voix dit seule la dernière
+  phrase et tous concluent ensemble sur la septième. La **polka** de
   bal tourne sur la tonique et la septième de dominante et a un **trio** une quarte plus
   haut (en mineur, au relatif majeur) avec un thème chantant ; le deuxième couplet et
   le dernier refrain reviennent ornés, l'accordéon est toujours là et le groupe finit

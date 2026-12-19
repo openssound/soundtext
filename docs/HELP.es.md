@@ -2647,7 +2647,11 @@ de verdad**:
   sobre el blues de doce compases (I, IV, V): la estrofa repite una frase corta y
   deja los huecos a la banda, el estribillo grita más arriba, el solo va en
   corcheas; desde la segunda estrofa hay stop-time, con la banda marcando solo el
-  primer tiempo de los cuatro primeros compases. La **polka** de
+  primer tiempo de los cuatro primeros compases. El **blues** es un
+  diálogo: la voz canta la frase y la guitarra responde en los dos compases libres (en
+  la última vuelta también el órgano); cada vuelta acaba con el turnaround, el solo
+  empieza grave y crece, y al final la banda se para, la voz dice sola la última frase
+  y todos cierran juntos en la séptima. La **polka** de
   salón gira sobre la tónica y la séptima de dominante y tiene un **trío** una cuarta
   más arriba (en menor, en la relativa mayor) con un tema propio y cantable; la segunda
   estrofa y el último estribillo vuelven con adornos, el acordeón está siempre y la

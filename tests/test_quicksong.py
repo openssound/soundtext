@@ -1281,7 +1281,8 @@ def _rnr_sounding(project, track):
 
 def test_blues_keeps_the_twelve_bar_form_and_its_band(q):
     """Il blues: la sesta battuta resta il IV (o la diminuita di passaggio), mai la dominante; l'armonica canta gia' il primo
-    giro a botta e risposta (A A B), la chitarra distorta suona lo shuffle e il basso chiude sulla tonica."""
+    giro a botta e risposta (A A B), la chitarra distorta suona lo shuffle e il basso chiude sulla tonica,
+    una battuta intera dopo lo stop."""
     from core.rhythm_generate import generate_chord_progression, extract_chords_from_track
     for seed in range(30):
         spans = extract_chords_from_track("4: " + generate_chord_progression("Bb", "blues_12", bars=24, variability=1.0, seed=seed)
@@ -1295,7 +1296,7 @@ def test_blues_keeps_the_twelve_bar_form_and_its_band(q):
         assert song["choices"]["styles"]["comp"] == "chuck_guitar"
     import re as _re
     bass = _re.findall(r'Box Bass "Giro \d+" \|\d+:\n((?:  .*\n)+)', song["text"])[-1]
-    assert bass.strip().rstrip("|").split("|")[-1].split() == ["4a#*2"]   # l'ultima battuta: il si b tenuto
+    assert bass.strip().rstrip("|").split("|")[-1].split()[-1] == "8a#*1"   # l'ultima battuta: il si b tenuto (a ottavi)
 
 
 def test_aaba_bridge_has_the_melody_and_every_a_is_the_same_theme(q):
