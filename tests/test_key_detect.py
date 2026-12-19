@@ -21,7 +21,22 @@ KEYS = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B",
         "Cm", "C#m", "Dm", "Ebm", "Em", "Fm", "F#m", "Gm", "G#m", "Am", "Bbm", "Bm"]
 
 
-@pytest.mark.parametrize("style", sorted(PROGRESSION_STYLES))
+# i ponti modulano (al IV, alle dominanti, alla relativa): da soli non dicono la tonalita' del brano, dopo la loro A si'
+BRIDGES = {"bridge_fourth": "standard_turn", "bridge_dominants": "standard_turn", "bridge_relative": "minor_circle"}
+
+
+@pytest.mark.parametrize("style", sorted(BRIDGES))
+def test_a_bridge_after_its_a_keeps_the_key_of_the_song(style):
+    mode = PROGRESSION_STYLES[style]["mode"]
+    for key in (k for k in KEYS if parse_key(k)[1] == mode):
+        for variability in (0.0, 0.6, 1.0):
+            a, bridge = (generate_chord_progression(key, s, bars=8, variability=variability, seed=1) for s in (BRIDGES[style], style))
+            text = " ".join([a, a.split(":", 1)[1], bridge.split(":", 1)[1], a.split(":", 1)[1]])      # l'AABA
+            found = detect_key_of_text(text, {})
+            assert found is not None and parse_key(found)[:2] == parse_key(key)[:2], (style, key, variability, text, found)
+
+
+@pytest.mark.parametrize("style", sorted(set(PROGRESSION_STYLES) - set(BRIDGES)))
 def test_every_generated_progression_is_recognised_in_every_key(style):
     """Anche i casi ambigui con la relativa (Am F C G), i giri che restano
     piu' a lungo fuori dalla tonica (Cm Bb Ab Bb) e quelli che non partono

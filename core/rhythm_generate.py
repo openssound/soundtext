@@ -2496,8 +2496,9 @@ PROGRESSION_STYLES: Dict[str, dict] = {
     "minor_deceptive": {"mode": "minor", "chords": [(0, "m", 1), (5, "m", 1), (7, "", 1), (8, "", 1)]},  # i-iv-V-VI
     "minor_plagal": {"mode": "minor", "chords": [(0, "m", 1), (8, "", 1), (5, "m", 1), (0, "m", 1)]},   # i-VI-iv-i
     # --- le A e i ponti degli standard: otto battute, i II-V incatenati ---
-    "standard_chain": {"mode": "major", "chords": [(2, "m7", 1), (7, "7", 1), (0, "maj7", 1), (5, "maj7", 1),     # ii-V-I-IV, viiø-III-vi
-                                                  (11, "m7b5", 1), (4, "7", 1), (9, "m7", 2)]},
+    "standard_chain": {"mode": "major", "chords": [(2, "m7", 1), (7, "7", 1), (0, "maj7", 1), (5, "maj7", 1),     # ii-V-I-IV, iii-VI-ii-V-I
+                                                  (4, "m7", 1), (9, "7", 1), (2, "m7", Fraction(1, 2)), (7, "7", Fraction(1, 2)),
+                                                  (0, "maj7", 1)]},
     "standard_turn": {"mode": "major", "chords": [(0, "maj7", 1), (9, "m7", 1), (2, "m7", 1), (7, "7", 1),        # I-vi-ii-V, iii-VI-ii-V
                                                  (4, "m7", 1), (9, "7", 1), (2, "m7", 1), (7, "7", 1)]},
     "standard_fourth": {"mode": "major", "chords": [(0, "maj7", 1), (0, "7", 1), (5, "maj7", 1), (5, "m7", 1),    # I-I7-IV-iv, iii-VI-ii-V
