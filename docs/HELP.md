@@ -2599,6 +2599,9 @@ dell'accordo, ci sono quattro stili che scrivono una **vera melodia**:
   una frase corta e lascia i buchi alla band, il ritornello grida più in alto,
   l'assolo è a ottavi; dalla seconda strofa c'è lo stop-time, con la band che batte
   solo il primo tempo delle prime quattro battute.
+  Il **punk** sta su due o tre accordi (I, IV, V) con la chitarra a crome dritte: la
+  strofa è quasi parlata su poche note, il ritornello è uno slogan gridato con la
+  risposta del coro, l'assolo dura otto battute.
 - **Armonia**: sui tempi forti (primo tempo e metà battuta, e le note lunghe)
   la melodia usa note dell'accordo; sugli altri tempi preferisce le note
   dell'accordo; in levare le note della scala, di preferenza per grado

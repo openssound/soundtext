@@ -2644,7 +2644,10 @@ de verdad**:
   sobre el blues de doce compases (I, IV, V): la estrofa repite una frase corta y
   deja los huecos a la banda, el estribillo grita más arriba, el solo va en
   corcheas; desde la segunda estrofa hay stop-time, con la banda marcando solo el
-  primer tiempo de los cuatro primeros compases.
+  primer tiempo de los cuatro primeros compases. El **punk** se queda en dos o tres
+  acordes (I, IV, V) con la guitarra en corcheas rectas: la estrofa es casi hablada
+  sobre pocas notas, el estribillo es un eslogan gritado con la respuesta del coro,
+  el solo dura ocho compases.
 - **Armonía**: en los tiempos fuertes (primer tiempo y mitad del compás, y
   las notas largas) la melodía usa notas del acorde; en los demás tiempos
   prefiere las notas del acorde; a contratiempo las notas de la escala,

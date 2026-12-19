@@ -54,14 +54,15 @@ LANDINGS = (
 )
 
 class _Singer:
-    def __init__(self, harmony, tonic: int, minor: bool, lo: int, hi: int):
+    def __init__(self, harmony, tonic: int, minor: bool, lo: int, hi: int, sevenths: bool = True):
+        self.sevenths = sevenths                           # il blues: ogni accordo maggiore ha la sesta e la settima
         self.harmony, self.tonic, self.minor, self.lo, self.hi = harmony, tonic, minor, lo, hi
 
     def tones(self, t: float) -> set:
         from .melody_generate import _chord_pcs
         span = self.harmony.chord_at(t)
         pcs = set(_chord_pcs(span))
-        if span.third == 4:
+        if span.third == 4 and self.sevenths:
             pcs.add((span.root_pc + 10) % 12)              # ogni accordo maggiore del blues e' una settima
             pcs.add((span.root_pc + 9) % 12)
         return pcs
@@ -84,7 +85,7 @@ class _Singer:
             if s >= limit - 1e-6:
                 break
             if self.minor:
-                k = {2: 3, 4: 3, 9: 10}.get(k, k)
+                k = ({2: 3, 4: 3, 9: 10} if self.sevenths else {4: 3, 9: 8, 11: 10}).get(k, k)      # il blues, o la scala minore
             plan.append((s, min(dur, limit - s), k, self.harmony.chord_at(s).root_pc))
         strong = set()
         for n, (s, dur, k, root) in enumerate(plan):
@@ -92,7 +93,25 @@ class _Singer:
             passing = dur <= 0.5 and s % 4 > 1e-6 and len(around) == 2 and all(0 < abs(k - a) <= 2 for a in around)
             if not passing and (dur >= 1.0 or abs(s % 1) < 1e-6):
                 strong.add((k, root))
-        return [(s, dur, self.fit(base + k, s, (k, root) in strong), False) for s, dur, k, root in plan]
+        out = [(s, dur, self.fit(base + k, s, (k, root) in strong), False) for s, dur, k, root in plan]
+        return out if self.sevenths else self._apart(plan, out, strong)
+
+    def _apart(self, plan, out, strong):
+        """Due note diverse della figura cadute sulla stessa altezza (il mi che scende al re sul V, accanto a un re): quella che non
+        pesa si sposta di un grado della scala, dalla parte dove andava la figura."""
+        scale = {pc % 12 for pc in self.harmony.scale_pcs}
+        for n in range(1, len(out)):
+            (_s, _d, k0, _r0), (s, dur, k, root) = plan[n - 1], plan[n]
+            if k == k0 or out[n][2] != out[n - 1][2]:
+                continue
+            m = n if (k, root) not in strong else n - 1 if (k0, _r0) not in strong else None
+            if m is None:
+                continue
+            way = (1 if k > k0 else -1) * (1 if m == n else -1)
+            moved = next((out[m][2] + way * j for j in (1, 2, 3) if (out[m][2] + way * j) % 12 in scale), None)
+            if moved is not None and self.lo <= moved <= self.hi:
+                out[m] = (out[m][0], out[m][1], moved, False)
+        return out
 
 
 def rocknroll_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_beats: float, range_low: int, range_high: int,
