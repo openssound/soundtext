@@ -2509,7 +2509,7 @@ notes, there are four styles that write a **real melody**:
   **period** (question and a falling answer); jazz and swing (and the big band solo) a
   **sequence** (the motif a step lower or higher, always in the same
   direction); blues, funk, Afro and reggae **call and response** (the motif, then
-  a rest for the band); new wave and lo-fi an **ostinato** (the
+  a rest for the band); lo-fi an **ostinato** (the
   motif returning unchanged). The rhythm changes too: syncopation on the "and"
   for bossa, samba, jazz and funk; regular eighths for country, march and
   waltz; reggae and ska start on the upbeat; the chorale has long notes. Rock
@@ -2541,7 +2541,14 @@ notes, there are four styles that write a **real melody**:
   **cha-cha-cha** runs on the chords of the son (I, IV, V7): the piano plays the
   montuno, the chorus is a "coro" answered by the horns, the güiro and the conga mark
   the step; longer songs have the **Montuno**, with a growing solo and the horns' riff,
-  and the band ends in time with the three "cha-cha-cha" hits. **Psychedelic
+  and the band ends in time with the three "cha-cha-cha" hits. **New wave** opens with a
+  synth riff, different in every song, that answers in the gaps of the voice and plays
+  under it in the last chorus; the bass drives in straight eighths, the clean guitar
+  plays figures of a few notes with their echo, the drums are a drum machine. The verse
+  is almost spoken, the chorus wide. Songs of 56 bars or more have the **Instrumental**
+  section, where the instruments come back one at a time; the ending is a single hit by
+  everybody. In the bright moods about one song in three is in the nervous variant, in
+  dry sixteenths. **Psychedelic
   rock** has a bass riff of its own, different in every song, which in the verse stays
   on the tonic while the chords move above it; the organ holds the drone (or repeats
   its arpeggio) and answers in the gaps of the voice; the melody is modal, with long

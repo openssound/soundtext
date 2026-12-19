@@ -2578,7 +2578,7 @@ dell'accordo, ci sono quattro stili che scrivono una **vera melodia**:
   accelera, cadenza); ballata, valzer, country e marcia a **periodo** (domanda e
   risposta che scende); jazz e swing (e l'assolo della big band) a **sequenza** (il motivo un
   grado sotto o sopra, sempre nello stesso verso); blues, funk, afro e reggae a
-  **botta e risposta** (il motivo e una pausa per la band); new wave e
+  **botta e risposta** (il motivo e una pausa per la band); il
   lo-fi a **ostinato** (il motivo che torna uguale). Anche il ritmo cambia:
   sincopi sul «e» per bossa, samba, jazz e funk; crome regolari per country,
   marcia e valzer; reggae e ska partono in levare; il corale ha note lunghe. Il
@@ -2611,6 +2611,13 @@ dell'accordo, ci sono quattro stili che scrivono una **vera melodia**:
   montuno, il ritornello è un coro a cui rispondono i fiati, il güiro e la conga
   segnano il passo; nei brani lunghi c'è il **Montuno**, con l'assolo che cresce e il
   riff dei fiati, e la band chiude a tempo con i tre colpi «cha-cha-cha».
+  La **new wave** apre con un riff di synth, diverso per ogni brano, che risponde nelle
+  pause del canto e nell'ultimo ritornello suona sotto la voce; il basso va dritto a
+  crome, la chitarra pulita suona figure di poche note con la loro eco, la batteria è
+  una drum machine. La strofa è quasi parlata, il ritornello ampio. Nei brani da 56
+  battute in su c'è la parte **Strumentale**, dove gli strumenti rientrano uno alla
+  volta; la chiusura è un colpo solo di tutti. Nelle atmosfere accese un brano su tre
+  circa è nella variante nervosa, a sedicesimi asciutti.
   Il **rock psichedelico** ha un riff di basso suo, diverso per ogni brano, che nella
   strofa resta fermo sulla tonica mentre gli accordi gli si muovono sopra; l'organo
   tiene il bordone (o ripete il suo arpeggio) e risponde nelle pause del canto; la

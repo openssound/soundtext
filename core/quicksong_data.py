@@ -314,7 +314,7 @@ _NEW_MOODS = {"intima": ("pop", "ballata", "jazz", "bossa", "country", "soul", "
 _GENRE_CHARACTER = {
     "pop": "pop", "rock": "rock", "ballata": "ballad", "ballata68": "ballad", "bossa": "bossa", "samba": "latin", "chacha": "chacha",
     "jazz": "standard", "swing": "standard", "bigband": "bigband", "fusion": "jazz", "funk": "funk", "soul": "soul", "disco": "disco",
-    "lofi": "hypnotic", "elettronica": "hypnotic", "newwave": "hypnotic", "psichedelico": "psychedelic",
+    "lofi": "hypnotic", "elettronica": "hypnotic", "newwave": "newwave", "psichedelico": "psychedelic",
     "orchestrale": "cinematic", "blues": "blues", "rocknroll": "rocknroll", "reggae": "offbeat", "ska": "ska",
     "country": "country", "punk": "punk", "metal": "metal", "grunge": "grunge", "hiphop": "speech",
     "valzer": "waltz", "mazurka": "waltz", "marcia": "march", "polka": "polka", "tarantella": "dance", "balcanico78": "balkan",
@@ -688,6 +688,7 @@ _GENRE_ENTER = {
                   "bass": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop")},             # pianoforte, basso e batteria
     "samba": {"comp": ("verse", "chorus", "bridge", "solo", "end", "loop", "fade"),                 # l'intro e' la batucada, le percussioni sole
               "drums": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop")},
+    "newwave": {part: ("intro", "verse", "chorus", "bridge", "solo", "end", "loop", "fade") for part in ("comp2", "bass", "drums")},
     "psichedelico": {part: ("intro", "verse", "chorus", "bridge", "solo", "end", "loop", "fade") for part in ("comp2", "bass", "drums")},
     "chacha": {**{part: ("intro", "verse", "chorus", "bridge", "solo", "end", "loop") for part in ("drums", "horn", "bass")},
                "comp2": ("chorus", "solo", "end", "loop")},               # il cowbell e le percussioni aprono col montuno
@@ -843,6 +844,15 @@ _GENRE_FLAVORS = {
          "alts": {"melody": ("Lead_1_square", "Polysynth", "Marimba"), "comp": ("Clean_Guitar",), "comp2": ("Polysynth", "Rock_Organ"),
                   "bass": ("Bass", "Synth_Bass_1")},
          "bass_alts": ("funk16", "octaves")},
+        # la dritta (senza atmosfere sue: la sceglie il seme della batteria, due brani accesi su tre): basso a crome, drum machine
+        {"moods": (),
+         "recipe": {"bpm": 128, "drums": "rock", "bass": "eighths", "comp": "arpeggio_up", "comp2": "sustained", "melody": "vivace",
+                    "prog": {"major": ("mixolydian", "pop", "borrowed_flat6", "rock"), "minor": ("minor_epic", "minor_pop", "minor_three")},
+                    "keep_hat": True},
+         "instruments": {"comp": "Clean_Guitar", "comp2": "Polysynth", "bass": "Synth_Bass_1", "melody": "Lead_1_square"},
+         "alts": {"melody": ("Lead_1_square", "Lead_2_sawtooth", "Polysynth"), "comp": ("Clean_Guitar",),
+                  "comp2": ("Polysynth", "Lead_2_sawtooth"), "bass": ("Synth_Bass_1", "Bass")},
+         "bass_alts": ("eighths", "octaves")},
     ),
 }
 
@@ -943,6 +953,7 @@ _CLASSICAL = {"maj9": "", "maj7": "", "add9": "", "sus2": "", "m9": "m", "m7": "
 _GENRE_CHORD_STYLE = {"marcia": _CLASSICAL, "valzer": _CLASSICAL, "polka": _CLASSICAL, "mazurka": _CLASSICAL, "tarantella": _CLASSICAL,
                       "minuetto": _CLASSICAL, "corale": _CLASSICAL, "grunge": {"maj9": "", "maj7": "", "6": ""},
                       "ska": {"maj9": "", "maj7": ""},
+                      "newwave": {"maj9": "add9", "maj7": "", "6": "", "13": "7", "9": "7", "m9": "m7"},
                       "psichedelico": {"maj9": "", "maj7": "", "6": ""},       # modale: niente sensibile
                       "chacha": {"maj9": "", "maj7": "", "add9": "", "sus2": "", "m9": "m7", "13": "7", "9": "7", "7sus4": "7"},
                       "balcanico78": {"maj9": "", "maj7": "", "add9": "", "sus2": "", "6": "", "m9": "m7"},
