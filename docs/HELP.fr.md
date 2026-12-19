@@ -2703,7 +2703,9 @@ notes de l'accord, il y a quatre styles qui écrivent une **vraie mélodie** :
   réponse du chœur, le solo dure huit mesures. Dans le **metal** le riff change d'un
   morceau à l'autre (galop, croches étouffées, doubles croches, thrash, haché, lent)
   et entre couplet, refrain, pont et solo ; la basse et la grosse caisse suivent la
-  guitare. Si tu choisis toi-même le style d'une partie, il reste.
+  guitare. Si tu choisis toi-même le style d'une partie, il reste. Dans le **ska** les
+  cuivres ouvrent avec le riff du refrain, répondent au soliste dans le couplet et
+  chantent dans le pont ; le solo part du grave et monte jusqu'à son sommet.
 - **Harmonie** : sur les temps forts (premier temps et demi-mesure, et les
   notes longues) la mélodie utilise des notes de l'accord ; sur les autres
   temps elle préfère les notes de l'accord ; en levée les notes de la

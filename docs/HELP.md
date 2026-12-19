@@ -2605,6 +2605,8 @@ dell'accordo, ci sono quattro stili che scrivono una **vera melodia**:
   Nel **metal** il riff cambia da un brano all'altro (galoppo, crome stoppate,
   sedicesimi, thrash, a scatti, lento) e fra strofa, ritornello, ponte e assolo;
   basso e cassa seguono la chitarra. Se scegli tu lo stile di una parte, resta quello.
+  Nello **ska** i fiati aprono col riff del ritornello, rispondono al solista nella
+  strofa e cantano nel ponte; l'assolo parte basso e sale fino al culmine.
 - **Armonia**: sui tempi forti (primo tempo e metà battuta, e le note lunghe)
   la melodia usa note dell'accordo; sugli altri tempi preferisce le note
   dell'accordo; in levare le note della scala, di preferenza per grado

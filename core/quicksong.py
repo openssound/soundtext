@@ -1095,6 +1095,10 @@ def _section_drums(c, active, bars, beats_per_bar, role, form, idx, last, sectio
             bodies["drums"] = _final_hits(bodies["drums"])
 
 
+def _ska_seed(c) -> int:
+    return (c["seeds"]["melody"] % 2 ** 27) * 8 + c.get("_turn", 0) % 8
+
+
 def _melody_part(c, options, form, role, bars, lvl, skey, project_color, chords_track, seed_of, bodies, beats_per_bar, verse_mean):
     """La melodia di una sezione; se il ritornello esce piu' basso della strofa si riscrive spostato in su. Restituisce (testo, altezza media della strofa)."""
     from . import song_generate as E
@@ -1111,7 +1115,8 @@ def _melody_part(c, options, form, role, bars, lvl, skey, project_color, chords_
     if comfort and lvl == "full" and role != "verse" and not a_section:
         comfort += _SCREAM                                     # il ritornello piu' intenso: il grido del sax
     melody_call = lambda lift, degrees=0: E._quick_melody(project_color, chords_track, c["instruments"]["melody"], mstyle, skey, bars,
-                           seed_of("melody", 98 if role == "verse" or a_section else 99),
+                           # lo ska: il seme del tema e la volta della strofa (vedi core.ska), uguali in tutto il brano
+                           _ska_seed(c) if c["genre"] == "ska" else seed_of("melody", 98 if role == "verse" or a_section else 99),
                            # il riff della strofa resta a ottavi: la strofa e' gia' piu' rada per le battute di risposta
                            # nei balli (polka, tarantella) la strofa resta ballabile: le note lunghe del livello leggero la fermano
                            "normal" if a_section else ("normal" if riff or c["genre"] in _DANCE_VERSE_GENRES else "light")
@@ -1122,7 +1127,7 @@ def _melody_part(c, options, form, role, bars, lvl, skey, project_color, chords_
                             # la big band: le sezioni del tema (il riff, il ponte, l'ultima A) le scrive core.melody_bigband
                             "role": _CHART_MELODY_ROLE.get(role, "") if c["genre"] in _CHART_GENRES
                             else _STANDARD_MELODY_ROLE.get(role, "theme") if _GENRE_CHARACTER.get(c["genre"]) == "standard"
-                            else _ROCKNROLL_MELODY_ROLE.get(role, "verse") if c["genre"] in ("rocknroll", "punk", "metal")
+                            else _ROCKNROLL_MELODY_ROLE.get(role, "verse") if c["genre"] in ("rocknroll", "punk", "metal", "ska")
                             else "chorus" if role in ("chorus", "end") and not a_section
                             else "verse" if role == "verse" and not a_section else "",
                             # nei generi del blues il tritono col basso e' il loro suono (la settima sulla terza
@@ -1212,6 +1217,9 @@ def _section_bodies(c, options, form, key, bars, role, beats_per_bar, bar_beats,
     bodies = {}
     if c["genre"] == "metal" and abs(bar_beats - 4.0) < 1e-6 and beats_per_bar == 4:
         bodies["_chords"] = E._chords_of(project, chords_track, None)[0]
+        bodies["_scale"] = _melody_scale(c["genre"], *parse_key_now(skey))
+    if c["genre"] == "ska" and abs(bar_beats - 4.0) < 1e-6:
+        bodies["_chords"] = E._chords_of(project_color, chords_track, None)[0]
         bodies["_scale"] = _melody_scale(c["genre"], *parse_key_now(skey))
     reg_text = temp_color                              # gli accompagnamenti vedono dove suonano il basso e la melodia (registri)
     for p, part in sorted(enumerate(active), key=lambda ip: ip[1] not in ("bass", "melody")):
@@ -1578,7 +1586,8 @@ def quick_song(options: Optional[dict] = None) -> dict:
             solo_turn = idx
             sidx = idx
             seed_of = lambda part, offset=0: (c["seeds"][part] * 1000 + sidx * 17 + offset) % (2 ** 31)
-        cache = ("loop" if form == "loop" else sname, role, bars, skey, closing, lvl, bass_style, tonic_bass, solo_turn)
+        c["_turn"] = sum(1 for s in out_sections if s["role"] == "verse") if c["genre"] == "ska" and role == "verse" else 0
+        cache = ("loop" if form == "loop" else sname, role, bars, skey, closing, lvl, bass_style, tonic_bass, solo_turn, c["_turn"])
         if cache not in harmony:
             bodies, verse_mean = _section_bodies(c, options, form, key, bars, role, beats_per_bar, bar_beats, active, styles, variability, verse_melody,
                                                  auto_voice, chords_track, parse_key_now, base, skey, closing, lvl, bass_style, tonic_bass, h_role,
@@ -1594,7 +1603,14 @@ def quick_song(options: Optional[dict] = None) -> dict:
             from .rocknroll import stop_time                 # dalla seconda strofa: la band batte solo il primo tempo, la voce scoperta
             bodies.update({part: stop_time(bodies[part], drums=part == "drums") for part in ("drums", "bass", "comp", "comp2")
                            if bodies.get(part)})
-        if bodies.get("_chords") and role != "break":            # il metal: riff, basso e batteria scritti insieme
+        if c["genre"] == "ska" and "horn" in active and bodies.get("_chords") and role != "break":
+            from .ska import horns                               # i fiati dello ska: il riff, le risposte, il canto del ponte
+            made = None if (c["parts"].get("horn") or {}).get("style") else horns(
+                role, bodies.get("melody"), bodies["_chords"], sorted(bodies["_scale"]), parse_key_now(skey)[0], bars * bar_beats, bar_beats,
+                _ska_seed(c), c["seeds"]["horn"], c["_turn"], bool(chorus_ids) and idx == chorus_ids[-1])
+            if made:
+                bodies["horn"] = made
+        if c["genre"] == "metal" and bodies.get("_chords") and role != "break":            # il metal: riff, basso e batteria scritti insieme
             from .metal import rhythm_section
             made = rhythm_section(c, bodies["_chords"], bars, role, bodies["_scale"], closing and c["ending"] != "sfumato",
                                   idx < last and sections[idx + 1][1] not in ("break", "fade"))

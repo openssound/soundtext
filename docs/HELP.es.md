@@ -2650,7 +2650,9 @@ de verdad**:
   el solo dura ocho compases. En el **metal** el riff cambia de una canción a otra
   (galope, corcheas apagadas, semicorcheas, thrash, entrecortado, lento) y entre
   estrofa, estribillo, puente y solo; el bajo y el bombo siguen a la guitarra. Si
-  eliges tú el estilo de una parte, se queda ese.
+  eliges tú el estilo de una parte, se queda ese. En el **ska** los vientos abren con
+  el riff del estribillo, responden al solista en la estrofa y cantan en el puente;
+  el solo empieza grave y sube hasta su punto más alto.
 - **Armonía**: en los tiempos fuertes (primer tiempo y mitad del compás, y
   las notas largas) la melodía usa notas del acorde; en los demás tiempos
   prefiere las notas del acorde; a contratiempo las notas de la escala,

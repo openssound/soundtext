@@ -1057,7 +1057,7 @@ def test_chord_chart_says_each_chord_once_and_reads_arpeggios_and_rootless_voici
     e = _quick()
     ska = e.chord_chart(e.quick_song({"genre": "ska", "seed": 1, "duration": 30, "key": "G"})["text"])
     assert all(a[2] != b[2] for a, b in zip(ska, ska[1:]))
-    assert [c[2] for c in ska[:4]] == ["G", "F", "C", "D7"], ska[:4]
+    assert [c[2] for c in ska[:4]] == ["G", "Em", "C", "D"], ska[:4]
     pop = e.chord_chart(e.quick_song({"genre": "pop", "seed": 1, "duration": 30, "key": "G"})["text"])
     assert [c[2] for c in pop[:2]] == ["G", "Em"], pop[:2]
     fusion = e.chord_chart(e.quick_song({"genre": "fusion", "seed": 1, "duration": 30, "key": "G"})["text"])
