@@ -773,7 +773,7 @@ _GENRE_ENTER = {
                     "bass": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop")},                          # il clarinetto apre da solo, sopra gli accordi                                 # colpi di fiati anche nella strofa
     # la ballata: il basso da meta' della prima strofa, la batteria e la chitarra dalla seconda (core.ballata)
     "ballata": {part: ("verse", "chorus", "bridge", "solo", "end", "loop") for part in ("drums", "bass", "comp2")},
-    "pop": {"comp2": ("verse", "chorus", "bridge", "solo", "end", "loop"), "drums": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop")},
+    "pop": {"comp2": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop"), "drums": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop")},
     "country": {part: ("intro", "verse", "chorus", "bridge", "solo", "end", "loop") for part in ("comp", "comp2", "bass", "drums")},
     "ballata68": {part: ("verse", "chorus", "bridge", "solo", "end", "loop") for part in ("drums", "bass", "comp2")},
     # big band: la sezione dei fiati suona gia' nelle prime A (risponde alla melodia, poi spinge)

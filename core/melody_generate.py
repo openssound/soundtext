@@ -1401,7 +1401,8 @@ def generate_phrase_melody(chords: List[ChordSpan], style: str, octave: int, ran
                                                      comfort_high, role, seed if free else 0, lift)
         harmony.bass = sorted(bass_notes or ())
         return _finish_phrase_melody(notes, harmony, bar_beats, False, amount, 0.0, seed, free, phrase_beats, [0.0], scale,
-                                     range_low, range_high, "blue_bend" if (ch.get("rocknroll") or ch.get("metal") or ch.get("blues") or ch.get("psychedelic") or ch.get("grunge") or ch.get("rock") or ch.get("soul")) and "blue_bend" in (figure or "") else "",
+                                     range_low, range_high, "blue_bend" if (ch.get("rocknroll") or ch.get("metal") or ch.get("blues") or ch.get("psychedelic") or ch.get("grunge") or ch.get("rock") or ch.get("soul")) and "blue_bend" in (figure or "") else
+                                     ",".join(f for f in (figure or "").split(",") if f.startswith("grace")) if (ch.get("country") or ch.get("samba")) else "",
                                      repeats, tonic, harmony.high, total, random.Random(seed),
                                      close_bar=True)
     rng = random.Random(seed if free else 0)

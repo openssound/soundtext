@@ -79,7 +79,7 @@ def test_the_country_snare_runs_like_a_train():
 
 def test_the_pop_hook_opens_the_song_and_comes_back():
     song, project = _song("pop", "allegra", 1)
-    intro = [t for t, _d, _n in _section(song, project, "comp", "intro") if t < 8]
+    intro = [t for t, _d, _n in _section(song, project, "comp2", "intro") if t < 8]
     again = [t for t, _d, _n in _section(song, project, "pad", "chorus", 1) if t < 8]
     assert len(intro) >= 6 and intro == again
 
@@ -88,6 +88,11 @@ def test_the_pop_slow_moods_have_the_snare_on_three():
     slow, quick = pop.drums(4, "chorus", 1, True, 0, False, False), pop.drums(4, "chorus", 1, False, 0, False, False)
     assert all("snare" in slow[16 * b + 8][1] and "snare" not in slow[16 * b + 4][1] for b in range(4))
     assert all("snare" in quick[16 * b + i][1] for b in range(4) for i in (4, 12))
+
+
+def test_the_pop_drums_follow_the_intensity():
+    light, normal, full = (sum(b.count("hihat") for _d, b, _v in pop.drums(8, "verse", 1, False, 0, False, False, level=lv).values()) for lv in ("light", "normal", "full"))
+    assert light < normal < full
 
 
 # ------------------------------------------------------------ la ballata

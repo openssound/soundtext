@@ -323,7 +323,8 @@ def test_energy_curve_changes_the_intensity_of_the_sections(q):
     def drum_sizes(curve):
         song = q.quick_song({"genre": "pop", "mood": "allegra", "duration": 120, "seed": 1, "energy": curve})
         # l'intro (il groove del pop: batteria a intensita' fissa) non segue la curva: si guardano le sezioni dopo
-        return [len(m) for name, m in _re.findall(r'Box Drums "([^"]*)" \|\d+:\n((?:  .*\n)+)', song["text"]) if name != "Intro"]
+        # gli spostamenti di pochi millisecondi (shift=) cambiano la lunghezza del testo, non quanto si suona
+        return [len(_re.sub(r"shift=-?\d+ ?", "", m)) for name, m in _re.findall(r'Box Drums "([^"]*)" \|\d+:\n((?:  .*\n)+)', song["text"]) if name != "Intro"]
 
     base, rises, falls = drum_sizes(None), drum_sizes("sale"), drum_sizes("cala")
     assert rises[0] < rises[-2] and falls[0] > falls[-2]                       # sale: la prima sezione e' piu' leggera dell'ultima; cala: il contrario

@@ -1,6 +1,6 @@
 """Il pop dei brani rapidi: il gancio strumentale, la strofa asciutta e il ritornello che si apre.
 
-- una figura di due battute (il gancio) apre il brano alla chitarra e torna nei ritornelli, agli archi;
+- una figura di due battute (il gancio) apre il brano al pianoforte, sopra la chitarra che arpeggia, e torna nei ritornelli, agli archi;
 - nella strofa la chitarra arpeggia e il basso sta con la cassa; dalla seconda strofa entra il pianoforte sul tre piu' tre piu' due;
 - nel ritornello la chitarra plettra tutta la battuta, il basso va a crome e il piatto si apre;
 - le atmosfere lente hanno la cassa rada e il rullante sul tre; la melodia ripete la prima frase, la sposta e poi chiude.
@@ -19,8 +19,8 @@ from .soul import _clear, _seven
 
 CELL = 8.0
 VERSE = (
-    (((0, .5, 4), (.5, .5, 4), (1, .5, 5), (1.5, 1, 4), (2.5, .5, 3), (3, 1, 2), (4, .5, 2), (4.5, 1.5, 3)), ((0, .5, 4), (.5, .5, 4), (1, .5, 5), (1.5, 1, 4), (2.5, .5, 3), (3, 1, 2), (4, .5, 1), (4.5, 1.5, 2)),
-     ((0, .5, 4), (.5, .5, 4), (1, .5, 5), (1.5, 1, 7), (2.5, .5, 6), (3, 1, 5), (4, .5, 5), (4.5, 1.5, 6)), ((0, .5, 5), (.5, .5, 5), (1, .5, 4), (1.5, 1, 3), (2.5, .5, 2), (3, 1, 3), (4, 2, 4))),
+    (((0, .5, 4), (.5, .5, 4), (1, .5, 5), (1.5, 1, 4), (2.5, .5, 3), (3, 2.5, 2)), ((0, .5, 4), (.5, .5, 4), (1, .5, 5), (1.5, 1, 4), (2.5, .5, 3), (3, 1, 2), (4, 2, 1)),
+     ((0, .5, 4), (.5, .5, 4), (1, .5, 5), (1.5, 1, 7), (2.5, .5, 6), (3, 1, 5), (4, 2, 6)), ((0, .5, 5), (.5, .5, 5), (1, .5, 4), (1.5, 1, 3), (2.5, .5, 2), (3, 1, 3), (4, 2, 4))),
     (((0, 1, 2), (1, .5, 3), (1.5, .5, 4), (2, 1.5, 4), (3.5, .5, 5), (4, 1, 4), (5, 1, 2)), ((0, 1, 1), (1, .5, 2), (1.5, .5, 3), (2, 1.5, 3), (3.5, .5, 4), (4, 1, 3), (5, 1, 1)),
      ((0, 1, 2), (1, .5, 3), (1.5, .5, 4), (2, 1.5, 5), (3.5, .5, 6), (4, 1, 7), (5, 1, 6)), ((0, 1, 5), (1, .5, 4), (1.5, .5, 3), (2, 1.5, 2), (3.5, .5, 3), (4, 2, 4))),
     (((0, .5, 7), (.5, .5, 7), (1, .5, 6), (1.5, 1, 5), (2.5, .5, 6), (3, 1, 5), (4, 1.5, 4)), ((0, .5, 5), (.5, .5, 5), (1, .5, 4), (1.5, 1, 3), (2.5, .5, 4), (3, 1, 3), (4, 1.5, 2)),
@@ -29,9 +29,9 @@ VERSE = (
 CHORUS = (
     (((0, 1, 9), (1, .5, 9), (1.5, 1, 10), (2.5, .5, 9), (3, .5, 8), (3.5, 1.5, 9), (5, .5, 8), (5.5, 1, 7)), ((0, 1, 8), (1, .5, 8), (1.5, 1, 9), (2.5, .5, 8), (3, .5, 7), (3.5, 1.5, 8), (5, .5, 7), (5.5, 1, 6)),
      ((0, 1, 9), (1, .5, 9), (1.5, 1, 10), (2.5, .5, 11), (3, .5, 10), (3.5, 1.5, 11), (5, .5, 10), (5.5, 1, 9)), ((0, 1, 8), (1, .5, 9), (1.5, 1, 8), (2.5, .5, 7), (3, 1, 8), (4, 2, 7))),
-    (((0, 1.5, 11), (1.5, 1, 10), (2.5, .5, 9), (3, .5, 8), (3.5, 1.5, 9)), ((0, .5, 8), (.5, .5, 8), (1, .5, 9), (1.5, 1, 10), (2.5, .5, 9), (3, .5, 8), (3.5, 1.5, 7)),
-     ((0, 1.5, 11), (1.5, 1, 10), (2.5, .5, 9), (3, .5, 10), (3.5, 1.5, 11)), ((0, .5, 10), (.5, .5, 9), (1, .5, 8), (1.5, 1, 9), (2.5, .5, 8), (3, 1, 6), (4, 2, 7))),
-    (((0, .5, 7), (.5, .5, 8), (1, .5, 9), (1.5, 1, 11), (2.5, .5, 10), (3, 1, 9), (4, 1.5, 8)), ((0, .5, 7), (.5, .5, 8), (1, .5, 9), (1.5, 1, 10), (2.5, .5, 9), (3, 1, 8), (4, 1.5, 7)),
+    (((0, 1.5, 11), (1.5, 1, 10), (2.5, .5, 9), (3, .5, 8), (3.5, 1.5, 9), (5, .5, 8), (5.5, .5, 7), (6, 1, 8)), ((0, .5, 8), (.5, .5, 8), (1, .5, 9), (1.5, 1, 10), (2.5, .5, 9), (3, .5, 8), (3.5, 1.5, 7), (5, .5, 8), (5.5, .5, 9), (6, 1, 10)),
+     ((0, 1.5, 11), (1.5, 1, 10), (2.5, .5, 9), (3, .5, 10), (3.5, 1.5, 11), (5, .5, 10), (5.5, .5, 9), (6, 1, 10)), ((0, .5, 10), (.5, .5, 9), (1, .5, 8), (1.5, 1, 9), (2.5, .5, 8), (3, 1, 6), (4, 2, 7))),
+    (((0, .5, 7), (.5, .5, 8), (1, .5, 9), (1.5, 1, 11), (2.5, .5, 10), (3, 1, 9), (4, 1, 8), (5, .5, 7), (5.5, 1, 8)), ((0, .5, 7), (.5, .5, 8), (1, .5, 9), (1.5, 1, 10), (2.5, .5, 9), (3, 1, 8), (4, 1.5, 7)),
      ((0, .5, 7), (.5, .5, 8), (1, .5, 9), (1.5, 1, 11), (2.5, .5, 12), (3, 1, 11), (4, 1.5, 10)), ((0, .5, 9), (.5, .5, 8), (1, .5, 7), (1.5, 1, 8), (2.5, .5, 9), (3, 1, 8), (4, 2, 7))),
 )
 # il gancio: (inizio, durata, grado), su due battute
@@ -77,12 +77,16 @@ def hook(chords, total: float, scale, tonic: int, seed, low: int, high: int, vel
     return out
 
 
-def drums(bars: int, role: str, seed: int, slow: bool, down: int, crash: bool, fill: bool, turn: int = 0, ring: bool = False) -> dict:
-    """Rullante sul due e sul quattro (sul tre nelle atmosfere lente); nel ritornello il piatto aperto e i battimani."""
+def drums(bars: int, role: str, seed: int, slow: bool, down: int, crash: bool, fill: bool, turn: int = 0, ring: bool = False,
+          level: str = "normal") -> dict:
+    """Rullante sul due e sul quattro (sul tre nelle atmosfere lente); nel ritornello il piatto aperto e i battimani.
+    'level': l'intensita' della sezione; leggera dirada piatto e cassa, piena porta il piatto a sedicesimi."""
     song, rng = random.Random(f"{seed}/pop/batteria"), random.Random(f"{seed}/{role}/{bars}/{turn}/pop")
     kicks = song.choice(KICKS)
     rolls = song.sample((((10, "snare"), (12, "tom1"), (14, "tom2"), (15, "floor")), ((12, "snare"), (13, "snare"), (14, "tom1"), (15, "floor")), ((8, "tom1"), (10, "tom1"), (12, "tom2"), (14, "floor"))), 3)
     loud = role in ("chorus", "end", "loop", "fade", "solo")
+    light, full = level == "light", level not in ("light", "normal")
+    kicks = kicks[::2] if light else kicks
     back = (8,) if slow else (4, 12)
     cells: Dict[int, Tuple[int, str, int]] = {}
     for bar in range(bars):
@@ -100,10 +104,10 @@ def drums(bars: int, role: str, seed: int, slow: bool, down: int, crash: bool, f
                 if i in back and role != "intro":
                     names += ["snare", "clap"] if loud and not slow else ["snare"] if loud or turn else ["rimshot"]
                     velocity = 106 if loud else 96
-                if i % 2 == 0 and not (slow and i % 4 and role == "verse" and not turn):
+                if i % (4 if light else 2) == 0 and not (slow and i % 4 and role == "verse" and not turn):
                     names.append("hihat_open" if loud and i % 8 == 6 and not slow else "ride" if loud and turn > 1 else "hihat")
                     velocity = velocity or (72 if i % 4 == 0 else 58)
-                elif turn and loud and i % 4 == 3 and not slow:
+                elif (turn and loud and i % 4 == 3 or full) and not slow and not light:
                     names.append("hihat")
                     velocity = velocity or 40
             if bar == 0 and i == 0 and crash:
@@ -127,7 +131,7 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
     seed, whole = c["seeds"]["melody"], lambda span: _grip(span, 52)
 
     if free_part(c, "comp"):
-        if role == "intro":                                  # la chitarra sola col gancio
+        if role == "intro" and not free_part(c, "comp2"):    # senza il pianoforte il gancio e' della chitarra
             events = hook(chords, total, scale, tonic, seed, 60, 79, 86 - down)
         elif loud and not slow:
             strum = pick("comp", STRUMS)
@@ -140,7 +144,7 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
                     events.append((t, 0.5, [_grip(_span_at(chords, t), 52)[rung]], 86 - down - (0 if k % 4 == 0 else 8)))
         out["comp"] = line("comp", _clear(events, sung), whole)
     if free_part(c, "comp2"):                                # il pianoforte: tre piu' tre piu' due
-        events = []
+        events = hook(chords, total, scale, tonic, seed, 60, 79, 88 - down) if role == "intro" else []
         for bar in range(bars) if loud or role == "bridge" or role == "verse" and turn else ():
             for s, d in ((0.0, 1.5), (1.5, 1.5), (3.0, 1.0)) if not slow else ((0.0, 2.0), (2.0, 2.0)):
                 t = 4.0 * bar + s
@@ -179,5 +183,5 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
         events = [(4.0 * b, 4.0, _grip(_span_at(chords, 4.0 * b), 53)[:2], 70 - down) for b in range(bars)] if loud else []
         out["horn"] = line("horn", _clear(events, sung), lambda span: _grip(span, 53)[:2]) if events else ""
     if free_part(c, "drums"):
-        out["drums"] = _write_cells(drums(bars, role, c["seeds"]["drums"], slow, down // 2, crash, fill_last, turn + c.get("_lap", 0), ring), bars)
+        out["drums"] = _write_cells(drums(bars, role, c["seeds"]["drums"], slow, down // 2, crash, fill_last, turn + c.get("_lap", 0), ring, level), bars)
     return out
