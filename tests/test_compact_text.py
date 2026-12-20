@@ -125,7 +125,8 @@ def test_a_quick_song_in_compact_text_sounds_exactly_like_the_extended_one_and_i
         compact = quick_song({"genre": genre, "mood": mood, "duration": 15, "seed": 4})
         extended = quick_song({"genre": genre, "mood": mood, "duration": 15, "seed": 4, "compact": False})
         assert _midi(compact["text"]) == _midi(extended["text"]), (genre, mood)
-        # il preludio di 15 secondi e' una sezione sola col rallentando scritto dentro (tempo=...): non si compatta
-        assert compact["text"].count("|") > extended["text"].count("|") or genre == "preludio", genre
+        # il preludio di 15 secondi e' una sezione sola col rallentando scritto dentro (tempo=...): non si compatta;
+        # la chitarra sola ha due voci per battuta { ; }: le barre ci sono gia' nel testo esteso
+        assert compact["text"].count("|") > extended["text"].count("|") or genre in ("preludio", "chitarrasola"), genre
         shorter += len(compact["text"]) <= len(extended["text"]) + 200
     assert shorter >= 20

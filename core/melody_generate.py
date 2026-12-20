@@ -49,6 +49,7 @@ from .rock import rock_notes
 from .soul import soul_notes
 from .fusion import fusion_notes
 from .chitarra import guitar_notes
+from .balcanico import balkan_notes
 
 # Tessiture vocali (estensioni di un cantante di coro, MIDI): una melodia da
 # cantare sta qui invece che in tutta l'estensione dello strumento.
@@ -519,7 +520,7 @@ MELODY_CHARACTERS: Dict[str, dict] = {
     "soul": {"form": "sentence", "rhythm": "synco", "step": 0.6, "hook_leap": True, "anticipation": 0.6, "soul": True},
     "fusion": {"form": "sequence", "rhythm": "synco", "step": 0.6, "leap": 0.15, "fusion": True},
     # la chitarra sola (core.chitarra): la domanda, la risposta, il ponte
-    "guitar": {"form": "sequence", "rhythm": "plain", "step": 0.7, "leap": 0.1, "guitar": True},
+    "guitar": {"form": "sequence", "rhythm": "straight", "step": 0.7, "leap": 0.1, "guitar": True},
     "disco": {"form": "sentence", "rhythm": "synco", "step": 0.6, "repeat": 0.25},
     "jazz": {"form": "sequence", "rhythm": "synco", "step": 0.65, "leap": 0.15, "tensions": True, "pickup": 0.12,
              "bebop_end": 0.35, "anticipation": 0.5},
@@ -542,7 +543,7 @@ MELODY_CHARACTERS: Dict[str, dict] = {
     "polka": {"form": "period", "rhythm": "straight", "step": 0.5, "leap": 0.16, "polka": True},
     # il balcanico in 7/8 tiene il carattere da ballo di prima: gli arpeggi dei reel, sulla scala frigia dominante e sui tempi
     # zoppi, scontravano con gli accordi (il 16 % delle note che pesano, tests/test_harmony_check.py)
-    "balkan": {"form": "sentence", "rhythm": "straight", "step": 0.6, "leap": 0.14},
+    "balkan": {"form": "sentence", "rhythm": "straight", "step": 0.6, "leap": 0.14, "balkan": True},
     "dance": {"form": "sentence", "rhythm": "straight", "step": 0.5, "leap": 0.16, "third": 0.3, "repeat": 0.1,
               "arpeggio": 0.6, "density": 1, "breath_rule": False, "long_share": 0.0, "run_on": 0.5,
               "notes_per_bar": (3.5, 5.0, 6.5), "dotted": False},
@@ -1325,6 +1326,13 @@ def generate_phrase_melody(chords: List[ChordSpan], style: str, octave: int, ran
 
     # A variabilita' 0 il motivo non dipende dal seme.
     free = amount.rhythm > 0 or amount.notes > 0
+    if ch.get("balkan") and abs(bar_beats - 3.5) < 1e-6 and role:
+        # il 7/8 della banda balcanica: le cellule sono gia' divise 3+2+2 (core.balcanico)
+        notes, harmony, starts, phrase_beats = balkan_notes(_Harmony, chords, scale, tonic, total, bar_beats, range_low, range_high,
+                                                            comfort_high, role, seed if free else 0, lift)
+        harmony.bass = sorted(bass_notes or ())
+        return _finish_phrase_melody(notes, harmony, bar_beats, False, amount, 0.0, seed, free, phrase_beats, starts, scale, range_low, range_high,
+                                     "", repeats, tonic, harmony.high, total, random.Random(seed), close_bar=True)
     compound_meter = _phrase_plan(spec, total, bar_beats, meter)[0]
     if ch.get("polka") and not compound_meter and abs(bar_beats - 4.0) < 1e-6 or ch.get("polka") and abs(bar_beats - 2.0) < 1e-6:
         notes, harmony, starts, phrase_beats = polka_notes(_Harmony, chords, scale, tonic, total, bar_beats, range_low, range_high,

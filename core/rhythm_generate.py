@@ -2578,6 +2578,16 @@ PROGRESSION_STYLES: Dict[str, dict] = {
                                                     (7, "7", 1)]},
     "guitar_shadow": {"mode": "major", "chords": [(9, "m", 1), (4, "m", 1), (5, "", 1), (0, "", 1), (9, "m", 1), (2, "m7", 1), (7, "7sus4", 1),
                                                    (7, "7", 1)]},
+    # il balcanico: la frigia di dominante (I, bII, iv, bvii) e la minore armonica (core.balcanico)
+    "balkan_hijaz": {"mode": "major", "flats": True, "chords": [(0, "", 2), (1, "", 1), (0, "", 1), (0, "", 1), (10, "m", 1), (1, "", 1), (0, "", 1)]},
+    "balkan_brass": {"mode": "major", "flats": True, "chords": [(0, "", 2), (5, "m", 2), (0, "", 1), (1, "", 1), (0, "", 2)]},
+    "balkan_fall": {"mode": "major", "flats": True, "chords": [(0, "", 1), (5, "m", 1), (0, "", 2), (5, "m", 1), (10, "m", 1), (1, "", 1), (0, "", 1)]},
+    "balkan_vamp": {"mode": "major", "flats": True, "chords": [(0, "", 3), (1, "", 1)]},
+    "balkan_sirba": {"mode": "minor", "flats": True, "chords": [(0, "m", 2), (5, "m", 1), (0, "m", 1), (5, "m", 1), (0, "m", 1), (7, "7", 1), (0, "m", 1)]},
+    "balkan_kolo": {"mode": "minor", "flats": True, "chords": [(0, "m", 1), (7, "7", 1), (0, "m", 2), (5, "m", 1), (0, "m", 1), (7, "7", 1), (0, "m", 1)]},
+    "balkan_dance": {"mode": "minor", "flats": True, "chords": [(0, "m", 1), (10, "", 1), (3, "", 1), (7, "7", 1), (0, "m", 1), (5, "m", 1), (7, "7", 1),
+                                                                 (0, "m", 1)]},
+    "balkan_vamp_minor": {"mode": "minor", "flats": True, "chords": [(0, "m", 3), (7, "7", 1)]},
     # gli accordi sospesi: Isus4-I-IV-Vsus4
     "sus_rock": {"mode": "major", "chords": [(0, "sus4", 1), (0, "", 1), (5, "", 1), (7, "sus4", 1)]},
 }

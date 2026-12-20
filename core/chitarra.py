@@ -342,7 +342,7 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
         unit, grid = (0.25, "16:") if fine else (0.5, "8:")
         voices = [_voice(v, t0, 4.0, unit) for v in (bass_events, finger_events) if v]
         texts.append((grid, "{ " + " ; ".join(voices) + " }" if len(voices) > 1 else voices[0]))
-    if close and ending == "rallentando" and bars >= 3:
+    if close and ending == "rallentando":
         slow = {bars - 2: 0.9, bars - 1: 0.74, bars - 3: 0.96}
         texts = [(g, (f"tempo={round(c['bpm'] * slow[i], 1):g} " if i in slow else "") + t) for i, (g, t) in enumerate(texts)]
     body, shown = [], None

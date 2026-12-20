@@ -189,7 +189,7 @@ GENRES_DATA = {
                    ens="acustica", form="canzone", moods=("allegra", "festosa", "sognante", "misteriosa", "calma", "giocosa", "energica", "ipnotica", "avventurosa")),
     "balcanico78": dict(meter="7/8", bpm=140, drums="balkan_78", bass="eighths", comp="block_chords", comp2="quarter_chords", melody="vivace",
                         ens="acustica", form="canzone", moods=("allegra", "festosa", "tesa", "misteriosa", "epica", "giocosa", "energica", "drammatica", "avventurosa", "ipnotica"),
-                        prog={"major": ("mixolydian", "pop", "mixolydian"), "minor": ("phrygian", "minor_rock", "phrygian")}),
+                        prog={"major": ("balkan_hijaz", "balkan_brass", "balkan_brass"), "minor": ("balkan_sirba", "balkan_kolo", "balkan_kolo")}),
     # --- quinta revisione: generi nuovi ---
     "ska": dict(meter="4/4", bpm=160, drums="ska", bass="walking", comp="skank_chords", comp2="skank_chords", melody="vivace",
                 ens="elettrica", form="canzone", moods=("allegra", "festosa", "giocosa", "energica", "tesa", "grintosa"),
@@ -294,7 +294,8 @@ _SECTION_LIFT: dict = {}
 _GENRE_PART_VELOCITY = {("grunge", "comp2"): 0.72, ("grunge", "comp"): 1.02, ("grunge", "pad"): 0.8, ("grunge", "melody"): 1.5,
                          ("rock", "comp"): 1.0, ("rock", "comp2"): 1.1, ("rock", "melody"): 1.45, ("rock", "pad"): 0.95,
                          ("metal", "comp"): 1.02, ("metal", "bass"): 0.9, ("metal", "melody"): 1.45,        # la chitarra ritmica stava 13 dB sotto la batteria
-                         ("fusion", "bass"): 0.86, ("fusion", "comp2"): 1.25, ("fusion", "melody"): 1.1, ("chitarrasola", "comp"): 0.76, ("chitarrasola", "melody"): 1.14,
+                         ("fusion", "bass"): 0.86, ("fusion", "comp2"): 1.25, ("fusion", "melody"): 1.1, ("balcanico78", "bass"): 0.74, ("balcanico78", "drums"): 0.78, ("balcanico78", "comp"): 0.88, ("balcanico78", "comp2"): 0.58,
+                         ("balcanico78", "horn"): 0.8, ("balcanico78", "melody"): 1.08, ("balcanico78", "harm"): 0.75, ("chitarrasola", "comp"): 0.76, ("chitarrasola", "melody"): 1.14,
                          ("soul", "comp2"): 0.9, ("soul", "melody"): 1.2, ("soul", "drums"): 1.05,
                          ("newwave", "pad"): 0.82, ("newwave", "comp2"): 0.82}
 
@@ -446,6 +447,9 @@ _METAL_PROGS = {"cupo": (("metal_phrygian", "metal_tritone", "metal_doom", "meta
 _FUSION_PROGS = {"major": (("fusion_groove", "fusion_float"), ("fusion_sunny", "fusion_climb")),
                  "minor": (("fusion_dorian", "fusion_steps"), ("fusion_flight", "fusion_night"))}
 
+# il balcanico: in maggiore la scala e' la frigia di dominante, coi suoi accordi (I, bII, iv, bvii); in minore la minore armonica
+_BALKAN_PROGS = {"major": ("balkan_hijaz", "balkan_brass", "balkan_fall"), "minor": ("balkan_sirba", "balkan_kolo", "balkan_dance")}
+
 # la chitarra sola: la strofa sul basso che scende, il ritornello, il ponte (in maggiore se il brano e' in minore)
 _GUITAR_PROGS = {"minor": (("guitar_lament", "guitar_nocturne"), ("guitar_farewell", "minor_circle", "guitar_nocturne"), ("guitar_descent", "guitar_morning")),
                  "major": (("guitar_descent", "guitar_morning"), ("guitar_serenade", "guitar_descent"), ("guitar_shadow",))}
@@ -481,6 +485,7 @@ _PROG_POOLS = {
                "minor": ("fusion_dorian", "fusion_steps", "fusion_flight", "fusion_night")},
     "guitar": {"major": ("guitar_descent", "guitar_serenade", "guitar_morning"),
                "minor": ("guitar_lament", "guitar_nocturne", "guitar_farewell", "minor_circle")},
+    "balkan": {"major": ("balkan_hijaz", "balkan_brass", "balkan_fall"), "minor": ("balkan_sirba", "balkan_kolo", "balkan_dance")},
     # il rock psichedelico: solo giri modali (misolidio, dorico, frigio), niente I-V-vi-IV
     "psych": {"major": ("mixolydian", "psych_climb", "psych_flat3", "borrowed_flat6"),
               "minor": ("dorian_vamp", "psych_dorian", "phrygian", "andalusian")},
@@ -499,7 +504,7 @@ _PROG_POOL_OF = {"jazz": "standard", "swing": "standard", "bossa": "jazz", "samb
                  "funk": "funk", "soul": "soul", "disco": "groove", "reggae": "folk", "country": "folk",
                  "rock": "rock", "punk": "punk", "metal": "metal", "rocknroll": None, "blues": None, "ska": "ska", "grunge": "grunge",
                  "hiphop": "groove", "polka": "liscio", "mazurka": "folk", "tarantella": "folk", "corale": None, "minuetto": None,
-                 "preludio": None, "bigband": "jazz", "fusion": "fusion", "newwave": "rock", "psichedelico": "psych", "chitarrasola": "guitar"}
+                 "preludio": None, "bigband": "jazz", "fusion": "fusion", "newwave": "rock", "psichedelico": "psych", "chitarrasola": "guitar", "balcanico78": "balkan"}
 
 _BASS_ALTS = {"pop": ("root_fifth", "root", "eighths"), "ballata": ("root", "root_fifth"), "country": ("walk_up", "root_fifth", "root"),
               "rock": ("eighths", "root_fifth", "octaves"), "rocknroll": ("boogie", "walking"), "chacha": ("tumbao", "bossa"), "blues": ("blues", "boogie", "walking"), "soul": ("motown", "motown", "root_fifth"),
@@ -727,7 +732,8 @@ _GENRE_ENTER = {
     "psichedelico": {part: ("intro", "verse", "chorus", "bridge", "solo", "end", "loop", "fade") for part in ("comp2", "bass", "drums")},
     "chacha": {**{part: ("intro", "verse", "chorus", "bridge", "solo", "end", "loop") for part in ("drums", "horn", "bass")},
                "comp2": ("chorus", "solo", "end", "loop")},               # il cowbell e le percussioni aprono col montuno
-    "balcanico78": {"melody": ("intro", "chorus", "solo", "end", "loop")},                          # il clarinetto apre da solo, sopra gli accordi                                 # colpi di fiati anche nella strofa
+    "balcanico78": {"melody": ("intro", "chorus", "solo", "end", "loop"), "horn": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop"),
+                    "bass": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop")},                          # il clarinetto apre da solo, sopra gli accordi                                 # colpi di fiati anche nella strofa
     "ballata": {"drums": ("chorus", "bridge", "solo", "end", "loop"),                    # strofa: pianoforte e melodia soli
                 "bass": ("chorus", "bridge", "solo", "end", "loop")},
     "ballata68": {"drums": ("chorus", "bridge", "solo", "end", "loop"), "bass": ("chorus", "bridge", "solo", "end", "loop")},
@@ -769,7 +775,8 @@ _GENRE_BREAK = {
 _BREAK_PARTS = {"hit": ("comp", "comp2", "horn", "bass", "drums"), "drop": ("comp", "comp2"), "fill": ("drums",)}
 
 # i finali per genere (3d): quello di partenza (se non lo si sceglie), il colore dell'ultimo accordo e i colpi finali
-_GENRE_ENDING = {"chacha": "cadenza",                     # a tempo, «cha-cha-cha» (core.chacha)
+_GENRE_ENDING = {"balcanico78": "cadenza",                # i tre colpi sul 3+2+2 (core.balcanico)
+                 "chacha": "cadenza",                     # a tempo, «cha-cha-cha» (core.chacha)
                  "blues": "cadenza",                      # lo stop, l'ultima frase e tutti insieme (core.blues)
                  "polka": "cadenza",                      # il liscio chiude a tempo, col «ta-ta» (core.polka)
                  "bigband": "cadenza",                    # la big band chiude col colpo d'insieme, non sfuma

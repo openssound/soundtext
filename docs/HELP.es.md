@@ -2710,6 +2710,12 @@ de verdad**:
   hipnótica) el tempo se parte a la mitad y el tema tiene notas largas. En el **ska** los vientos abren con
   el riff del estribillo, responden al solista en la estrofa y cantan en el puente;
   el solo empieza grave y sube hasta su punto más alto.
+  En el **balcánico en 7/8** toda la banda lleva el mismo 3+2+2: la tuba en los acentos, los
+  acordes a contratiempo, el tema rápido sobre la escala oriental (frigia dominante en mayor,
+  menor armónica en menor) con acordes adecuados. Los metales abren con el solista, le
+  responden al final de las frases en la estrofa y marcan los acentos en el estribillo; la
+  repetición de la estrofa va adornada, desde las canciones de duración media hay un solo
+  sobre un acorde casi quieto y todos cierran con tres golpes.
   La **guitarra sola** está escrita a dos voces: el pulgar mantiene los bajos en las cuerdas
   graves, que bajan por grados donde los acordes lo permiten, y los dedos arpegian bajo el
   tema. El acompañamiento cambia entre estrofa, estribillo y puente y respira al final de las

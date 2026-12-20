@@ -26,6 +26,11 @@ def _song(seed=1, mood="nostalgica", **extra):
     return q.quick_song({"genre": "chitarrasola", "mood": mood, "seed": seed, "duration": 180, **extra})
 
 
+def _tops(body):
+    """La nota piu' alta di ogni attacco di un testo [8:]."""
+    return [re.findall(r"[a-g]#?\*\d", group)[-1] for group in re.findall(r"\[[^\]]*\]|[a-g]#?\*\d", body)]
+
+
 def _notes(song):
     """{traccia: [(inizio, durata, MIDI)]}"""
     project, nylon = parse_project_text(song["text"], "x"), get_instrument("Nylon_Guitar")
@@ -87,6 +92,9 @@ def test_the_repeats_change_and_the_bridge_turns_to_major():
     text = song["text"]
     verses = re.findall(r'Box Melodia "Strofa" \|\d+:\n(.*?)\n\n', text, re.S)
     assert len(verses) == 2 and verses[0] != verses[1] and "[" in verses[1] and "[" not in verses[0]
+    tops = [[n for n in _tops(v) if n] for v in verses]
+    same = sum(x == y for x, y in zip(*tops))
+    assert same >= 0.9 * len(tops[0]) and len(tops[0]) == len(tops[1])            # lo stesso tema, con una voce sotto
     choruses = re.findall(r'Box Melodia "Ritornello" \|\d+:\n(.*?)\n\n', text, re.S)
     assert choruses[0] == choruses[1] and "[" in choruses[-1]
     bridge = next(s for s in song["sections"] if s["role"] == "bridge")
@@ -126,3 +134,11 @@ def test_the_style_chosen_by_the_user_stays():
 def test_other_meters_and_the_accompaniment_alone_still_work():
     assert "Box" in _song(1, meter="3/4")["text"]
     assert "Melodia" not in _notes(_song(1, melody="nessuna"))
+
+
+def test_the_short_songs_end_well_too():
+    """Un finale di due battute: il rallentando sta fra una battuta e l'altra, non dentro le voci."""
+    for mood in ("calma", "intima", "giocosa"):
+        for seed in range(1, 7):
+            song = _song(seed, mood, duration=60)
+            assert "] $arp" not in song["text"] and _notes(song)["Accompagnamento"], (mood, seed)
