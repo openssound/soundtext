@@ -2635,6 +2635,11 @@ notes, there are four styles that write a **real melody**:
   phrase. **Funk** turns on a two-bar bass riff: clavinet and guitar play in the gaps it
   leaves and the horns answer the melody. The **6/8 ballad** starts with piano and bass and
   adds one instrument at a time.
+  **Samba** has the low drum on beats two and four, the tamborim and two sixteenth-note
+  guitars. In **country** bass and guitar take turns, the brush runs like a train and the banjo
+  rolls where the melody breathes. **Pop** has an instrumental hook that opens the song and
+  comes back in the choruses. The **ballad** grows verse after verse and has at least two
+  choruses even in two-minute songs.
 - **Harmony**: on the strong beats (first beat and half bar, and long notes)
   the melody uses chord notes; on the other beats it prefers chord notes;
   on the off-beats scale notes, preferably by step. Chord notes outside the

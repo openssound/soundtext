@@ -2754,6 +2754,11 @@ de verdad**:
   que suben corriendo hacia la frase siguiente. El **funk** gira sobre un riff de bajo de dos
   compases: clavinet y guitarra tocan en los huecos que deja y los vientos responden al canto.
   La **balada en 6/8** empieza con piano y bajo y añade un instrumento cada vez.
+  El **samba** tiene el tambor grave en el segundo y el cuarto tiempo, el tamborín y dos
+  guitarras en semicorcheas. En el **country** bajo y guitarra se turnan, la escobilla corre
+  como un tren y el banjo rueda donde la melodía respira. El **pop** tiene un gancho
+  instrumental que abre la canción y vuelve en los estribillos. La **balada** crece estrofa
+  tras estrofa y tiene al menos dos estribillos incluso en canciones de dos minutos.
 - **Armonía**: en los tiempos fuertes (primer tiempo y mitad del compás, y
   las notas largas) la melodía usa notas del acorde; en los demás tiempos
   prefiere las notas del acorde; a contratiempo las notas de la escala,

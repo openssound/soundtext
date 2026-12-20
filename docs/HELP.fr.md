@@ -2812,6 +2812,11 @@ notes de l'accord, il y a quatre styles qui écrivent une **vraie mélodie** :
   deux mesures : clavinet et guitare jouent dans les trous qu'il laisse et les cuivres
   répondent au chant. La **ballade en 6/8** commence avec piano et basse et ajoute un
   instrument à la fois.
+  La **samba** a le tambour grave sur le deuxième et le quatrième temps, le tamborim et deux
+  guitares en doubles croches. Dans la **country** basse et guitare se relaient, le balai court
+  comme un train et le banjo roule là où la mélodie respire. La **pop** a une accroche
+  instrumentale qui ouvre le morceau et revient dans les refrains. La **ballade** grandit
+  couplet après couplet et a au moins deux refrains même dans les morceaux de deux minutes.
 - **Harmonie** : sur les temps forts (premier temps et demi-mesure, et les
   notes longues) la mélodie utilise des notes de l'accord ; sur les autres
   temps elle préfère les notes de l'accord ; en levée les notes de la
