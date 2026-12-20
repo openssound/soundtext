@@ -2716,6 +2716,14 @@ de verdad**:
   responden al final de las frases en la estrofa y marcan los acentos en el estribillo; la
   repetición de la estrofa va adornada, desde las canciones de duración media hay un solo
   sobre un acorde casi quieto y todos cierran con tres golpes.
+  El **reggae** gira alrededor del bajo: un dibujo de dos compases («riddim») con sus
+  silencios, igual en toda la canción, la guitarra a contratiempo, el órgano que burbujea,
+  pocos acordes y la batería en el tercer tiempo. La voz empieza a contratiempo y deja el
+  final de las frases a los metales; antes del último estribillo (o del final) hay un pasaje
+  **dub**: quedan bajo y batería y los acordes vuelven en eco. El **hip hop** es una muestra
+  de dos compases que gira siempre igual, con el bajo que sigue el bombo y la caja retrasada:
+  la estrofa deja espacio a la voz, el estribillo tiene un gancho corto y la batería
+  desaparece de vez en cuando. El tempo automático queda entre 78 y 104.
   La **guitarra sola** está escrita a dos voces: el pulgar mantiene los bajos en las cuerdas
   graves, que bajan por grados donde los acordes lo permiten, y los dedos arpegian bajo el
   tema. El acompañamiento cambia entre estrofa, estribillo y puente y respira al final de las

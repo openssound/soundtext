@@ -2599,6 +2599,14 @@ notes, there are four styles that write a **real melody**:
   the end of the phrases in the verse and hit the accents in the chorus; the repeated verse
   is ornamented, medium-length songs and up have a solo over an almost still chord, and
   everyone closes with three hits.
+  **Reggae** turns around the bass: a two-bar figure (the "riddim") with its own rests, the
+  same for the whole song, the guitar on the off-beat, the bubbling organ, few chords and the
+  drums on beat three. The voice starts off the beat and leaves the end of its phrases to the
+  horns; before the last chorus (or the ending) comes a **dub** passage: only bass and drums
+  stay, and the chords return as echoes. **Hip hop** is a two-bar sample that loops unchanged,
+  with the bass following the kick and a late snare: the verse leaves room for the voice, the
+  chorus has a short hook and the drums drop out now and then. The automatic tempo stays
+  between 78 and 104.
   The **solo guitar** is written in two voices: the thumb holds the bass on the low strings,
   stepping down where the chords allow, and the fingers play arpeggios under the theme. The
   accompaniment changes between verse, chorus and bridge and breathes at the end of the

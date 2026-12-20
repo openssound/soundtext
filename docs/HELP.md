@@ -2670,6 +2670,14 @@ dell'accordo, ci sono quattro stili che scrivono una **vera melodia**:
   rispondono a fine frase nella strofa e battono gli accenti nel ritornello; la ripresa
   della strofa è fiorita, dai brani di media durata c'è un assolo su un accordo quasi
   fermo e il brano chiude con tre colpi di tutti.
+  Il **reggae** gira intorno al basso: un disegno di due battute («riddim») con le sue
+  pause, uguale per tutto il brano, la chitarra in levare, l'organo che borbotta, pochi
+  accordi e la batteria sul terzo tempo. La voce parte in levare e lascia la coda ai fiati;
+  prima dell'ultimo ritornello (o del finale) c'è un passaggio **dub**: restano basso e
+  batteria e gli accordi tornano in eco. L'**hip hop** è un campione di due battute che gira
+  sempre uguale, col basso che segue la cassa e il rullante in ritardo: la strofa lascia lo
+  spazio alla voce, il ritornello ha un gancio corto e la batteria ogni tanto sparisce. Il
+  tempo scelto da solo resta fra 78 e 104.
   La **chitarra sola** è scritta a due voci: il pollice tiene i bassi sulle corde gravi,
   che dove gli accordi lo permettono scendono per gradi, e le dita arpeggiano sotto il
   tema. L'accompagnamento cambia fra strofa, ritornello e ponte e respira in fondo alle

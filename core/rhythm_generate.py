@@ -2496,6 +2496,25 @@ PROGRESSION_STYLES: Dict[str, dict] = {
     "minor_deceptive": {"mode": "minor", "chords": [(0, "m", 1), (5, "m", 1), (7, "", 1), (8, "", 1)]},  # i-iv-V-VI
     "minor_plagal": {"mode": "minor", "chords": [(0, "m", 1), (8, "", 1), (5, "m", 1), (0, "m", 1)]},   # i-VI-iv-i
     # --- il rock psichedelico: giri modali, senza la sensibile ---
+    # --- il reggae: pochi accordi che girano ---
+    "reggae_two": {"mode": "major", "chords": [(0, "", 1), (5, "", 1)]},                                           # I-IV
+    "reggae_sun": {"mode": "major", "chords": [(0, "", 2), (5, "", 1), (7, "", 1)]},                               # I-I-IV-V
+    "reggae_ii": {"mode": "major", "chords": [(0, "", 2), (2, "m", 2)]},                                           # I-ii
+    "reggae_roots": {"mode": "major", "chords": [(0, "", 1), (7, "", 1), (9, "m", 1), (5, "", 1)]},                 # I-V-vi-IV
+    "reggae_turn": {"mode": "major", "chords": [(0, "", 1), (5, "", 1), (0, "", 1), (7, "", 1)]},                   # I-IV-I-V
+    "reggae_minor_two": {"mode": "minor", "chords": [(0, "m", 2), (5, "m", 2)]},                                   # i-iv
+    "reggae_minor_seven": {"mode": "minor", "flats": True, "chords": [(0, "m", 2), (10, "", 1), (0, "m", 1)]},      # i-bVII-i
+    "reggae_minor_roots": {"mode": "minor", "chords": [(0, "m", 1), (5, "m", 1), (0, "m", 1), (7, "m", 1)]},        # i-iv-i-v
+    "reggae_minor_fall": {"mode": "minor", "flats": True, "chords": [(0, "m", 1), (10, "", 1), (8, "", 1), (0, "m", 1)]},      # i-bVII-bVI-i
+    # --- l'hip hop: il campione di due accordi e i giri del ritornello ---
+    "hip_night": {"mode": "minor", "chords": [(0, "m9", 1), (5, "m7", 1)]},                                        # i9-iv7
+    "hip_dark": {"mode": "minor", "flats": True, "chords": [(0, "m7", 1), (8, "maj7", 1)]},                         # i7-bVImaj7
+    "hip_tense": {"mode": "minor", "flats": True, "chords": [(0, "m7", 1), (1, "maj7", 1)]},                        # i7-bIImaj7
+    "hip_fall": {"mode": "minor", "flats": True, "chords": [(0, "m7", 1), (10, "", 1), (8, "maj7", 1), (0, "m7", 1)]},    # i7-bVII-bVImaj7-i7
+    "hip_street": {"mode": "minor", "chords": [(0, "m7", 1), (5, "m7", 1), (8, "maj7", 1), (7, "7", 1)]},           # i7-iv7-VImaj7-V7
+    "hip_warm": {"mode": "major", "chords": [(0, "maj7", 1), (5, "maj7", 1)]},                                     # Imaj7-IVmaj7
+    "hip_gold": {"mode": "major", "chords": [(0, "maj7", 1), (9, "m7", 1), (5, "maj7", 1), (7, "7", 1)]},          # Imaj7-vi7-IVmaj7-V7
+    "hip_sun": {"mode": "major", "chords": [(0, "maj7", 1), (2, "m7", 1), (9, "m7", 1), (7, "7", 1)]},             # Imaj7-ii7-vi7-V7
     "psych_flat3": {"mode": "major", "flats": True, "chords": [(0, "", 1), (3, "", 1), (5, "", 1), (0, "", 1)]},       # I-bIII-IV-I
     "psych_climb": {"mode": "major", "flats": True, "chords": [(0, "", 2), (10, "", 1), (5, "", 1)]},                  # I-I-bVII-IV
     "psych_dorian": {"mode": "minor", "flats": True, "chords": [(0, "m", 1), (10, "", 1), (5, "", 1), (0, "m", 1)]},   # i-bVII-IV-i
