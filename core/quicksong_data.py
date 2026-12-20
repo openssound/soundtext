@@ -317,7 +317,9 @@ _GENRE_PART_VELOCITY = {("grunge", "comp2"): 0.72, ("grunge", "comp"): 1.02, ("g
                          ("country", "comp"): 1.22, ("country", "comp2"): 1.2, ("country", "bass"): 0.88, ("country", "drums"): 0.92, ("country", "melody"): 1.3, ("country", "harm"): 1.1,
                          ("pop", "comp"): 1.2, ("pop", "comp2"): 1.3, ("pop", "pad"): 1.16, ("pop", "bass"): 0.9, ("pop", "drums"): 0.93, ("pop", "melody"): 1.05,
                          ("ballata", "comp"): 1.28, ("ballata", "comp2"): 1.45, ("ballata", "pad"): 1.1, ("ballata", "bass"): 0.92, ("ballata", "drums"): 0.86, ("ballata", "melody"): 1.08,
-                         ("bigband", "comp"): 1.04, ("swing", "comp"): 1.12, ("swing", "horn"): 0.92, ("bossa", "comp"): 1.08, ("bossa", "comp2"): 1.25, ("bigband", "comp2"): 1.05, ("bigband", "bass"): 0.95, ("minuetto", "comp"): 1.4, ("minuetto", "melody"): 1.08, ("minuetto", "bass"): 1.05}
+                         ("bigband", "comp"): 1.04, ("swing", "comp"): 1.12, ("swing", "horn"): 0.92, ("bossa", "comp"): 1.08, ("bossa", "comp2"): 1.25, ("bigband", "comp2"): 1.05, ("bigband", "bass"): 0.95, ("minuetto", "comp"): 1.4, ("minuetto", "melody"): 1.08, ("minuetto", "bass"): 1.05,
+                         ("jazz", "comp"): 1.14, ("valzer", "comp"): 1.3, ("valzer", "comp2"): 1.5, ("valzer", "bass"): 0.9, ("valzer", "melody"): 1.1, ("valzer", "drums"): 0.9,
+                         ("pianosolo", "comp"): 1.08, ("pianosolo", "melody"): 1.12, ("preludio", "comp"): 1.12}
 
 # l'ottava di partenza della melodia (la mano destra del pianoforte sta sopra la sinistra) e dell'accompagnamento
 # l'hip hop: il «campione» sopra il pianoforte; lo ska: il fiato sopra lo skank della chitarra e dell'organo (all'ottava 4
@@ -348,8 +350,8 @@ _GENRE_CHARACTER = {
     "lofi": "lazy", "elettronica": "club", "newwave": "newwave", "psichedelico": "psychedelic",
     "orchestrale": "concert", "blues": "blues", "rocknroll": "rocknroll", "reggae": "reggae", "ska": "ska",
     "country": "country", "punk": "punk", "metal": "metal", "grunge": "grunge", "hiphop": "hook",
-    "valzer": "waltz", "mazurka": "folkdance", "marcia": "marching", "polka": "polka", "tarantella": "folkdance", "balcanico78": "balkan",
-    "afro68": "village", "minuetto": "minuet", "preludio": "baroque", "pianosolo": "ballad", "chitarrasola": "guitar",
+    "valzer": "waltzer", "mazurka": "folkdance", "marcia": "marching", "polka": "polka", "tarantella": "folkdance", "balcanico78": "balkan",
+    "afro68": "village", "minuetto": "minuet", "preludio": "baroque", "pianosolo": "recital", "chitarrasola": "guitar",
     "corale": "chorale",
 }
 

@@ -60,6 +60,8 @@ from .country import country_notes
 from .pop import pop_notes
 from .ballata import slow_notes
 from .minuetto import minuet_notes
+from .valzer import waltz_notes
+from .pianosolo import solo_notes
 from .grunge import grunge_notes
 from .rock import rock_notes
 from .soul import soul_notes
@@ -580,6 +582,8 @@ MELODY_CHARACTERS: Dict[str, dict] = {
               "arpeggio": 0.6, "density": 1, "breath_rule": False, "long_share": 0.0, "run_on": 0.5,
               "notes_per_bar": (3.5, 5.0, 6.5), "dotted": False},
     "minuet": {"form": "sequence", "rhythm": "straight", "step": 0.75, "leap": 0.05, "minuet": True},
+    "waltzer": {"form": "period", "rhythm": "straight", "step": 0.7, "leap": 0.08, "waltzer": True},
+    "recital": {"form": "period", "rhythm": "mixed", "step": 0.72, "leap": 0.14, "hook_leap": True, "breath": 1.0, "density": -1, "recital": True},
     "baroque": {"form": "sequence", "rhythm": "straight", "step": 0.75, "leap": 0.05},
     "chorale": {"form": "period", "rhythm": "slow", "step": 0.85, "repeat": 0.05},
     # il rock'n'roll: la frase corta ripetuta sul blues di dodici battute, la scrive core.rocknroll
@@ -1366,14 +1370,14 @@ def generate_phrase_melody(chords: List[ChordSpan], style: str, octave: int, ran
         harmony.bass = sorted(bass_notes or ())
         return _finish_phrase_melody(notes, harmony, bar_beats, False, amount, 0.0, seed, free, phrase_beats, starts, scale, range_low, range_high,
                                      "", repeats, tonic, harmony.high, total, random.Random(seed), close_bar=True)
-    if (ch.get("danza") or ch.get("etnico") or ch.get("cradle") or ch.get("minuet")) and abs(bar_beats - 3.0) < 1e-6 and role:
+    if (ch.get("danza") or ch.get("etnico") or ch.get("cradle") or ch.get("minuet") or ch.get("waltzer")) and abs(bar_beats - 3.0) < 1e-6 and role:
         # i balli in tre e l'etnico 6/8: le cellule di due battute sono gia' scritte (core.danze, core.afro)
-        write = dance_notes if ch.get("danza") else call_notes if ch.get("etnico") else minuet_notes if ch.get("minuet") else ballad_notes
+        write = dance_notes if ch.get("danza") else call_notes if ch.get("etnico") else minuet_notes if ch.get("minuet") else waltz_notes if ch.get("waltzer") else ballad_notes
         notes, harmony, starts, phrase_beats = write(_Harmony, chords, scale, tonic, total, bar_beats, range_low, range_high,
                                                      comfort_high, role, seed if free else 0, lift)
         harmony.bass = sorted(bass_notes or ())
         return _finish_phrase_melody(notes, harmony, bar_beats, False, amount, 0.0, seed, free, phrase_beats, starts, scale, range_low, range_high,
-                                     "", repeats, tonic, harmony.high, total, random.Random(seed), close_bar=True)
+                                     ",".join(f for f in (figure or "").split(",") if f.startswith("grace")) if ch.get("waltzer") or ch.get("minuet") else "", repeats, tonic, harmony.high, total, random.Random(seed), close_bar=True)
     compound_meter = _phrase_plan(spec, total, bar_beats, meter)[0]
     if ch.get("polka") and not compound_meter and abs(bar_beats - 4.0) < 1e-6 or ch.get("polka") and abs(bar_beats - 2.0) < 1e-6:
         notes, harmony, starts, phrase_beats = polka_notes(_Harmony, chords, scale, tonic, total, bar_beats, range_low, range_high,
@@ -1389,7 +1393,7 @@ def generate_phrase_melody(chords: List[ChordSpan], style: str, octave: int, ran
         harmony.bass = sorted(bass_notes or ())
         return _finish_phrase_melody(notes, harmony, bar_beats, False, amount, 0.0, seed, free, phrase_beats, starts, scale,
                                      range_low, range_high, "", repeats, tonic, harmony.high, total, random.Random(seed))
-    if (ch.get("bossa") or ch.get("standard") or ch.get("rocknroll") or ch.get("punk") or ch.get("metal") or ch.get("ska") or ch.get("blues") or ch.get("chacha") or ch.get("psychedelic") or ch.get("newwave") or ch.get("grunge") or ch.get("rock") or ch.get("soul") or ch.get("fusion") or ch.get("guitar") or ch.get("reggae") or ch.get("hiphop") or ch.get("marcia") or ch.get("orchestrale") or ch.get("elettronica") or ch.get("lofi") or ch.get("disco") or ch.get("funk") or ch.get("samba") or ch.get("country") or ch.get("pop") or ch.get("evening")) and not compound_meter and abs(bar_beats - 4.0) < 1e-6:
+    if (ch.get("bossa") or ch.get("standard") or ch.get("rocknroll") or ch.get("punk") or ch.get("metal") or ch.get("ska") or ch.get("blues") or ch.get("chacha") or ch.get("psychedelic") or ch.get("newwave") or ch.get("grunge") or ch.get("rock") or ch.get("soul") or ch.get("fusion") or ch.get("guitar") or ch.get("reggae") or ch.get("hiphop") or ch.get("marcia") or ch.get("orchestrale") or ch.get("elettronica") or ch.get("lofi") or ch.get("disco") or ch.get("funk") or ch.get("samba") or ch.get("country") or ch.get("pop") or ch.get("evening") or ch.get("recital")) and not compound_meter and abs(bar_beats - 4.0) < 1e-6:
         # le anticipazioni e gli approcci sono gia' nelle cellule: niente figure aggiunte, la sequenza resta riconoscibile
         write = (bossa_notes if ch.get("bossa") else jazz_notes if ch.get("standard") else rocknroll_notes if ch.get("rocknroll")
                  else metal_notes if ch.get("metal") else ska_notes if ch.get("ska") else blues_notes if ch.get("blues")
@@ -1397,14 +1401,14 @@ def generate_phrase_melody(chords: List[ChordSpan], style: str, octave: int, ran
                  else reggae_notes if ch.get("reggae") else hook_notes if ch.get("hiphop")
                  else march_notes if ch.get("marcia") else concert_notes if ch.get("orchestrale") else club_notes if ch.get("elettronica") else lazy_notes if ch.get("lofi")
                  else disco_notes if ch.get("disco") else funk_notes if ch.get("funk") else samba_notes if ch.get("samba")
-                 else country_notes if ch.get("country") else pop_notes if ch.get("pop") else slow_notes if ch.get("evening")
+                 else country_notes if ch.get("country") else pop_notes if ch.get("pop") else slow_notes if ch.get("evening") else solo_notes if ch.get("recital")
                  else punk_notes)
         notes, harmony, starts, phrase_beats = write(_Harmony, chords, scale, tonic, total, bar_beats, range_low, range_high,
                                                      comfort_high, role, seed if free else 0, lift)
         harmony.bass = sorted(bass_notes or ())
         return _finish_phrase_melody(notes, harmony, bar_beats, False, amount, 0.0, seed, free, phrase_beats, [0.0], scale,
                                      range_low, range_high, "blue_bend" if (ch.get("rocknroll") or ch.get("metal") or ch.get("blues") or ch.get("psychedelic") or ch.get("grunge") or ch.get("rock") or ch.get("soul")) and "blue_bend" in (figure or "") else
-                                     ",".join(f for f in (figure or "").split(",") if f.startswith("grace")) if (ch.get("country") or ch.get("samba")) else "",
+                                     ",".join(f for f in (figure or "").split(",") if f.startswith("grace")) if (ch.get("country") or ch.get("samba") or ch.get("recital")) else "",
                                      repeats, tonic, harmony.high, total, random.Random(seed),
                                      close_bar=True)
     rng = random.Random(seed if free else 0)

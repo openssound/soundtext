@@ -2644,6 +2644,10 @@ notes, there are four styles that write a **real melody**:
   theme; in the **big band** the brass come in from the second A. In **bossa nova** the guitar
   plays thumb and fingers from start to end. The **minuet** has two parts with ornamented
   repeats, the Trio and the da capo.
+  **Jazz** plays like swing, with a smaller group and no horn answers. In the **waltz** a
+  countermelody comes in at the second verse. In **solo piano** the left hand opens the chords
+  in a wide arpeggio and the right hand sings. The **prelude** keeps a single figure, climbs to
+  its peak in the development and closes on the pedal.
 - **Harmony**: on the strong beats (first beat and half bar, and long notes)
   the melody uses chord notes; on the other beats it prefers chord notes;
   on the off-beats scale notes, preferably by step. Chord notes outside the
