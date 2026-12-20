@@ -14,6 +14,7 @@ import random
 from typing import Dict, List, Optional, Tuple
 
 from .balcanico import _grip
+from .marcia import counter, flow
 from .newwave import _at, _degree, _pcs, _settle
 from .reggae import sing
 from .rock import _span_at
@@ -94,8 +95,9 @@ def concert_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_
     else:
         tune = first if role == "verse" else random.Random(f"{theme}/orchestrale/secondo").choice(SECOND)
         plan = [tune[-1] if k == cells - 1 else tune[k % 4] for k in range(cells)]
-    return sing(harmony_cls, chords, _seven(scale_pcs, tonic), tonic, total, range_low, range_high, comfort_high, plan,
-                total - 4.0 if role == "end" else total, lift, turn if role == "verse" else 0, role == "end")
+    made, *rest = sing(harmony_cls, chords, _seven(scale_pcs, tonic), tonic, total, range_low, range_high, comfort_high, plan,
+                       total - 4.0 if role == "end" else total, lift, turn if role == "verse" else 0, role == "end")
+    return (flow(made, _seven(scale_pcs, tonic), True), *rest)
 
 
 # ------------------------------------------------------------ l'orchestra
@@ -203,7 +205,6 @@ def harp(role: str, kind: str, chords, total: float, scale, velocity: int, again
 
 def horns(role: str, chords, sung, total: float, scale, tonic: int, seed, velocity: int, again: bool) -> list:
     """I corni: il richiamo dell'introduzione, il controcanto della ripresa, gli accordi sotto il secondo tema, i colpi dello sviluppo."""
-    from .marcia import counter
     if role == "intro":
         call, home = random.Random(f"{seed}/orchestrale").choice(CALLS), _at(tonic, 53)
         return [(8.0 * k + s, d, [_settle(home + _degree(scale, tonic, g), _pcs(_span_at(chords, 8.0 * k + s)), scale, 53, 74, d >= 1 or s % 4 == 0)], velocity + 4 * k)

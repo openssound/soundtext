@@ -1646,6 +1646,8 @@ def quick_song(options: Optional[dict] = None) -> dict:
     if c["genre"] == "balcanico78":                          # l'assolo: quasi fermo sulla tonica
         light = parse_key_now(key)[1] == "major"
         styles["solo"], styles["end"] = ("balkan_vamp", "balkan_hijaz") if light else ("balkan_vamp_minor", "balkan_kolo")
+    if c["genre"] == "marcia" and not staged and parse_key_now(key)[1] == "minor":
+        styles["bridge"] = c["prog"][0]                      # senza il Trio il ponte resta nella tonalita' minore
     if staged and not c["chords"]:                           # i giri delle sezioni che solo questi generi hanno
         light = parse_key_now(key)[1] == "major"
         if c["genre"] == "marcia":                           # la fanfara resta sospesa; dal Trio in poi si e' in maggiore

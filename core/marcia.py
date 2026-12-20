@@ -88,6 +88,22 @@ def layout(target: int, names: dict, breaks: bool = True) -> list:
     return [(names["intro"], "intro", 4), *body[min(body, key=lambda n: abs(n - target))], (names["end"], "end", 4)]
 
 
+def flow(notes: list, scale, turns: bool = False) -> list:
+    """Il canto per gradi: una nota di passaggio in levare dove il tema salta di terza e, con 'turns', la nota vicina fra due note uguali."""
+    out, turned = [], -8.0
+    for k, (t, d, p, mark) in enumerate(notes):
+        after = notes[k + 1] if k + 1 < len(notes) else None
+        step = None
+        if after and d >= 1.0 and abs(after[0] - t - d) < 1e-6 and (t + d) % 1 < 1e-6:
+            between = [q for q in range(min(p, after[2]) + 1, max(p, after[2])) if q % 12 in scale]
+            if len(between) == 1:
+                step = between[0]
+            elif turns and p == after[2] and t - turned >= 6:       # di rado, se no sembra un trillo
+                turned, step = t, next(q for q in range(p + 1, p + 4) if q % 12 in scale)
+        out += [(t, d, p, mark)] if step is None else [(t, d - 0.5, p, mark), (t + d - 0.5, 0.5, step, mark)]
+    return out
+
+
 def march_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_beats: float, range_low: int, range_high: int,
                 comfort_high: Optional[int], role: str, seed, lift: int = 0):
     """Le note [(inizio, durata, MIDI, frase-B?)] su 'chords' per 'total' beat, l'armonia usata, gli inizi delle frasi e la
@@ -102,8 +118,9 @@ def march_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_be
     else:
         tune = rng.choice({"prima": FIRST, "fanfara": FANFARE, "trio": TRIO}.get(part, SECOND))
         plan = [tune[-1] if k == cells - 1 else tune[k % len(tune)] for k in range(cells)]
-    return sing(harmony_cls, chords, _seven(scale_pcs, tonic), tonic, total, range_low, range_high, comfort_high, plan,
-                total - 4.0 if role == "end" else total, lift, turn if part == "prima" else 0, role == "end")
+    made, *rest = sing(harmony_cls, chords, _seven(scale_pcs, tonic), tonic, total, range_low, range_high, comfort_high, plan,
+                       total - 4.0 if role == "end" else total, lift, turn if part == "prima" else 0, role == "end")
+    return (flow(made, _seven(scale_pcs, tonic), part == "trio") if part in ("prima", "seconda", "trio") else made, *rest)
 
 
 # ------------------------------------------------------------ la banda
@@ -192,7 +209,7 @@ def drums(bars: int, role: str, seed: int, down: int, crash: bool, turn: int = 0
     for bar in range(bars):
         last = bar == bars - 1
         if last and hits:
-            cells.update({16 * bar: (1, "[snare kick]", 100), 16 * bar + 2: (1, "[snare kick]", 106), 16 * bar + 4: (4, "[crash kick]", 120)})
+            cells.update({16 * bar: (1, "[snare kick]", 100), 16 * bar + 2: (1, "[snare kick]", 106), 16 * bar + 4: (1, "[crash kick]", 120)})
             break
         roll = last and fill or role == "intro" and bar % 2 == 1
         for i in range(16):
