@@ -2772,6 +2772,15 @@ notes de l'accord, il y a quatre styles qui écrivent une **vraie mélodie** :
   ouvrent avec le soliste, lui répondent à la fin des phrases dans le couplet et frappent les
   accents dans le refrain ; la reprise du couplet est ornée, dès les morceaux de durée
   moyenne il y a un solo sur un accord presque immobile et tous concluent par trois coups.
+  Le **reggae** tourne autour de la basse : un dessin de deux mesures (le « riddim ») avec
+  ses silences, le même pour tout le morceau, la guitare à contretemps, l'orgue qui
+  bouillonne, peu d'accords et la batterie sur le troisième temps. La voix part à contretemps
+  et laisse la fin de ses phrases aux cuivres ; avant le dernier refrain (ou le final) vient
+  un passage **dub** : il ne reste que basse et batterie, et les accords reviennent en écho.
+  Le **hip hop** est un échantillon de deux mesures qui tourne toujours pareil, avec la basse
+  qui suit la grosse caisse et la caisse claire en retard : le couplet laisse la place à la
+  voix, le refrain a une accroche courte et la batterie disparaît de temps en temps. Le tempo
+  automatique reste entre 78 et 104.
   La **guitare seule** est écrite à deux voix : le pouce tient les basses sur les cordes
   graves, qui descendent par degrés là où les accords le permettent, et les doigts arpègent
   sous le thème. L'accompagnement change entre couplet, refrain et pont et respire à la fin

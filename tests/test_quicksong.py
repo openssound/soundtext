@@ -285,7 +285,7 @@ def test_genres_start_with_their_own_effects_and_the_option_turns_them_off(q):
         return [e.kind for e in parse_project_text(song["text"], "x").master_effects]
 
     # gli effetti del genere restano (con calma si aggiunge il riverbero dell'atmosfera, che sostituisce quello del genere)
-    assert effects("reggae") == ["delay", "riverbero"] and effects("lofi") == ["passa_basso", "eq", "riverbero"]
+    assert effects("reggae") == ["riverbero"] and effects("lofi") == ["passa_basso", "eq", "riverbero"]
     assert effects("funk") == ["compressore"] and effects("blues") == ["riverbero"] and effects("orchestrale") == ["riverbero"]
     assert effects("marcia") == ["riverbero"] and effects("reggae", effects=False) == []
 
@@ -607,13 +607,15 @@ def test_a_break_comes_before_the_last_chorus(q, genre):
     import re as _re
     song = q.quick_song({"genre": genre, "duration": 120, "seed": 2, "variety": 0, "form": "canzone"})
     roles = [s["role"] for s in song["sections"]]
+    if genre == "reggae":                                                          # lo stacco del reggae e' il dub: basso e batteria
+        k = roles.index("solo")
+        assert "break" not in roles and roles[k + 1] == "chorus" and "chorus" not in roles[k + 2:]
+        assert _re.search(r'Box Bass "Dub"', song["text"]) and _re.search(r'Box Drums "Dub"', song["text"])
+        return
     k = roles.index("break")
     assert roles[k + 1] == "chorus" and "chorus" not in roles[k + 1 + 1:]
     drums = _re.search(r'Box Drums "Break"[^\n]*\n  ([^\n]*)', song["text"])
-    if genre == "reggae":
-        assert drums is None and _re.search(r'Box \S+ "Break"', song["text"])          # il drop: restano gli accordi
-    else:
-        assert drums and "[crash kick]" in drums.group(1)
+    assert drums and "[crash kick]" in drums.group(1)
     assert q.quick_song({"genre": genre, "duration": 120, "seed": 2, "variety": 0, "form": "canzone", "breaks": False})["sections"][k]["role"] != "break"
 
 
@@ -1410,7 +1412,8 @@ def test_hiphop_hook_on_top_hat_in_the_chorus_and_the_808_on_the_kicks(q):
     assert mean(inst["melody"]) > mean(inst["comp"]) + 5
     chorus = _re.search(r'Box Drums "Ritornello" \|\d+:\n((?:  .*\n)+)', song["text"]).group(1)
     assert "ride" not in chorus and "hihat" in chorus
-    kicks = set(q._style_kicks("hiphop", 1, 4.0))
+    from core.hiphop import kicks_of
+    kicks = {(slot % 16) / 4.0 for slot in kicks_of(song["choices"])}
     starts = [s % 4.0 for s, _d, _n in hc._sounding(project, tracks[inst["bass"]])]
     assert sum(1 for s in starts if round(s, 2) in {round(k, 2) for k in kicks}) >= 0.9 * len(starts)
 
@@ -1585,7 +1588,7 @@ def test_new_wave_is_cure_in_the_dark_moods_and_talking_heads_in_the_bright_ones
         drums = "".join(re.findall(r'Box Drums "Ritornello" \|\d+:\n(.*?)\n', song["text"]))
         assert drums and "ride" not in drums and "hihat" in drums
     guitar = "".join(re.findall(r'Box Clean_Guitar "Strofa" \|\d+:\n(.*?)\n\n', q.quick_song({**options, "compact": False})["text"], re.S))
-    stabs = set(re.findall(r"\[[^\]]+\]", guitar))
+    stabs = {frozenset(re.findall(r"[a-g]#?", chord)) for chord in re.findall(r"\[[^\]]+\]", guitar)}      # anche rivoltati, per la voce
     assert 1 <= len(stabs) <= 3, stabs                                          # bicordi secchi su uno, due o tre accordi
 
 
@@ -1603,11 +1606,11 @@ def test_psychedelic_rock_is_doors_in_the_dark_moods_and_hendrix_in_the_bright_o
 
 
 def test_old_school_hip_hop_grunge_progression_and_the_three_rock_flavors(q):
-    """L'hip hop di Public Enemy e Run-DMC (dritto, chitarra distorta a colpi, fiati, 808), con il boom bap jazzato nelle
+    """L'hip hop dritto della drum machine, con il boom bap jazzato nelle
     atmosfere morbide; il grunge sul giro i-iv-III-VI col basso a ottavi; il rock alla Led Zeppelin, agli Who, a Lou Reed."""
     import re
     old = q.quick_song({"genre": "hiphop", "mood": "energica", "seed": 1, "duration": 60})
-    assert old["choices"]["instruments"]["comp"] == "Distortion_Guitar" and old["choices"]["styles"]["comp2"] == "horn_stabs"
+    assert old["choices"]["instruments"]["comp2"] == "Strings" and old["bpm"] <= 104              # il campione, non la chitarra distorta
     assert "swing" not in old["text"].split("Box ", 1)[1]
     soft = q.quick_song({"genre": "hiphop", "mood": "calma", "seed": 1, "duration": 60})
     assert "swing16=" in soft["text"] and soft["choices"]["instruments"]["comp"] != "Distortion_Guitar"

@@ -296,6 +296,7 @@ _GENRE_PART_VELOCITY = {("grunge", "comp2"): 0.72, ("grunge", "comp"): 1.02, ("g
                          ("metal", "comp"): 1.02, ("metal", "bass"): 0.9, ("metal", "melody"): 1.45,        # la chitarra ritmica stava 13 dB sotto la batteria
                          ("fusion", "bass"): 0.86, ("fusion", "comp2"): 1.25, ("fusion", "melody"): 1.1, ("balcanico78", "bass"): 0.74, ("balcanico78", "drums"): 0.78, ("balcanico78", "comp"): 0.88, ("balcanico78", "comp2"): 0.58,
                          ("balcanico78", "horn"): 0.8, ("balcanico78", "melody"): 1.08, ("balcanico78", "harm"): 0.75, ("chitarrasola", "comp"): 0.76, ("chitarrasola", "melody"): 1.14,
+                         ("reggae", "melody"): 0.86, ("reggae", "comp"): 0.72, ("reggae", "comp2"): 1.15, ("reggae", "bass"): 0.94, ("reggae", "horn"): 0.95, ("hiphop", "comp2"): 1.1,
                          ("soul", "comp2"): 0.9, ("soul", "melody"): 1.2, ("soul", "drums"): 1.05,
                          ("newwave", "pad"): 0.82, ("newwave", "comp2"): 0.82}
 
@@ -326,8 +327,8 @@ _GENRE_CHARACTER = {
     "pop": "pop", "rock": "rock", "ballata": "ballad", "ballata68": "ballad", "bossa": "bossa", "samba": "latin", "chacha": "chacha",
     "jazz": "standard", "swing": "standard", "bigband": "bigband", "fusion": "fusion", "funk": "funk", "soul": "soul", "disco": "disco",
     "lofi": "hypnotic", "elettronica": "hypnotic", "newwave": "newwave", "psichedelico": "psychedelic",
-    "orchestrale": "cinematic", "blues": "blues", "rocknroll": "rocknroll", "reggae": "offbeat", "ska": "ska",
-    "country": "country", "punk": "punk", "metal": "metal", "grunge": "grunge", "hiphop": "speech",
+    "orchestrale": "cinematic", "blues": "blues", "rocknroll": "rocknroll", "reggae": "reggae", "ska": "ska",
+    "country": "country", "punk": "punk", "metal": "metal", "grunge": "grunge", "hiphop": "hook",
     "valzer": "waltz", "mazurka": "waltz", "marcia": "march", "polka": "polka", "tarantella": "dance", "balcanico78": "balkan",
     "afro68": "afro", "minuetto": "baroque", "preludio": "baroque", "pianosolo": "ballad", "chitarrasola": "guitar",
     "corale": "chorale",
@@ -399,7 +400,7 @@ _GENRE_INSTRUMENTS = {
     "funk": {"comp": "Clavinet", "comp2": "Electric_Guitar_Muted", "bass": "Slap_Bass_1", "melody": "Tenor_Sax", "horn": "Brass_Section"},
     "blues": {"comp": "Overdriven_Guitar", "comp2": "Drawbar_Organ", "melody": "Harmonica"},
     "balcanico78": {"comp": "Accordion", "melody": "Clarinet", "horn": "Brass_Section", "bass": "Tuba"},      # la banda di ottoni: il basso e' la tuba
-    "reggae": {"comp2": "Drawbar_Organ", "melody": "Harmonica"},
+    "reggae": {"comp": "Clean_Guitar", "comp2": "Drawbar_Organ", "melody": "Harmonica", "horn": "Brass_Section"},
     "disco": {"melody": "Tenor_Sax", "horn": "Brass_Section", "pad": "Strings"},
     "rock": {"melody": "Overdriven_Guitar", "comp2": "Clean_Guitar"},
     "punk": {"melody": "Overdriven_Guitar", "comp2": None},          # chitarre, basso e batteria: niente organo
@@ -424,7 +425,7 @@ _GENRE_INSTRUMENTS = {
 }
 
 _HORN_STYLE = {"swing": "horn_stabs", "soul": "horn_stabs", "funk": "horn_stabs", "disco": "horn_stabs", "chacha": "horn_stabs",
-               "ska": "horn_stabs", "bigband": "sustained"}      # la big band: i «background», accordi tenuti dietro il tema
+               "ska": "horn_stabs", "reggae": "horn_stabs", "bigband": "sustained"}      # la big band: i «background», accordi tenuti dietro il tema
 
 # lo strumento della seconda voce (il tema in terze dell'ultimo ritornello), nella famiglia della melodia: la formazione di un
 # genere non cambia da sola, la seconda voce c'e' solo se la si chiede (opzione second_voice)
@@ -448,6 +449,11 @@ _FUSION_PROGS = {"major": (("fusion_groove", "fusion_float"), ("fusion_sunny", "
                  "minor": (("fusion_dorian", "fusion_steps"), ("fusion_flight", "fusion_night"))}
 
 # il balcanico: in maggiore la scala e' la frigia di dominante, coi suoi accordi (I, bII, iv, bvii); in minore la minore armonica
+_REGGAE_PROGS = {"major": (("reggae_two", "reggae_sun", "reggae_ii"), ("reggae_roots", "reggae_turn", "reggae_sun")),
+                 "minor": (("reggae_minor_two", "reggae_minor_seven"), ("reggae_minor_roots", "reggae_minor_fall"))}
+# l'hip hop: (i campioni di due accordi, i giri del ritornello)
+_HIPHOP_PROGS = {"major": (("hip_warm", "hip_gold"), ("hip_gold", "hip_sun")),
+                 "minor": (("hip_night", "hip_dark", "hip_tense"), ("hip_fall", "hip_dark", "hip_street"))}
 _BALKAN_PROGS = {"major": ("balkan_hijaz", "balkan_brass", "balkan_fall"), "minor": ("balkan_sirba", "balkan_kolo", "balkan_dance")}
 
 # la chitarra sola: la strofa sul basso che scende, il ritornello, il ponte (in maggiore se il brano e' in minore)
@@ -545,7 +551,7 @@ _INSTRUMENT_ALTS_GENRE = {
     "rock": {"melody": ("Overdriven_Guitar", "Rock_Organ"), "comp2": ("Clean_Guitar", "Rock_Organ")},
     "punk": {"melody": ("Overdriven_Guitar",)},
     "rocknroll": {"melody": ("Tenor_Sax", "Harmonica", "Trumpet"), "comp2": ("Clean_Guitar", "Rock_Organ")},
-    "reggae": {"melody": ("Harmonica", "Rock_Organ", "Electric_Piano_1")},
+    "reggae": {"melody": ("Harmonica", "Trombone", "Tenor_Sax"), "comp": ("Clean_Guitar",), "comp2": ("Drawbar_Organ",)},
     "funk": {"melody": ("Tenor_Sax", "Trumpet", "Overdriven_Guitar"), "bass": ("Slap_Bass_1", "Bass")},
     "lofi": {"melody": ("Vibraphone", "Flute", "Electric_Piano_2"), "comp": ("Electric_Piano_1", "Electric_Piano_2", "Piano"),
              "bass": ("Fretless_Bass", "Acoustic_Bass")},
@@ -618,7 +624,7 @@ _SWING_PARTS = ("comp", "comp2", "horn", "bass", "melody", "harm")
 _GENRE_FX = {
     "rocknroll": ("riverbero: stanza=35 smorzamento=30 ampiezza=100 mix=20",),          # riverbero a molla
     "blues": ("riverbero: stanza=35 smorzamento=30 ampiezza=100 mix=20",),
-    "reggae": ("delay: suddivisione=1/8p tempo=375 ripetizioni=30 mix=14",),            # delay in levare
+    "reggae": ("riverbero: stanza=45 smorzamento=45 ampiezza=100 mix=14",),            # gli echi del dub sono scritti (core.reggae): il delay impastava il basso
     "lofi": ("passa_basso: frequenza=5000 pendenza=12", "eq: bassi=2 medi=0 alti=-2"),  # caldo e senza brillantezza
     "orchestrale": ("riverbero: stanza=60 smorzamento=40 ampiezza=100 mix=22",),        # riverbero di sala
     "ballata": ("riverbero: stanza=60 smorzamento=40 ampiezza=100 mix=18",),
@@ -702,7 +708,11 @@ _GENRE_ENTER = {
              "bass": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop")},       # l'intro: pianoforte e contrabbasso
     "swing": {"comp": ("intro", "verse", "chorus", "bridge", "end", "loop", "fade"),
               "bass": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop")},
-    "reggae": {"comp2": ("verse", "chorus", "bridge", "solo", "end", "loop")},           # l'organo bubble anche nella strofa
+    "reggae": {"comp2": ("verse", "chorus", "bridge", "solo", "end", "loop"),             # l'organo bubble anche nella strofa
+               **{part: ("intro", "verse", "chorus", "bridge", "solo", "end", "loop") for part in ("bass", "drums", "horn")}},
+    # l'hip hop: nella strofa c'e' lo spazio per la voce, il gancio sta nel ritornello
+    "hiphop": {"melody": ("chorus", "solo", "end", "loop"), **{part: ("intro", "verse", "chorus", "bridge", "solo", "end", "loop") for part in ("bass", "drums")},
+               "comp2": ("verse", "chorus", "bridge", "solo", "end", "loop")},
     "funk": {"horn": ("verse", "chorus", "solo", "end")},
     "soul": {"horn": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop"),         # i fiati rispondono gia' dalla strofa
              "comp2": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop"), "pad": ("chorus", "bridge", "end"),

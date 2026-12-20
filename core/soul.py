@@ -129,8 +129,8 @@ def soul_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_bea
                     dur = span.start_beat - t
                     break
             t, dur = t - push, dur + push
-            # il melisma: la nota tenuta gira sulla vicina di sopra e torna (nell'assolo e dalla seconda strofa)
-            if dur >= 1.5 and n and (role == "solo" or part == "verse" and turn and k % 2 or part == "chorus" and k % 4 == 1):
+            # il melisma: la nota tenuta gira sulla vicina di sopra e torna (nell'assolo e dalla seconda strofa), mai con la vicina sul battere
+            if dur >= 1.5 and n and (t + dur - 1.0) % 4 > 1e-6 and (role == "solo" or part == "verse" and turn and k % 2 or part == "chorus" and k % 4 == 1):
                 above = _settle(pitch + 2, pcs, scale, harmony.low, harmony.high, False)
                 if above != pitch:
                     notes += [(t, dur - 1.0, pitch, False), (t + dur - 1.0, 0.5, above, False), (t + dur - 0.5, 0.5, pitch, False)]
