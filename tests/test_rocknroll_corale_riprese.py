@@ -95,3 +95,34 @@ def test_the_chorale_layouts_stay_near_the_length_asked():
     for target in (12, 16, 24, 32, 40, 48, 56):
         sections = corale.layout(target, names)
         assert abs(sum(b for _n, _r, b in sections) - target) <= 8 and sections[-1][1] == "end"
+
+
+@pytest.mark.parametrize("genre,name,unit", [("punk", "Strofa", 4.0), ("punk", "Ritornello", 4.0), ("rock", "Ritornello", 4.0), ("psichedelico", "Ritornello", 4.0)])
+@pytest.mark.parametrize("seed", [1, 2])
+def test_the_hook_returns_and_the_third_phrase_is_new(genre, name, unit, seed):
+    song, project = _song(genre, q.GENRES_DATA[genre]["moods"][seed - 1], seed)
+    first, second = (_section(song, project, "melody", i) for i in _named(song, name)[:2])
+    rhythm = lambda notes: [(t, d) for t, d, _n in notes if t < 2 * unit - 1]
+    assert first != second and rhythm(first) == rhythm(second)
+
+
+@pytest.mark.parametrize("genre", ["balcanico78", "tarantella"])
+def test_the_dances_never_repeat_the_tune_note_for_note(genre):
+    song, project = _song(genre, q.GENRES_DATA[genre]["moods"][0], 1)
+    bar, seen = 3.5 if genre == "balcanico78" else 3.0, {}
+    track = next(t for t in project.tracks if t.name == song["choices"]["instruments"]["melody"])
+    events = [e for e in track.parsed_events(project.patterns, meter=project.meter()) if e.kind != "rest"]
+    for part in song["sections"]:
+        a, b = bar * part["start_bar"], bar * (part["start_bar"] + part["bars"])
+        tune = tuple((round(e.start - a, 2), tuple(resolve_event_notes(e, track.instrument)[0])) for e in events if a - 1e-6 <= e.start < b - 1e-6)
+        if len(tune) > 8:
+            assert tune not in seen.get(part["name"], []), part
+            seen.setdefault(part["name"], []).append(tune)
+
+
+@pytest.mark.parametrize("seed", range(1, 5))
+def test_the_psychedelic_band_stays_clear_of_the_melody(seed):
+    song, project = _song("psichedelico", q.GENRES_DATA["psichedelico"]["moods"][seed], seed)
+    melody = [song["choices"]["instruments"]["melody"]]
+    clashes = harmony_check.check_project(project, melody_tracks=melody)
+    assert len(clashes) <= 0.05 * harmony_check.weighty_notes(project, melody)

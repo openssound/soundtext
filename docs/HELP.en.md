@@ -2654,6 +2654,8 @@ notes, there are four styles that write a **real melody**:
   tail of the riff, the second phrase of the theme. The **chorale** has four real voices, one
   chord per beat; when the theme returns the harmony changes, and at the end the pedal doubles
   below.
+  **Punk**, **rock**, **Balkan**, **psychedelic** and **tarantella** also change at every
+  return: the first phrase comes back unchanged, the third is new.
 - **Harmony**: on the strong beats (first beat and half bar, and long notes)
   the melody uses chord notes; on the other beats it prefers chord notes;
   on the off-beats scale notes, preferably by step. Chord notes outside the

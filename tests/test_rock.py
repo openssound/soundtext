@@ -52,9 +52,10 @@ def test_the_voice_sings_short_phrases_and_leaves_room_for_the_answer():
         assert sum(1 for g in gaps if g >= 2.0) >= 2, seed
 
 
-def test_the_second_verse_changes_and_the_chorus_is_higher_and_comes_back_the_same():
+def test_the_second_verse_changes_and_the_chorus_is_higher_and_keeps_its_hook():
     assert _sing("verse", 8) != _sing("verse", 9)
-    assert _sing("chorus", 8) == _sing("chorus", 9)
+    first, again = _sing("chorus", 8), _sing("chorus", 9)
+    assert first != again and [n for n in first if n[0] < 16] == [n for n in again if n[0] < 16]      # il gancio resta, poi cambia
     mean = lambda notes: sum(n[2] * n[1] for n in notes) / sum(n[1] for n in notes)
     assert all(mean(_sing("chorus", s)) > mean(_sing("verse", s)) + 2 for s in range(8, 80, 8))
 

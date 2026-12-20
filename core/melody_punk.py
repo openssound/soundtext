@@ -51,7 +51,8 @@ def punk_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_bea
     """Le note [(inizio, durata, MIDI, frase-B?)] su 'chords' per 'total' beat, l'armonia usata, gli inizi delle frasi e la
     lunghezza della frase in beat. 'role': "chorus", "end" (il ritornello), "solo" o la strofa."""
     part = "chorus" if role in ("chorus", "end") else "solo" if role == "solo" else "verse"
-    rng = random.Random(f"{seed}/punk/{part}")
+    theme, turn = divmod(int(seed), 8)                     # 'seed': il seme del tema per otto, piu' la volta della sezione
+    rng = random.Random(f"{theme}/punk/{part}")
     reach = min(range_high, comfort_high) if comfort_high else range_high
     home = 60 + tonic
     while home + 14 > reach and home - 12 >= range_low:    # lo slogan sta all'ottava sopra: deve starci
@@ -62,8 +63,10 @@ def punk_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_bea
     harmony = harmony_cls(chords, list(scale_pcs), max(range_low, home - 3), reach)
     minor = (tonic + 4) % 12 not in {pc % 12 for pc in scale_pcs}
     singer = _Singer(harmony, tonic, minor, harmony.low, harmony.high, sevenths=False)
-    line = rng.choice({"chorus": CHORUS_LINES, "solo": SOLO_LINES, "verse": VERSE_LINES}[part])
-    close = rng.choice(CLOSES[part])
+    table = {"chorus": CHORUS_LINES, "solo": SOLO_LINES, "verse": VERSE_LINES}[part]
+    line, close = rng.choice(table), rng.choice(CLOSES[part])
+    other = table[(table.index(line) + turn) % len(table)]                # quando la sezione torna, la terza volta la frase e' un'altra
+    close = CLOSES[part][(CLOSES[part].index(close) + turn) % len(CLOSES[part])]
     notes: List[Tuple[float, float, int, bool]] = []
     starts: List[float] = []
     t = 0.0
@@ -71,7 +74,7 @@ def punk_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_bea
         if abs(t % (4 * CELL)) < 1e-6:
             starts.append(t)
         ending = abs(t % (4 * CELL) - 3 * CELL) < 1e-6 or t + CELL >= total - 1e-6
-        notes += singer.write(close if ending and total > CELL else line, t, home, min(total, t + CELL))
+        notes += singer.write(close if ending and total > CELL else other if abs(t % (4 * CELL) - 2 * CELL) < 1e-6 else line, t, home, min(total, t + CELL))
         t += CELL
     from .insieme import soften
     return soften(notes, harmony), harmony, starts, CELL

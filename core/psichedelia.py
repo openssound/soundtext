@@ -125,7 +125,8 @@ def psychedelic_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, 
     cells = max(1, int(round(total / CELL)))
     if part == "chorus":
         hook, close = rng.choice(CHORUS), rng.choice(CHORUS_CLOSE)
-        plan = [close if k % 4 == 3 or (k == cells - 1 and cells > 1) else hook for k in range(cells)]
+        other = CHORUS[(CHORUS.index(hook) + turn) % len(CHORUS)]       # quando torna, la terza frase e' un'altra
+        plan = [close if k % 4 == 3 or (k == cells - 1 and cells > 1) else other if k % 4 == 2 else hook for k in range(cells)]
     elif part == "solo":
         drift, spiral = rng.sample(DRIFT, 2), rng.choice(SPIRAL)
         rise, peak = rng.sample(RISE, 2), rng.choice(PEAK)
@@ -163,7 +164,8 @@ def psychedelic_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, 
                     dur = span.start_beat - t
                     break
             notes.append((t, dur, pitch, False))
-    return notes, harmony, [0.0], CELL
+    from .insieme import soften
+    return soften(notes, harmony), harmony, [0.0], CELL
 
 
 # ------------------------------------------------------------ la band
@@ -325,6 +327,8 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
          last_chorus: bool = False, fill_last: bool = True, crash: bool = False) -> Dict[str, str]:
     """Le parti riscritte di una sezione: il riff del basso, la chitarra, l'organo o il bordone pizzicato, la batteria."""
     from .bigband import _melody_notes, _write
+    from .ska import steady_bass
+    from .soul import _clear
     free = lambda part: bodies.get(part) and not (c["parts"].get(part) or {}).get("style")
     song = random.Random(f"{c['seeds']['bass']}/psichedelia/riff")          # il riff e' del brano
     riff, strum = song.choice(RIFFS), song.choice(OPEN)
@@ -337,8 +341,10 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
     made: Dict[str, str] = {}
     if free("bass"):
         made["bass"] = _write(riff_events(chords, total, riff, 28, 106 - down, None if loud else tonic), total, 8)
+        if role != "verse":                                  # nella strofa il riff non si tocca: e' lui il brano
+            made["bass"] = steady_bass(made["bass"], bodies.get("melody"), chords)
     if free("comp") and "Guitar" in c["instruments"]["comp"] and c["styles"].get("comp") == "block_chords":
-        made["comp"] = _write(_guitar(chords, total, role, riff, strum, tonic, 98 - down), total, 8)
+        made["comp"] = _write(_clear(_guitar(chords, total, role, riff, strum, tonic, 98 - down), sung), total, 8)
     elif free("comp") and role == "solo" and "Organ" in c["instruments"]["comp"]:
         # l'organo che fa l'ostinato: nella prima meta' del viaggio tiene il bordone, poi riprende
         from .blues import _keep
@@ -363,10 +369,10 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
             made["comp"] = text
     if free("comp2"):
         if "Organ" in c["instruments"]["comp2"]:
-            made["comp2"] = _write(_organ(chords, total, role, sung, mode, tonic, 80 - down, figures, 2 if role == "verse" and turn == 0 else 1),
+            made["comp2"] = _write(_clear(_organ(chords, total, role, sung, mode, tonic, 80 - down, figures, 2 if role == "verse" and turn == 0 else 1), sung),
                                    total, 8)
         else:
-            made["comp2"] = _write(_plucked(chords, total, tonic, 86 - down, role in ("intro", "solo")), total, 8)
+            made["comp2"] = _write(_clear(_plucked(chords, total, tonic, 86 - down, role in ("intro", "solo")), sung), total, 8)
     if free("drums"):
         made["drums"] = drums(int(round(total / 4.0)), role, c["seeds"]["drums"], c["styles"].get("drums") == "halftime", down // 2, fill_last,
                               last_chorus, crash)

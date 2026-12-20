@@ -2772,6 +2772,8 @@ de verdad**:
   séptima sin chocar con la voz. El **metal** y el **ska** cambian algo en cada regreso: la cola
   del riff, la segunda frase del tema. El **coral** tiene cuatro voces reales, un acorde por
   tiempo; cuando el tema vuelve la armonía cambia, y al final el pedal dobla por debajo.
+  También el **punk**, el **rock**, el **balcánico**, el **psicodélico** y la **tarantela**
+  cambian en cada regreso: la primera frase vuelve igual, la tercera es nueva.
 - **Armonía**: en los tiempos fuertes (primer tiempo y mitad del compás, y
   las notas largas) la melodía usa notas del acorde; en los demás tiempos
   prefiere las notas del acorde; a contratiempo las notas de la escala,

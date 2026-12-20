@@ -2830,6 +2830,9 @@ notes de l'accord, il y a quatre styles qui écrivent une **vraie mélodie** :
   heurter la voix. Le **metal** et le **ska** changent quelque chose à chaque reprise : la fin
   du riff, la deuxième phrase du thème. Le **choral** a quatre vraies voix, un accord par
   temps ; au retour du thème l'harmonie change, et à la fin la pédale double en dessous.
+  Le **punk**, le **rock**, le **balkanique**, le **psychédélique** et la **tarentelle**
+  changent aussi à chaque reprise : la première phrase revient telle quelle, la troisième est
+  nouvelle.
 - **Harmonie** : sur les temps forts (premier temps et demi-mesure, et les
   notes longues) la mélodie utilise des notes de l'accord ; sur les autres
   temps elle préfère les notes de l'accord ; en levée les notes de la
