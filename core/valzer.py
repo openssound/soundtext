@@ -49,8 +49,7 @@ def waltz_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_be
     plan = [tune[-1] if k == cells - 1 else tune[(k + (2 if role == "bridge" else 0)) % 4] for k in range(cells)]
     made, harmony, *rest = sing(harmony_cls, chords, scale, tonic, total, range_low, range_high, comfort_high, plan,
                                 total - BAR if role == "end" else total, lift, 0, role == "end", cell=CELL, bar=BAR)
-    if low and turn % 2:
-        made = flow(made, scale, min(range_high, comfort_high or range_high), True)
+    made = flow(made, scale, min(range_high, comfort_high or range_high), bool(low and turn % 2))         # per gradi; la ripresa e' fiorita
     return (soften(made, harmony), harmony, *rest)
 
 

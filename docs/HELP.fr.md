@@ -2821,6 +2821,10 @@ notes de l'accord, il y a quatre styles qui écrivent une **vraie mélodie** :
   répondent au thème ; dans le **big band** les cuivres entrent au deuxième A. Dans la **bossa
   nova** la guitare joue pouce et doigts du début à la fin. Le **menuet** a deux parties avec
   reprises ornées, le Trio et le da capo.
+  Le **jazz** joue comme le swing, avec un groupe plus petit et sans réponses des vents. Dans la
+  **valse** un contrechant entre au deuxième couplet. Au **piano seul** la main gauche ouvre les
+  accords en un arpège large et la droite chante. Le **prélude** garde une seule figure, monte
+  jusqu'au sommet dans le développement et se ferme sur la pédale.
 - **Harmonie** : sur les temps forts (premier temps et demi-mesure, et les
   notes longues) la mélodie utilise des notes de l'accord ; sur les autres
   temps elle préfère les notes de l'accord ; en levée les notes de la

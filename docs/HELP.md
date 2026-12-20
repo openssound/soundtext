@@ -2718,6 +2718,10 @@ dell'accordo, ci sono quattro stili che scrivono una **vera melodia**:
   tema; nella **big band** gli ottoni entrano dalla seconda A. Nella **bossa nova** la chitarra
   suona il pollice e le dita dall'inizio alla fine. Il **minuetto** ha due parti con la ripresa
   fiorita, il Trio e il ritorno da capo.
+  Il **jazz** suona come lo swing, con un gruppo più piccolo e senza fiati di risposta. Nel
+  **valzer** un controcanto entra alla seconda strofa. Nel **pianoforte solo** la sinistra apre
+  gli accordi in un arpeggio largo e la destra canta. Il **preludio** tiene una figura sola,
+  sale fino al culmine nello sviluppo e chiude sul pedale.
 - **Armonia**: sui tempi forti (primo tempo e metà battuta, e le note lunghe)
   la melodia usa note dell'accordo; sugli altri tempi preferisce le note
   dell'accordo; in levare le note della scala, di preferenza per grado

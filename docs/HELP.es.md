@@ -2763,6 +2763,10 @@ de verdad**:
   al tema; en la **big band** los metales entran desde la segunda A. En la **bossa nova** la
   guitarra toca pulgar y dedos de principio a fin. El **minueto** tiene dos partes con
   repeticiones adornadas, el Trío y el da capo.
+  El **jazz** suena como el swing, con un grupo más pequeño y sin respuestas de los vientos. En
+  el **vals** entra un contracanto en la segunda estrofa. En el **piano solo** la izquierda abre
+  los acordes en un arpegio amplio y la derecha canta. El **preludio** mantiene una sola figura,
+  sube hasta el clímax en el desarrollo y cierra sobre el pedal.
 - **Armonía**: en los tiempos fuertes (primer tiempo y mitad del compás, y
   las notas largas) la melodía usa notas del acorde; en los demás tiempos
   prefiere las notas del acorde; a contratiempo las notas de la escala,
