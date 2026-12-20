@@ -1945,6 +1945,11 @@ def quick_song(options: Optional[dict] = None) -> dict:
                 idx < last and sections[idx + 1][1] not in ("break", "fade"), idx > 0 and role not in ("solo", "fade"),
                 closing and idx == last and not c["loop"] and c["ending"] != "sfumato",
                 any(s["role"] == "chorus" for s in out_sections))
+            if c["genre"] in ("samba", "country", "pop", "ballata") and options.get("symbols", True) not in (False, 0, "0", "no"):
+                from .chord_symbols import chords_as_symbols     # le sigle dove suonano le stesse note: il testo si legge meglio
+                from .instruments import get_instrument
+                made = {part: chords_as_symbols(text, get_instrument(c["instruments"][part])) if text and part not in ("drums", "bass") else text
+                        for part, text in made.items()}
             for part, text in made.items():
                 if text and part in active:
                     bodies[part] = _fold_into_range(text, c["instruments"]["bass"]) if part == "bass" else text

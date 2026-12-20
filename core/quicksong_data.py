@@ -315,8 +315,8 @@ _GENRE_PART_VELOCITY = {("grunge", "comp2"): 0.72, ("grunge", "comp"): 1.02, ("g
                          ("ballata68", "comp"): 1.3, ("ballata68", "comp2"): 1.45, ("ballata68", "pad"): 1.2, ("ballata68", "bass"): 0.92, ("ballata68", "drums"): 0.85, ("ballata68", "melody"): 1.15,
                          ("samba", "comp"): 0.95, ("samba", "comp2"): 1.16, ("samba", "bass"): 0.88, ("samba", "melody"): 1.15,
                          ("country", "comp"): 1.22, ("country", "comp2"): 1.2, ("country", "bass"): 0.88, ("country", "drums"): 0.92, ("country", "melody"): 1.3, ("country", "harm"): 1.1,
-                         ("pop", "comp"): 1.2, ("pop", "comp2"): 1.3, ("pop", "pad"): 1.3, ("pop", "bass"): 0.9, ("pop", "drums"): 0.93, ("pop", "melody"): 1.05,
-                         ("ballata", "comp"): 1.28, ("ballata", "comp2"): 1.45, ("ballata", "pad"): 1.2, ("ballata", "bass"): 0.92, ("ballata", "drums"): 0.86, ("ballata", "melody"): 1.08}
+                         ("pop", "comp"): 1.2, ("pop", "comp2"): 1.3, ("pop", "pad"): 1.16, ("pop", "bass"): 0.9, ("pop", "drums"): 0.93, ("pop", "melody"): 1.05,
+                         ("ballata", "comp"): 1.28, ("ballata", "comp2"): 1.45, ("ballata", "pad"): 1.1, ("ballata", "bass"): 0.92, ("ballata", "drums"): 0.86, ("ballata", "melody"): 1.08}
 
 # l'ottava di partenza della melodia (la mano destra del pianoforte sta sopra la sinistra) e dell'accompagnamento
 # l'hip hop: il «campione» sopra il pianoforte; lo ska: il fiato sopra lo skank della chitarra e dell'organo (all'ottava 4

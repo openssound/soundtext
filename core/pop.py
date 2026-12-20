@@ -15,7 +15,7 @@ from .insieme import cell_text, free_part, soften, until_change, writer
 from .newwave import _at, _pcs, _settle
 from .reggae import sing
 from .rock import _span_at
-from .soul import _clear, _seven
+from .soul import _seven
 
 CELL = 8.0
 VERSE = (
@@ -61,6 +61,23 @@ def _grip(span, low: int) -> list:
     """Quattro suoni salendo: l'accordo da 'low' e la sua ottava."""
     grip = sorted({_at(pc, low) for pc in _pcs(span)})[:4]
     return (grip + [p + 12 for p in grip])[:4]
+
+
+def _block(span, low: int) -> list:
+    """L'accordo intero dalla fondamentale: nel testo si scrive con la sua sigla (C, Am7)."""
+    root = _at(span.root_pc, low)
+    return sorted(root + (pc - root) % 12 for pc in _pcs(span))
+
+
+def _spare(events: list, sung) -> list:
+    """Gli accordi senza le note a un semitono dalla voce: la settima cede il posto al canto che tiene la tonica."""
+    out = []
+    for t, dur, notes, velocity in events:
+        voice = {n[2] for n in sung if n[0] < t + dur - 1e-6 and t < n[0] + n[1] - 1e-6}
+        kept = [m for m in notes if not any(abs(m - v) == 1 for v in voice)]
+        if kept:
+            out.append((t, dur, kept, velocity))
+    return out
 
 
 def hook(chords, total: float, scale, tonic: int, seed, low: int, high: int, velocity: int) -> list:
@@ -128,28 +145,28 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
     down = {"light": 5, "normal": 2}.get(level, 0) + (0 if loud else 5)
     line = writer(c, sung, chords, total, total - 4.0 if ring else total, 16, ((0.0, 4.0, 88),))
     pick = lambda part, pool: pool[(random.Random(f"{c['seeds'][part]}/pop").randrange(len(pool)) + (turn if loud else 0)) % len(pool)]
-    seed, whole = c["seeds"]["melody"], lambda span: _grip(span, 52)
+    seed, whole = c["seeds"]["melody"], lambda span: _block(span, 52)
 
     if free_part(c, "comp"):
         if role == "intro" and not free_part(c, "comp2"):    # senza il pianoforte il gancio e' della chitarra
             events = hook(chords, total, scale, tonic, seed, 60, 79, 86 - down)
         elif loud and not slow:
             strum = pick("comp", STRUMS)
-            events = [(4.0 * b + i / 4.0, 0.25, _grip(_span_at(chords, 4.0 * b + i / 4.0), 52), 88 - down - (0 if i % 4 == 0 else 8)) for b in range(bars) for i, m in enumerate(strum) if m == "x"]
+            events = [(4.0 * b + i / 4.0, 0.25, _block(_span_at(chords, 4.0 * b + i / 4.0), 52), 88 - down - (0 if i % 4 == 0 else 8)) for b in range(bars) for i, m in enumerate(strum) if m == "x"]
         else:
             shape, events = pick("comp", PICKING), []
             for bar in range(bars):
                 for k, rung in enumerate(shape):
                     t = 4.0 * bar + k / 2.0
                     events.append((t, 0.5, [_grip(_span_at(chords, t), 52)[rung]], 86 - down - (0 if k % 4 == 0 else 8)))
-        out["comp"] = line("comp", _clear(events, sung), whole)
+        out["comp"] = line("comp", _spare(events, sung), whole)
     if free_part(c, "comp2"):                                # il pianoforte: tre piu' tre piu' due
         events = hook(chords, total, scale, tonic, seed, 60, 79, 88 - down) if role == "intro" else []
         for bar in range(bars) if loud or role == "bridge" or role == "verse" and turn else ():
             for s, d in ((0.0, 1.5), (1.5, 1.5), (3.0, 1.0)) if not slow else ((0.0, 2.0), (2.0, 2.0)):
                 t = 4.0 * bar + s
-                events.append((t, min(d, until_change(chords, t, total) - t), _grip(_span_at(chords, t), 57)[:3], 76 - down - (0 if s == 0 else 5)))
-        out["comp2"] = line("comp2", _clear(events, sung), lambda span: _grip(span, 57)[:3]) if events else ""
+                events.append((t, min(d, until_change(chords, t, total) - t), _block(_span_at(chords, t), 55), 76 - down - (0 if s == 0 else 5)))
+        out["comp2"] = line("comp2", _spare(events, sung), lambda span: _block(span, 55)) if events else ""
     if free_part(c, "bass"):
         events, kicks = [], random.Random(f"{c['seeds']['drums']}/pop/batteria").choice(KICKS)
         for bar in range(bars) if role != "intro" else ():
@@ -176,12 +193,12 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
             events, t = [], 0.0
             while t < total - 1e-6 and (loud or role == "bridge"):
                 end = min(until_change(chords, t, total), t + 4.0 - t % 4.0)
-                events.append((t, end - t, _grip(_span_at(chords, t), 60)[:3], 66 - down))
+                events.append((t, end - t, _block(_span_at(chords, t), 57), 66 - down))
                 t = end
-        out["pad"] = line("pad", _clear(events, sung), lambda span: _grip(span, 60)[:3]) if events else ""
+        out["pad"] = line("pad", _spare(events, sung), lambda span: _block(span, 57)) if events else ""
     if free_part(c, "horn"):
         events = [(4.0 * b, 4.0, _grip(_span_at(chords, 4.0 * b), 53)[:2], 70 - down) for b in range(bars)] if loud else []
-        out["horn"] = line("horn", _clear(events, sung), lambda span: _grip(span, 53)[:2]) if events else ""
+        out["horn"] = line("horn", _spare(events, sung), lambda span: _grip(span, 53)[:2]) if events else ""
     if free_part(c, "drums"):
         out["drums"] = _write_cells(drums(bars, role, c["seeds"]["drums"], slow, down // 2, crash, fill_last, turn + c.get("_lap", 0), ring, level), bars)
     return out

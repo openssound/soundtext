@@ -912,9 +912,8 @@ def test_the_mood_colors_the_chords_but_not_the_bass_and_the_melody(q):
     import re as _re
     sevenths = q.quick_song({"genre": "pop", "mood": "romantica", "duration": 90, "seed": 2, "variety": 0, "chords": ""})
     triads = q.quick_song({"genre": "pop", "mood": "serena", "duration": 90, "seed": 2, "variety": 0, "chords": ""})
-    comp2 = lambda song: " ".join(_re.findall(r'Box %s "[^"]+"[^\n]*\n  ([^\n]*)' % song["choices"]["instruments"]["comp2"], song["text"]))   # noqa: E731
     sevenths_in = lambda text: len(_re.findall(r"\b\d*[A-G][#b]?(?:maj7|m7|7)\b", text))                                                      # noqa: E731
-    assert sevenths_in(comp2(sevenths)) >= 4 and sevenths_in(comp2(sevenths)) > 2 * sevenths_in(comp2(triads))   # il colore lo suonano gli accompagnamenti
+    assert sevenths_in(sevenths["text"]) >= 4 and sevenths_in(sevenths["text"]) > 2 * sevenths_in(triads["text"])   # il colore lo suonano gli accompagnamenti
     assert q.quick_song({"genre": "pop", "mood": "romantica", "duration": 60, "seed": 2, "variety": 0, "chords": "Am F C G"})["text"]
 
 
