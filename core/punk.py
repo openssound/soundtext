@@ -33,7 +33,7 @@ def drums(bars: int, role: str, seed: int, down: int, crash: bool, fill: bool, s
     for bar in range(bars):
         if ring and bar == bars - 1:
             for slot in (0, 6):
-                cells[16 * bar + slot] = (2 if not slot else 10, "[kick snare crash]", 118)
+                cells[16 * bar + slot] = (1, "[kick snare crash]", 118)
             break
         if role == "intro" and bar < bars / 2 and bars >= 4:                                # l'attacco: la chitarra sola, il pedale conta
             for i in (0, 4, 8, 12):
@@ -73,7 +73,8 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
     halt = role == "verse" and fill_last and bars >= 8                                      # lo stop prima del ritornello
     line = writer(c, sung, chords, total, total - 4.0 if ring else total, 8, ((0.0, 0.5, 112), (1.5, 2.5, 116)))
     rng = random.Random(f"{c['seeds']['comp']}/punk")
-    opens, accents, ride_up = rng.choice(OPEN), rng.choice(ACCENTS), rng.random() < 0.5
+    opens, accents = OPEN[(rng.randrange(4) + turn) % 4], ACCENTS[(rng.randrange(3) + turn) % 3]
+    ride_up = (rng.random() < 0.5) == (turn % 2 == 0)
 
     def power(span) -> list:
         root = _at(span.root_pc, 40)

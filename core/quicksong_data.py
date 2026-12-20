@@ -308,7 +308,11 @@ _GENRE_PART_VELOCITY = {("grunge", "comp2"): 0.72, ("grunge", "comp"): 1.02, ("g
                          ("mazurka", "melody"): 1.5, ("mazurka", "bass"): 0.84, ("mazurka", "drums"): 0.84, ("mazurka", "comp"): 0.9, ("mazurka", "harm"): 1.1,
                          ("tarantella", "melody"): 1.42, ("tarantella", "bass"): 0.86, ("tarantella", "drums"): 0.77, ("tarantella", "comp"): 0.95, ("tarantella", "comp2"): 1.15,
                          ("afro68", "pad"): 1.2, ("afro68", "comp"): 1.14, ("afro68", "comp2"): 1.2, ("afro68", "bass"): 0.86, ("afro68", "drums"): 0.86,
-                         ("lofi", "comp"): 1.1, ("lofi", "comp2"): 1.1, ("lofi", "bass"): 0.93, ("lofi", "melody"): 1.3}
+                         ("lofi", "comp"): 1.1, ("lofi", "comp2"): 1.1, ("lofi", "bass"): 0.93, ("lofi", "melody"): 1.3,
+                         ("punk", "comp"): 1.25, ("punk", "bass"): 0.85, ("punk", "drums"): 0.82, ("punk", "melody"): 1.2,
+                         ("disco", "comp2"): 1.05, ("disco", "pad"): 1.3, ("disco", "horn"): 1.04, ("disco", "bass"): 0.9, ("disco", "drums"): 0.88, ("disco", "melody"): 1.08,
+                         ("funk", "comp"): 1.0, ("funk", "comp2"): 1.06, ("funk", "horn"): 1.0, ("funk", "melody"): 1.14,
+                         ("ballata68", "comp"): 1.3, ("ballata68", "comp2"): 1.45, ("ballata68", "pad"): 1.2, ("ballata68", "bass"): 0.92, ("ballata68", "drums"): 0.85, ("ballata68", "melody"): 1.15}
 
 # l'ottava di partenza della melodia (la mano destra del pianoforte sta sopra la sinistra) e dell'accompagnamento
 # l'hip hop: il «campione» sopra il pianoforte; lo ska: il fiato sopra lo skank della chitarra e dell'organo (all'ottava 4
@@ -334,7 +338,7 @@ _NEW_MOODS = {"intima": ("pop", "ballata", "jazz", "bossa", "country", "soul", "
 # Il carattere della melodia di ogni genere (vedi core.melody_generate.MELODY_CHARACTERS): come si sviluppa il motivo (frase,
 # periodo, sequenza, botta e risposta), le figure ritmiche, quanto salta o ripete, il respiro e la nota finale.
 _GENRE_CHARACTER = {
-    "pop": "pop", "rock": "rock", "ballata": "ballad", "ballata68": "ballad", "bossa": "bossa", "samba": "latin", "chacha": "chacha",
+    "pop": "pop", "rock": "rock", "ballata": "ballad", "ballata68": "cradle", "bossa": "bossa", "samba": "latin", "chacha": "chacha",
     "jazz": "standard", "swing": "standard", "bigband": "bigband", "fusion": "fusion", "funk": "funk", "soul": "soul", "disco": "disco",
     "lofi": "lazy", "elettronica": "club", "newwave": "newwave", "psichedelico": "psychedelic",
     "orchestrale": "concert", "blues": "blues", "rocknroll": "rocknroll", "reggae": "reggae", "ska": "ska",
@@ -731,7 +735,8 @@ _GENRE_ENTER = {
     # l'hip hop: nella strofa c'e' lo spazio per la voce, il gancio sta nel ritornello
     "hiphop": {"melody": ("chorus", "solo", "end", "loop"), **{part: ("intro", "verse", "chorus", "bridge", "solo", "end", "loop") for part in ("bass", "drums")},
                "comp2": ("verse", "chorus", "bridge", "solo", "end", "loop")},
-    "funk": {"horn": ("verse", "chorus", "solo", "end")},
+    "funk": {part: ("intro", "verse", "chorus", "bridge", "solo", "end", "loop") for part in ("melody", "comp", "comp2", "bass", "drums", "horn") if part != "melody"},
+    "disco": {part: ("intro", "verse", "chorus", "bridge", "solo", "end", "loop") for part in ("comp", "bass", "drums", "pad", "horn")},
     "soul": {"horn": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop"),         # i fiati rispondono gia' dalla strofa
              "comp2": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop"), "pad": ("chorus", "bridge", "end"),
              "drums": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop"),
@@ -747,7 +752,7 @@ _GENRE_ENTER = {
     "polka": {"melody": ("chorus", "bridge", "solo", "end", "loop")},                    # il trio ha il suo tema
     "ska": {"horn": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop")},                    # i fiati: riff e risposte
     "metal": {"drums": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop")},                # l'attacco: batteria e riff insieme
-    "punk": {"drums": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop")},                 # il conto e l'attacco
+    "punk": {part: ("intro", "verse", "chorus", "bridge", "solo", "end", "loop") for part in ("comp", "bass", "drums")},                 # il conto e l'attacco
     "lofi": {"melody": ("verse", "chorus", "bridge", "solo", "end", "loop"),                         # il Rhodes da solo, poi il pad
              **{part: ("intro", "verse", "chorus", "bridge", "solo", "end", "loop") for part in ("comp", "comp2", "bass", "drums")}},
     "bossa": {"comp2": ("verse", "chorus", "bridge", "solo", "end", "loop")},                         # la chitarra apre, il pianoforte elettrico entra dopo
@@ -764,7 +769,7 @@ _GENRE_ENTER = {
                     "bass": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop")},                          # il clarinetto apre da solo, sopra gli accordi                                 # colpi di fiati anche nella strofa
     "ballata": {"drums": ("chorus", "bridge", "solo", "end", "loop"),                    # strofa: pianoforte e melodia soli
                 "bass": ("chorus", "bridge", "solo", "end", "loop")},
-    "ballata68": {"drums": ("chorus", "bridge", "solo", "end", "loop"), "bass": ("chorus", "bridge", "solo", "end", "loop")},
+    "ballata68": {part: ("verse", "chorus", "bridge", "solo", "end", "loop") for part in ("drums", "bass", "comp2")},
     # big band: la sezione dei fiati suona gia' nelle prime A (risponde alla melodia, poi spinge)
     "bigband": {"horn": ("intro", "verse", "chorus", "bridge", "solo", "end")},            # l'intro e' degli ottoni
     # grunge: la strofa con la chitarra pulita, il riff con le due distorte (core.grunge)

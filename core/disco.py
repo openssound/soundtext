@@ -62,7 +62,7 @@ def drums(bars: int, role: str, seed: int, down: int, crash: bool, fill: bool, t
     cells: Dict[int, Tuple[int, str, int]] = {}
     for bar in range(bars):
         if ring and bar == bars - 1:
-            cells[16 * bar], cells[16 * bar + 6] = (2, "[kick snare]", 112), (10, "[kick crash]", 116)
+            cells[16 * bar], cells[16 * bar + 6] = (1, "[kick snare]", 112), (1, "[kick crash]", 116)
             break
         roll = rolls[(bar // 8 + turn) % 3] if bar == bars - 1 and fill else (14, 15) if bar % 4 == 3 else ()
         bare = role == "intro" and bar < bars / 2
@@ -145,7 +145,7 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
                 events += [(t0 + 3.0 + k / 4.0, 0.25, [p - 12, p], 76 + 4 * k - down) for k, p in enumerate(steps)]
         out["pad"] = line("pad", _clear(events, sung), lambda span: _voicing(span, 64)) if events else ""
     if free_part(c, "horn"):                                 # i fiati: dove il canto tace, nella seconda battuta
-        answer, events = seeded("horn").choice(HORNS), []
+        answer, events = HORNS[(seeded("horn").randrange(3) + turn) % 3], []
         for bar in range(1, bars, 2) if loud or role == "bridge" or turn else ():
             for slot, dur in answer:
                 t = 4.0 * bar + slot / 4.0

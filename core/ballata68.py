@@ -74,7 +74,7 @@ def drums(bars: int, role: str, seed: int, down: int, crash: bool, fill: bool, t
     cells: Dict[int, Tuple[int, str, int]] = {}
     for bar in range(bars):
         if ring and bar == bars - 1:
-            cells[12 * bar] = (12, "[kick crash]", 84)
+            cells[12 * bar] = (2, "[kick crash]", 84)
             break
         roll = dict(rolls[(bar // 8 + turn) % 3]) if bar == bars - 1 and fill and role != "intro" else {}
         for i in range(6):
@@ -117,7 +117,7 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
         return events
 
     if free_part(c, "comp"):
-        events = rolled(pick("comp", PIANO), 55, 84 - down)
+        events = rolled(PIANO[(PIANO.index(pick("comp", PIANO)) + (turn if loud else 0)) % 3], 55, 84 - down)
         if loud:                                             # la mano sinistra: l'accordo sull'uno
             events = [(t, d, sorted({*n, *_hand(_span_at(chords, t), 50)[:2]}) if t % BAR < 1e-6 else n, v) for t, d, n, v in events]
         out["comp"] = line("comp", _clear(events, sung), lambda span: _hand(span, 52))
@@ -147,7 +147,7 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
             voice = _settle(voice, _pcs(span), scale, 58, 76, True)
             under = _settle(voice - 4, _pcs(span), scale, 53, voice - 2, True)
             change = min(until_change(chords, t0, total), t0 + BAR)
-            events.append((t0, min(change - t0, 2.0 if bar % 2 else 3.0), [under, voice], 72 - down))
+            events.append((t0, min(change - t0, 2.0 if bar % 2 else 3.0), [under, voice, voice + 12] if loud and turn else [under, voice], 72 - down))
             if change < t0 + BAR - 1e-6:
                 voice = _settle(voice, _pcs(_span_at(chords, change)), scale, 58, 76, True)
                 events.append((change, t0 + BAR - change, [voice], 70 - down))

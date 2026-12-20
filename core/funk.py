@@ -66,7 +66,7 @@ def drums(bars: int, role: str, seed: int, riff, down: int, crash: bool, fill: b
     cells: Dict[int, Tuple[int, str, int]] = {}
     for bar in range(bars):
         if ring and bar == bars - 1:
-            cells[16 * bar], cells[16 * bar + 3] = (3, "[kick snare]", 112), (13, "[kick crash]", 116)
+            cells[16 * bar], cells[16 * bar + 3] = (1, "[kick snare]", 112), (1, "[kick crash]", 116)
             break
         roll = rolls[(bar // 8 + turn) % 3] if bar == bars - 1 and fill else ()
         for i in range(16):
@@ -139,7 +139,7 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
             if loud or role == "intro" or turn or opened else []
         out["comp2"] = line("comp2", _clear(events, sung), lambda span: _voicing(span, 64)[:2]) if events else ""
     if free_part(c, "horn"):                                 # i fiati: la risposta nella seconda battuta, quando il canto tace
-        answer = random.Random(f"{c['seeds']['horn']}/funk").choice(ANSWERS)
+        answer = ANSWERS[(random.Random(f"{c['seeds']['horn']}/funk").randrange(3) + turn) % 3]
         shown = [k for k in cells if loud or k % 2] if role != "intro" else [k for k in cells if k % 2]
         events = [(CELL * k + s / 4.0, d / 4.0, _voicing(_span_at(chords, CELL * k + s / 4.0), 60), 94 - down) for k in shown for s, d in answer
                   if CELL * k + s / 4.0 < total - 1e-6]
