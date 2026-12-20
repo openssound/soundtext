@@ -1420,24 +1420,22 @@ def test_grunge_clean_guitar_arpeggiates_the_verse_and_the_chorus_sings_higher(q
     posto), il ritornello sale sopra la strofa (il centro delle frasi piu' alto di una terza maggiore)."""
     import re
     import statistics
-    pcs = {"c": 0, "d": 2, "e": 4, "f": 5, "g": 7, "a": 9, "b": 11}
+    from core.bigband import _melody_notes
     higher = 0
     for seed in (1, 2, 3):
         for variety in (0, 1):
-            song = q.quick_song({"genre": "grunge", "mood": "epica", "seed": seed, "duration": 90, "variety": variety})
+            song = q.quick_song({"genre": "grunge", "mood": "epica", "seed": seed, "duration": 90, "variety": variety, "compact": False})
             assert song["choices"]["instruments"]["comp2"] == "Clean_Guitar"
             text = song["text"]
-            verse_arp = re.search(r'Box Clean_Guitar "Strofa[^"]*" \|\d+:\n  (.*\n.*)', text).group(1)      # entra a meta'
-            bar = verse_arp.split("\n")[1].split("|")[0].strip()
-            if bar.startswith("%"):
-                bar = re.search(r"Pattern %s:\n(.*)" % bar, text).group(1)
-            assert verse_arp.startswith("8:") and len(re.findall(r"[a-g]#?\*\d", bar)) >= 5
+            verse_arp = re.search(r'Box Clean_Guitar "Strofa[^"]*" \|\d+:\n(.*?)(?=\n\n|\Z)', text, re.S).group(1)      # entra a meta'
+            assert verse_arp.strip().startswith("8: 32r") and len(re.findall(r"[a-g]#?\*\d", verse_arp)) >= 24
             mel = re.escape(song["choices"]["instruments"]["melody"])
             mean = {}
-            for m in re.finditer(r'Box %s "(\S+)[^"]*" \|\d+:\n(.*?)(?=\nBox |\Z)' % mel, text, re.S):
-                notes = [pcs[n[0]] + n.count("#") + 12 * int(o) for n, o in re.findall(r"([a-g]#?)\*(\d)", m.group(2))]
-                if notes:
-                    mean.setdefault(m.group(1), statistics.mean(notes))
+            for m in re.finditer(r'Box %s "(Strofa|Ritornello)" \|\d+:\n(.*?)(?=\n\n|\Z)' % mel, text, re.S):
+                body = m.group(2).strip()
+                if body.startswith("%"):
+                    body = re.search(r"Pattern %s:\n(.*?)\n\n" % re.escape(body), text, re.S).group(1)
+                mean.setdefault(m.group(1), statistics.mean(n[2] for n in _melody_notes(body)))
             higher += mean["Ritornello"] > mean["Strofa"] + 1
     assert higher == 6
 
