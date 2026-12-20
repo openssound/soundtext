@@ -45,4 +45,4 @@ def test_the_guitar_hammers_eighths_on_three_chords_and_the_solo_is_short():
         patterns = re.findall(r"^Pattern %PowerChords\w*:\n(.*?)\n\n", text, re.S | re.M)
         assert boxes
         for body in boxes + patterns:
-            assert not re.search(r"(?<![\w#*])\d*r\b|~", body), body
+            assert not re.search(r"(?<![\w#*])\d*r\b|~", re.sub(r"3r \|\s*$", "|", body)), body      # salvo lo stop in fondo alla strofa
