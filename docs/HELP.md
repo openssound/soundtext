@@ -2714,6 +2714,10 @@ dell'accordo, ci sono quattro stili che scrivono una **vera melodia**:
   treno e il banjo rotola dove il canto respira. Il **pop** ha un gancio strumentale che apre
   il brano e torna nei ritornelli. La **ballata** cresce strofa dopo strofa e anche nei brani
   da due minuti ha almeno due ritornelli.
+  Nello **swing** la prima A respira in due, poi il contrabbasso cammina e i fiati rispondono al
+  tema; nella **big band** gli ottoni entrano dalla seconda A. Nella **bossa nova** la chitarra
+  suona il pollice e le dita dall'inizio alla fine. Il **minuetto** ha due parti con la ripresa
+  fiorita, il Trio e il ritorno da capo.
 - **Armonia**: sui tempi forti (primo tempo e metà battuta, e le note lunghe)
   la melodia usa note dell'accordo; sugli altri tempi preferisce le note
   dell'accordo; in levare le note della scala, di preferenza per grado

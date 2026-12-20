@@ -22,7 +22,7 @@ PIANO = (((0.0, 0.5), (1.5, 1.5), (4.5, 0.5), (6.0, 1.0)), ((0.0, 1.0), (2.5, 0.
 RIFFS = (((0.5, 0.5), (1.5, 0.5), (2.5, 1.0)), ((0.0, 0.5), (1.5, 0.5), (4.0, 0.5), (5.5, 1.0)), ((2.5, 0.5), (3.0, 0.5), (4.5, 1.0)))
 
 
-def walk(chords, total: float, scale, seed, velocity: int, two: bool = False) -> list:
+def walk(chords, total: float, scale, seed, velocity: int, two: bool = False, sung=()) -> list:
     """Il contrabbasso: in due, o un passo per tempo; l'ultimo tempo prima di un accordo nuovo gli arriva accanto."""
     rng, out, prev = random.Random(f"{seed}/passi"), [], 36
     for beat in range(int(round(total))):
@@ -43,7 +43,11 @@ def walk(chords, total: float, scale, seed, velocity: int, two: bool = False) ->
             elif after is not span:                          # il passo verso la fondamentale dopo
                 goal = min((p for p in range(28, 53) if p % 12 == after.root_pc), key=lambda p: (abs(p - prev), p))
                 near = [goal + s for s in ((-1, 1, 2, -2) if rng.random() < 0.4 else (2, -2, 1, -1)) if 28 <= goal + s <= 52]
-                note = next((p for p in near if p != prev and (p % 12 in scale or abs(p - goal) == 1)), prev)
+                voice = [n[2] for n in sung if n[0] < beat + 1 - 1e-6 and beat < n[0] + n[1] - 1e-6]
+                calm = [p for p in near if not any((v - p) % 12 in (1, 6, 11) for v in voice)]           # ne' tritono ne' semitono col canto
+                note = next((p for p in calm if p != prev and (p % 12 in scale or abs(p - goal) == 1)), None)
+                if note is None:
+                    note = min((p for p in tones if p != prev), key=lambda p: abs(p - goal))
             else:
                 climb = 1 if prev < 36 or prev < 44 and rng.random() < 0.6 else -1
                 note = min((p for p in tones if p != prev), key=lambda p: (abs(p - prev - 4 * climb), p))
@@ -83,7 +87,7 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
 
     if free_part(c, "bass"):
         two = not big and role == "verse" and not turn
-        out["bass"] = line("bass", walk(chords, total, scale, f"{c['seeds']['bass']}/{role}/{turn}", 98 - down, two), lambda span: [_at(span.root_pc, 28)])
+        out["bass"] = line("bass", walk(chords, total, scale, f"{c['seeds']['bass']}/{role}/{turn}", 98 - down, two, sung), lambda span: [_at(span.root_pc, 28)])
     if free_part(c, "comp") and not (role == "solo" and not big):
         if "Guitar" in c["instruments"]["comp"]:
             events = four(chords, total, 80 - down)
@@ -103,7 +107,7 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
             riff = start("horn", RIFFS)
             events = [(8.0 * k + s, d, _voicing(_span_at(chords, 8.0 * k + s), 60), 78 - down) for k in range(int(total // 8)) for s, d in riff]
         elif role == "bridge" and turn:
-            events = [(x.start_beat, min(x.duration, total - x.start_beat), _voicing(x, 58), 70 - down) for x in chords if x.start_beat < total - 1e-6]
+            events = [(x.start_beat, min(x.duration_beats, total - x.start_beat), _voicing(x, 58), 70 - down) for x in chords if x.start_beat < total - 1e-6]
         elif role == "chorus" or role == "verse" and turn or role == "end":
             made = brass_part("chorus", bodies.get("melody"), chords, total, 4.0, f"{c['seeds']['horn']}/{lap}")
             events = [(t, d, [p for p in n], v - 18) for t, d, n, v in _chords_in(made[0])] if made else []

@@ -50,8 +50,8 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
         if loud:
             for x in chords:
                 if x.start_beat < total - 1e-6:
-                    late = 0.5 if turn % 2 and x.duration >= 2 else 0.0           # alla ripresa l'accordo arriva in levare
-                    events.append((x.start_beat + late, min(x.duration, total - x.start_beat) - late, _voicing(x, 60), 70 - down))
+                    late = 0.5 if turn % 2 and x.duration_beats >= 2 else 0.0           # alla ripresa l'accordo arriva in levare
+                    events.append((x.start_beat + late, min(x.duration_beats, total - x.start_beat) - late, _voicing(x, 60), 70 - down))
         elif turn and sung:
             events = [(a + s, d, _voicing(_span_at(chords, a + s), 64), 72 - down) for a, b in _gaps(sung, total, 4.0) for s, d in ((0.0, 0.5), (0.5, 1.0)) if a + s + d <= b + 1e-6]
         out["comp2"] = line("comp2", _clear(events, sung), lambda span: _voicing(span, 57)) if events else ""

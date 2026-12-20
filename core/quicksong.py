@@ -1831,7 +1831,7 @@ def quick_song(options: Optional[dict] = None) -> dict:
         closing = idx == last and not fading or (fading and role == "end")
         base = header(skey)
         sidx = 0 if form == "loop" else idx                  # in un loop l'armonia e' sempre la stessa
-        if form in ("aaba", "binaria") or c["genre"] == "polka" and form != "loop":        # l'AABA, la binaria: ogni A (ogni B) e' la prima (stessi accordi e tema)
+        if form in ("aaba", "binaria") or c["genre"] in ("polka", "bossa") and form != "loop":        # l'AABA, la binaria: ogni A (ogni B) e' la prima (stessi accordi e tema)
             sidx = next(i for i, (n, _r, _b) in enumerate(sections) if n == sname)
         seed_of = lambda part, offset=0: (c["seeds"][part] * 1000 + sidx * 17 + offset) % (2 ** 31)
         lvl = section_level.get(idx, intensity[role])
