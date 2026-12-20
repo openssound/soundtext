@@ -1049,9 +1049,9 @@ def test_the_final_colour_of_the_genre_is_kept_on_the_last_chord(q):
     assert q._color_last_voicing("4: Am7 Am7", "Am", "6") == "4: Am7 Am7"               # in minore la sesta maggiore stride
     assert q._color_last_voicing("4: [c*3 e*3 g*3] [a*3 c*4 e*4]", "Am", "6") == "4: [c*3 e*3 g*3] [a*3 c*4 e*4]"
     song = q.quick_song({"genre": "jazz", "mood": "allegra", "seed": 3, "key": "C", "duration": 30, "variety": 0})
-    assert re.search(r"\bC6\b", song["text"])
+    assert re.search(r"\b\d*C6\b", song["text"])
     minor = q.quick_song({"genre": "jazz", "mood": "malinconica", "seed": 3, "key": "Am", "duration": 30, "variety": 0})
-    assert not re.search(r"\bAm6\b|\bA6\b", minor["text"])
+    assert not re.search(r"\b\d*Am6\b|\b\d*A6\b", minor["text"])
 
 
 def test_the_bass_follows_the_inversions_and_the_seventh_of_the_chord():

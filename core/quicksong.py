@@ -1967,6 +1967,8 @@ def quick_song(options: Optional[dict] = None) -> dict:
                 from .instruments import get_instrument
                 made = {part: chords_as_symbols(text, get_instrument(c["instruments"][part])) if text and part not in ("drums", "bass") else text
                         for part, text in made.items()}
+            if closing and idx == last and not c["loop"] and c["ending"] != "sfumato" and c["genre"] in (*_LAP_GENRES, "country") and c["genre"] in _FINAL_CHORD and made.get("comp"):
+                made = {**made, "comp": _color_last_voicing(made["comp"], skey, _FINAL_CHORD[c["genre"]])}
             for part, text in made.items():
                 if text and part in active:
                     bodies[part] = _fold_into_range(text, c["instruments"]["bass"]) if part == "bass" else text

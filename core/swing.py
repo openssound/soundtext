@@ -73,6 +73,12 @@ def punctuate(chords, total: float, figure, velocity: int, low: int = 55) -> lis
     return out
 
 
+def _home(span) -> list:
+    """L'accordo finale: la triade dalla fondamentale; la sesta la aggiunge core.quicksong (il colore finale del genere)."""
+    root = _at(span.root_pc, 48)
+    return [root, root + (span.third or 4), root + 7]
+
+
 def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: int, total: float, level: str, turn: int = 0,
          last_chorus: bool = False, fill_last: bool = True, crash: bool = False, ring: bool = False, opened: bool = False) -> Dict[str, str]:
     """Le parti riscritte di una sezione; "" se la parte tace. 'ring': il brano finisce qui, coi due colpi. La batteria resta la sua."""
@@ -93,7 +99,7 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
             events = four(chords, total, 80 - down)
         else:
             events = punctuate(chords, total, start("comp", PIANO), 86 - down)
-        out["comp"] = line("comp", _clear(events, sung), lambda span: _voicing(span, 52))
+        out["comp"] = line("comp", _clear(events, sung), _home if c["genre"] in ("jazz", "swing") else lambda span: _voicing(span, 52))
     if free_part(c, "comp2"):
         if big and sung and role not in ("intro", "solo"):   # il pianoforte della big band: due tocchi nei buchi del tema
             figure = ((0.5, 0.5), (1.0, 0.5)) if lap % 2 else ((0.0, 0.5), (1.5, 0.5))
