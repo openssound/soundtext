@@ -312,7 +312,11 @@ _GENRE_PART_VELOCITY = {("grunge", "comp2"): 0.72, ("grunge", "comp"): 1.02, ("g
                          ("punk", "comp"): 1.25, ("punk", "bass"): 0.85, ("punk", "drums"): 0.82, ("punk", "melody"): 1.2,
                          ("disco", "comp2"): 1.05, ("disco", "pad"): 1.3, ("disco", "horn"): 1.04, ("disco", "bass"): 0.9, ("disco", "drums"): 0.88, ("disco", "melody"): 1.08,
                          ("funk", "comp"): 1.0, ("funk", "comp2"): 1.06, ("funk", "horn"): 1.0, ("funk", "melody"): 1.14,
-                         ("ballata68", "comp"): 1.3, ("ballata68", "comp2"): 1.45, ("ballata68", "pad"): 1.2, ("ballata68", "bass"): 0.92, ("ballata68", "drums"): 0.85, ("ballata68", "melody"): 1.15}
+                         ("ballata68", "comp"): 1.3, ("ballata68", "comp2"): 1.45, ("ballata68", "pad"): 1.2, ("ballata68", "bass"): 0.92, ("ballata68", "drums"): 0.85, ("ballata68", "melody"): 1.15,
+                         ("samba", "comp"): 1.1, ("samba", "comp2"): 1.12, ("samba", "bass"): 0.88, ("samba", "melody"): 1.05,
+                         ("country", "comp"): 1.22, ("country", "comp2"): 1.2, ("country", "bass"): 0.88, ("country", "drums"): 0.92, ("country", "melody"): 1.3, ("country", "harm"): 1.1,
+                         ("pop", "comp"): 1.2, ("pop", "comp2"): 1.3, ("pop", "pad"): 1.3, ("pop", "bass"): 0.9, ("pop", "drums"): 0.93, ("pop", "melody"): 1.05,
+                         ("ballata", "comp"): 1.28, ("ballata", "comp2"): 1.45, ("ballata", "pad"): 1.2, ("ballata", "bass"): 0.92, ("ballata", "drums"): 0.86, ("ballata", "melody"): 1.08}
 
 # l'ottava di partenza della melodia (la mano destra del pianoforte sta sopra la sinistra) e dell'accompagnamento
 # l'hip hop: il «campione» sopra il pianoforte; lo ska: il fiato sopra lo skank della chitarra e dell'organo (all'ottava 4
@@ -338,7 +342,7 @@ _NEW_MOODS = {"intima": ("pop", "ballata", "jazz", "bossa", "country", "soul", "
 # Il carattere della melodia di ogni genere (vedi core.melody_generate.MELODY_CHARACTERS): come si sviluppa il motivo (frase,
 # periodo, sequenza, botta e risposta), le figure ritmiche, quanto salta o ripete, il respiro e la nota finale.
 _GENRE_CHARACTER = {
-    "pop": "pop", "rock": "rock", "ballata": "ballad", "ballata68": "cradle", "bossa": "bossa", "samba": "latin", "chacha": "chacha",
+    "pop": "pop", "rock": "rock", "ballata": "evening", "ballata68": "cradle", "bossa": "bossa", "samba": "samba", "chacha": "chacha",
     "jazz": "standard", "swing": "standard", "bigband": "bigband", "fusion": "fusion", "funk": "funk", "soul": "soul", "disco": "disco",
     "lofi": "lazy", "elettronica": "club", "newwave": "newwave", "psichedelico": "psychedelic",
     "orchestrale": "concert", "blues": "blues", "rocknroll": "rocknroll", "reggae": "reggae", "ska": "ska",
@@ -759,7 +763,7 @@ _GENRE_ENTER = {
     "blues": {"melody": ("verse", "chorus", "solo", "end", "loop")},                                  # l'armonica canta gia' il primo giro
     "rocknroll": {"drums": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop"),             # il conto e il boogie insieme:
                   "bass": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop")},             # pianoforte, basso e batteria
-    "samba": {"comp": ("verse", "chorus", "bridge", "solo", "end", "loop", "fade"),                 # l'intro e' la batucada, le percussioni sole
+    "samba": {"comp": ("verse", "chorus", "bridge", "solo", "end", "loop", "fade"), "comp2": ("verse", "chorus", "bridge", "solo", "end", "loop"),                 # l'intro e' la batucada, le percussioni sole
               "drums": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop")},
     "newwave": {part: ("intro", "verse", "chorus", "bridge", "solo", "end", "loop", "fade") for part in ("comp2", "bass", "drums", "pad")},
     "psichedelico": {part: ("intro", "verse", "chorus", "bridge", "solo", "end", "loop", "fade") for part in ("comp2", "bass", "drums")},
@@ -767,8 +771,10 @@ _GENRE_ENTER = {
                "comp2": ("chorus", "solo", "end", "loop")},               # il cowbell e le percussioni aprono col montuno
     "balcanico78": {"melody": ("intro", "chorus", "solo", "end", "loop"), "horn": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop"),
                     "bass": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop")},                          # il clarinetto apre da solo, sopra gli accordi                                 # colpi di fiati anche nella strofa
-    "ballata": {"drums": ("chorus", "bridge", "solo", "end", "loop"),                    # strofa: pianoforte e melodia soli
-                "bass": ("chorus", "bridge", "solo", "end", "loop")},
+    # la ballata: il basso da meta' della prima strofa, la batteria e la chitarra dalla seconda (core.ballata)
+    "ballata": {part: ("verse", "chorus", "bridge", "solo", "end", "loop") for part in ("drums", "bass", "comp2")},
+    "pop": {"comp2": ("verse", "chorus", "bridge", "solo", "end", "loop"), "drums": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop")},
+    "country": {part: ("intro", "verse", "chorus", "bridge", "solo", "end", "loop") for part in ("comp", "comp2", "bass", "drums")},
     "ballata68": {part: ("verse", "chorus", "bridge", "solo", "end", "loop") for part in ("drums", "bass", "comp2")},
     # big band: la sezione dei fiati suona gia' nelle prime A (risponde alla melodia, poi spinge)
     "bigband": {"horn": ("intro", "verse", "chorus", "bridge", "solo", "end")},            # l'intro e' degli ottoni
