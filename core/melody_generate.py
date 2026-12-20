@@ -59,6 +59,7 @@ from .samba import samba_notes
 from .country import country_notes
 from .pop import pop_notes
 from .ballata import slow_notes
+from .minuetto import minuet_notes
 from .grunge import grunge_notes
 from .rock import rock_notes
 from .soul import soul_notes
@@ -578,6 +579,7 @@ MELODY_CHARACTERS: Dict[str, dict] = {
     "dance": {"form": "sentence", "rhythm": "straight", "step": 0.5, "leap": 0.16, "third": 0.3, "repeat": 0.1,
               "arpeggio": 0.6, "density": 1, "breath_rule": False, "long_share": 0.0, "run_on": 0.5,
               "notes_per_bar": (3.5, 5.0, 6.5), "dotted": False},
+    "minuet": {"form": "sequence", "rhythm": "straight", "step": 0.75, "leap": 0.05, "minuet": True},
     "baroque": {"form": "sequence", "rhythm": "straight", "step": 0.75, "leap": 0.05},
     "chorale": {"form": "period", "rhythm": "slow", "step": 0.85, "repeat": 0.05},
     # il rock'n'roll: la frase corta ripetuta sul blues di dodici battute, la scrive core.rocknroll
@@ -1364,9 +1366,9 @@ def generate_phrase_melody(chords: List[ChordSpan], style: str, octave: int, ran
         harmony.bass = sorted(bass_notes or ())
         return _finish_phrase_melody(notes, harmony, bar_beats, False, amount, 0.0, seed, free, phrase_beats, starts, scale, range_low, range_high,
                                      "", repeats, tonic, harmony.high, total, random.Random(seed), close_bar=True)
-    if (ch.get("danza") or ch.get("etnico") or ch.get("cradle")) and abs(bar_beats - 3.0) < 1e-6 and role:
+    if (ch.get("danza") or ch.get("etnico") or ch.get("cradle") or ch.get("minuet")) and abs(bar_beats - 3.0) < 1e-6 and role:
         # i balli in tre e l'etnico 6/8: le cellule di due battute sono gia' scritte (core.danze, core.afro)
-        write = dance_notes if ch.get("danza") else call_notes if ch.get("etnico") else ballad_notes
+        write = dance_notes if ch.get("danza") else call_notes if ch.get("etnico") else minuet_notes if ch.get("minuet") else ballad_notes
         notes, harmony, starts, phrase_beats = write(_Harmony, chords, scale, tonic, total, bar_beats, range_low, range_high,
                                                      comfort_high, role, seed if free else 0, lift)
         harmony.bass = sorted(bass_notes or ())

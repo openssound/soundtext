@@ -348,7 +348,7 @@ _GENRE_CHARACTER = {
     "orchestrale": "concert", "blues": "blues", "rocknroll": "rocknroll", "reggae": "reggae", "ska": "ska",
     "country": "country", "punk": "punk", "metal": "metal", "grunge": "grunge", "hiphop": "hook",
     "valzer": "waltz", "mazurka": "folkdance", "marcia": "marching", "polka": "polka", "tarantella": "folkdance", "balcanico78": "balkan",
-    "afro68": "village", "minuetto": "baroque", "preludio": "baroque", "pianosolo": "ballad", "chitarrasola": "guitar",
+    "afro68": "village", "minuetto": "minuet", "preludio": "baroque", "pianosolo": "ballad", "chitarrasola": "guitar",
     "corale": "chorale",
 }
 
