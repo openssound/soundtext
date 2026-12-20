@@ -2697,7 +2697,17 @@ de verdad**:
   el solo dura ocho compases. En el **metal** el riff cambia de una canción a otra
   (galope, corcheas apagadas, semicorcheas, thrash, entrecortado, lento) y entre
   estrofa, estribillo, puente y solo; el bajo y el bombo siguen a la guitarra. Si
-  eliges tú el estilo de una parte, se queda ese. En el **ska** los vientos abren con
+  eliges tú el estilo de una parte, se queda ese. Las notas apagadas se quedan en la
+  cuerda grave y los acentos se mueven, con la segunda bemol y la quinta disminuida en los
+  ambientes oscuros e intervalos amplios en los épicos; en el estribillo dos guitarras
+  solistas cantan en terceras (una sola si la canción modula) y desde las canciones de
+  duración media hay solo. La **fusion** tiene un tema sincopado distinto en cada canción,
+  sobre acordes de novena y trecena que salen de la tonalidad; al final de la estrofa y
+  antes del último estribillo el tema, el piano eléctrico y el bajo tocan la misma frase al
+  unísono. El solo crece y, desde 56 compases, su segunda vuelta sube una tercera menor. En
+  los ambientes vivos (alegre, enérgica, tensa, aventurera) el bajo va a semicorcheas y
+  todos cierran con dos golpes secos; en los suspendidos (soñadora, misteriosa, sensual,
+  hipnótica) el tempo se parte a la mitad y el tema tiene notas largas. En el **ska** los vientos abren con
   el riff del estribillo, responden al solista en la estrofa y cantan en el puente;
   el solo empieza grave y sube hasta su punto más alto.
 - **Armonía**: en los tiempos fuertes (primer tiempo y mitad del compás, y

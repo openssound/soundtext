@@ -2652,7 +2652,18 @@ dell'accordo, ci sono quattro stili che scrivono una **vera melodia**:
   risposta del coro, l'assolo dura otto battute.
   Nel **metal** il riff cambia da un brano all'altro (galoppo, crome stoppate,
   sedicesimi, thrash, a scatti, lento) e fra strofa, ritornello, ponte e assolo;
-  basso e cassa seguono la chitarra. Se scegli tu lo stile di una parte, resta quello.
+  basso e cassa seguono la chitarra. Le note stoppate restano sulla corda bassa e gli
+  accenti si muovono, con la seconda bemolle e la quinta diminuita nelle atmosfere cupe
+  e gli intervalli larghi in quelle epiche; nel ritornello due chitarre soliste cantano
+  in terza (una sola se il brano sale di tono) e dai brani di media durata c'è l'assolo.
+  Se scegli tu lo stile di una parte, resta quello.
+  La **fusion** ha un tema sincopato diverso per ogni brano, su accordi di nona e
+  tredicesima che escono dalla tonalità; a fine strofa e prima dell'ultimo ritornello
+  tema, piano elettrico e basso suonano la stessa frase all'unisono. L'assolo cresce e,
+  nei brani da 56 battute in su, il suo secondo giro sale di una terza minore. Nelle
+  atmosfere accese (allegra, energica, tesa, avventurosa) il basso è a sedicesimi e
+  tutti chiudono con due colpi netti; in quelle sospese (sognante, misteriosa, sensuale,
+  ipnotica) il tempo si dimezza e il tema ha note lunghe.
   Nello **ska** i fiati aprono col riff del ritornello, rispondono al solista nella
   strofa e cantano nel ponte; l'assolo parte basso e sale fino al culmine.
 - **Armonia**: sui tempi forti (primo tempo e metà battuta, e le note lunghe)

@@ -79,3 +79,38 @@ def test_the_theme_moves_with_the_chords_without_octave_breaks(seed):
     mean = lambda notes: sum(n[2] for n in notes) / len(notes)
     assert mean(made["chorus"]) > mean(made["verse"]) + 2
     assert len(made["solo"]) > 1.3 * len(made["verse"])
+
+
+def _pitches(text):
+    from core.bigband import _melody_notes
+    return _melody_notes(text)
+
+
+def test_the_riff_has_its_own_notes_over_the_low_string_and_the_same_rhythm():
+    """Le note stoppate restano sulla tonica; gli accenti si muovono, con la seconda bemolle o la quinta diminuita. Il ritmo e' quello."""
+    chords = [ChordSpan(4.0 * k, 4.0, 4, True, 3, None) for k in range(8)]
+    for name, riff in metal.VERSE_RIFFS.items():
+        plain, moving = (metal.bass(chords, 8, riff, MINOR, False, False, *extra) for extra in ((), (4, metal.LINES["cupo"][:2])))
+        assert _attacks(plain)[0] != _attacks(moving)[0], name
+        assert [t for t, _b in _attacks(plain)[0]] == [t for t, _b in _attacks(moving)[0]], name
+        steps = {n[2] - 28 for n in _pitches(moving)}
+        assert 0 in steps and steps & {1, 6}, (name, steps)
+
+
+def test_the_dark_riffs_touch_the_flat_second_or_the_tritone():
+    assert all(set(line) & {1, 6} for line in metal.LINES["cupo"])
+    assert all(line[0] == 0 and len(line) == 5 for lines in metal.LINES.values() for line in lines)
+
+
+@pytest.mark.parametrize("mood", ("oscura", "epica"))
+def test_the_song_is_minor_has_a_solo_and_two_lead_guitars(mood):
+    for seed in (1, 2, 3):
+        song = q.quick_song({"genre": "metal", "mood": mood, "seed": seed, "bars": 56})
+        assert song["key"].endswith("m") and any(s["role"] == "solo" for s in song["sections"])
+        assert re.search(r"^Traccia \w+ \[Overdriven_Guitar\]:", song["text"], re.M)
+        assert len(set(re.findall(r'^Box (\S+) "Ritornello"', song["text"], re.M))) == 5      # ritmica, basso, batteria, due soliste
+
+
+def test_the_verse_theme_is_lower_than_the_chorus_and_pounds_the_tonic():
+    notes = [n for seed in range(12) for n in metal_notes(_Harmony, _chords(8), MINOR, 0, 32.0, 4.0, 40, 88, 84, "verse", seed)[0]]
+    assert sum(b[2] - a[2] in (0, 1, -1) for a, b in zip(notes, notes[1:])) / len(notes) > 0.3
