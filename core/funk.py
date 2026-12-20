@@ -11,7 +11,7 @@ Prima il basso andava a semiminime, il clavinet dava un accordo a battuta e i fi
 import random
 from typing import Dict, Optional, Tuple
 
-from .insieme import cell_text, free_part, writer
+from .insieme import cell_text, free_part, soften, writer
 from .newwave import _at, _pcs
 from .reggae import sing
 from .rock import _span_at
@@ -50,8 +50,9 @@ def funk_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_bea
     plan = [(close if k % 2 else ask) if role != "bridge" else (ask if k % 2 else close) for k in range(cells)]
     if turn % 2 or role == "solo":                           # la ripresa e l'assolo: la frase rilancia nella seconda battuta
         plan = [(*f, (4.5, .5, f[-1][2] + 1), (5, 1, f[-1][2])) if k % 2 else f for k, f in enumerate(plan)]
-    return sing(harmony_cls, chords, _seven(scale_pcs, tonic), tonic, total, range_low, range_high, comfort_high, plan,
+    made, harmony, *rest = sing(harmony_cls, chords, _seven(scale_pcs, tonic), tonic, total, range_low, range_high, comfort_high, plan,
                 total - 4.0 if role == "end" else total, lift, 0, role == "end")
+    return (soften(made, harmony), harmony, *rest)
 
 
 def riff_of(c: dict) -> tuple:

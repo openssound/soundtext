@@ -73,4 +73,5 @@ def punk_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_bea
         ending = abs(t % (4 * CELL) - 3 * CELL) < 1e-6 or t + CELL >= total - 1e-6
         notes += singer.write(close if ending and total > CELL else line, t, home, min(total, t + CELL))
         t += CELL
-    return notes, harmony, starts, CELL
+    from .insieme import soften
+    return soften(notes, harmony), harmony, starts, CELL

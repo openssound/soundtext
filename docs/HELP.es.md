@@ -2749,6 +2749,11 @@ de verdad**:
   responde siempre con la misma frase, marimba y guitarra encajan y una vuelta es solo de
   percusión. El **lo-fi** tiene los acordes perezosos del piano eléctrico, la batería blanda
   y una melodía que dice una frase y calla; a mitad la batería desaparece.
+  En el **punk** bajo y guitarra corren juntos en corcheas y se paran un momento antes del
+  estribillo. La **disco** tiene el bajo en octavas, la guitarra en semicorcheas y las cuerdas
+  que suben corriendo hacia la frase siguiente. El **funk** gira sobre un riff de bajo de dos
+  compases: clavinet y guitarra tocan en los huecos que deja y los vientos responden al canto.
+  La **balada en 6/8** empieza con piano y bajo y añade un instrumento cada vez.
 - **Armonía**: en los tiempos fuertes (primer tiempo y mitad del compás, y
   las notas largas) la melodía usa notas del acorde; en los demás tiempos
   prefiere las notas del acorde; a contratiempo las notas de la escala,

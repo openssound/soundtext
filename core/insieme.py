@@ -32,3 +32,18 @@ def until_change(chords, t: float, total: float) -> float:
 
 def cell_text(names: List[str]) -> str:
     return names[0] if len(names) == 1 else "[" + " ".join(names) + "]"
+
+
+def soften(notes: list, harmony) -> list:
+    """Il canto senza la quarta aumentata sopra il basso (il settimo grado sull'accordo di quarta): va alla quinta o alla terza, dove
+    la frase sta andando. Le note dell'accordo e i sedicesimi di passaggio restano."""
+    from .newwave import _pcs
+    out = []
+    for k, (t, d, p, mark) in enumerate(notes):
+        span = harmony.chord_at(t)
+        if (p - span.root_pc) % 12 == 6 and p % 12 not in _pcs(span) and (d >= 0.5 or t % 1 < 1e-6):
+            goal = notes[k + 1][2] if k + 1 < len(notes) else p - 1
+            third = next((p - s for s in (2, 3) if (p - s) % 12 in _pcs(span)), p + 1)
+            p = third if goal < p or p + 1 > harmony.high else p + 1
+        out.append((t, d, p, mark))
+    return out

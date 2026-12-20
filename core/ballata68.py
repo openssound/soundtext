@@ -11,7 +11,7 @@ Prima il ritornello era fatto di quattro note tenute, e nelle strofe basso e bat
 import random
 from typing import Dict, Optional, Tuple
 
-from .insieme import cell_text, free_part, until_change, writer
+from .insieme import cell_text, free_part, soften, until_change, writer
 from .marcia import flow
 from .newwave import _at, _pcs, _settle
 from .reggae import sing
@@ -53,11 +53,11 @@ def ballad_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_b
     tune = random.Random(f"{theme}/ballata68/{part}").choice({"verse": VERSE, "bridge": BRIDGE}.get(part, CHORUS))
     cells, scale = max(1, int(round(total / CELL))), _seven(scale_pcs, tonic)
     plan = [tune[-1] if k == cells - 1 else tune[k % 4] for k in range(cells)]
-    made, *rest = sing(harmony_cls, chords, scale, tonic, total, range_low, range_high, comfort_high, plan,
+    made, harmony, *rest = sing(harmony_cls, chords, scale, tonic, total, range_low, range_high, comfort_high, plan,
                        total - BAR if role == "end" else total, lift, 0, role == "end", cell=CELL, bar=BAR)
     if turn % 2:
         made = flow(made, scale, min(range_high, comfort_high or range_high), True)
-    return (made, *rest)
+    return (soften(made, harmony), harmony, *rest)
 
 
 def _hand(span, low: int) -> list:

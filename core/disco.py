@@ -11,7 +11,7 @@ Prima la chitarra teneva gli accordi, il basso si fermava a meta' battuta e gli 
 import random
 from typing import Dict, Optional, Tuple
 
-from .insieme import cell_text, free_part, until_change, writer
+from .insieme import cell_text, free_part, soften, until_change, writer
 from .newwave import _at, _pcs, _settle
 from .reggae import sing
 from .rock import _span_at
@@ -51,8 +51,9 @@ def disco_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_be
     plan = [tune[-1] if k == cells - 1 else tune[k % 4] for k in range(cells)]
     if role == "bridge":                                     # il ponte: la strofa dalla sua terza frase, piu' alta
         plan = [tune[(k + 2) % 4] for k in range(cells)]
-    return sing(harmony_cls, chords, _seven(scale_pcs, tonic), tonic, total, range_low, range_high, comfort_high, plan,
+    made, harmony, *rest = sing(harmony_cls, chords, _seven(scale_pcs, tonic), tonic, total, range_low, range_high, comfort_high, plan,
                 total - 4.0 if role == "end" else total, lift, turn, role == "end")
+    return (soften(made, harmony), harmony, *rest)
 
 
 def drums(bars: int, role: str, seed: int, down: int, crash: bool, fill: bool, turn: int = 0, ring: bool = False) -> dict:
