@@ -2656,6 +2656,8 @@ notes, there are four styles that write a **real melody**:
   below.
   **Punk**, **rock**, **Balkan**, **psychedelic** and **tarantella** also change at every
   return: the first phrase comes back unchanged, the third is new.
+  In **swing**, **big band**, **bossa**, **funk** and **mazurka** a returning theme keeps its
+  first phrase and then varies a few notes.
 - **Harmony**: on the strong beats (first beat and half bar, and long notes)
   the melody uses chord notes; on the other beats it prefers chord notes;
   on the off-beats scale notes, preferably by step. Chord notes outside the

@@ -2774,6 +2774,8 @@ de verdad**:
   tiempo; cuando el tema vuelve la armonía cambia, y al final el pedal dobla por debajo.
   También el **punk**, el **rock**, el **balcánico**, el **psicodélico** y la **tarantela**
   cambian en cada regreso: la primera frase vuelve igual, la tercera es nueva.
+  En el **swing**, la **big band**, la **bossa**, el **funk** y la **mazurca** el tema que
+  vuelve conserva la primera frase y luego varía algunas notas.
 - **Armonía**: en los tiempos fuertes (primer tiempo y mitad del compás, y
   las notas largas) la melodía usa notas del acorde; en los demás tiempos
   prefiere las notas del acorde; a contratiempo las notas de la escala,
