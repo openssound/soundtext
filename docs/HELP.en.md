@@ -2640,6 +2640,10 @@ notes, there are four styles that write a **real melody**:
   rolls where the melody breathes. **Pop** has an instrumental hook that opens the song and
   comes back in the choruses. The **ballad** grows verse after verse and has at least two
   choruses even in two-minute songs.
+  In **swing** the first A breathes in two, then the double bass walks and the horns answer the
+  theme; in the **big band** the brass come in from the second A. In **bossa nova** the guitar
+  plays thumb and fingers from start to end. The **minuet** has two parts with ornamented
+  repeats, the Trio and the da capo.
 - **Harmony**: on the strong beats (first beat and half bar, and long notes)
   the melody uses chord notes; on the other beats it prefers chord notes;
   on the off-beats scale notes, preferably by step. Chord notes outside the

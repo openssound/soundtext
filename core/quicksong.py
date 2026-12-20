@@ -1217,7 +1217,8 @@ _PLAIN_CHORD_GENRES = ("polka", "metal", "punk", *(g for g in _SAME_THEME_GENRES
 # core.lofi): solo nel loro metro
 _STAGED_GENRES = {"marcia": "4/4", "orchestrale": "4/4", "elettronica": "4/4", "lofi": "4/4", "mazurka": "3/4", "tarantella": "6/8", "afro68": "6/8"}
 _DANCE_GENRES = ("mazurka", "tarantella")
-_THREE_BEAT_GENRES = (*_DANCE_GENRES, "afro68", "ballata68")
+_THREE_BEAT_GENRES = (*_DANCE_GENRES, "afro68", "ballata68", "minuetto")
+_LAP_GENRES = ("swing", "bigband", "bossa", "minuetto")   # il gruppo cambia qualcosa a ogni ritorno della sezione
 _GROWING_GENRES = ("punk", "disco", "funk", "ballata68", "samba", "country", "pop", "ballata")
 _LATE_BREAK_GENRES = ("marcia", "elettronica", "lofi", *_THREE_BEAT_GENRES)   # lo stacco e' gia' nella forma
 
@@ -1283,7 +1284,7 @@ def _melody_part(c, options, form, role, bars, lvl, skey, project_color, chords_
                            if role == "verse" else lvl,
                            {**E._variation({"seed": seed_of("melody", 99)}),
                             # la ripresa della strofa canta lo stesso tema, variato: il seme del tema, non quello della sezione
-                            **({"seed": _ska_seed(c)} if c["genre"] in _SAME_THEME_GENRES else {"seed": c["seeds"]["melody"] % 2 ** 31} if c["genre"] == "punk" else {}),
+                            **({"seed": _ska_seed(c)} if c["genre"] in _SAME_THEME_GENRES else {"seed": c["seeds"]["melody"] % 2 ** 31} if c["genre"] == "punk" else {"seed": _ska_seed(c)} if c["genre"] == "minuetto" else {}),
                             "scale_kind": c.get("scale") or _GENRE_SCALE.get(c["genre"], ""),
                             "character": _GENRE_CHARACTER.get(c["genre"], ""),
                             # la big band: le sezioni del tema (il riff, il ponte, l'ultima A) le scrive core.melody_bigband
@@ -1292,7 +1293,7 @@ def _melody_part(c, options, form, role, bars, lvl, skey, project_color, chords_
                             else f"{role}/{_guitar_kind(c)}" if c["genre"] == "chitarrasola"
                             else f"{role}/{_staged_kind(c)}" if c["genre"] in ("orchestrale", "elettronica")
                             else f"{role}/{c['genre']}" if c["genre"] in _DANCE_GENRES
-                            else role if c["genre"] in ("marcia", "afro68", "lofi", "disco", "funk", "ballata68", "samba", "country", "pop", "ballata", "chacha", "psichedelico", "newwave", "grunge", "rock", "soul", "reggae", "hiphop")
+                            else role if c["genre"] in ("marcia", "afro68", "lofi", "disco", "funk", "ballata68", "samba", "country", "pop", "ballata", "chacha", "psichedelico", "newwave", "grunge", "rock", "soul", "reggae", "hiphop", "minuetto")
                             or c["genre"] == "balcanico78" and c["meter"] == "7/8"
                             else _blues_role(c, role) if c["genre"] == "blues"
                             else _polka_role(c, role) if c["genre"] == "polka"
@@ -1388,7 +1389,7 @@ def _section_bodies(c, options, form, key, bars, role, beats_per_bar, bar_beats,
     if c["genre"] == "metal" and abs(bar_beats - 4.0) < 1e-6 and beats_per_bar == 4:
         bodies["_chords"] = E._chords_of(project, chords_track, None)[0]
         bodies["_scale"] = _melody_scale(c["genre"], *parse_key_now(skey))
-    if (c["genre"] in ("blues", "punk") or c["genre"] in _SAME_THEME_GENRES and c["genre"] not in ("balcanico78", *_THREE_BEAT_GENRES)) and abs(bar_beats - 4.0) < 1e-6 \
+    if (c["genre"] in ("blues", "punk", "swing", "bigband", "bossa") or c["genre"] in _SAME_THEME_GENRES and c["genre"] not in ("balcanico78", *_THREE_BEAT_GENRES)) and abs(bar_beats - 4.0) < 1e-6 \
             or c["genre"] in _THREE_BEAT_GENRES and abs(bar_beats - 3.0) < 1e-6 \
             or c["genre"] == "balcanico78" and abs(bar_beats - 3.5) < 1e-6:
         bodies["_chords"] = E._chords_of(project_color, chords_track, None)[0]
@@ -1429,6 +1430,8 @@ def _section_bodies(c, options, form, key, bars, role, beats_per_bar, bar_beats,
                 # la big band: i colpi degli ottoni (l'introduzione, le risposte al riff, lo shout dell'ultima A); nel ponte e
                 # nell'assolo restano i background, piu' piano
                 from .bigband import brass_part
+                if role == "chorus" and not c["_turn"] and c["duration"] and float(c["duration"]) > 45:
+                    continue                                 # la prima A: il tema e i sassofoni soli; gli ottoni rispondono dalla seconda
                 made = brass_part(role, bodies.get("melody"), E._chords_of(project_color, chords_track, None)[0],
                                   bars * bar_beats, bar_beats, seed_of(part, p + 1))
                 if made:
@@ -1651,6 +1654,9 @@ def quick_song(options: Optional[dict] = None) -> dict:
     elif c["genre"] in _STAGED_GENRES and form in ("canzone", "ponte") and not short and target >= 18 and meter == _STAGED_GENRES[c["genre"]]:
         sections = _staged_sections(c, target, options.get("breaks", True) not in (False, 0, "0", "no"))
         staged = True
+    elif c["genre"] == "minuetto" and form == "binaria" and not short and target >= 12 and meter == "3/4":
+        from .minuetto import layout as minuet_form
+        sections = minuet_form(target, {"a": tr("A"), "b": tr("B"), "trio": tr("Trio")})
     elif c["genre"] == "polka" and not c["chords"]:
         sections = [(tr("Trio"), role, b) if role == "bridge" else (name, role, b) for name, role, b in sections]
     total_bars = sum(b for _n, _r, b in sections)
@@ -1825,7 +1831,7 @@ def quick_song(options: Optional[dict] = None) -> dict:
         closing = idx == last and not fading or (fading and role == "end")
         base = header(skey)
         sidx = 0 if form == "loop" else idx                  # in un loop l'armonia e' sempre la stessa
-        if form in ("aaba", "binaria") or c["genre"] == "polka" and form != "loop":        # l'AABA, la binaria: ogni A (ogni B) e' la prima (stessi accordi e tema)
+        if form in ("aaba", "binaria") or c["genre"] in ("polka", "bossa") and form != "loop":        # l'AABA, la binaria: ogni A (ogni B) e' la prima (stessi accordi e tema)
             sidx = next(i for i, (n, _r, _b) in enumerate(sections) if n == sname)
         seed_of = lambda part, offset=0: (c["seeds"][part] * 1000 + sidx * 17 + offset) % (2 ** 31)
         lvl = section_level.get(idx, intensity[role])
@@ -1861,6 +1867,7 @@ def quick_song(options: Optional[dict] = None) -> dict:
             min(1, sum(1 for s in out_sections if s["role"] == "chorus")) if staged and role == "chorus" else
             # questi gruppi cambiano qualcosa a ogni volta: la figura della chitarra, la risposta dei fiati, la rullata
             sum(1 for s in out_sections if s["role"] == role) if c["genre"] in _GROWING_GENRES and role in ("verse", "chorus") else
+            sum(1 for s in out_sections if s["name"] == sname) if c["genre"] in _LAP_GENRES and role not in ("break", "fade") else
             int(len(chorus_ids) > 1 and idx == chorus_ids[-1]) if c["genre"] == "chitarrasola" and role == "chorus" else 0)
         c["_lap"] = idx if form == "loop" else 0             # in un loop solo la batteria cambia da un giro all'altro
         # il blues: l'ultimo giro si ferma all'undicesima battuta (non se sfuma)
@@ -1916,7 +1923,7 @@ def quick_song(options: Optional[dict] = None) -> dict:
                     bodies[part] = _fold_into_range(text, c["instruments"]["bass"]) if part == "bass" else text
                 else:
                     bodies.pop(part, None)
-        if c["genre"] in ("rock", "soul", "fusion", "reggae", "hiphop", "punk", "disco", "funk", "ballata68", "samba", "country", "pop", "ballata", *_STAGED_GENRES) and bodies.get("_chords") and (role != "break" or c["genre"] == "fusion"):
+        if c["genre"] in ("rock", "soul", "fusion", "reggae", "hiphop", "punk", "disco", "funk", "ballata68", "samba", "country", "pop", "ballata", *_LAP_GENRES, *_STAGED_GENRES) and bodies.get("_chords") and (role != "break" or c["genre"] == "fusion"):
             # il rock: il riff, l'inno o la ballata che cresce; il soul: i fiati che rispondono alla voce, il basso che canta
             from .rock import band as rockers
             from .soul import band as soulful
@@ -1937,15 +1944,18 @@ def quick_song(options: Optional[dict] = None) -> dict:
             from .country import band as barn                 # il country: il boom-chick, il treno, il banjo
             from .pop import band as studio                   # il pop: il gancio strumentale, il ritornello che si apre
             from .ballata import band as evening              # la ballata: il gruppo che cresce
+            from .swing import band as dance_band             # lo swing e la big band: il basso che cammina, la chitarra in quattro
+            from .bossa_gruppo import band as beach           # la bossa: il pollice e le dita della chitarra
+            from .minuetto import band as chamber             # il minuetto: il basso che conversa, il clavicembalo
             made = {"rock": rockers, "soul": soulful, "fusion": electric, "reggae": riddim, "hiphop": beat,
                     "marcia": street, "orchestrale": orchestra, "elettronica": club, "mazurka": dancers, "tarantella": dancers, "afro68": village, "lofi": room,
                     "punk": garage, "disco": dancefloor, "funk": groove, "ballata68": lullaby,
-                    "samba": street_drums, "country": barn, "pop": studio, "ballata": evening}[c["genre"]](c, bodies, bodies["_chords"], role, sorted(bodies["_scale"]), parse_key_now(skey)[0], bars * bar_beats, lvl, c["_turn"],
+                    "samba": street_drums, "country": barn, "pop": studio, "ballata": evening, "swing": dance_band, "bigband": dance_band, "bossa": beach, "minuetto": chamber}[c["genre"]](c, bodies, bodies["_chords"], role, sorted(bodies["_scale"]), parse_key_now(skey)[0], bars * bar_beats, lvl, c["_turn"],
                 len(chorus_ids) > 1 and idx == chorus_ids[-1],
                 idx < last and sections[idx + 1][1] not in ("break", "fade"), idx > 0 and role not in ("solo", "fade"),
                 closing and idx == last and not c["loop"] and c["ending"] != "sfumato",
                 any(s["role"] == "chorus" for s in out_sections))
-            if c["genre"] in ("samba", "country", "pop", "ballata") and options.get("symbols", True) not in (False, 0, "0", "no"):
+            if c["genre"] in ("samba", "country", "pop", "ballata", *_LAP_GENRES) and options.get("symbols", True) not in (False, 0, "0", "no"):
                 from .chord_symbols import chords_as_symbols     # le sigle dove suonano le stesse note: il testo si legge meglio
                 from .instruments import get_instrument
                 made = {part: chords_as_symbols(text, get_instrument(c["instruments"][part])) if text and part not in ("drums", "bass") else text

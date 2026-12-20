@@ -2759,6 +2759,10 @@ de verdad**:
   como un tren y el banjo rueda donde la melodía respira. El **pop** tiene un gancho
   instrumental que abre la canción y vuelve en los estribillos. La **balada** crece estrofa
   tras estrofa y tiene al menos dos estribillos incluso en canciones de dos minutos.
+  En el **swing** la primera A respira a dos, luego el contrabajo camina y los vientos responden
+  al tema; en la **big band** los metales entran desde la segunda A. En la **bossa nova** la
+  guitarra toca pulgar y dedos de principio a fin. El **minueto** tiene dos partes con
+  repeticiones adornadas, el Trío y el da capo.
 - **Armonía**: en los tiempos fuertes (primer tiempo y mitad del compás, y
   las notas largas) la melodía usa notas del acorde; en los demás tiempos
   prefiere las notas del acorde; a contratiempo las notas de la escala,
