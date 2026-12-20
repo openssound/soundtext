@@ -263,8 +263,8 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
                 events = [(t, d, [_settle(p - 7, _pcs(_span_at(chords, t)), scale, 53, 74, True)], 88) for t, d, p, _v in sung]
             out["horn"] = line(_clear(events, sung), chord(55))
         if free("comp2"):
-            events = piccolo(chords, sung, total, scale, 88 - down // 2, bool(grand)) if role in ("verse", "chorus", "bridge", "end", "loop") and not soft else []
-            out["comp2"] = line(events, lambda t: [_settle(86, _pcs(_span_at(chords, t)), scale, 79, 92, True)]) if events else ""
+            events = piccolo(chords, sung, total, scale, 88 - down // 2, bool(grand) or role == "chorus" and bool(turn)) if role in ("verse", "chorus", "bridge", "end", "loop") and not soft else []
+            out["comp2"] = line(_clear(events, sung), lambda t: [_settle(86, _pcs(_span_at(chords, t)), scale, 79, 92, True)]) if events else ""
     if free("drums"):
         out["drums"] = _write_cells(drums(bars, role, c["seeds"]["drums"], down // 2, crash, turn, fill_last, ring), bars)
     return out

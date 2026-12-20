@@ -2731,6 +2731,16 @@ de verdad**:
   sextas. El puente de una canción en menor pasa a mayor, a veces en trémolo, y al final
   quedan un acorde arpegiado y un armónico. En los ambientes alegre y juguetón el pulgar
   alterna en cada tiempo.
+  La **marcha** desfila como una banda: la fanfarria, la primera parte con puntillos, la
+  segunda más amplia y luego el **Trío** una cuarta más arriba, la primera vez suave y la
+  segunda con toda la banda y el flautín; en medio los bajos y las trompetas se responden. La
+  tuba marca el paso, los metales responden a contratiempo, las trompas cantan el
+  contracanto. El género **orquestal** tiene dos temas, el primero en una madera sola y el
+  segundo amplio, con las cuerdas, y un **desarrollo** en el que solista y cuerdas se pasan
+  la cabeza del primer tema mientras redoblan los timbales. La **electrónica** va de la
+  estrofa a la **subida** (la caja dobla el paso y luego un instante de silencio) y al
+  **drop**; la segunda estrofa es la pausa sin bombo. Estas formas valen en 4/4, desde unos
+  treinta segundos.
 - **Armonía**: en los tiempos fuertes (primer tiempo y mitad del compás, y
   las notas largas) la melodía usa notas del acorde; en los demás tiempos
   prefiere las notas del acorde; a contratiempo las notas de la escala,

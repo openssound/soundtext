@@ -39,8 +39,8 @@ HOOKS = {
         (((0, 3, 9), (3, .5, 8), (3.5, .5, 7), (4, 2.5, 6), (6.5, .5, 4), (7, 1, 6)), ((0, 3, 9), (3, .5, 10), (3.5, .5, 9), (4, 2, 8), (6, 2, 11))),
     ),
     "techno": (
-        (((0, .25, 7), (.75, .25, 7), (1.5, .25, 7), (2.5, .25, 8), (3.25, .25, 7), (4, .25, 7), (4.75, .25, 7), (5.5, .25, 7), (6.5, .25, 6), (7.25, .25, 4)),
-         ((0, .25, 7), (.75, .25, 7), (1.5, .25, 7), (2.5, .25, 9), (3.25, .25, 8), (4, .25, 7), (4.75, .25, 6), (5.5, 1.5, 4))),
+        (((0, .5, 7), (.75, .5, 7), (1.5, .5, 7), (2.5, .5, 8), (3.25, .5, 7), (4, .5, 7), (4.75, .5, 7), (5.5, .5, 7), (6.5, .5, 6), (7.25, .5, 4)),
+         ((0, .5, 7), (.75, .5, 7), (1.5, .5, 7), (2.5, .5, 9), (3.25, .5, 8), (4, .5, 7), (4.75, .5, 6), (5.5, 1.5, 4))),
         (((.5, .5, 4), (1.25, .25, 4), (2.5, .5, 4), (3.25, .25, 5), (4.5, .5, 4), (5.25, .25, 4), (6.5, .5, 2)),
          ((.5, .5, 4), (1.25, .25, 4), (2.5, .5, 7), (3.25, .25, 6), (4.5, 2, 4))),
     ),
@@ -64,7 +64,7 @@ BASS = {
 }
 STABS = {"house": (((2, 2), (5, 1), (8, 2), (11, 1), (14, 2)), ((0, 2), (3, 2), (6, 2), (10, 2), (13, 2))),
          "trance": (((2, 2), (6, 2), (10, 2), (14, 2)), ((0, 2), (3, 2), (6, 2), (9, 2), (12, 3))),
-         "techno": (((3, 1), (10, 1)), ((6, 2), (14, 1)))}
+         "techno": (((3, 2), (6, 2), (11, 2)), ((2, 2), (6, 2), (9, 2), (14, 2)))}
 ARPS = ((0, 1, 2, 3, 2, 1), (0, 2, 1, 3), (3, 2, 1), (0, 1, 2, 4, 3, 2, 1, 2))
 
 
@@ -197,7 +197,7 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
     kind, bars = kind_of(c), int(round(total / 4.0))
     sung = _melody_notes(bodies.get("melody") or "") or []
     drop = role in ("chorus", "loop")
-    down = {"light": 5, "normal": 2}.get(level, 0) + (0 if drop else 5)
+    down = {"light": 5, "normal": 2}.get(level, 0) + (-6 if drop and kind == "techno" else 0 if drop else 9 if kind == "techno" else 5)
     crng, out = random.Random(f"{c['seeds']['comp']}/elettronica"), {}
     stop = total - 4.0 if ring else total
 
@@ -222,9 +222,13 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
         out["comp"] = line(_clear(events, sung), chord)
     if free("comp2"):
         figure = random.Random(f"{c['seeds']['comp2']}/elettronica").choice(ARPS)
-        plays = not (role == "verse" and turn == 0 and kind == "house") and not (drop and kind == "techno" and not last_chorus)
+        plays = not (role == "verse" and turn == 0 and kind == "house")
         events = arpeggio(chords, total, figure, 86 - down, 60, role == "bridge", 1 if drop or role == "bridge" or kind == "trance" else 2) if plays else []
         out["comp2"] = line(_clear(events, sung), lambda span: _voicing(span, 60)) if events else ""
+    for part, low in (("horn", 50), ("pad", 48)):          # gli strati in piu' dell'atmosfera: accordi tenuti nel drop e nella pausa
+        if free(part):
+            events = [(4.0 * b, 4.0, _voicing(_span_at(chords, 4.0 * b), low), 74 - down) for b in range(bars)] if drop or turn or role == "end" else []
+            out[part] = line(_clear(events, sung), lambda span, low=low: _voicing(span, low)) if events else ""
     if free("drums"):
-        out["drums"] = _write_cells(drums(bars, role, kind, c["seeds"]["drums"], down // 2, crash, turn, last_chorus, ring), bars)
+        out["drums"] = _write_cells(drums(bars, role, kind, c["seeds"]["drums"], down // 2, crash, turn, last_chorus or drop and turn > 0, ring), bars)
     return out

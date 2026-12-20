@@ -298,7 +298,10 @@ _GENRE_PART_VELOCITY = {("grunge", "comp2"): 0.72, ("grunge", "comp"): 1.02, ("g
                          ("balcanico78", "horn"): 0.8, ("balcanico78", "melody"): 1.08, ("balcanico78", "harm"): 0.75, ("chitarrasola", "comp"): 0.76, ("chitarrasola", "melody"): 1.14,
                          ("reggae", "melody"): 0.86, ("reggae", "comp"): 0.72, ("reggae", "comp2"): 1.15, ("reggae", "bass"): 0.94, ("reggae", "horn"): 0.95, ("hiphop", "comp2"): 1.1,
                          ("soul", "comp2"): 0.9, ("soul", "melody"): 1.2, ("soul", "drums"): 1.05,
-                         ("newwave", "pad"): 0.82, ("newwave", "comp2"): 0.82}
+                         ("newwave", "pad"): 0.82, ("newwave", "comp2"): 0.82,
+                         ("marcia", "horn"): 1.2, ("marcia", "comp"): 1.05, ("marcia", "comp2"): 1.05, ("marcia", "bass"): 0.88, ("marcia", "melody"): 0.96,
+                         ("orchestrale", "pad"): 1.3, ("orchestrale", "comp2"): 1.2, ("orchestrale", "comp"): 0.97, ("orchestrale", "drums"): 0.9,
+                         ("elettronica", "comp"): 1.02, ("elettronica", "comp2"): 1.15, ("elettronica", "drums"): 0.86, ("elettronica", "bass"): 0.88, ("elettronica", "melody"): 0.93}
 
 # l'ottava di partenza della melodia (la mano destra del pianoforte sta sopra la sinistra) e dell'accompagnamento
 # l'hip hop: il «campione» sopra il pianoforte; lo ska: il fiato sopra lo skank della chitarra e dell'organo (all'ottava 4
@@ -723,9 +726,9 @@ _GENRE_ENTER = {
              "comp2": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop"), "pad": ("chorus", "bridge", "end"),
              "drums": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop"),
              "bass": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop")},   # l'intro col basso: la chitarra suona le triadi sopra
-    # orchestrale: l'intro e' l'arpa sola, poi entrano gli archi, nel ritornello i corni
     # orchestrale: il richiamo dei corni sugli archi, poi i due temi e lo sviluppo
-    "orchestrale": {part: ("intro", "verse", "chorus", "bridge", "solo", "end", "loop") for part in ("comp", "comp2", "horn", "bass", "pad", "drums")},
+    "orchestrale": {"melody": ("verse", "chorus", "bridge", "solo", "end", "loop"),
+                    **{part: ("intro", "verse", "chorus", "bridge", "solo", "end", "loop") for part in ("comp", "comp2", "horn", "bass", "pad", "drums")}},
     # marcia: la fanfara di tutta la banda
     "marcia": {part: ("intro", "verse", "chorus", "bridge", "solo", "end", "loop") for part in ("melody", "comp", "comp2", "horn", "bass", "drums")},
     # l'afro 6/8: l'intro e' la sola batteria (le percussioni), poi entrano gli accordi
@@ -761,7 +764,8 @@ _GENRE_ENTER = {
     "tarantella": {"comp": ("verse", "chorus", "bridge", "solo", "end", "loop", "fade"),
                    "drums": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop")},
     "elettronica": {"comp": ("verse", "chorus", "bridge", "solo", "end", "loop", "fade"),   # l'intro e' cassa, piatti e arpeggio
-                    **{part: ("intro", "verse", "chorus", "bridge", "solo", "end", "loop") for part in ("drums", "comp2", "bass")}},
+                    **{part: ("intro", "verse", "chorus", "bridge", "solo", "end", "loop") for part in ("drums", "comp2", "bass")},
+                    "melody": ("verse", "chorus", "bridge", "solo", "end", "loop")},     # nella salita la nota che martella
 }
 
 # l'intro di groove: nei generi da ballo e da band la sezione ritmica attacca subito, a intensita' normale (l'accompagnamento da

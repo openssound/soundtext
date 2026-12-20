@@ -183,7 +183,7 @@ def strings(role: str, kind: str, chords, sung, total: float, scale, tonic: int,
     return out
 
 
-def harp(role: str, kind: str, chords, total: float, scale, velocity: int) -> list:
+def harp(role: str, kind: str, chords, total: float, scale, velocity: int, again: bool = False) -> list:
     """L'arpa (o i pizzicati): l'arpeggio che sale e scende, la volata sotto il secondo tema, i tocchi nella danza."""
     out = []
     for bar in range(int(round(total / 4.0))):
@@ -191,7 +191,7 @@ def harp(role: str, kind: str, chords, total: float, scale, velocity: int) -> li
         if kind == "danza" and role == "verse":
             out += [(t0 + b, 0.5, [_grip(_span_at(chords, t0 + b), scale, 60)[k]], velocity - 4) for b, k in ((0.5, 0), (1.5, 1), (2.5, 2), (3.5, 1))]
             continue
-        quick = role in ("chorus", "end", "loop") and bar % 2 == 0
+        quick = role in ("chorus", "end", "loop") and (again or bar % 2 == 0)
         for k in range(16 if quick else 8):
             t = t0 + k * (0.25 if quick else 0.5)
             grip = _grip(_span_at(chords, t), scale, 48)
@@ -210,6 +210,8 @@ def horns(role: str, chords, sung, total: float, scale, tonic: int, seed, veloci
                 for k in range(int(round(total / CELL))) for s, d, g in call]
     if role == "verse":
         return counter(chords, sung, total, scale, 53, 68, velocity - 8, True) if again else []
+    if role == "chorus" and again:                           # la ripresa del secondo tema: il controcanto al posto degli accordi
+        return counter(chords, sung, total, scale, 55, 72, velocity + 2, True)
     if role == "bridge":
         return [(t0 + b, d, _grip(_span_at(chords, t0 + b), scale, 53), velocity - 12 + int(16 * t0 / total)) for t0 in range(4, int(total), 8) for b, d in ((2.0, 0.5), (2.5, 0.5), (3.0, 1.0))]
     return [(4.0 * b + s, d, _grip(_span_at(chords, 4.0 * b + s), scale, 53), velocity - 2 * (s > 0)) for b in range(int(round(total / 4.0))) for s, d in ((0.0, 2.0), (2.0, 2.0))]
@@ -252,7 +254,7 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
     kind, scale, bars = kind_of(c), _seven(scale_pcs, tonic), int(round(total / 4.0))
     sung = _melody_notes(bodies.get("melody") or "") or []
     loud = role in ("chorus", "end", "loop")
-    down = {"light": 6, "normal": 3}.get(level, 0) + (0 if loud else 10) - (4 if role == "verse" and turn else 0)
+    down = {"light": 6, "normal": 3}.get(level, 0) + (0 if loud else 2 if role == "bridge" else 10) - (4 if role == "verse" and turn else 0)
     stop, out = total - 4.0 if ring else total, {}
 
     def line(events: list, final) -> str:
@@ -278,7 +280,7 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
     if free("comp"):
         out["comp"] = line(_clear(strings(role, kind, chords, sung, total, scale, tonic, c["seeds"]["comp"], turn, 92 - down), sung), grip(52))
     if free("comp2"):
-        out["comp2"] = line(_clear(harp(role, kind, chords, total, scale, 86 - down // 2), sung), grip(60))
+        out["comp2"] = line(_clear(harp(role, kind, chords, total, scale, 86 - down // 2, role == "chorus" and turn > 0), sung), grip(60))
     if free("horn"):
         out["horn"] = line(_clear(horns(role, chords, sung, total, scale, tonic, c["seeds"]["horn"], 88 - down // 2, turn > 0), sung), grip(53))
     if free("pad") and c["instruments"]["pad"] == "Timpani":

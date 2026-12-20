@@ -2687,6 +2687,15 @@ dell'accordo, ci sono quattro stili che scrivono una **vera melodia**:
   pollice alterna a ogni tempo.
   Nello **ska** i fiati aprono col riff del ritornello, rispondono al solista nella
   strofa e cantano nel ponte; l'assolo parte basso e sale fino al culmine.
+  La **marcia** sfila come una banda: la fanfara, la prima parte puntata, la seconda più
+  larga, poi il **Trio** una quarta sopra, la prima volta piano e la seconda con tutta la
+  banda e l'ottavino; in mezzo i bassi e gli squilli si rispondono. La tuba batte il passo,
+  gli ottoni rispondono in levare, i corni cantano il controcanto. L'**orchestrale** ha due
+  temi: il primo a un legno solo, il secondo largo con gli archi, e uno **sviluppo** in cui
+  solista e archi si passano la testa del primo tema mentre i timpani rullano.
+  L'**elettronica** va dalla strofa alla **salita** (il rullante raddoppia, poi un attimo di
+  silenzio) e al **drop**; la seconda strofa è la pausa senza cassa. Queste forme valgono in
+  4/4, da circa trenta secondi in su.
 - **Armonia**: sui tempi forti (primo tempo e metà battuta, e le note lunghe)
   la melodia usa note dell'accordo; sugli altri tempi preferisce le note
   dell'accordo; in levare le note della scala, di preferenza per grado

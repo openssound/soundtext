@@ -2788,6 +2788,16 @@ notes de l'accord, il y a quatre styles qui écrivent une **vraie mélodie** :
   sixtes. Le pont d'un morceau en mineur passe en majeur, parfois en trémolo, et il reste à
   la fin un accord arpégé et une harmonique. Dans les ambiances joyeuse et espiègle le pouce
   alterne à chaque temps.
+  La **marche** défile comme une fanfare : l'appel, la première partie pointée, la deuxième
+  plus large, puis le **Trio** une quarte plus haut, doux la première fois et avec tout
+  l'orchestre et le piccolo la seconde ; entre les deux, basses et trompettes se répondent.
+  Le tuba marque le pas, les cuivres répondent à contretemps, les cors chantent le
+  contrechant. Le genre **orchestral** a deux thèmes, le premier à un bois seul et le second
+  large, avec les cordes, et un **développement** où soliste et cordes se passent la tête du
+  premier thème pendant que roulent les timbales. L'**électronique** va du couplet à la
+  **montée** (la caisse claire double le pas, puis un instant de silence) et au **drop** ; le
+  second couplet est la pause sans grosse caisse. Ces formes valent en 4/4, à partir de
+  trente secondes environ.
 - **Harmonie** : sur les temps forts (premier temps et demi-mesure, et les
   notes longues) la mélodie utilise des notes de l'accord ; sur les autres
   temps elle préfère les notes de l'accord ; en levée les notes de la

@@ -1691,7 +1691,7 @@ def quick_song(options: Optional[dict] = None) -> dict:
         sections.append((tr("Sfumato"), "fade", 4))
         total_bars = sum(b for _n, _r, b in sections)
     intensity["fade"] = "normal"
-    styles["fade"] = c["prog"][1]
+    styles["fade"] = styles["end"] if staged and c["genre"] == "marcia" and not c["chords"] else c["prog"][1]
     if form == "aaba":
         # le A sono tutte la stessa sezione: lo stesso giro (l'ultima con la cadenza finale), non quello del ritornello
         styles["chorus"] = styles["end"] = styles["verse"]
@@ -1824,6 +1824,8 @@ def quick_song(options: Optional[dict] = None) -> dict:
             if c["genre"] == "polka" else
             # la marcia: l'ultimo Trio e' il gran finale
             int(idx == max(i for i, (_n, r, _b) in enumerate(sections) if r == "bridge")) if staged and c["genre"] == "marcia" and role == "bridge" else
+            # la seconda parte della marcia, il secondo tema e il drop: la ripresa e' piu' ricca
+            min(1, sum(1 for s in out_sections if s["role"] == "chorus")) if staged and role == "chorus" else
             int(len(chorus_ids) > 1 and idx == chorus_ids[-1]) if c["genre"] == "chitarrasola" and role == "chorus" else 0)
         # il blues: l'ultimo giro si ferma all'undicesima battuta (non se sfuma)
         c["_stop"] = c["genre"] == "blues" and closing and c["ending"] != "sfumato" and bars == 12
