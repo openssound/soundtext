@@ -2664,6 +2664,19 @@ dell'accordo, ci sono quattro stili che scrivono una **vera melodia**:
   atmosfere accese (allegra, energica, tesa, avventurosa) il basso è a sedicesimi e
   tutti chiudono con due colpi netti; in quelle sospese (sognante, misteriosa, sensuale,
   ipnotica) il tempo si dimezza e il tema ha note lunghe.
+  Nel **balcanico in 7/8** tutta la banda sta sullo stesso 3+2+2: la tuba sugli accenti,
+  gli accordi in levare, il tema veloce sulla scala orientale (frigia di dominante in
+  maggiore, minore armonica in minore) con giri adatti. Gli ottoni aprono col solista, gli
+  rispondono a fine frase nella strofa e battono gli accenti nel ritornello; la ripresa
+  della strofa è fiorita, dai brani di media durata c'è un assolo su un accordo quasi
+  fermo e il brano chiude con tre colpi di tutti.
+  La **chitarra sola** è scritta a due voci: il pollice tiene i bassi sulle corde gravi,
+  che dove gli accordi lo permettono scendono per gradi, e le dita arpeggiano sotto il
+  tema. L'accompagnamento cambia fra strofa, ritornello e ponte e respira in fondo alle
+  frasi; la ripresa della strofa e l'ultimo ritornello portano il tema a terze e seste.
+  Il ponte di un brano in minore passa in maggiore, qualche volta in tremolo, e alla fine
+  restano un accordo arpeggiato e un armonico. Nelle atmosfere allegra e giocosa il
+  pollice alterna a ogni tempo.
   Nello **ska** i fiati aprono col riff del ritornello, rispondono al solista nella
   strofa e cantano nel ponte; l'assolo parte basso e sale fino al culmine.
 - **Armonia**: sui tempi forti (primo tempo e metà battuta, e le note lunghe)

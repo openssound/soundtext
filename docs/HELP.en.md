@@ -2593,6 +2593,18 @@ notes, there are four styles that write a **real melody**:
   hypnotic) the drums go half-time and the theme has long notes. In **ska** the horns open with the
   chorus riff, answer the soloist in the verse and carry the tune in the bridge;
   the solo starts low and climbs to its peak.
+  In the **Balkan 7/8** the whole band keeps the same 3+2+2: the tuba on the accents, the
+  chords off the beat, a fast theme on the eastern scale (Phrygian dominant in major,
+  harmonic minor in minor) over matching chords. The brass open with the soloist, answer at
+  the end of the phrases in the verse and hit the accents in the chorus; the repeated verse
+  is ornamented, medium-length songs and up have a solo over an almost still chord, and
+  everyone closes with three hits.
+  The **solo guitar** is written in two voices: the thumb holds the bass on the low strings,
+  stepping down where the chords allow, and the fingers play arpeggios under the theme. The
+  accompaniment changes between verse, chorus and bridge and breathes at the end of the
+  phrases; the repeated verse and the last chorus carry the theme in thirds and sixths. The
+  bridge of a minor song turns to major, sometimes in tremolo, and the song ends on a rolled
+  chord and a harmonic. In the cheerful and playful moods the thumb alternates on every beat.
 - **Harmony**: on the strong beats (first beat and half bar, and long notes)
   the melody uses chord notes; on the other beats it prefers chord notes;
   on the off-beats scale notes, preferably by step. Chord notes outside the

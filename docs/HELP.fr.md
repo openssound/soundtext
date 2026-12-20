@@ -2766,6 +2766,19 @@ notes de l'accord, il y a quatre styles qui écrivent une **vraie mélodie** :
   deux et le thème a des notes longues. Dans le **ska** les
   cuivres ouvrent avec le riff du refrain, répondent au soliste dans le couplet et
   chantent dans le pont ; le solo part du grave et monte jusqu'à son sommet.
+  Dans le **balkanique en 7/8** toute la fanfare tient le même 3+2+2 : le tuba sur les
+  accents, les accords à contretemps, un thème rapide sur la gamme orientale (phrygienne
+  dominante en majeur, mineure harmonique en mineur) avec des accords assortis. Les cuivres
+  ouvrent avec le soliste, lui répondent à la fin des phrases dans le couplet et frappent les
+  accents dans le refrain ; la reprise du couplet est ornée, dès les morceaux de durée
+  moyenne il y a un solo sur un accord presque immobile et tous concluent par trois coups.
+  La **guitare seule** est écrite à deux voix : le pouce tient les basses sur les cordes
+  graves, qui descendent par degrés là où les accords le permettent, et les doigts arpègent
+  sous le thème. L'accompagnement change entre couplet, refrain et pont et respire à la fin
+  des phrases ; la reprise du couplet et le dernier refrain portent le thème en tierces et en
+  sixtes. Le pont d'un morceau en mineur passe en majeur, parfois en trémolo, et il reste à
+  la fin un accord arpégé et une harmonique. Dans les ambiances joyeuse et espiègle le pouce
+  alterne à chaque temps.
 - **Harmonie** : sur les temps forts (premier temps et demi-mesure, et les
   notes longues) la mélodie utilise des notes de l'accord ; sur les autres
   temps elle préfère les notes de l'accord ; en levée les notes de la
