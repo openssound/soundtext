@@ -58,6 +58,17 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.27.0" date="2026-12-20">
+      <description>
+        <p>Quick songs that sound like their genre: the generator has been reworked genre by genre.</p>
+        <ul>
+          <li>Every genre has its own melodies, riffs, bass lines, drum patterns and endings, from rock and metal to swing, bossa nova, waltz and chorale</li>
+          <li>Verses and choruses no longer come back note for note: the hook stays, the rest changes</li>
+          <li>Fewer clashes between the melody and the band, and better balanced volumes</li>
+          <li>The Polysynth track no longer disappears when a song is reopened</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.26.0" date="2026-12-13">
       <description>
         <p>A whole track in one go, following the sections of the song.</p>
