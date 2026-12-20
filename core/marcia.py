@@ -88,7 +88,23 @@ def layout(target: int, names: dict, breaks: bool = True) -> list:
     return [(names["intro"], "intro", 4), *body[min(body, key=lambda n: abs(n - target))], (names["end"], "end", 4)]
 
 
-def flow(notes: list, scale, turns: bool = False) -> list:
+def within(events: list, name: str, sung) -> list:
+    """Le note di una parte dentro l'estensione del suo strumento: quelle fuori si spostano d'ottava, o tacciono se li' urtano la voce.
+    La tuba fa eccezione: suona il basso vero, sotto l'estensione del catalogo."""
+    from .instruments import get_instrument
+    if name == "Tuba":
+        return events
+    low, high, out = get_instrument(name).range_low, get_instrument(name).range_high, []
+    for t, d, notes, velocity in events:
+        voice = {p for a, b, p, _v in sung if a < t + d - 1e-6 and t < a + b - 1e-6}
+        kept = {p if low <= p <= high else p + 12 * (-((p - low) // 12) if p < low else -((p - high + 11) // 12)) for p in notes}
+        kept = sorted(p for p in kept if low <= p <= high and (p in notes or not any(abs(p - v) == 1 for v in voice)))
+        if kept:
+            out.append((t, d, kept, velocity))
+    return out
+
+
+def flow(notes: list, scale, top: int, turns: bool = False) -> list:
     """Il canto per gradi: una nota di passaggio in levare dove il tema salta di terza e, con 'turns', la nota vicina fra due note uguali."""
     out, turned = [], -8.0
     for k, (t, d, p, mark) in enumerate(notes):
@@ -100,6 +116,7 @@ def flow(notes: list, scale, turns: bool = False) -> list:
                 step = between[0]
             elif turns and p == after[2] and t - turned >= 6:       # di rado, se no sembra un trillo
                 turned, step = t, next(q for q in range(p + 1, p + 4) if q % 12 in scale)
+                step = step if step <= top else next(q for q in range(p - 1, p - 4, -1) if q % 12 in scale)
         out += [(t, d, p, mark)] if step is None else [(t, d - 0.5, p, mark), (t + d - 0.5, 0.5, step, mark)]
     return out
 
@@ -120,7 +137,7 @@ def march_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_be
         plan = [tune[-1] if k == cells - 1 else tune[k % len(tune)] for k in range(cells)]
     made, *rest = sing(harmony_cls, chords, _seven(scale_pcs, tonic), tonic, total, range_low, range_high, comfort_high, plan,
                        total - 4.0 if role == "end" else total, lift, turn if part == "prima" else 0, role == "end")
-    return (flow(made, _seven(scale_pcs, tonic), part == "trio") if part in ("prima", "seconda", "trio") else made, *rest)
+    return (flow(made, _seven(scale_pcs, tonic), min(range_high, comfort_high or range_high), part == "trio") if part in ("prima", "seconda", "trio") else made, *rest)
 
 
 # ------------------------------------------------------------ la banda
@@ -245,43 +262,44 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
     stop = total - 4.0 if ring else total
     out: Dict[str, str] = {}
 
-    def line(events: list, final) -> str:
+    def line(part: str, events: list, final) -> str:
         if ring:
             events = [(t, min(d, stop - t), n, v) for t, d, n, v in events if t < stop - 1e-6]
             events += [(stop + t, d, final(stop + t), 100 + 6 * i) for i, (t, d) in enumerate(HITS)]
+        events = events if part == "melody" else within(events, c["instruments"][part], sung)
         return _write(events, total, 16) if events else ""
 
     chord = lambda low: lambda t: _grip(_span_at(chords, t), scale, low)
     home = _at(tonic, 34)
     if free("melody") and ring and sung:
         note = _settle(sung[-1][2], [tonic % 12] if tonic % 12 in _pcs(_span_at(chords, stop)) else _pcs(_span_at(chords, stop)), scale, 40, 110, True)
-        out["melody"] = line([(t, d, [p], v) for t, d, p, v in sung], lambda t: [note])
+        out["melody"] = line("melody", [(t, d, [p], v) for t, d, p, v in sung], lambda t: [note])
     if role == "solo":                                       # lo scontro: i bassi scendono all'unisono, gli squilli rispondono
         figure = random.Random(f"{c['seeds']['bass']}/marcia").choice(CLASH)
         fall = lambda low, velocity: [(t0 + s / 4.0, d / 4.0, [_settle(_at(tonic, low) + _degree(scale, tonic, g - 7), _pcs(_span_at(chords, t0 + s / 4.0)), scale, low, low + 26, False)],
                                        velocity - (0 if s == 0 else 5)) for t0 in range(0, int(total), 8) for s, d, g in figure]
         punch = [(t0 + 4.0 + b, 0.25, None, 96) for t0 in range(0, int(total), 8) for b in (0.0, 2.0)]
         if free("bass"):
-            out["bass"] = line(fall(34, 108) + [(t, d, [_at(_span_at(chords, t).root_pc, 34)], v) for t, d, _n, v in punch], lambda t: [home])
+            out["bass"] = line("bass", fall(34, 108) + [(t, d, [_at(_span_at(chords, t).root_pc, 34)], v) for t, d, _n, v in punch], lambda t: [home])
         if free("horn"):
-            out["horn"] = line(fall(52, 96), chord(55))
+            out["horn"] = line("horn", fall(52, 96), chord(55))
         if free("comp"):
-            out["comp"] = line(_clear([(t, d, _grip(_span_at(chords, t), scale, 53), v - 6) for t, d, _n, v in punch], sung), chord(53))
+            out["comp"] = line("comp", _clear([(t, d, _grip(_span_at(chords, t), scale, 53), v - 6) for t, d, _n, v in punch], sung), chord(53))
         if free("comp2"):
             out["comp2"] = ""
     else:
         if free("bass"):
-            out["bass"] = line(tuba(chords, total, scale, 108 - down), lambda t: [home])
+            out["bass"] = line("bass", tuba(chords, total, scale, 108 - down), lambda t: [home])
         if free("comp"):
-            out["comp"] = line(_clear(afterbeats(chords, total, scale, 92 - down, 53), sung), chord(53))
+            out["comp"] = line("comp", _clear(afterbeats(chords, total, scale, 92 - down, 53), sung), chord(53))
         if free("horn"):
             events = [] if role == "intro" and sung else counter(chords, sung, total, scale, 53, 70, 90 - down, role != "bridge" or bool(turn))
             if role == "intro" and sung:                     # la fanfara: i corni sotto gli squilli, sulle note dell'accordo
                 events = [(t, d, [_settle(p - 7, _pcs(_span_at(chords, t)), scale, 53, 74, True)], 88) for t, d, p, _v in sung]
-            out["horn"] = line(_clear(events, sung), chord(55))
+            out["horn"] = line("horn", _clear(events, sung), chord(55))
         if free("comp2"):
             events = piccolo(chords, sung, total, scale, 88 - down // 2, bool(grand) or role == "chorus" and bool(turn)) if role in ("verse", "chorus", "bridge", "end", "loop") and not soft else []
-            out["comp2"] = line(_clear(events, sung), lambda t: [_settle(86, _pcs(_span_at(chords, t)), scale, 79, 92, True)]) if events else ""
+            out["comp2"] = line("comp2", _clear(events, sung), lambda t: [_settle(86, _pcs(_span_at(chords, t)), scale, 79, 92, True)]) if events else ""
     if free("drums"):
         out["drums"] = _write_cells(drums(bars, role, c["seeds"]["drums"], down // 2, crash, turn, fill_last, ring), bars)
     return out

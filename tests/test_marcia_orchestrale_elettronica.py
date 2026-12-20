@@ -48,6 +48,17 @@ def test_the_songs_do_not_clash(genre, mood, seed):
     assert not harmony_check.check_project(project, melody_tracks=[song["choices"]["instruments"]["melody"]])
 
 
+@pytest.mark.parametrize("genre, mood, seed", [("marcia", "tesa", 35), ("marcia", "energica", 46), ("orchestrale", "nostalgica", 32), ("orchestrale", "tesa", 50),
+                                               ("elettronica", "avventurosa", 20), ("elettronica", "drammatica", 40)])
+def test_every_part_stays_in_the_range_of_its_instrument(genre, mood, seed):
+    _song_, project = _song(genre, mood, seed)
+    for track in project.tracks:
+        if track.instrument.is_percussion or track.instrument_name == "Tuba":
+            continue
+        pitches = [n for e in track.parsed_events(project.patterns, meter=project.meter()) if e.kind != "rest" for n in resolve_event_notes(e, track.instrument)[0]]
+        assert track.instrument.range_low <= min(pitches) and max(pitches) <= track.instrument.range_high, track.name
+
+
 @pytest.mark.parametrize("genre", ["marcia", "orchestrale", "elettronica"])
 def test_other_meters_and_loops_keep_the_common_form(genre):
     for options in ({"meter": "3/4"}, {"loop": True}):

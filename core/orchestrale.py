@@ -14,7 +14,7 @@ import random
 from typing import Dict, List, Optional, Tuple
 
 from .balcanico import _grip
-from .marcia import counter, flow
+from .marcia import counter, flow, within
 from .newwave import _at, _degree, _pcs, _settle
 from .reggae import sing
 from .rock import _span_at
@@ -97,7 +97,7 @@ def concert_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_
         plan = [tune[-1] if k == cells - 1 else tune[k % 4] for k in range(cells)]
     made, *rest = sing(harmony_cls, chords, _seven(scale_pcs, tonic), tonic, total, range_low, range_high, comfort_high, plan,
                        total - 4.0 if role == "end" else total, lift, turn if role == "verse" else 0, role == "end")
-    return (flow(made, _seven(scale_pcs, tonic), True), *rest)
+    return (flow(made, _seven(scale_pcs, tonic), min(range_high, comfort_high or range_high), True), *rest)
 
 
 # ------------------------------------------------------------ l'orchestra
@@ -258,9 +258,10 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
     down = {"light": 6, "normal": 3}.get(level, 0) + (0 if loud else 2 if role == "bridge" else 10) - (4 if role == "verse" and turn else 0)
     stop, out = total - 4.0 if ring else total, {}
 
-    def line(events: list, final) -> str:
+    def line(part: str, events: list, final) -> str:
         if ring:
             events = [(t, min(d, stop - t), n, v) for t, d, n, v in events if t < stop - 1e-6] + [(stop, 4.0, final(_span_at(chords, stop)), 98)]
+        events = within(events, c["instruments"][part], sung)
         return _write(events, total, 16) if events else ""
 
     grip = lambda low: lambda span: _grip(span, scale, low)
@@ -277,19 +278,19 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
                 events += [(t + b, 0.5, [root + (12 if b == 1.5 and loud else 0)], 100 - down - (0 if b == 0 else 8)) for b in (0.0, 0.5, 1.0, 1.5)]
             else:
                 events.append((float(t), 2.0 if long else 0.5, [root if t % 4 == 0 else fifth], 96 - down - (0 if t % 4 == 0 else 6)))
-        out["bass"] = line(events, lambda span: [_at(span.root_pc, 36)])
+        out["bass"] = line("bass", events, lambda span: [_at(span.root_pc, 36)])
     if free("comp"):
-        out["comp"] = line(_clear(strings(role, kind, chords, sung, total, scale, tonic, c["seeds"]["comp"], turn, 92 - down), sung), grip(52))
+        out["comp"] = line("comp", _clear(strings(role, kind, chords, sung, total, scale, tonic, c["seeds"]["comp"], turn, 92 - down), sung), grip(52))
     if free("comp2"):
-        out["comp2"] = line(_clear(harp(role, kind, chords, total, scale, 86 - down // 2, role == "chorus" and turn > 0), sung), grip(60))
+        out["comp2"] = line("comp2", _clear(harp(role, kind, chords, total, scale, 86 - down // 2, role == "chorus" and turn > 0), sung), grip(60))
     if free("horn"):
-        out["horn"] = line(_clear(horns(role, chords, sung, total, scale, tonic, c["seeds"]["horn"], 88 - down // 2, turn > 0), sung), grip(53))
+        out["horn"] = line("horn", _clear(horns(role, chords, sung, total, scale, tonic, c["seeds"]["horn"], 88 - down // 2, turn > 0), sung), grip(53))
     if free("pad") and c["instruments"]["pad"] == "Timpani":
         events = timpani(chords, total, role, kind, tonic, 100 - down // 2)
-        out["pad"] = line(events, lambda span: [_at(tonic, 41) if tonic % 12 in _pcs(span) else _at(span.root_pc, 41)]) if events or ring else ""
+        out["pad"] = line("pad", events, lambda span: [_at(tonic, 41) if tonic % 12 in _pcs(span) else _at(span.root_pc, 41)]) if events or ring else ""
     if "harm" in c["instruments"] and role == "verse" and sung:
         events = _clear(answers(chords, sung, total, scale, 57, 84, 78 - down // 2), sung)
-        out["harm"] = _write(events, total, 16) if events else ""
+        out["harm"] = line("harm", events, lambda span: [])
     if free("drums"):
         cells = cymbals(bars, role, kind, c["seeds"]["drums"], down // 2, ring)
         out["drums"] = _write_cells(cells, bars) if cells else ""

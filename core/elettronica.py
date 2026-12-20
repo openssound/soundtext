@@ -12,6 +12,7 @@ Prima la strofa stava quasi su una nota e la forma era quella di una canzone, se
 import random
 from typing import Dict, Optional
 
+from .marcia import within
 from .newwave import _at
 from .reggae import sing
 from .rock import _span_at
@@ -201,15 +202,16 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
     crng, out = random.Random(f"{c['seeds']['comp']}/elettronica"), {}
     stop = total - 4.0 if ring else total
 
-    def line(events: list, final) -> str:
+    def line(part: str, events: list, final) -> str:
         if ring:
             events = [(t, min(d, stop - t), n, v) for t, d, n, v in events if t < stop - 1e-6] + [(stop, 4.0, final(_span_at(chords, stop)), 88)]
         if role == "bridge":                                # l'ultimo quarto tace tutto
             events = [(t, min(d, total - 1.0 - t), n, v) for t, d, n, v in events if t < total - 1.0 - 1e-6]
+        events = within(events, c["instruments"][part], sung)
         return _write(events, total, 16) if events else ""
 
     if free("bass"):
-        out["bass"] = line(bass_line(chords, total, role, kind, c["seeds"]["bass"], turn, 108 - down), lambda span: [_at(span.root_pc, 28)])
+        out["bass"] = line("bass", bass_line(chords, total, role, kind, c["seeds"]["bass"], turn, 108 - down), lambda span: [_at(span.root_pc, 28)])
     if free("comp"):
         stabs = crng.choice(STABS[kind])
         chord = lambda span: _voicing(span, 54)
@@ -219,16 +221,16 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
             events = []
         else:                                               # gli accordi lunghi; nella salita crescono
             events = [(4.0 * b, 4.0, chord(_span_at(chords, 4.0 * b)), 84 - down + (6 * b if role == "bridge" else 0)) for b in range(bars)]
-        out["comp"] = line(_clear(events, sung), chord)
+        out["comp"] = line("comp", _clear(events, sung), chord)
     if free("comp2"):
         figure = random.Random(f"{c['seeds']['comp2']}/elettronica").choice(ARPS)
         plays = not (role == "verse" and turn == 0 and kind == "house")
         events = arpeggio(chords, total, figure, 86 - down, 60, role == "bridge", 1 if drop or role == "bridge" or kind == "trance" else 2) if plays else []
-        out["comp2"] = line(_clear(events, sung), lambda span: _voicing(span, 60)) if events else ""
+        out["comp2"] = line("comp2", _clear(events, sung), lambda span: _voicing(span, 60)) if events else ""
     for part, low in (("horn", 50), ("pad", 48)):          # gli strati in piu' dell'atmosfera: accordi tenuti nel drop e nella pausa
         if free(part):
             events = [(4.0 * b, 4.0, _voicing(_span_at(chords, 4.0 * b), low), 74 - down) for b in range(bars)] if drop or turn or role == "end" else []
-            out[part] = line(_clear(events, sung), lambda span, low=low: _voicing(span, low)) if events else ""
+            out[part] = line(part, _clear(events, sung), lambda span, low=low: _voicing(span, low)) if events else ""
     if free("drums"):
         out["drums"] = _write_cells(drums(bars, role, kind, c["seeds"]["drums"], down // 2, crash, turn, last_chorus or drop and turn > 0, ring), bars)
     return out
