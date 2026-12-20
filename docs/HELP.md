@@ -2709,6 +2709,11 @@ dell'accordo, ci sono quattro stili che scrivono una **vera melodia**:
   salgono di corsa verso la frase dopo. Il **funk** gira su un riff di basso di due battute:
   clavinet e chitarra suonano negli spazi che lascia e i fiati rispondono al canto. La
   **ballata in 6/8** comincia con pianoforte e basso e aggiunge uno strumento alla volta.
+  Il **samba** ha il tamburo grave sul secondo e sul quarto tempo, il tamburino e due chitarre
+  a sedicesimi. Nel **country** basso e chitarra si danno il cambio, la spazzola corre come un
+  treno e il banjo rotola dove il canto respira. Il **pop** ha un gancio strumentale che apre
+  il brano e torna nei ritornelli. La **ballata** cresce strofa dopo strofa e anche nei brani
+  da due minuti ha almeno due ritornelli.
 - **Armonia**: sui tempi forti (primo tempo e metà battuta, e le note lunghe)
   la melodia usa note dell'accordo; sugli altri tempi preferisce le note
   dell'accordo; in levare le note della scala, di preferenza per grado

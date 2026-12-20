@@ -313,7 +313,7 @@ _GENRE_PART_VELOCITY = {("grunge", "comp2"): 0.72, ("grunge", "comp"): 1.02, ("g
                          ("disco", "comp2"): 1.05, ("disco", "pad"): 1.3, ("disco", "horn"): 1.04, ("disco", "bass"): 0.9, ("disco", "drums"): 0.88, ("disco", "melody"): 1.08,
                          ("funk", "comp"): 1.0, ("funk", "comp2"): 1.06, ("funk", "horn"): 1.0, ("funk", "melody"): 1.14,
                          ("ballata68", "comp"): 1.3, ("ballata68", "comp2"): 1.45, ("ballata68", "pad"): 1.2, ("ballata68", "bass"): 0.92, ("ballata68", "drums"): 0.85, ("ballata68", "melody"): 1.15,
-                         ("samba", "comp"): 1.1, ("samba", "comp2"): 1.12, ("samba", "bass"): 0.88, ("samba", "melody"): 1.05,
+                         ("samba", "comp"): 0.95, ("samba", "comp2"): 1.16, ("samba", "bass"): 0.88, ("samba", "melody"): 1.15,
                          ("country", "comp"): 1.22, ("country", "comp2"): 1.2, ("country", "bass"): 0.88, ("country", "drums"): 0.92, ("country", "melody"): 1.3, ("country", "harm"): 1.1,
                          ("pop", "comp"): 1.2, ("pop", "comp2"): 1.3, ("pop", "pad"): 1.3, ("pop", "bass"): 0.9, ("pop", "drums"): 0.93, ("pop", "melody"): 1.05,
                          ("ballata", "comp"): 1.28, ("ballata", "comp2"): 1.45, ("ballata", "pad"): 1.2, ("ballata", "bass"): 0.92, ("ballata", "drums"): 0.86, ("ballata", "melody"): 1.08}
