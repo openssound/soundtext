@@ -118,7 +118,7 @@ def test_the_hook_comes_back_the_same():
 
 # ------------------------------------------------------------ la seconda strofa
 
-@pytest.mark.parametrize("genre,least", [("rock", 0.6), ("soul", 0.6), ("grunge", 0.6), ("reggae", 0.6), ("newwave", 0.45), ("ska", 0.4), ("fusion", 0.3)])
+@pytest.mark.parametrize("genre,least", [("rock", 0.6), ("soul", 0.6), ("grunge", 0.6), ("reggae", 0.6), ("newwave", 0.45), ("ska", 0.4), ("fusion", 0.3), ("chacha", 0.5), ("psichedelico", 0.45)])
 def test_the_second_verse_takes_up_the_theme_of_the_first(genre, least):
     """Prima la seconda strofa pescava un altro tema: le note in comune erano circa un terzo, a volte un decimo. La ripresa non e' mai identica."""
     shared = []

@@ -1178,7 +1178,7 @@ def _blues_role(c, role: str) -> str:
 
 
 # la seconda strofa riprende il tema della prima, variato (senza, il seme della sezione ne pescava un altro)
-_SAME_THEME_GENRES = ("rock", "soul", "fusion", "grunge", "ska", "newwave", "reggae", "hiphop", "chitarrasola", "balcanico78")
+_SAME_THEME_GENRES = ("chacha", "psichedelico", "rock", "soul", "fusion", "grunge", "ska", "newwave", "reggae", "hiphop", "chitarrasola", "balcanico78")
 
 
 def _ska_seed(c) -> int:
