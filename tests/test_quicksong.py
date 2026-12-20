@@ -1420,21 +1420,22 @@ def test_grunge_clean_guitar_arpeggiates_the_verse_and_the_chorus_sings_higher(q
     posto), il ritornello sale sopra la strofa (il centro delle frasi piu' alto di una terza maggiore)."""
     import re
     import statistics
-    pcs = {"c": 0, "d": 2, "e": 4, "f": 5, "g": 7, "a": 9, "b": 11}
+    from core.bigband import _melody_notes
     higher = 0
     for seed in (1, 2, 3):
         for variety in (0, 1):
-            song = q.quick_song({"genre": "grunge", "mood": "epica", "seed": seed, "duration": 90, "variety": variety})
+            song = q.quick_song({"genre": "grunge", "mood": "epica", "seed": seed, "duration": 90, "variety": variety, "compact": False})
             assert song["choices"]["instruments"]["comp2"] == "Clean_Guitar"
             text = song["text"]
-            verse_arp = re.search(r'Box Clean_Guitar "Strofa[^"]*" \|\d+:\n  (.*)', text).group(1)
-            assert verse_arp.startswith("8:") and len(re.findall(r"[a-g]#?\*\d", verse_arp.split("|")[0])) >= 5
+            verse_arp = re.search(r'Box Clean_Guitar "Strofa[^"]*" \|\d+:\n(.*?)(?=\n\n|\Z)', text, re.S).group(1)      # entra a meta'
+            assert verse_arp.strip().startswith("8: 32r") and len(re.findall(r"[a-g]#?\*\d", verse_arp)) >= 24
             mel = re.escape(song["choices"]["instruments"]["melody"])
             mean = {}
-            for m in re.finditer(r'Box %s "(\S+)[^"]*" \|\d+:\n(.*?)(?=\nBox |\Z)' % mel, text, re.S):
-                notes = [pcs[n[0]] + n.count("#") + 12 * int(o) for n, o in re.findall(r"([a-g]#?)\*(\d)", m.group(2))]
-                if notes:
-                    mean.setdefault(m.group(1), statistics.mean(notes))
+            for m in re.finditer(r'Box %s "(Strofa|Ritornello)" \|\d+:\n(.*?)(?=\n\n|\Z)' % mel, text, re.S):
+                body = m.group(2).strip()
+                if body.startswith("%"):
+                    body = re.search(r"Pattern %s:\n(.*?)\n\n" % re.escape(body), text, re.S).group(1)
+                mean.setdefault(m.group(1), statistics.mean(n[2] for n in _melody_notes(body)))
             higher += mean["Ritornello"] > mean["Strofa"] + 1
     assert higher == 6
 
@@ -1608,9 +1609,16 @@ def test_old_school_hip_hop_grunge_progression_and_the_three_rock_flavors(q):
     assert "swing" not in old["text"].split("Box ", 1)[1]
     soft = q.quick_song({"genre": "hiphop", "mood": "calma", "seed": 1, "duration": 60})
     assert "swing16=" in soft["text"] and soft["choices"]["instruments"]["comp"] != "Distortion_Guitar"
-    grunge = q.quick_song({"genre": "grunge", "mood": "malinconica", "seed": 1, "duration": 60, "key": "Em"})
+    grunge = q.quick_song({"genre": "grunge", "mood": "malinconica", "seed": 1, "duration": 60, "key": "Em", "variety": 0, "compact": False})
     chorus = re.search(r'Box Distortion_Guitar "Ritornello" \|\d+:\n(.*?)\n', grunge["text"]).group(1)
-    assert re.findall(r"\[([a-g]#?)\*", chorus)[::8][:4] == ["e", "a", "g", "c"]
+    roots = [re.search(r"\[([a-g]#?)\*", bar).group(1) for bar in chorus.split("|")] if "|" in chorus else None
+    if roots is None:                                                             # senza barre: si contano i sedicesimi
+        roots, at = [], 0
+        for n, body in re.findall(r"(?<!\S)(\d*)(\[[^\]]*\]|[a-g]#?\*\d|r)", chorus):
+            if at % 16 == 0:
+                roots.append(re.search(r"[a-g]#?", body).group(0))
+            at += int(n or 1)
+    assert roots[:4] == ["e", "a", "g", "c"]
     bass = re.search(r'Box Bass "Strofa" \|\d+:\n(.*?)\n', grunge["text"]).group(1)
     assert not re.search(r"\b[2-8][a-g]", bass)                                   # solo ottavi
     zep = q.quick_song({"genre": "rock", "mood": "tesa", "seed": 1, "duration": 60})["choices"]
@@ -1618,7 +1626,7 @@ def test_old_school_hip_hop_grunge_progression_and_the_three_rock_flavors(q):
     lou = q.quick_song({"genre": "rock", "mood": "malinconica", "seed": 3, "duration": 60})["choices"]
     assert zep["styles"]["bass"] == "riff8" and zep["styles"]["comp"] == "power_chords"
     assert who["instruments"]["comp2"] == "Rock_Organ" and who["styles"]["comp"] == "block_chords"
-    assert lou["instruments"]["comp"] == "Clean_Guitar" and lou["styles"]["comp"] == "quarter_chords"
+    assert lou["instruments"]["comp"] == "Clean_Guitar" and lou["styles"]["comp"] == "arpeggio_up" and lou["instruments"]["comp2"] == "Distortion_Guitar"
 
 
 def test_flute_melody_stays_out_of_the_shrill_register(q):

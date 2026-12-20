@@ -2665,8 +2665,24 @@ de verdad**:
   cuerdas sostienen una nota fija y, en las canciones oscuras, la batería golpea los toms. En las canciones de 56
   compases o más está la parte **Instrumental**, donde los instrumentos vuelven de uno
   en uno; el cierre es un solo golpe de todos. En las atmósferas vivas más o menos una
-  canción de cada tres es la variante nerviosa, en semicorcheas secas. El **rock
-  psicodélico** tiene un riff de bajo propio, distinto en cada canción, que en la
+  canción de cada tres es la variante nerviosa, en semicorcheas secas. El
+  **rock** tiene tres maneras, según el ambiente: el riff (tensa, épica, oscura,
+  dramática, con garra), una figura de guitarra distinta en cada canción que el bajo
+  dobla y el bombo sigue; el himno (alegre, enérgica, festiva, aventurera), acordes
+  llenos con la cuarta suspendida; la balada (melancólica), que empieza con el arpegio
+  limpio y crece hasta las guitarras distorsionadas. La voz canta frases cortas y en las
+  maneras rápidas una segunda guitarra (o el órgano) responde; el solo sube hasta lo más
+  alto. En el **soul** los vientos responden a la voz en sus silencios y el bajo canta con
+  síncopas; el lento (melancólica, romántica, tranquila) empieza con bajo, piano eléctrico
+  y voz y añade el órgano, los vientos y las cuerdas hasta el último estribillo; el rápido
+  (alegre, festiva) abre con el riff de los vientos. El
+  **grunge** tiene un riff de guitarra distorsionada propio, distinto en cada canción,
+  que abre solo y vuelve con toda su fuerza en los estribillos, doblado por una segunda
+  guitarra; el bajo y el bombo lo siguen. La estrofa es suave: la llevan el bajo y una
+  voz grave, casi hablada, y la guitarra limpia entra a la mitad; un redoble lanza el
+  estribillo, con un gancho breve y repetido. En las canciones de 48 compases o más hay
+  un solo de ocho compases que deforma la melodía de la estrofa, y el último acorde se
+  deja sonar. El **rock psicodélico** tiene un riff de bajo propio, distinto en cada canción, que en la
   estrofa se queda en la tónica mientras los acordes se mueven encima; el órgano
   mantiene el bordón (o repite su arpegio) y responde en las pausas del canto; la
   melodía es modal, de notas largas. En las canciones de 56 compases o más está el

@@ -2621,6 +2621,22 @@ dell'accordo, ci sono quattro stili che scrivono una **vera melodia**:
   battute in su c'è la parte **Strumentale**, dove gli strumenti rientrano uno alla
   volta; la chiusura è un colpo solo di tutti. Nelle atmosfere accese un brano su tre
   circa è nella variante nervosa, a sedicesimi asciutti.
+  Il **rock** ha tre modi, secondo l'atmosfera: il riff (tesa, epica, oscura,
+  drammatica, grintosa), una figura di chitarra diversa per ogni brano che il basso
+  raddoppia e la cassa segue; l'inno (allegra, energica, festosa, avventurosa), accordi
+  pieni con la quarta sospesa; la ballata (malinconica), che comincia con l'arpeggio
+  pulito e cresce fino alle chitarre distorte. La voce canta frasi corte e nei modi
+  mossi una seconda chitarra (o l'organo) risponde; l'assolo sale fino in cima. Nel
+  **soul** i fiati rispondono alla voce nei suoi silenzi e il basso canta a sincopi; il
+  lento (malinconica, romantica, calma) comincia con basso, piano elettrico e voce e
+  aggiunge l'organo, i fiati e gli archi fino all'ultimo ritornello, il mosso (allegra,
+  festosa) apre col riff dei fiati.
+  Il **grunge** ha un riff di chitarra distorta suo, diverso per ogni brano, che apre da
+  solo e torna a tutta forza nei ritornelli, raddoppiato da una seconda chitarra; il
+  basso e la cassa lo seguono. La strofa è piano: la guidano il basso e una voce bassa,
+  quasi parlata, e la chitarra pulita entra a metà; una rullata lancia il ritornello,
+  con un gancio breve e ripetuto. Nei brani da 48 battute in su c'è un assolo di otto
+  battute che storpia la melodia della strofa, e l'ultimo accordo resta a suonare.
   Il **rock psichedelico** ha un riff di basso suo, diverso per ogni brano, che nella
   strofa resta fermo sulla tonica mentre gli accordi gli si muovono sopra; l'organo
   tiene il bordone (o ripete il suo arpeggio) e risponde nelle pause del canto; la

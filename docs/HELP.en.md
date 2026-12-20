@@ -2551,8 +2551,23 @@ notes, there are four styles that write a **real melody**:
   and, in the dark songs, the drums beat on the toms. Songs of 56 bars or more have the **Instrumental**
   section, where the instruments come back one at a time; the ending is a single hit by
   everybody. In the bright moods about one song in three is in the nervous variant, in
-  dry sixteenths. **Psychedelic
-  rock** has a bass riff of its own, different in every song, which in the verse stays
+  dry sixteenths. **Rock** has three ways,
+  depending on the mood: the riff (tense, epic, dark, dramatic, gritty), a guitar figure
+  different in every song, doubled by the bass and followed by the kick; the anthem
+  (cheerful, energetic, festive, adventurous), full chords with the suspended fourth;
+  the ballad (melancholic), which starts with a clean arpeggio and grows up to the
+  distorted guitars. The voice sings short phrases and, in the faster ways, a second
+  guitar (or the organ) answers; the solo climbs to the top. In **soul** the horns answer
+  the voice in its silences and the bass sings in syncopation; the slow one (melancholic,
+  romantic, calm) starts with bass, electric piano and voice and adds the organ, the
+  horns and the strings up to the last chorus, the fast one (cheerful, festive) opens
+  with the horn riff. **Grunge** has a distorted guitar riff of its own, different in every
+  song, which opens alone and comes back at full force in the choruses, doubled by a
+  second guitar; the bass and the kick follow it. The verse is quiet: the bass and a low,
+  almost spoken voice lead it, and the clean guitar comes in halfway; a drum fill
+  launches the chorus, with a short, repeated hook. Songs of 48 bars or more have an
+  eight-bar solo that twists the verse melody, and the last chord is left ringing.
+  **Psychedelic rock** has a bass riff of its own, different in every song, which in the verse stays
   on the tonic while the chords move above it; the organ holds the drone (or repeats
   its arpeggio) and answers in the gaps of the voice; the melody is modal, with long
   notes. Songs of 56 bars or more have the **Trip**: everything empties onto the
