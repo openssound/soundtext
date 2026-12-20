@@ -89,3 +89,16 @@ def test_clear_text_drops_only_what_rubs():
     assert "f*4" not in cleared and "a*4" in cleared and "[c*4 e*4 g*4]" in cleared
     assert clear_text(text, "8: 90@ 8c*5", "Piano", 4.0) == text
     assert get_instrument("Piano").range_low < 48
+
+
+@pytest.mark.parametrize("genre", ["metal", "chacha"])
+@pytest.mark.parametrize("seed", [4, 5, 7, 8])
+def test_the_choruses_have_no_chord_a_semitone_from_the_theme(genre, seed):
+    """Nel metal i tritoni dei riff col basso restano: sono il suono del genere."""
+    moods = q.GENRES_DATA[genre]["moods"]
+    song = q.quick_song({"genre": genre, "mood": moods[seed % len(moods)], "seed": seed, "duration": 120})
+    project = parse_project_text(song["text"], "Brano")
+    choruses = [(4 * p["start_bar"], 4 * (p["start_bar"] + p["bars"])) for p in song["sections"] if p["role"] in ("chorus", "end")]
+    comps = {song["choices"]["instruments"].get(part) for part in ("comp", "comp2")}
+    clashes = harmony_check.check_project(project, melody_tracks=[song["choices"]["instruments"]["melody"]])
+    assert choruses and not [k for k in clashes if k.kind == "minor_second" and k.other_track in comps and any(a <= k.beat < b for a, b in choruses)]

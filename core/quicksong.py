@@ -2023,6 +2023,9 @@ def quick_song(options: Optional[dict] = None) -> dict:
             made = son(c, bodies, bodies["_chords"], role, sorted(bodies["_scale"]), parse_key_now(skey)[0], bars * bar_beats, bar_beats, lvl,
                        _ska_seed(c), closing and c["ending"] == "cadenza" and idx == last and not c["loop"], c["_turn"],
                        bool(chorus_ids) and idx == chorus_ids[-1])
+            from .riprese import clear_text
+            made.update({part: clear_text(made[part], bodies.get("melody"), c["instruments"][part], bars * bar_beats)
+                         for part in ("comp", "comp2") if made.get(part) and part in active})
             bodies.update({part: text for part, text in made.items() if part in active and text})
             if made.get("horn") == "":
                 bodies.pop("horn", None)                         # i fiati tacciono: niente box vuoto
@@ -2038,6 +2041,9 @@ def quick_song(options: Optional[dict] = None) -> dict:
             made = rhythm_section(c, bodies["_chords"], bars, role, bodies["_scale"], parse_key_now(skey), closing and c["ending"] != "sfumato",
                                   idx < last and sections[idx + 1][1] not in ("break", "fade"), c["_turn"],
                                   len(chorus_ids) > 1 and idx == chorus_ids[-1])
+            if role in ("chorus", "end") and made.get("comp"):    # nel ritornello la ritmica lascia libero il tema; i riff restano aspri
+                from .riprese import clear_text
+                made["comp"] = clear_text(made["comp"], bodies.get("melody"), c["instruments"]["comp"], bars * bar_beats)
             bodies.update({part: text for part, text in made.items() if bodies.get(part)})
         sec_start = start_bar * beats_per_bar
         for part in active:
