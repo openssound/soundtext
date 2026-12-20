@@ -1219,8 +1219,8 @@ _STAGED_GENRES = {"marcia": "4/4", "orchestrale": "4/4", "elettronica": "4/4", "
 _DANCE_GENRES = ("mazurka", "tarantella")
 _THREE_BEAT_GENRES = (*_DANCE_GENRES, "afro68", "ballata68", "minuetto", "valzer")
 _LAP_GENRES = ("swing", "bigband", "bossa", "minuetto", "jazz", "valzer", "pianosolo", "preludio", "corale")   # il gruppo cambia qualcosa a ogni ritorno della sezione
-_GROWING_GENRES = ("rocknroll", "metal", "ska", "punk", "disco", "funk", "ballata68", "samba", "country", "pop", "ballata")
-_NEW_CHORUS_GENRES = ("rocknroll", "metal", "ska")
+_GROWING_GENRES = ("rock", "balcanico78", "psichedelico", "rocknroll", "metal", "ska", "punk", "disco", "funk", "ballata68", "samba", "country", "pop", "ballata")
+_NEW_CHORUS_GENRES = ("rocknroll", "metal", "ska", "punk", "rock", "balcanico78", "psichedelico", "tarantella")
 _LATE_BREAK_GENRES = ("marcia", "elettronica", "lofi", *_THREE_BEAT_GENRES)   # lo stacco e' gia' nella forma
 
 
@@ -1285,7 +1285,7 @@ def _melody_part(c, options, form, role, bars, lvl, skey, project_color, chords_
                            if role == "verse" else lvl,
                            {**E._variation({"seed": seed_of("melody", 99)}),
                             # la ripresa della strofa canta lo stesso tema, variato: il seme del tema, non quello della sezione
-                            **({"seed": _ska_seed(c)} if c["genre"] in _SAME_THEME_GENRES else {"seed": c["seeds"]["melody"] % 2 ** 31} if c["genre"] == "punk" else {"seed": _ska_seed(c)} if c["genre"] in ("minuetto", "valzer", "pianosolo", "corale", "rocknroll", "metal") else {}),
+                            **({"seed": _ska_seed(c)} if c["genre"] in _SAME_THEME_GENRES else {"seed": _ska_seed(c)} if c["genre"] in ("minuetto", "valzer", "pianosolo", "corale", "rocknroll", "metal", "punk") else {}),
                             "scale_kind": c.get("scale") or _GENRE_SCALE.get(c["genre"], ""),
                             "character": _GENRE_CHARACTER.get(c["genre"], ""),
                             # la big band: le sezioni del tema (il riff, il ponte, l'ultima A) le scrive core.melody_bigband

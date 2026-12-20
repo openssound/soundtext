@@ -2727,6 +2727,8 @@ dell'accordo, ci sono quattro stili che scrivono una **vera melodia**:
   la voce. Il **metal** e lo **ska** cambiano qualcosa a ogni ripresa: la coda del riff, la
   seconda frase del tema. Il **corale** ha quattro voci vere, un accordo per tempo; quando il
   tema torna l'armonia cambia, e alla fine il pedale raddoppia sotto.
+  Anche **punk**, **rock**, **balcanico**, **psichedelico** e **tarantella** cambiano a ogni
+  ripresa: la prima frase torna uguale, la terza è nuova.
 - **Armonia**: sui tempi forti (primo tempo e metà battuta, e le note lunghe)
   la melodia usa note dell'accordo; sugli altri tempi preferisce le note
   dell'accordo; in levare le note della scala, di preferenza per grado

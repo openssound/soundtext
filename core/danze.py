@@ -126,7 +126,10 @@ def dance_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_be
     role, _sep, kind = role.partition("/")
     theme, turn = divmod(int(seed), 8)
     part = role if role in ("verse", "bridge", "solo") else "chorus"
-    tune = random.Random(f"{theme}/{kind}/{part}").choice(TUNES[kind or "mazurka"][part])
+    tunes = TUNES[kind or "mazurka"][part]
+    tune = random.Random(f"{theme}/{kind}/{part}").choice(tunes)
+    other = tunes[(tunes.index(tune) + turn // 2) % len(tunes)]   # dalla terza volta la terza figura viene da un altro tema
+    tune = (*tune[:2], other[2], *tune[3:]) if kind == "tarantella" else tune
     cells, scale = max(1, int(round(total / CELL))), _seven(scale_pcs, tonic)
     plan = [tune[-1] if k == cells - 1 else tune[k % 4] for k in range(cells)]
     made, *rest = sing(harmony_cls, chords, scale, tonic, total, range_low, range_high, comfort_high, plan,
@@ -137,16 +140,19 @@ def dance_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_be
         made = flow(plain, scale, top, True) if turn % 2 else plain
         made = _skip(made, scale, top) if turn % 2 and made == plain else made
     elif turn % 2:
-        made = _skip(made, scale, min(range_high, comfort_high or range_high))
+        plain, top = made, min(range_high, comfort_high or range_high)
+        made = _skip(made, scale, top)
+        made = _skip(plain, scale, top, True) if made == plain else made
     return (made, *rest)
 
 
-def _skip(notes: list, scale, top: int) -> list:
+def _skip(notes: list, scale, top: int, anywhere: bool = False) -> list:
     """La ripresa della tarantella: la nota lunga in fondo alla figura diventa un giro di crome sulle vicine."""
     out = []
     for t, d, p, mark in notes:
         above = next(q for q in range(p + 1, p + 4) if q % 12 in scale)
-        if abs(d - 1.0) < 1e-6 and abs(t % CELL - 4.5) < 1e-6 and above <= top:
+        long = abs(d - 1.5) < 1e-6 and t % 1.5 < 1e-6 if anywhere else abs(d - 1.0) < 1e-6 and abs(t % CELL - 4.5) < 1e-6
+        if long and above <= top:
             out += [(t, 0.5, p, mark), (t + 0.5, 0.5, above, mark), (t + 1.0, 0.5, p, mark)]
         else:
             out.append((t, d, p, mark))

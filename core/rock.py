@@ -135,7 +135,10 @@ def rock_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_bea
     degrees = scale
     if part == "chorus":
         (hook, answer), close = rng.choice(CHORUS), rng.choice(CHORUS_CLOSE)
-        plan = [close if k % 4 == 3 or (k == cells - 1 and cells > 1) else (hook, answer)[k % 2] for k in range(cells)]
+        if turn:                                           # dal secondo ritornello: il gancio resta, la terza frase e la chiusa cambiano
+            close = CHORUS_CLOSE[(CHORUS_CLOSE.index(close) + turn) % len(CHORUS_CLOSE)]
+        third = CHORUS[([h for h, _a in CHORUS].index(hook) + turn) % len(CHORUS)][0]
+        plan = [close if k % 4 == 3 or (k == cells - 1 and cells > 1) else third if k % 4 == 2 else (hook, answer)[k % 2] for k in range(cells)]
     elif part == "solo":                                   # una frase, la stessa variata, un'altra, la salita fino in cima
         degrees = five
         order = rng.sample(range(len(SOLO)), len(SOLO))
@@ -322,7 +325,7 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
     if kind == "ballata":
         stage = "forte" if loud else "strofa" if opened or role == "bridge" else "piano"
         if free("comp"):
-            events = _arpeggio(chords, total, pick("comp", PICKS), 92 - down)
+            events = _arpeggio(chords, total, PICKS[(PICKS.index(pick("comp", PICKS)) + turn) % len(PICKS)], 92 - down)
             root = _at(end_root, 43)
             out["comp"] = line(closed(_make_room(events, sung, chords), [root, root + 7, root + 12, root + 12 + (_span_at(chords, total).third or 4)]))
         if free("comp2"):
@@ -350,16 +353,19 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
             notes = riff_notes(chords, bars, riff, scale)
             main = {at: (dur, _token(note) if dur < 3 or role == "verse" else f"[{_token(note)} {_token(note + 7)}]",
                          (106 if at % 4 == 0 else 98) - down) for at, dur, note in notes}
+            if turn and role == "verse":                   # la strofa che torna: in fondo a ogni frase la chitarra sale all'ottava
+                main = {at: (d, _token(note + 12) if at % 64 >= 56 else main[at][1], main[at][2]) for at, d, note in notes}
             kicks_at = {at for at, _d, _n in notes if at % 16 not in (4, 12) and at % 2 == 0}
             low = {at: (dur, _token(note - 12), (102 if at % 4 == 0 else 95) - down // 2) for at, dur, note in notes}
         elif kind == "riff":
-            attacks = riff_attacks(chords, bars, pick("comp", CHORDS), scale, 0, ring)
+            mine = pick("comp", CHORDS)
+            attacks = riff_attacks(chords, bars, (mine[0], CHORDS[(CHORDS.index(mine) + turn) % len(CHORDS)][1]), scale, 0, ring)
             main = _guitars(attacks, sung, down, False)[0]
             kicks_at = {at for at, _d, sign, _r in attacks if sign != "x"}
             low = _riff_bass(attacks, down)
         else:
-            patterns = random.Random(f"{c['seeds']['comp']}/rock/inno").sample(ANTHEM, 2)
-            attacks = _anthem_attacks(chords, bars, patterns[0 if not loud or role == "solo" else 1], ring)
+            patterns = random.Random(f"{c['seeds']['comp']}/rock/inno").sample(ANTHEM, 3)
+            attacks = _anthem_attacks(chords, bars, patterns[2 * (turn % 2) if not loud or role == "solo" else 1 + turn % 2], ring)
             main = _chord_cells(attacks, sung, 104 - down)
             low = None
         if free("comp"):

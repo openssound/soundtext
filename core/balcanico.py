@@ -145,7 +145,8 @@ def balkan_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_b
             plan = [(a, 0), (a, -1), (b, 0), (CLOSE, 0)]
         else:
             ask, reply = rng.choice(HOOKS)
-            plan = [(ask, 0), (reply, 0), (ask, 0), (HIGH_CLOSE, 0)]
+            again = HOOKS[(HOOKS.index((ask, reply)) + turn) % len(HOOKS)][0]        # quando torna, la terza frase e' un'altra
+            plan = [(ask, 0), (reply, 0), (again, 0), (HIGH_CLOSE, 0)]
         cells = max(1, (bars + 1) // 2)
         notes = []
         for k in range(cells):
@@ -153,7 +154,7 @@ def balkan_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_b
             if part == "verse" and k % 2:                            # in fondo alla frase la voce tace: rispondono gli ottoni
                 figure = tuple((s, min(d, 20 - s), g) for s, d, g in figure if s < 20)
             notes += _line(figure, k * CELL, chords, scale, tonic, home, low, high, notes[-1][2] if notes else None, shift)
-        if turn and part == "verse":
+        if turn:
             notes = _flourish(notes, chords, scale, random.Random(f"{theme}/balcanico/fiori/{turn}"))
     if role == "end":
         notes = [n for n in notes if n[0] < total - BAR - 1e-6]
@@ -223,7 +224,10 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
     grip = lambda t: _grip(_span_at(chords, t + 1e-6), scale, 55)
     if free("comp"):
         mine = random.Random(f"{c['seeds']['comp']}/balcanico").choice(OFFBEATS)
-        out["comp"] = finish(_clear(each(mine, grip, 84 - down), sung), lambda t: _grip(_span_at(chords, t + 1e-6), scale, 55))
+        events, tail = each(mine, grip, 84 - down), each(OFFBEATS[(OFFBEATS.index(mine) + turn) % len(OFFBEATS)], grip, 84 - down)
+        last_bars = lambda t: int((t + 1e-6) // BAR) % 4 == 3                # in fondo a ogni frase una figura diversa a ogni ritorno
+        events = sorted([e for e in events if not last_bars(e[0])] + [e for e in tail if last_bars(e[0])], key=lambda e: e[0])
+        out["comp"] = finish(_clear(events, sung), lambda t: _grip(_span_at(chords, t + 1e-6), scale, 55))
     for part in ("comp2", "pad"):
         if free(part) and bodies.get(part):
             mine = random.Random(f"{c['seeds'][part]}/balcanico").choice(STRUMS)
