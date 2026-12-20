@@ -58,6 +58,15 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.27.1" date="2026-12-20">
+      <description>
+        <p>More lively returns in swing, big band, bossa nova, funk and mazurka.</p>
+        <ul>
+          <li>A theme that comes back keeps its first phrase and then varies a few notes</li>
+          <li>In swing, big band and bossa nova the band no longer rubs against the melody, and the brass stays within its range</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.27.0" date="2026-12-20">
       <description>
         <p>Quick songs that sound like their genre: the generator has been reworked genre by genre.</p>
