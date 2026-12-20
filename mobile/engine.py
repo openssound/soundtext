@@ -929,6 +929,9 @@ def _chart_name(weights: dict, bass: Optional[int]) -> Optional[str]:
         return _CHART_NAMES[bass] if bass is not None else None
     lowest_first = _chart_shape(weights, bass)
     if bass is not None and bass not in weights:
+        above = {(pc - bass) % 12 for pc in weights}
+        if {4, 9, 10} <= above <= {2, 4, 7, 9, 10}:            # terza, tredicesima e settima sopra il basso (la fusion): G13, non Bsus4
+            return _CHART_NAMES[bass] + "13"
         with_bass = dict(weights)
         with_bass[bass] = 0.5 * max(weights.values())
         found = _chart_shape(with_bass, bass)
@@ -1015,7 +1018,7 @@ def chord_chart(text: str) -> list:
         if name in (bass, melody):
             continue
         # mezza battuta alla volta (in 4/4; la battuta nelle altre metriche), con tutte le note della traccia che suonano
-        items, weight = [], 0.0
+        items, weight, before = [], 0.0, None
         poly = not monophonic(notes)
         step = bar / 2.0 if abs(bar - 4.0) < 1e-6 else bar
         t, end = 0.0, max(e for _s, e, _n in notes)
@@ -1031,6 +1034,9 @@ def chord_chart(text: str) -> list:
                     first = s0 if first is None else min(first, s0)
             if len(weights) >= 2:
                 label = _chart_name(weights, bass_at(t))
+                if before and before[2] == int(t / bar + 1e-6) and set(weights) <= before[0]:
+                    label = before[1]                   # le stesse note a meta' battuta: l'accordo non cambia, si muove il basso
+                before = (set(weights), label, int(t / bar + 1e-6))
                 if label:
                     items.append((max(t, first), step, label))
                     weight += step * (1.0 if poly else 0.5)

@@ -2543,6 +2543,26 @@ PROGRESSION_STYLES: Dict[str, dict] = {
     "rock_stay": {"mode": "minor", "chords": [(0, "m", 3), (10, "", 1)]},                                             # i-i-i-VII
     "rock_climb": {"mode": "minor", "chords": [(0, "m", 2), (3, "", 1), (10, "", 1)]},                                # i-i-III-VII
     "rock_descent": {"mode": "minor", "chords": [(0, "m", 1), (10, "", 1), (8, "", 1), (7, "m", 1)]},                 # i-VII-VI-v
+    # il metal: i riff sulla tonica che toccano la seconda bemolle (bII) e la quinta diminuita (bV), la caduta, il giro neoclassico
+    "metal_phrygian": {"mode": "minor", "flats": True, "chords": [(0, "m", 3), (1, "", 1)]},
+    "metal_tritone": {"mode": "minor", "flats": True, "chords": [(0, "m", 2), (6, "", 1), (1, "", 1)]},
+    "metal_doom": {"mode": "minor", "flats": True, "chords": [(0, "m", 1), (3, "", 1), (1, "", 1), (0, "m", 1)]},
+    "metal_crawl": {"mode": "minor", "flats": True, "chords": [(0, "m", 2), (8, "", 1), (1, "", 1)]},
+    "metal_fall": {"mode": "minor", "flats": True, "chords": [(0, "m", 1), (10, "", 1), (8, "", 1), (7, "", 1)]},
+    "metal_neoclassic": {"mode": "minor", "flats": True, "chords": [(0, "m", 1), (5, "m", 1), (8, "", 1), (7, "", 1)]},
+    # la fusion: i vamp della strofa, poi i giri che escono dalla tonalita' (bVIImaj9, bVImaj9, bIImaj9)
+    "fusion_groove": {"mode": "major", "flats": True, "chords": [(0, "13", 2), (3, "maj9", 1), (5, "13", 1)]},
+    "fusion_float": {"mode": "major", "flats": True, "chords": [(0, "maj9", 2), (10, "maj9", 2)]},
+    "fusion_sunny": {"mode": "major", "flats": True, "chords": [(5, "maj9", 1), (4, "m7", 1), (9, "m9", 1), (0, "13", 1),
+                                                                 (5, "maj9", 1), (10, "13", 1), (0, "maj9", 1), (7, "9sus4", 1)]},
+    "fusion_climb": {"mode": "major", "flats": True, "chords": [(2, "m9", 1), (4, "m7", 1), (5, "maj9", 1), (7, "9sus4", 1),
+                                                                 (8, "maj9", 1), (10, "13", 1), (0, "maj9", 2)]},
+    "fusion_dorian": {"mode": "minor", "flats": True, "chords": [(0, "m9", 2), (3, "maj9", 1), (5, "13", 1)]},
+    "fusion_steps": {"mode": "minor", "flats": True, "chords": [(0, "m9", 2), (1, "maj9", 1), (10, "13", 1)]},
+    "fusion_flight": {"mode": "minor", "flats": True, "chords": [(8, "maj9", 1), (10, "13", 1), (0, "m9", 2), (5, "m9", 1), (10, "13", 1),
+                                                                  (3, "maj9", 1), (7, "7#9", 1)]},
+    "fusion_night": {"mode": "minor", "flats": True, "chords": [(5, "m9", 1), (10, "13", 1), (3, "maj9", 1), (8, "maj9", 1),
+                                                                 (2, "m7b5", 1), (7, "7#9", 1), (0, "m9", 2)]},
     # gli accordi sospesi: Isus4-I-IV-Vsus4
     "sus_rock": {"mode": "major", "chords": [(0, "sus4", 1), (0, "", 1), (5, "", 1), (7, "sus4", 1)]},
 }

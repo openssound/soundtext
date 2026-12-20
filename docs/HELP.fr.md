@@ -2752,7 +2752,18 @@ notes de l'accord, il y a quatre styles qui écrivent une **vraie mélodie** :
   réponse du chœur, le solo dure huit mesures. Dans le **metal** le riff change d'un
   morceau à l'autre (galop, croches étouffées, doubles croches, thrash, haché, lent)
   et entre couplet, refrain, pont et solo ; la basse et la grosse caisse suivent la
-  guitare. Si tu choisis toi-même le style d'une partie, il reste. Dans le **ska** les
+  guitare. Si tu choisis toi-même le style d'une partie, il reste. Les notes étouffées restent sur la
+  corde grave et les accents bougent, avec la seconde bémol et la quinte diminuée dans les
+  ambiances sombres et de larges intervalles dans les épiques ; au refrain deux guitares
+  solistes chantent en tierces (une seule si le morceau module) et il y a un solo dès les
+  morceaux de durée moyenne. La **fusion** a un thème syncopé, différent à chaque morceau,
+  sur des accords de neuvième et de treizième qui sortent de la tonalité ; à la fin du
+  couplet et avant le dernier refrain le thème, le piano électrique et la basse jouent la
+  même phrase à l'unisson. Le solo monte et, à partir de 56 mesures, son second tour passe
+  une tierce mineure plus haut. Dans les ambiances vives (joyeuse, énergique, tendue,
+  aventureuse) la basse joue en doubles croches et tous finissent sur deux coups secs ;
+  dans les suspendues (rêveuse, mystérieuse, sensuelle, hypnotique) le tempo se divise par
+  deux et le thème a des notes longues. Dans le **ska** les
   cuivres ouvrent avec le riff du refrain, répondent au soliste dans le couplet et
   chantent dans le pont ; le solo part du grave et monte jusqu'à son sommet.
 - **Harmonie** : sur les temps forts (premier temps et demi-mesure, et les

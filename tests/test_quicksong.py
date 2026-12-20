@@ -358,7 +358,7 @@ def test_the_second_voice_in_thirds_only_plays_when_asked_with_an_instrument_of_
     base = {"genre": "pop", "mood": "allegra", "duration": 120, "seed": 1, "second_voice": False}
     plain = q.quick_song(base)
     assert "harm" not in plain["parts"] and "Clarinet" not in plain["text"]            # second_voice=False toglie anche quella del genere
-    for genre in ("punk", "rock", "metal", "blues"):
+    for genre in ("punk", "rock", "blues"):
         song = q.quick_song({"genre": genre, "mood": "allegra" if genre in ("punk",) else "tesa", "duration": 120, "seed": 2})
         assert "harm" not in song["parts"], genre
     song = q.quick_song({**base, "second_voice": True})
@@ -1517,12 +1517,14 @@ def test_a_formation_without_a_soloist_gives_the_tune_to_the_second_chord_instru
 
 def test_rootless_voicings_stay_without_the_root_and_the_fade_has_bar_lines(q):
     import re
-    song = q.quick_song({"genre": "fusion", "mood": "allegra", "seed": 28616533, "duration": 60, "key": "F",
+    song = q.quick_song({"genre": "fusion", "mood": "allegra", "seed": 28616533, "duration": 60, "key": "F", "ending": "sfumato",
                          "formation": ["Drums", "Electric_Piano_1", "Electric_Guitar_jazz", "Contrabass"]})
     text = song["text"]
     chorus = re.search(r'Box Electric_Piano_1 "Ritornello" \|\d+:\n(.*?)\n\n', text, re.S).group(1)
     first = re.search(r"\[([^\]]+)\]", chorus).group(1).split()
-    assert not any(n.startswith("f*") for n in first), first               # Fa: la, do, sol (terza, quinta, nona), niente fa
+    bass = re.search(r'Box Contrabass "Ritornello" \|\d+:\n(.*?)\n\n', text, re.S).group(1)
+    root = re.search(r"([a-g]#?)\*\d", bass).group(1)
+    assert len(first) >= 3 and not any(n.startswith(root + "*") for n in first), (root, first)     # la fondamentale la suona il basso
     fade = re.search(r'Box Electric_Piano_1 "Sfumato" \|\d+:\n(.*?)(?:\n\n|\Z)', text, re.S).group(1)
     assert fade.count("|") >= 4
 

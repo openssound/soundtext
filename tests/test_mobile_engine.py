@@ -1053,7 +1053,7 @@ def test_import_midi_makes_a_song():
 
 def test_chord_chart_says_each_chord_once_and_reads_arpeggios_and_rootless_voicings():
     """La vista accordi: lo skank ripetuto e' un accordo solo (non «G G G G»); il «broken chord» (sol, poi si-re) e' Sol,
-    non Si minore; gli accordi senza fondamentale del piano elettrico prendono la fondamentale dal basso (Sol 9, non Re)."""
+    non Si minore; gli accordi senza fondamentale del piano elettrico prendono la fondamentale dal basso (Sol 13, non Si sus4)."""
     e = _quick()
     ska = e.chord_chart(e.quick_song({"genre": "ska", "seed": 1, "duration": 30, "key": "G"})["text"])
     assert all(a[2] != b[2] for a, b in zip(ska, ska[1:]))
@@ -1061,4 +1061,4 @@ def test_chord_chart_says_each_chord_once_and_reads_arpeggios_and_rootless_voici
     pop = e.chord_chart(e.quick_song({"genre": "pop", "seed": 1, "duration": 30, "key": "G"})["text"])
     assert [c[2] for c in pop[:2]] == ["G", "Em"], pop[:2]
     fusion = e.chord_chart(e.quick_song({"genre": "fusion", "seed": 1, "duration": 30, "key": "G"})["text"])
-    assert all(c[2].startswith("G") for c in fusion[:4]), fusion[:4]
+    assert fusion[0][2] == "G13" and fusion[0][1] >= 12, fusion[:4]         # il vamp: il basso si muove, l'accordo resta uno

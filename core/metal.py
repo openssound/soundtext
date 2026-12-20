@@ -47,6 +47,21 @@ _FILLS = (
 )
 
 
+# le note del riff: di quanti semitoni sopra la tonica stanno gli accordi accentati di una battuta (il primo resta quello del giro);
+# le note stoppate tornano sempre sulla tonica, la corda bassa. Le ritmiche sopra non cambiano
+LINES = {
+    "cupo": ((0, 1, 0, 3, 1), (0, 6, 5, 3, 1), (0, 3, 1, 0, 1), (0, 0, 1, 0, 6), (0, 5, 6, 5, 3), (0, 1, 3, 1, 0)),
+    "eroico": ((0, 3, 5, 3, 0), (0, 0, 3, 5, 7), (0, 7, 8, 7, 5), (0, 5, 3, 1, 0), (0, 3, 0, 1, 0), (0, 8, 7, 5, 3)),
+}
+
+
+def line_of(c: dict, role: str) -> Tuple[Tuple[int, ...], Tuple[int, ...]]:
+    """Le due battute di note del riff, che si alternano: quelle della strofa (e dell'introduzione), dell'assolo o del ponte."""
+    kind = "eroico" if c["mood"] in ("epica", "energica", "avventurosa") else "cupo"
+    rng = random.Random(f"{c['seeds']['comp']}/metal/note/{part_of(role)}")
+    return tuple(rng.sample(LINES[kind], 2))
+
+
 def plan(comp_seed: int, drum_seed: int) -> Dict[str, dict]:
     """Il riff e il modo della batteria di ogni sezione del brano. La strofa, il ritornello e l'assolo sono sempre diversi."""
     rng, drums = random.Random(f"{comp_seed}/metal"), random.Random(f"{drum_seed}/metal")
@@ -123,6 +138,23 @@ def _bars(chords, bars: int, riff: Tuple[str, str], closing: bool):
                 yield bar, cut, slot + dur - cut, sign, root_at(change)
 
 
+def _roots(chords, bars: int, riff, scale, closing: bool, floor: int, tonic: Optional[int], line):
+    """(battuta, attacco, durata, segno, fondamentale) con le note del riff: gli accenti seguono 'line', le stoppate la tonica."""
+    bar_now, accent = -1, 0
+    for bar, slot, dur, sign, span in _bars(chords, bars, riff, closing):
+        if bar != bar_now:
+            bar_now, accent = bar, 0
+        root = _moved(_low(span.root_pc, floor), scale, sign)
+        if line is not None and tonic is not None and not (closing and bar == bars - 1):
+            home = _low(tonic, floor)
+            if sign == "x":
+                root = home                                           # il pedale
+            elif sign == "X" and span.root_pc % 12 == tonic % 12:
+                root = home + line[bar % 2][accent % len(line[0])]
+        accent += sign != "x"
+        yield bar, slot, dur, sign, root + 12 if root < floor else root
+
+
 def _write(cells: Dict[int, Tuple[int, str, int]], bars: int) -> str:
     """Il testo a sedicesimi di {sedicesimo: (durata, nota o accordo, velocity)}; i buchi sono pause."""
     tokens, velocity, t, total = ["16:"], None, 0, 16 * bars
@@ -143,13 +175,10 @@ def _write(cells: Dict[int, Tuple[int, str, int]], bars: int) -> str:
     return " ".join(tokens)
 
 
-def guitar(chords, bars: int, riff, scale: List[int], closing: bool = False, soft: bool = False) -> str:
-    """La chitarra ritmica: fondamentale e quinta dal mi basso in su, con l'ottava negli accordi tenuti."""
+def guitar(chords, bars: int, riff, scale: List[int], closing: bool = False, soft: bool = False, tonic: Optional[int] = None, line=None) -> str:
+    """La chitarra ritmica: fondamentale e quinta dal mi basso in su, con l'ottava negli accordi tenuti. 'line': le note del riff."""
     cells = {}
-    for bar, slot, dur, sign, span in _bars(chords, bars, riff, closing):
-        root = _moved(_low(span.root_pc, 40), scale, sign)
-        if root < 40:
-            root += 12
+    for bar, slot, dur, sign, root in _roots(chords, bars, riff, scale, closing, 40, tonic, line):
         notes = [root] if sign == "x" else [root, root + 7] + ([root + 12] if dur >= 4 else [])
         velocity = (80 if sign == "x" else 104) - (12 if soft else 0)
         names = [_token(n) for n in notes]
@@ -157,13 +186,10 @@ def guitar(chords, bars: int, riff, scale: List[int], closing: bool = False, sof
     return _write(cells, bars)
 
 
-def bass(chords, bars: int, riff, scale: List[int], closing: bool = False, soft: bool = False) -> str:
+def bass(chords, bars: int, riff, scale: List[int], closing: bool = False, soft: bool = False, tonic: Optional[int] = None, line=None) -> str:
     """Il basso: lo stesso riff, sulla sola fondamentale, un'ottava sotto la chitarra."""
     cells = {}
-    for bar, slot, dur, sign, span in _bars(chords, bars, riff, closing):
-        root = _moved(_low(span.root_pc, 28), scale, sign)
-        if root < 28:
-            root += 12
+    for bar, slot, dur, sign, root in _roots(chords, bars, riff, scale, closing, 28, tonic, line):
         velocity = (90 if sign == "x" else 104) - (10 if soft else 0)
         cells[16 * bar + slot] = (dur, _token(root), velocity)
     return _write(cells, bars)
@@ -208,16 +234,18 @@ def drums(bars: int, riff, groove: str, seed: int, closing: bool = False, soft: 
     return _write(cells, bars)
 
 
-def rhythm_section(c: dict, chords, bars: int, role: str, scale: List[int], closing: bool, fill_last: bool) -> Dict[str, Optional[str]]:
+def rhythm_section(c: dict, chords, bars: int, role: str, scale: List[int], key: Tuple[int, str], closing: bool, fill_last: bool) -> Dict[str, Optional[str]]:
     """{parte: testo} di chitarra ritmica, basso e batteria della sezione: solo le parti di cui non e' stato scelto lo stile."""
     section = plan(c["seeds"]["comp"], c["seeds"]["drums"])[part_of(role)]
     riff, soft = section["riff"], role == "intro"
     free = lambda part: not (c["parts"].get(part) or {}).get("style")
+    # nel ritornello il riff segue il giro; altrove, in minore, ha le sue note sopra la corda bassa
+    tonic, line = (key[0], line_of(c, role)) if key[1] == "minor" and part_of(role) != "chorus" else (None, None)
     out = {}
     if free("comp"):
-        out["comp"] = guitar(chords, bars, riff, scale, closing, soft)
+        out["comp"] = guitar(chords, bars, riff, scale, closing, soft, tonic, line)
     if free("bass"):
-        out["bass"] = bass(chords, bars, riff, scale, closing, soft)
+        out["bass"] = bass(chords, bars, riff, scale, closing, soft, tonic, line)
     if free("drums"):
         out["drums"] = drums(bars, riff, section["groove"], c["seeds"]["drums"], closing, soft, fill_last)
     return out

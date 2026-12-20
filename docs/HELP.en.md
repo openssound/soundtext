@@ -2581,7 +2581,16 @@ notes, there are four styles that write a **real melody**:
   gang, the solo lasts eight bars. In **metal** the riff changes from song to song
   (gallop, palm-muted eighths, sixteenths, thrash, stop-start, slow) and between
   verse, chorus, bridge and solo; bass and kick follow the guitar. If you choose
-  the style of a part yourself, that one stays. In **ska** the horns open with the
+  the style of a part yourself, that one stays. Palm-muted notes stay on the low string while the accents
+  move, with the flat second and the tritone in dark moods and wide intervals in epic
+  ones; in the chorus two lead guitars sing in thirds (just one if the song modulates),
+  and medium-length songs and up have a solo. **Fusion** has a syncopated theme, different
+  in every song, over ninth and thirteenth chords that leave the key; at the end of the
+  verse and before the last chorus the theme, electric piano and bass play the same line
+  in unison. The solo builds and, from 56 bars up, its second half moves up a minor third.
+  In bright moods (cheerful, energetic, tense, adventurous) the bass plays sixteenths and
+  everyone ends on two sharp hits; in suspended ones (dreamy, mysterious, sensual,
+  hypnotic) the drums go half-time and the theme has long notes. In **ska** the horns open with the
   chorus riff, answer the soloist in the verse and carry the tune in the bridge;
   the solo starts low and climbs to its peak.
 - **Harmony**: on the strong beats (first beat and half bar, and long notes)
