@@ -1,5 +1,7 @@
 """La mazurka e la tarantella (core.danze), l'etnico 6/8 (core.afro) e il lo-fi (core.lofi) dei brani rapidi."""
 
+import re
+
 import pytest
 
 from core import afro, danze, harmony_check, lofi
@@ -128,3 +130,11 @@ def test_the_bass_follows_the_kick():
     kicks = {round(e.start, 3) for e in _events(made["drums"]) if "kick" in ([e.name] if e.name else [i.get("name") for i in e.items or []])}
     starts = [round(e.start, 3) for e in _events(made["bass"]) if e.kind != "rest"]
     assert sum(t in kicks for t in starts) >= len(starts) - 2                                  # salvo la salita all'ottava in fondo al giro
+
+
+@pytest.mark.parametrize("genre", ["lofi", "afro68", "elettronica"])
+def test_in_a_loop_only_the_drums_change_from_one_round_to_the_next(genre):
+    song = q.quick_song({"genre": genre, "mood": q.GENRES_DATA[genre]["moods"][0], "loop": True, "seed": 8, "variety": 0})
+    made = {part: re.findall(rf'^Box {name} "[^"]*" \|[\d.]+:\n((?:  .*\n?)+)', song["text"], re.M) for part, name in song["choices"]["instruments"].items()}
+    assert len(set(made["drums"])) >= 3 and len(made["drums"]) == 4
+    assert made["bass"][0] == made["bass"][2] and made["comp"][0] == made["comp"][2]                # l'armonia e' la stessa

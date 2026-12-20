@@ -205,5 +205,5 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
             voices = [e for e in voices if e[0] >= total / 2 - 1e-6]
         out["pad"] = line("pad", _clear(voices, sung), lambda span: _grip(span, scale, 57)) if voices else ""
     if free("drums"):
-        out["drums"] = _write_cells(drums(bars, role, c["seeds"]["drums"], down // 2, crash, turn, ring), total / 4)
+        out["drums"] = _write_cells(drums(bars, role, c["seeds"]["drums"], down // 2, crash, turn + c.get("_lap", 0), ring), total / 4)
     return out

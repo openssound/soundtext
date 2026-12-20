@@ -67,6 +67,7 @@ def drums(bars: int, role: str, seed: int, down: int, turn: int = 0, ring: bool 
     song, rng = random.Random(f"{seed}/lofi/batteria"), random.Random(f"{seed}/{role}/{bars}/{turn}/lofi")
     kicks, ghosts = song.choice(KICKS), song.choice(GHOSTS)
     cells: Dict[int, Tuple[int, str, int]] = {}
+    stops = ((15,), (13, 15), (10, 15), (14, 15))[(song.randrange(4) + turn) % 4]             # come si riparte dopo la mezza battuta ferma
     snare = "rimshot" if role == "verse" and not turn else "snare"
     for bar in range(bars):
         if ring and bar == bars - 1:
@@ -75,8 +76,8 @@ def drums(bars: int, role: str, seed: int, down: int, turn: int = 0, ring: bool 
         half = bar % 8 == 7 and role in ("verse", "chorus", "loop")
         for i in range(16):
             if half and i >= 8:
-                if i == 15:
-                    cells[16 * bar + i] = (1, "snare", 58 - down)
+                if i in stops:
+                    cells[16 * bar + i] = (1, "snare" if i != 10 else "kick", (58 if i == 15 else 46) - down)
                 continue
             names, velocity = [], 0
             if i in kicks[bar % 2]:
@@ -157,5 +158,5 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
             events = [(4.0 * b, 4.0, _voicing(_span_at(chords, 4.0 * b), low)[:2], 60 - down) for b in range(bars)] if loud else []
             out[part] = line(part, _clear(events, sung), lambda span, low=low: _voicing(span, low)[:2]) if events else ""
     if free("drums"):
-        out["drums"] = _write_cells(drums(bars, role, c["seeds"]["drums"], down // 2, turn, ring), bars) if role not in ("bridge", "intro") else ""
+        out["drums"] = _write_cells(drums(bars, role, c["seeds"]["drums"], down // 2, turn + c.get("_lap", 0), ring), bars) if role not in ("bridge", "intro") else ""
     return out

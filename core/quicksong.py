@@ -1856,6 +1856,7 @@ def quick_song(options: Optional[dict] = None) -> dict:
             # la seconda parte della marcia, il secondo tema e il drop: la ripresa e' piu' ricca
             min(1, sum(1 for s in out_sections if s["role"] == "chorus")) if staged and role == "chorus" else
             int(len(chorus_ids) > 1 and idx == chorus_ids[-1]) if c["genre"] == "chitarrasola" and role == "chorus" else 0)
+        c["_lap"] = idx if form == "loop" else 0             # in un loop solo la batteria cambia da un giro all'altro
         # il blues: l'ultimo giro si ferma all'undicesima battuta (non se sfuma)
         c["_stop"] = c["genre"] == "blues" and closing and c["ending"] != "sfumato" and bars == 12
         cache = ("loop" if form == "loop" else sname, role, bars, skey, closing, lvl, bass_style, tonic_bass, solo_turn, c["_turn"])
