@@ -33,6 +33,7 @@ from .rhythm_generate import (
 )
 from .i18n import tr
 from .melody_bigband import chart_notes
+from .riprese import varied
 from .melody_bossa import bossa_notes
 from .melody_jazz import jazz_notes
 from .melody_polka import polka_notes
@@ -1322,7 +1323,7 @@ def generate_phrase_melody(chords: List[ChordSpan], style: str, octave: int, ran
                            intensity: str = "normal", repeats=(), scale_kind: str = "", figure: str = "",
                            syncopation: float = DEFAULT_SYNCOPATION, appoggiatura: float = DEFAULT_APPOGGIATURA,
                            bass_notes=(), comfort_high: Optional[int] = None, lift: int = 0, role: str = "", character="",
-                           lift_degrees: int = 0) -> str:
+                           lift_degrees: int = 0, reprise: int = 0) -> str:
     """Melodia a frasi (vedi il commento del modulo) sugli accordi 'chords',
     nella tonalita' 'key' (formato di Project.key; None = ricavata dagli
     accordi, vedi estimate_key), all'ottava 'octave' e dentro l'estensione
@@ -1339,7 +1340,8 @@ def generate_phrase_melody(chords: List[ChordSpan], style: str, octave: int, ran
     registro (la strofa piu' bassa: il ritornello sale); 'lift_degrees': la melodia intera trasposta di tanti gradi
     della scala, con le note forti riportate sull'accordo (vedi _transpose_degrees: il ritornello piu' alto della strofa). 'role'
     ("chorus", "verse" o ""): il ritornello ha un gancio (un motivo proprio, semplice e ripetuto) e il culmine
-    del brano; la strofa piu' bassa e con piu' note ribattute. 'character': il carattere del genere (vedi MELODY_CHARACTERS:
+    del brano; la strofa piu' bassa e con piu' note ribattute. 'reprise': quante volte la sezione e' gia' passata (il tema torna
+    variato, vedi core.riprese). 'character': il carattere del genere (vedi MELODY_CHARACTERS:
     forma, ritmo, intervalli, respiro e cadenza). Solleva
     ValueError se lo stile non esiste, gli accordi mancano o l'intensita'
     non e' valida."""
@@ -1369,6 +1371,7 @@ def generate_phrase_melody(chords: List[ChordSpan], style: str, octave: int, ran
         # il 7/8 della banda balcanica: le cellule sono gia' divise 3+2+2 (core.balcanico)
         notes, harmony, starts, phrase_beats = balkan_notes(_Harmony, chords, scale, tonic, total, bar_beats, range_low, range_high,
                                                             comfort_high, role, seed if free else 0, lift)
+        notes = varied(notes, harmony, scale, reprise, total, 2 * bar_beats, harmony.low, harmony.high)
         harmony.bass = sorted(bass_notes or ())
         return _finish_phrase_melody(notes, harmony, bar_beats, False, amount, 0.0, seed, free, phrase_beats, starts, scale, range_low, range_high,
                                      "", repeats, tonic, harmony.high, total, random.Random(seed), close_bar=True)
@@ -1377,6 +1380,7 @@ def generate_phrase_melody(chords: List[ChordSpan], style: str, octave: int, ran
         write = dance_notes if ch.get("danza") else call_notes if ch.get("etnico") else minuet_notes if ch.get("minuet") else waltz_notes if ch.get("waltzer") else ballad_notes
         notes, harmony, starts, phrase_beats = write(_Harmony, chords, scale, tonic, total, bar_beats, range_low, range_high,
                                                      comfort_high, role, seed if free else 0, lift)
+        notes = varied(notes, harmony, scale, reprise, total, 2 * bar_beats, harmony.low, harmony.high)
         harmony.bass = sorted(bass_notes or ())
         return _finish_phrase_melody(notes, harmony, bar_beats, False, amount, 0.0, seed, free, phrase_beats, starts, scale, range_low, range_high,
                                      ",".join(f for f in (figure or "").split(",") if f.startswith("grace")) if ch.get("waltzer") or ch.get("minuet") else "", repeats, tonic, harmony.high, total, random.Random(seed), close_bar=True)
@@ -1384,6 +1388,7 @@ def generate_phrase_melody(chords: List[ChordSpan], style: str, octave: int, ran
     if ch.get("polka") and not compound_meter and abs(bar_beats - 4.0) < 1e-6 or ch.get("polka") and abs(bar_beats - 2.0) < 1e-6:
         notes, harmony, starts, phrase_beats = polka_notes(_Harmony, chords, scale, tonic, total, bar_beats, range_low, range_high,
                                                            comfort_high, role, seed if free else 0, lift)
+        notes = varied(notes, harmony, scale, reprise, total, 2 * bar_beats, harmony.low, harmony.high)
         harmony.bass = sorted(bass_notes or ())
         return _finish_phrase_melody(notes, harmony, bar_beats, False, amount, 0.0, seed, free, phrase_beats, starts, scale,
                                      range_low, range_high, figure, repeats, tonic, harmony.high, total, random.Random(seed))
@@ -1392,6 +1397,7 @@ def generate_phrase_melody(chords: List[ChordSpan], style: str, octave: int, ran
         # anacrusi aggiunte, che cambierebbero il riff da una ripetizione all'altra
         notes, harmony, starts, phrase_beats = chart_notes(_Harmony, chords, scale, tonic, total, bar_beats, range_low, range_high,
                                                            comfort_high, role, seed if free else 0, lift)
+        notes = varied(notes, harmony, scale, reprise, total, 2 * bar_beats, harmony.low, harmony.high)
         harmony.bass = sorted(bass_notes or ())
         return _finish_phrase_melody(notes, harmony, bar_beats, False, amount, 0.0, seed, free, phrase_beats, starts, scale,
                                      range_low, range_high, "", repeats, tonic, harmony.high, total, random.Random(seed))
@@ -1407,6 +1413,7 @@ def generate_phrase_melody(chords: List[ChordSpan], style: str, octave: int, ran
                  else punk_notes)
         notes, harmony, starts, phrase_beats = write(_Harmony, chords, scale, tonic, total, bar_beats, range_low, range_high,
                                                      comfort_high, role, seed if free else 0, lift)
+        notes = varied(notes, harmony, scale, reprise, total, 2 * bar_beats, harmony.low, harmony.high)
         harmony.bass = sorted(bass_notes or ())
         return _finish_phrase_melody(notes, harmony, bar_beats, False, amount, 0.0, seed, free, phrase_beats, [0.0], scale,
                                      range_low, range_high, "blue_bend" if (ch.get("rocknroll") or ch.get("metal") or ch.get("blues") or ch.get("psychedelic") or ch.get("grunge") or ch.get("rock") or ch.get("soul")) and "blue_bend" in (figure or "") else
