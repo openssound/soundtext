@@ -46,6 +46,9 @@ from .psichedelia import psychedelic_notes
 from .newwave import newwave_notes
 from .reggae import reggae_notes
 from .hiphop import hook_notes
+from .marcia import march_notes
+from .orchestrale import concert_notes
+from .elettronica import club_notes
 from .grunge import grunge_notes
 from .rock import rock_notes
 from .soul import soul_notes
@@ -539,6 +542,10 @@ MELODY_CHARACTERS: Dict[str, dict] = {
     "reggae": {"form": "call", "rhythm": "offbeat", "step": 0.55, "repeat": 0.3, "reggae": True},
     # l'hip hop: il gancio corto che torna uguale (core.hiphop)
     "hook": {"form": "ostinato", "rhythm": "synco", "step": 0.5, "repeat": 0.35, "final": "short", "hiphop": True},
+    # la marcia, l'orchestrale e l'elettronica: i temi di core.marcia, core.orchestrale e core.elettronica
+    "marching": {"form": "period", "rhythm": "straight", "step": 0.65, "marcia": True},
+    "concert": {"form": "period", "rhythm": "mixed", "step": 0.65, "leap": 0.15, "hook_leap": True, "breath": 1.0, "density": -1, "orchestrale": True},
+    "club": {"form": "ostinato", "rhythm": "mixed", "step": 0.65, "repeat": 0.3, "elettronica": True},
     "offbeat": {"form": "call", "rhythm": "offbeat", "step": 0.55, "repeat": 0.3},
     "speech": {"form": "ostinato", "rhythm": "straight", "step": 0.4, "repeat": 0.5, "leap": 0.08, "speech": True},
     "march": {"form": "period", "rhythm": "straight", "step": 0.65},
@@ -1353,12 +1360,13 @@ def generate_phrase_melody(chords: List[ChordSpan], style: str, octave: int, ran
         harmony.bass = sorted(bass_notes or ())
         return _finish_phrase_melody(notes, harmony, bar_beats, False, amount, 0.0, seed, free, phrase_beats, starts, scale,
                                      range_low, range_high, "", repeats, tonic, harmony.high, total, random.Random(seed))
-    if (ch.get("bossa") or ch.get("standard") or ch.get("rocknroll") or ch.get("punk") or ch.get("metal") or ch.get("ska") or ch.get("blues") or ch.get("chacha") or ch.get("psychedelic") or ch.get("newwave") or ch.get("grunge") or ch.get("rock") or ch.get("soul") or ch.get("fusion") or ch.get("guitar") or ch.get("reggae") or ch.get("hiphop")) and not compound_meter and abs(bar_beats - 4.0) < 1e-6:
+    if (ch.get("bossa") or ch.get("standard") or ch.get("rocknroll") or ch.get("punk") or ch.get("metal") or ch.get("ska") or ch.get("blues") or ch.get("chacha") or ch.get("psychedelic") or ch.get("newwave") or ch.get("grunge") or ch.get("rock") or ch.get("soul") or ch.get("fusion") or ch.get("guitar") or ch.get("reggae") or ch.get("hiphop") or ch.get("marcia") or ch.get("orchestrale") or ch.get("elettronica")) and not compound_meter and abs(bar_beats - 4.0) < 1e-6:
         # le anticipazioni e gli approcci sono gia' nelle cellule: niente figure aggiunte, la sequenza resta riconoscibile
         write = (bossa_notes if ch.get("bossa") else jazz_notes if ch.get("standard") else rocknroll_notes if ch.get("rocknroll")
                  else metal_notes if ch.get("metal") else ska_notes if ch.get("ska") else blues_notes if ch.get("blues")
                  else chacha_notes if ch.get("chacha") else psychedelic_notes if ch.get("psychedelic") else newwave_notes if ch.get("newwave") else grunge_notes if ch.get("grunge") else rock_notes if ch.get("rock") else soul_notes if ch.get("soul") else fusion_notes if ch.get("fusion") else guitar_notes if ch.get("guitar")
                  else reggae_notes if ch.get("reggae") else hook_notes if ch.get("hiphop")
+                 else march_notes if ch.get("marcia") else concert_notes if ch.get("orchestrale") else club_notes if ch.get("elettronica")
                  else punk_notes)
         notes, harmony, starts, phrase_beats = write(_Harmony, chords, scale, tonic, total, bar_beats, range_low, range_high,
                                                      comfort_high, role, seed if free else 0, lift)

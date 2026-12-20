@@ -326,10 +326,10 @@ _NEW_MOODS = {"intima": ("pop", "ballata", "jazz", "bossa", "country", "soul", "
 _GENRE_CHARACTER = {
     "pop": "pop", "rock": "rock", "ballata": "ballad", "ballata68": "ballad", "bossa": "bossa", "samba": "latin", "chacha": "chacha",
     "jazz": "standard", "swing": "standard", "bigband": "bigband", "fusion": "fusion", "funk": "funk", "soul": "soul", "disco": "disco",
-    "lofi": "hypnotic", "elettronica": "hypnotic", "newwave": "newwave", "psichedelico": "psychedelic",
-    "orchestrale": "cinematic", "blues": "blues", "rocknroll": "rocknroll", "reggae": "reggae", "ska": "ska",
+    "lofi": "hypnotic", "elettronica": "club", "newwave": "newwave", "psichedelico": "psychedelic",
+    "orchestrale": "concert", "blues": "blues", "rocknroll": "rocknroll", "reggae": "reggae", "ska": "ska",
     "country": "country", "punk": "punk", "metal": "metal", "grunge": "grunge", "hiphop": "hook",
-    "valzer": "waltz", "mazurka": "waltz", "marcia": "march", "polka": "polka", "tarantella": "dance", "balcanico78": "balkan",
+    "valzer": "waltz", "mazurka": "waltz", "marcia": "marching", "polka": "polka", "tarantella": "dance", "balcanico78": "balkan",
     "afro68": "afro", "minuetto": "baroque", "preludio": "baroque", "pianosolo": "ballad", "chitarrasola": "guitar",
     "corale": "chorale",
 }
@@ -454,6 +454,11 @@ _REGGAE_PROGS = {"major": (("reggae_two", "reggae_sun", "reggae_ii"), ("reggae_r
 # l'hip hop: (i campioni di due accordi, i giri del ritornello)
 _HIPHOP_PROGS = {"major": (("hip_warm", "hip_gold"), ("hip_gold", "hip_sun")),
                  "minor": (("hip_night", "hip_dark", "hip_tense"), ("hip_fall", "hip_dark", "hip_street"))}
+# l'orchestrale e l'elettronica: (i giri del primo tema o della strofa, quelli del secondo tema o del drop)
+_CONCERT_PROGS = {"major": (("canon", "liscio_second", "plagal", "half_cadence"), ("canon", "deceptive", "ballad", "liscio_fourth")),
+                  "minor": (("minor_cadence", "minor_circle", "minor_plagal", "minor_deceptive"), ("andalusian", "minor_circle", "minor_epic", "minor_pop"))}
+_CLUB_PROGS = {"major": (("pop", "deceptive", "ballad"), ("pop", "deceptive", "royal_road")),
+               "minor": (("minor_pop", "minor_rock", "minor_epic"), ("minor_pop", "minor_rock", "andalusian", "minor_epic"))}
 _BALKAN_PROGS = {"major": ("balkan_hijaz", "balkan_brass", "balkan_fall"), "minor": ("balkan_sirba", "balkan_kolo", "balkan_dance")}
 
 # la chitarra sola: la strofa sul basso che scende, il ritornello, il ponte (in maggiore se il brano e' in minore)
@@ -719,12 +724,11 @@ _GENRE_ENTER = {
              "drums": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop"),
              "bass": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop")},   # l'intro col basso: la chitarra suona le triadi sopra
     # orchestrale: l'intro e' l'arpa sola, poi entrano gli archi, nel ritornello i corni
-    "orchestrale": {"comp": ("verse", "chorus", "bridge", "solo", "end", "loop", "fade"),
-                    "comp2": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop"),
-                    "horn": ("chorus", "bridge", "solo", "end")},
-    # marcia e afro 6/8: l'intro e' la sola batteria (il rullo, le percussioni), poi entrano gli accordi
-    "marcia": {"comp": ("verse", "chorus", "bridge", "solo", "end", "loop", "fade"), "comp2": ("chorus", "bridge", "solo", "end", "loop"),
-               "drums": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop")},
+    # orchestrale: il richiamo dei corni sugli archi, poi i due temi e lo sviluppo
+    "orchestrale": {part: ("intro", "verse", "chorus", "bridge", "solo", "end", "loop") for part in ("comp", "comp2", "horn", "bass", "pad", "drums")},
+    # marcia: la fanfara di tutta la banda
+    "marcia": {part: ("intro", "verse", "chorus", "bridge", "solo", "end", "loop") for part in ("melody", "comp", "comp2", "horn", "bass", "drums")},
+    # l'afro 6/8: l'intro e' la sola batteria (le percussioni), poi entrano gli accordi
     "afro68": {"comp": ("verse", "chorus", "bridge", "solo", "end", "loop", "fade"),
                "drums": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop")},
     "polka": {"melody": ("chorus", "bridge", "solo", "end", "loop")},                    # il trio ha il suo tema
@@ -756,8 +760,8 @@ _GENRE_ENTER = {
     # tarantella: l'intro e' il tamburello da solo
     "tarantella": {"comp": ("verse", "chorus", "bridge", "solo", "end", "loop", "fade"),
                    "drums": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop")},
-    "elettronica": {"comp": ("verse", "chorus", "bridge", "solo", "end", "loop", "fade"),   # l'intro e' solo batteria: poi entrano gli strati
-                    "drums": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop")},
+    "elettronica": {"comp": ("verse", "chorus", "bridge", "solo", "end", "loop", "fade"),   # l'intro e' cassa, piatti e arpeggio
+                    **{part: ("intro", "verse", "chorus", "bridge", "solo", "end", "loop") for part in ("drums", "comp2", "bass")}},
 }
 
 # l'intro di groove: nei generi da ballo e da band la sezione ritmica attacca subito, a intensita' normale (l'accompagnamento da
