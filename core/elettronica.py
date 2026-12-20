@@ -110,7 +110,8 @@ def club_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_bea
 def drums(bars: int, role: str, kind: str, seed: int, down: int, crash: bool, turn: int = 0, big: bool = False, ring: bool = False) -> dict:
     """La batteria elettronica: cassa in quattro, battimani, piatto aperto in levare; nella salita il rullante che raddoppia."""
     rng, song = random.Random(f"{seed}/{role}/{bars}/{turn}/elettronica"), random.Random(f"{seed}/elettronica/batteria")
-    extra, cells = song.choice(((), (14,), (11, 14))), {}
+    kicks, cells = ((), (14,), (11, 14)), {}
+    extra = kicks[(song.randrange(3) + turn) % 3] if role == "loop" else song.choice(kicks)        # in un loop cambia a ogni giro
     drop, calm = role in ("chorus", "loop"), role == "verse" and turn
     for bar in range(bars):
         if ring and bar == bars - 1:
@@ -232,5 +233,5 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
             events = [(4.0 * b, 4.0, _voicing(_span_at(chords, 4.0 * b), low), 74 - down) for b in range(bars)] if drop or turn or role == "end" else []
             out[part] = line(part, _clear(events, sung), lambda span, low=low: _voicing(span, low)) if events else ""
     if free("drums"):
-        out["drums"] = _write_cells(drums(bars, role, kind, c["seeds"]["drums"], down // 2, crash, turn, last_chorus or drop and turn > 0, ring), bars)
+        out["drums"] = _write_cells(drums(bars, role, kind, c["seeds"]["drums"], down // 2, crash, turn + c.get("_lap", 0), last_chorus or drop and turn > 0, ring), bars)
     return out

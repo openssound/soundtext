@@ -71,9 +71,10 @@ _FILLS = ({12: "snare", 13: "snare", 14: "tom1", 15: "floor"}, {10: "timbale_hi"
 
 
 def sing(harmony_cls, chords, scale, tonic: int, total: float, range_low: int, range_high: int, comfort_high: Optional[int], plan, stop: float,
-         lift: int, turn: int = 0, ending: bool = False, late: float = 0.0):
+         lift: int, turn: int = 0, ending: bool = False, late: float = 0.0, cell: float = CELL, bar: float = 4.0):
     """Le figure di 'plan' (una ogni due battute) sulle note dell'accordo e della scala. 'turn': dalla seconda strofa le note tenute
-    girano sulla vicina di sopra; 'late': di quanto l'ultima nota entra dopo il colpo finale. Usata anche dall'hip hop."""
+    girano sulla vicina di sopra; 'late': di quanto l'ultima nota entra dopo il colpo finale; 'cell' e 'bar': la figura e la
+    battuta in quarti (6 e 3 nei balli in tre). Usata anche dagli altri generi."""
     reach = min(range_high, comfort_high) if comfort_high else range_high
     home = 55 + (tonic - 55) % 12
     while home + 15 > reach and home - 12 >= range_low:
@@ -85,17 +86,17 @@ def sing(harmony_cls, chords, scale, tonic: int, total: float, range_low: int, r
     notes: List[Tuple[float, float, int, bool]] = []
     for k, figure in enumerate(plan):
         for start, dur, degree in figure:
-            t = k * CELL + start
+            t = k * cell + start
             if t >= stop - 1e-6:
                 break
             dur = min(dur, stop - t)
             pcs = _pcs(harmony.chord_at(t))
-            pitch = _settle(home + _degree(scale, tonic, degree), pcs, scale, harmony.low, harmony.high, dur >= 1.0 or t % 4 < 1e-6)
+            pitch = _settle(home + _degree(scale, tonic, degree), pcs, scale, harmony.low, harmony.high, dur >= 1.0 or t % bar < 1e-6)
             for span in harmony.chords:
                 if t + 1e-6 < span.start_beat < t + dur - 1e-6 and pitch % 12 not in _pcs(span):
                     dur = span.start_beat - t
                     break
-            if dur >= 1.5 and turn and k % 2 and (t + dur - 1.0) % 4 > 1e-6:
+            if dur >= 1.5 and turn and k % 2 and (t + dur - 1.0) % bar > 1e-6:
                 above = _settle(pitch + 2, pcs, scale, harmony.low, harmony.high, False)
                 if above != pitch:
                     notes += [(t, dur - 1.0, pitch, False), (t + dur - 1.0, 0.5, above, False), (t + dur - 0.5, 0.5, pitch, False)]
@@ -104,7 +105,7 @@ def sing(harmony_cls, chords, scale, tonic: int, total: float, range_low: int, r
     if ending and stop < total - 1e-6:
         pcs = _pcs(harmony.chord_at(stop))
         notes.append((stop + late, 3.0, _settle(home + 7, [tonic % 12] if tonic % 12 in pcs else pcs, scale, harmony.low, harmony.high, True), False))
-    return notes, harmony, [0.0], CELL
+    return notes, harmony, [0.0], cell
 
 
 def reggae_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_beats: float, range_low: int, range_high: int,

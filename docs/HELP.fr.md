@@ -2798,6 +2798,14 @@ notes de l'accord, il y a quatre styles qui écrivent une **vraie mélodie** :
   **montée** (la caisse claire double le pas, puis un instant de silence) et au **drop** ; le
   second couplet est la pause sans grosse caisse. Ces formes valent en 4/4, à partir de
   trente secondes environ.
+  La **mazurka** a son rythme pointé avec l'accent sur le deuxième temps, deux parties aux
+  reprises ornées et le Trio une quarte plus haut ; la clarinette joue le contrechant. La
+  **tarentelle** court en croches sur le tambourin, le plus souvent en mineur avec le Trio en
+  majeur, et laisse au milieu tambourin et guitare seuls avec l'appel du soliste. Dans
+  l'**ethnique 6/8** la cloche tient l'ensemble : le soliste appelle, le chœur répond
+  toujours par la même phrase, marimba et guitare s'emboîtent et un tour est aux seules
+  percussions. Le **lo-fi** a les accords paresseux du piano électrique, une batterie molle et
+  une mélodie qui dit une phrase puis se tait ; au milieu la batterie sort.
 - **Harmonie** : sur les temps forts (premier temps et demi-mesure, et les
   notes longues) la mélodie utilise des notes de l'accord ; sur les autres
   temps elle préfère les notes de l'accord ; en levée les notes de la
