@@ -1568,7 +1568,7 @@ def test_a_big_band_chart_has_an_intro_a_solo_chorus_backgrounds_and_ends_with_a
     assert re.search(r'Box %s "Intro"' % horn, text)
     solos = [m.group(1) for m in re.finditer(r'Box %s "Assolo A" \|\d+:\n(.*?)\n' % song["choices"]["instruments"]["melody"], text)]
     assert len(solos) >= 2 and len(set(solos)) == len(solos)
-    guitar = dict(re.findall(r'Box Jazz_Guitar "(A|Assolo A)" \|\d+:\n  swing=\d+ 4: (\S+ \S+)', text))
+    guitar = dict(re.findall(r'Box Jazz_Guitar "(A|Assolo A)" \|\d+:\n  swing=\d+ \d+: (\S+ \S+)', text))
     assert guitar["A"].split()[-1] == guitar["Assolo A"].split()[-1]         # l'assolo sugli accordi del tema
     harm = song["choices"]["instruments"].get("harm")
     assert harm and len(re.findall(r'Box %s "A" \|' % harm, text)) >= 3
