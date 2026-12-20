@@ -2806,6 +2806,12 @@ notes de l'accord, il y a quatre styles qui écrivent une **vraie mélodie** :
   toujours par la même phrase, marimba et guitare s'emboîtent et un tour est aux seules
   percussions. Le **lo-fi** a les accords paresseux du piano électrique, une batterie molle et
   une mélodie qui dit une phrase puis se tait ; au milieu la batterie sort.
+  Dans le **punk** basse et guitare courent ensemble en croches et s'arrêtent un instant avant
+  le refrain. Le **disco** a la basse en octaves, la guitare en doubles croches et les cordes
+  qui montent en courant vers la phrase suivante. Le **funk** tourne sur un riff de basse de
+  deux mesures : clavinet et guitare jouent dans les trous qu'il laisse et les cuivres
+  répondent au chant. La **ballade en 6/8** commence avec piano et basse et ajoute un
+  instrument à la fois.
 - **Harmonie** : sur les temps forts (premier temps et demi-mesure, et les
   notes longues) la mélodie utilise des notes de l'accord ; sur les autres
   temps elle préfère les notes de l'accord ; en levée les notes de la

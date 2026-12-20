@@ -2704,6 +2704,11 @@ dell'accordo, ci sono quattro stili che scrivono una **vera melodia**:
   marimba e chitarra si incastrano e un giro è di sole percussioni. Il **lo-fi** ha gli
   accordi pigri del pianoforte elettrico, la batteria molle e una melodia che dice una frase
   e tace; a metà la batteria esce.
+  Nel **punk** basso e chitarra corrono insieme a crome e si fermano un attimo prima del
+  ritornello. La **disco** ha il basso a ottave, la chitarra a sedicesimi e gli archi che
+  salgono di corsa verso la frase dopo. Il **funk** gira su un riff di basso di due battute:
+  clavinet e chitarra suonano negli spazi che lascia e i fiati rispondono al canto. La
+  **ballata in 6/8** comincia con pianoforte e basso e aggiunge uno strumento alla volta.
 - **Armonia**: sui tempi forti (primo tempo e metà battuta, e le note lunghe)
   la melodia usa note dell'accordo; sugli altri tempi preferisce le note
   dell'accordo; in levare le note della scala, di preferenza per grado

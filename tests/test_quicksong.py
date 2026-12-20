@@ -1551,7 +1551,8 @@ def test_power_chords_have_the_fifth_above_a_low_root_and_the_punk_bass_hammers_
         notes = [pcs[n[0]] + n.count("#") + 12 * int(o) for n, o in re.findall(r"([a-g]#?)\*(\d)", chord)]
         assert notes[1] - notes[0] == 7 and notes[0] < 60, chord
     bass = "".join(m.group(1) for m in re.finditer(r'Box Bass "Strofa[^"]*" \|\d+:\n(.*?)\n\n', text, re.S))
-    assert not re.search(r"(?<![\w#*])\d*r\b", bass)
+    bass = re.sub(r"3r \|(?= shift=0)", "|", bass)                                              # salvo lo stop in fondo alla strofa, prima del ritornello
+    assert bass and not re.search(r"(?<![\w#*])\d*r\b", bass)
 
 
 def test_a_big_band_chart_has_an_intro_a_solo_chorus_backgrounds_and_ends_with_a_hit(q):

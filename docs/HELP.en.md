@@ -2630,6 +2630,11 @@ notes, there are four styles that write a **real melody**:
   answers with the same phrase, marimba and guitar interlock and one round is percussion
   only. **Lo-fi** has lazy electric piano chords, soft drums and a melody that says a phrase
   and rests; halfway through the drums drop out.
+  In **punk** bass and guitar run together in eighths and stop for a moment before the chorus.
+  **Disco** has an octave bass, sixteenth-note guitar and strings that run up into the next
+  phrase. **Funk** turns on a two-bar bass riff: clavinet and guitar play in the gaps it
+  leaves and the horns answer the melody. The **6/8 ballad** starts with piano and bass and
+  adds one instrument at a time.
 - **Harmony**: on the strong beats (first beat and half bar, and long notes)
   the melody uses chord notes; on the other beats it prefers chord notes;
   on the off-beats scale notes, preferably by step. Chord notes outside the
