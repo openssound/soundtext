@@ -234,18 +234,26 @@ def drums(bars: int, riff, groove: str, seed: int, closing: bool = False, soft: 
     return _write(cells, bars)
 
 
-def rhythm_section(c: dict, chords, bars: int, role: str, scale: List[int], key: Tuple[int, str], closing: bool, fill_last: bool) -> Dict[str, Optional[str]]:
+def rhythm_section(c: dict, chords, bars: int, role: str, scale: List[int], key: Tuple[int, str], closing: bool, fill_last: bool,
+                   turn: int = 0, last_chorus: bool = False) -> Dict[str, Optional[str]]:
     """{parte: testo} di chitarra ritmica, basso e batteria della sezione: solo le parti di cui non e' stato scelto lo stile."""
     section = plan(c["seeds"]["comp"], c["seeds"]["drums"])[part_of(role)]
-    riff, soft = section["riff"], role == "intro"
+    riff, soft, groove = section["riff"], role == "intro", section["groove"]
+    if turn and role in ("verse", "chorus"):               # le riprese: la coda di un altro riff, la batteria che spinge di piu'
+        tails = sorted({r[1] for r in (VERSE_RIFFS if role == "verse" else CHORUS_RIFFS).values()} - {riff[1]})
+        riff = (riff[0], tails[(c["seeds"]["comp"] + turn) % len(tails)])
+        choices = [g for g in GROOVES[role] if g != groove] or [groove]
+        groove = "doppia" if last_chorus else choices[(c["seeds"]["drums"] + turn) % len(choices)] if role == "chorus" or turn % 2 else groove
     free = lambda part: not (c["parts"].get(part) or {}).get("style")
     # nel ritornello il riff segue il giro; altrove, in minore, ha le sue note sopra la corda bassa
     tonic, line = (key[0], line_of(c, role)) if key[1] == "minor" and part_of(role) != "chorus" else (None, None)
+    if line and turn % 2 and role == "verse":
+        line = line[::-1]                                  # la seconda strofa comincia dall'altra meta' del riff
     out = {}
     if free("comp"):
         out["comp"] = guitar(chords, bars, riff, scale, closing, soft, tonic, line)
     if free("bass"):
         out["bass"] = bass(chords, bars, riff, scale, closing, soft, tonic, line)
     if free("drums"):
-        out["drums"] = drums(bars, riff, section["groove"], c["seeds"]["drums"], closing, soft, fill_last)
+        out["drums"] = drums(bars, riff, groove, c["seeds"]["drums"], closing, soft, fill_last)
     return out

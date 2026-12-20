@@ -319,7 +319,7 @@ _GENRE_PART_VELOCITY = {("grunge", "comp2"): 0.72, ("grunge", "comp"): 1.02, ("g
                          ("ballata", "comp"): 1.28, ("ballata", "comp2"): 1.45, ("ballata", "pad"): 1.1, ("ballata", "bass"): 0.92, ("ballata", "drums"): 0.86, ("ballata", "melody"): 1.08,
                          ("bigband", "comp"): 1.04, ("swing", "comp"): 1.12, ("swing", "horn"): 0.92, ("bossa", "comp"): 1.08, ("bossa", "comp2"): 1.25, ("bigband", "comp2"): 1.05, ("bigband", "bass"): 0.95, ("minuetto", "comp"): 1.4, ("minuetto", "melody"): 1.08, ("minuetto", "bass"): 1.05,
                          ("jazz", "comp"): 1.14, ("valzer", "comp"): 1.3, ("valzer", "comp2"): 1.5, ("valzer", "bass"): 0.9, ("valzer", "melody"): 1.1, ("valzer", "drums"): 0.9,
-                         ("pianosolo", "comp"): 1.08, ("pianosolo", "melody"): 1.12, ("preludio", "comp"): 1.12}
+                         ("pianosolo", "comp"): 1.08, ("pianosolo", "melody"): 1.12, ("preludio", "comp"): 1.12, ("corale", "comp"): 1.05, ("rocknroll", "comp2"): 1.06, ("blues", "comp"): 0.88, ("blues", "comp2"): 0.8, ("blues", "melody"): 1.1}
 
 # l'ottava di partenza della melodia (la mano destra del pianoforte sta sopra la sinistra) e dell'accompagnamento
 # l'hip hop: il «campione» sopra il pianoforte; lo ska: il fiato sopra lo skank della chitarra e dell'organo (all'ottava 4
@@ -352,7 +352,7 @@ _GENRE_CHARACTER = {
     "country": "country", "punk": "punk", "metal": "metal", "grunge": "grunge", "hiphop": "hook",
     "valzer": "waltzer", "mazurka": "folkdance", "marcia": "marching", "polka": "polka", "tarantella": "folkdance", "balcanico78": "balkan",
     "afro68": "village", "minuetto": "minuet", "preludio": "baroque", "pianosolo": "recital", "chitarrasola": "guitar",
-    "corale": "chorale",
+    "corale": "hymn",
 }
 
 _GENRE_SCALE = {"blues": "blues", "rocknroll": "blues", "country": "pentatonic", "pop": "pentatonic", "punk": "pentatonic",

@@ -2767,6 +2767,11 @@ de verdad**:
   el **vals** entra un contracanto en la segunda estrofa. En el **piano solo** la izquierda abre
   los acordes en un arpegio amplio y la derecha canta. El **preludio** mantiene una sola figura,
   sube hasta el clímax en el desarrollo y cierra sobre el pedal.
+  En el **rock'n'roll** el piano marca los contratiempos en la estrofa y martillea corcheas en
+  el estribillo, sobre un bajo boogie. En el **blues** el órgano mantiene la tercera y la
+  séptima sin chocar con la voz. El **metal** y el **ska** cambian algo en cada regreso: la cola
+  del riff, la segunda frase del tema. El **coral** tiene cuatro voces reales, un acorde por
+  tiempo; cuando el tema vuelve la armonía cambia, y al final el pedal dobla por debajo.
 - **Armonía**: en los tiempos fuertes (primer tiempo y mitad del compás, y
   las notas largas) la melodía usa notas del acorde; en los demás tiempos
   prefiere las notas del acorde; a contratiempo las notas de la escala,

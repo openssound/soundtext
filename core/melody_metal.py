@@ -93,7 +93,8 @@ def metal_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_be
     """Le note [(inizio, durata, MIDI, frase-B?)] su 'chords' per 'total' beat, l'armonia usata, gli inizi delle frasi e la
     lunghezza della frase in beat. 'role': "chorus", "end" (il ritornello, poi la tonica tenuta), "solo" o la strofa."""
     part = "chorus" if role in ("chorus", "end") else "solo" if role == "solo" else "verse"
-    rng = random.Random(f"{seed}/metal/{part}")
+    theme, turn = divmod(int(seed), 8)                     # 'seed': il seme del tema per otto, piu' la volta della sezione
+    rng = random.Random(f"{theme}/metal/{part}")
     table = {"chorus": CHORUS, "solo": SOLO, "verse": VERSE}[part]
     order = rng.sample(range(len(table)), len(table))
     reach = min(range_high, comfort_high) if comfort_high else range_high
@@ -119,7 +120,9 @@ def metal_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_be
             root = root_near(t0, center - 2)
         phrase = bar // 4
         # la frase: motivo, risposta, motivo in sequenza, chiusa; l'assolo cambia motivo a ogni frase
-        motif = table[order[(phrase if part == "solo" else phrase // 2 if part == "verse" else 0) % len(table)]]
+        # (nelle riprese la seconda frase ha un altro motivo: la prima resta quella che si riconosce)
+        again = turn if turn and part != "solo" and phrase % 2 else 0
+        motif = table[order[((phrase if part == "solo" else phrase // 2 if part == "verse" else 0) + again) % len(table)]]
         root = root_near(t0, root if in_phrase else center - 2)
         final = bar == bars - 1
         if final or (in_phrase == 3 and phrase % 2 == 1):

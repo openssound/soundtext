@@ -2648,6 +2648,12 @@ notes, there are four styles that write a **real melody**:
   countermelody comes in at the second verse. In **solo piano** the left hand opens the chords
   in a wide arpeggio and the right hand sings. The **prelude** keeps a single figure, climbs to
   its peak in the development and closes on the pedal.
+  In **rock'n'roll** the piano marks the off-beats in the verse and hammers eighths in the
+  chorus, over a boogie bass. In the **blues** the organ holds the third and the seventh
+  without clashing with the voice. **Metal** and **ska** change something at every return: the
+  tail of the riff, the second phrase of the theme. The **chorale** has four real voices, one
+  chord per beat; when the theme returns the harmony changes, and at the end the pedal doubles
+  below.
 - **Harmony**: on the strong beats (first beat and half bar, and long notes)
   the melody uses chord notes; on the other beats it prefers chord notes;
   on the off-beats scale notes, preferably by step. Chord notes outside the
