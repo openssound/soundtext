@@ -2710,6 +2710,13 @@ de verdad**:
   hipnótica) el tempo se parte a la mitad y el tema tiene notas largas. En el **ska** los vientos abren con
   el riff del estribillo, responden al solista en la estrofa y cantan en el puente;
   el solo empieza grave y sube hasta su punto más alto.
+  La **guitarra sola** está escrita a dos voces: el pulgar mantiene los bajos en las cuerdas
+  graves, que bajan por grados donde los acordes lo permiten, y los dedos arpegian bajo el
+  tema. El acompañamiento cambia entre estrofa, estribillo y puente y respira al final de las
+  frases; la repetición de la estrofa y el último estribillo llevan el tema en terceras y
+  sextas. El puente de una canción en menor pasa a mayor, a veces en trémolo, y al final
+  quedan un acorde arpegiado y un armónico. En los ambientes alegre y juguetón el pulgar
+  alterna en cada tiempo.
 - **Armonía**: en los tiempos fuertes (primer tiempo y mitad del compás, y
   las notas largas) la melodía usa notas del acorde; en los demás tiempos
   prefiere las notas del acorde; a contratiempo las notas de la escala,

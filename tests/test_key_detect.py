@@ -24,7 +24,8 @@ KEYS = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B",
 # i ponti modulano (al IV, alle dominanti, alla relativa): da soli non dicono la tonalita' del brano, dopo la loro A si'
 BRIDGES = {"bridge_fourth": "standard_turn", "bridge_dominants": "standard_turn", "bridge_relative": "minor_circle",
            # i ritornelli della fusion partono lontano dalla tonica e prendono accordi in prestito: nel brano seguono il vamp della strofa
-           "fusion_sunny": "fusion_groove", "fusion_climb": "fusion_groove", "fusion_flight": "fusion_dorian"}
+           "fusion_sunny": "fusion_groove", "fusion_climb": "fusion_groove", "fusion_flight": "fusion_dorian",
+           "guitar_shadow": "guitar_descent"}                # il ponte della chitarra sola comincia dalla relativa minore
 
 
 @pytest.mark.parametrize("style", sorted(BRIDGES))

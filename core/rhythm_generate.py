@@ -2563,6 +2563,21 @@ PROGRESSION_STYLES: Dict[str, dict] = {
                                                                   (3, "maj9", 1), (7, "7#9", 1)]},
     "fusion_night": {"mode": "minor", "flats": True, "chords": [(5, "m9", 1), (10, "13", 1), (3, "maj9", 1), (8, "maj9", 1),
                                                                  (2, "m7b5", 1), (7, "7#9", 1), (0, "m9", 2)]},
+    # la chitarra sola: giri di otto battute col basso che scende per gradi, se prende terze e quinte (core.chitarra)
+    "guitar_lament": {"mode": "minor", "chords": [(0, "m", 1), (7, "m", 1), (8, "", 1), (3, "", 1), (5, "m", 1), (0, "m", 1),
+                                                   (2, "m7b5", 1), (7, "7", 1)]},
+    "guitar_nocturne": {"mode": "minor", "chords": [(0, "m", 1), (5, "m", 1), (10, "7", 1), (3, "maj7", 1), (8, "maj7", 1), (2, "m7b5", 1),
+                                                     (7, "7", 1), (0, "m", 1)]},
+    "guitar_farewell": {"mode": "minor", "chords": [(0, "m", 1), (8, "", 1), (3, "", 1), (10, "", 1), (0, "m", 1), (5, "m", 1), (7, "7", 1),
+                                                     (0, "m", 1)]},
+    "guitar_descent": {"mode": "major", "chords": [(0, "", 1), (7, "", 1), (9, "m", 1), (4, "m", 1), (5, "", 1), (0, "", 1), (2, "m7", 1),
+                                                    (7, "7", 1)]},
+    "guitar_serenade": {"mode": "major", "chords": [(0, "", 1), (9, "m", 1), (2, "m7", 1), (7, "7", 1), (0, "", 1), (5, "", 1), (7, "7", 1),
+                                                     (0, "", 1)]},
+    "guitar_morning": {"mode": "major", "chords": [(0, "maj7", 1), (4, "m", 1), (5, "", 1), (5, "m", 1), (0, "", 1), (9, "m", 1), (2, "m7", 1),
+                                                    (7, "7", 1)]},
+    "guitar_shadow": {"mode": "major", "chords": [(9, "m", 1), (4, "m", 1), (5, "", 1), (0, "", 1), (9, "m", 1), (2, "m7", 1), (7, "7sus4", 1),
+                                                   (7, "7", 1)]},
     # gli accordi sospesi: Isus4-I-IV-Vsus4
     "sus_rock": {"mode": "major", "chords": [(0, "sus4", 1), (0, "", 1), (5, "", 1), (7, "sus4", 1)]},
 }

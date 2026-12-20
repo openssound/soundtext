@@ -221,7 +221,9 @@ GENRES_DATA = {
                       moods=("calma", "romantica", "malinconica", "nostalgica", "serena", "sognante", "intima", "allegra", "giocosa")),
     "chitarrasola": dict(meter="4/4", bpm=92, drums=None, bass="root", comp="travis", comp2="sustained", melody="cantabile",
                          ens="acustica", form="ponte", tracks={"melody": "melody", "comp": "accomp"},
-                         moods=("calma", "romantica", "malinconica", "nostalgica", "serena", "sognante", "intima", "allegra", "giocosa")),
+                         moods=("calma", "romantica", "malinconica", "nostalgica", "serena", "sognante", "intima", "allegra", "giocosa"),
+                         prog={"major": ("guitar_descent", "guitar_serenade", "guitar_shadow"),
+                               "minor": ("guitar_lament", "guitar_farewell", "guitar_descent")}),
     # classica: le forme
     "minuetto": dict(meter="3/4", bpm=116, drums=None, bass="waltz", comp="waltz_comp", comp2="sustained", melody="cantabile",
                      ens="orchestra", form="binaria", moods=("allegra", "solenne", "serena", "romantica", "giocosa", "nostalgica", "malinconica"),
@@ -292,7 +294,7 @@ _SECTION_LIFT: dict = {}
 _GENRE_PART_VELOCITY = {("grunge", "comp2"): 0.72, ("grunge", "comp"): 1.02, ("grunge", "pad"): 0.8, ("grunge", "melody"): 1.5,
                          ("rock", "comp"): 1.0, ("rock", "comp2"): 1.1, ("rock", "melody"): 1.45, ("rock", "pad"): 0.95,
                          ("metal", "comp"): 1.02, ("metal", "bass"): 0.9, ("metal", "melody"): 1.45,        # la chitarra ritmica stava 13 dB sotto la batteria
-                         ("fusion", "bass"): 0.86, ("fusion", "comp2"): 1.25, ("fusion", "melody"): 1.1,
+                         ("fusion", "bass"): 0.86, ("fusion", "comp2"): 1.25, ("fusion", "melody"): 1.1, ("chitarrasola", "comp"): 0.76, ("chitarrasola", "melody"): 1.14,
                          ("soul", "comp2"): 0.9, ("soul", "melody"): 1.2, ("soul", "drums"): 1.05,
                          ("newwave", "pad"): 0.82, ("newwave", "comp2"): 0.82}
 
@@ -326,7 +328,7 @@ _GENRE_CHARACTER = {
     "orchestrale": "cinematic", "blues": "blues", "rocknroll": "rocknroll", "reggae": "offbeat", "ska": "ska",
     "country": "country", "punk": "punk", "metal": "metal", "grunge": "grunge", "hiphop": "speech",
     "valzer": "waltz", "mazurka": "waltz", "marcia": "march", "polka": "polka", "tarantella": "dance", "balcanico78": "balkan",
-    "afro68": "afro", "minuetto": "baroque", "preludio": "baroque", "pianosolo": "ballad", "chitarrasola": "ballad",
+    "afro68": "afro", "minuetto": "baroque", "preludio": "baroque", "pianosolo": "ballad", "chitarrasola": "guitar",
     "corale": "chorale",
 }
 
@@ -444,6 +446,10 @@ _METAL_PROGS = {"cupo": (("metal_phrygian", "metal_tritone", "metal_doom", "meta
 _FUSION_PROGS = {"major": (("fusion_groove", "fusion_float"), ("fusion_sunny", "fusion_climb")),
                  "minor": (("fusion_dorian", "fusion_steps"), ("fusion_flight", "fusion_night"))}
 
+# la chitarra sola: la strofa sul basso che scende, il ritornello, il ponte (in maggiore se il brano e' in minore)
+_GUITAR_PROGS = {"minor": (("guitar_lament", "guitar_nocturne"), ("guitar_farewell", "minor_circle", "guitar_nocturne"), ("guitar_descent", "guitar_morning")),
+                 "major": (("guitar_descent", "guitar_morning"), ("guitar_serenade", "guitar_descent"), ("guitar_shadow",))}
+
 # La variabilita' fra un brano e il successivo («Un'altra»): con lo stesso genere e la stessa atmosfera, il seme sceglie fra
 # alternative che stanno bene nel genere (giri armonici, stili del basso e della batteria, stile della melodia, forma, un po' di
 # tempo in piu' o in meno). Quello che l'utente sceglie nei dettagli non si tocca, e con variety=0 vale la ricetta pura.
@@ -473,6 +479,8 @@ _PROG_POOLS = {
               "minor": ("metal_phrygian", "metal_tritone", "metal_doom", "metal_crawl", "metal_fall", "metal_neoclassic", "minor_epic")},
     "fusion": {"major": ("fusion_groove", "fusion_float", "fusion_sunny", "fusion_climb"),
                "minor": ("fusion_dorian", "fusion_steps", "fusion_flight", "fusion_night")},
+    "guitar": {"major": ("guitar_descent", "guitar_serenade", "guitar_morning"),
+               "minor": ("guitar_lament", "guitar_nocturne", "guitar_farewell", "minor_circle")},
     # il rock psichedelico: solo giri modali (misolidio, dorico, frigio), niente I-V-vi-IV
     "psych": {"major": ("mixolydian", "psych_climb", "psych_flat3", "borrowed_flat6"),
               "minor": ("dorian_vamp", "psych_dorian", "phrygian", "andalusian")},
@@ -491,7 +499,7 @@ _PROG_POOL_OF = {"jazz": "standard", "swing": "standard", "bossa": "jazz", "samb
                  "funk": "funk", "soul": "soul", "disco": "groove", "reggae": "folk", "country": "folk",
                  "rock": "rock", "punk": "punk", "metal": "metal", "rocknroll": None, "blues": None, "ska": "ska", "grunge": "grunge",
                  "hiphop": "groove", "polka": "liscio", "mazurka": "folk", "tarantella": "folk", "corale": None, "minuetto": None,
-                 "preludio": None, "bigband": "jazz", "fusion": "fusion", "newwave": "rock", "psichedelico": "psych"}
+                 "preludio": None, "bigband": "jazz", "fusion": "fusion", "newwave": "rock", "psichedelico": "psych", "chitarrasola": "guitar"}
 
 _BASS_ALTS = {"pop": ("root_fifth", "root", "eighths"), "ballata": ("root", "root_fifth"), "country": ("walk_up", "root_fifth", "root"),
               "rock": ("eighths", "root_fifth", "octaves"), "rocknroll": ("boogie", "walking"), "chacha": ("tumbao", "bossa"), "blues": ("blues", "boogie", "walking"), "soul": ("motown", "motown", "root_fifth"),
@@ -684,6 +692,7 @@ _HORN_ANSWER_GENRES = ("soul", "ska")
 
 # le eccezioni per genere (terza revisione, 3b): {genere: {parte: ruoli in cui suona}}, al posto di quelli di _ENTER
 _GENRE_ENTER = {
+    "chitarrasola": {"melody": ("chorus", "bridge", "solo", "end", "loop")},                # il ponte ha il suo tema
     "jazz": {"comp": ("intro", "verse", "chorus", "bridge", "end", "loop", "fade"),       # nell'assolo del fiato: solo basso e batteria
              "bass": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop")},       # l'intro: pianoforte e contrabbasso
     "swing": {"comp": ("intro", "verse", "chorus", "bridge", "end", "loop", "fade"),
@@ -842,6 +851,8 @@ _KEYS = {"major": ("C", "G", "D", "F", "A", "Bb"), "minor": ("Am", "Em", "Dm", "
 _KEY_WEIGHTS = {
     "guitar": {"major": {"E": 3, "A": 3, "D": 3, "G": 3, "C": 1, "F": 0.7, "Bb": 0.2},
                "minor": {"Em": 3, "Am": 3, "Dm": 2, "Bm": 1.5, "F#m": 1, "Gm": 0.5, "Cm": 0.2}},
+    # la chitarra sola: le tonalita' con tante corde a vuoto
+    "nylon": {"major": {"C": 3, "G": 3, "D": 3, "A": 3, "E": 2}, "minor": {"Am": 4, "Em": 4, "Dm": 3, "Bm": 1}},
     # il metal: la tonica sulle corde piu' basse, dove il palmo stoppa
     "metal": {"major": {"E": 3, "F": 1, "F#": 1, "G": 1}, "minor": {"Em": 4, "F#m": 2, "Fm": 1.5, "Gm": 1}},
     "horn": {"major": {"Bb": 3, "Eb": 3, "F": 3, "C": 2, "G": 1, "Ab": 0.8, "D": 0.4},
@@ -851,7 +862,7 @@ _KEY_WEIGHTS = {
 }
 
 _KEY_FAMILY = {"metal": "metal", **{g: "guitar" for g in ("rock", "blues", "country", "punk", "rocknroll", "grunge", "newwave",
-                                         "psichedelico", "chitarrasola")},
+                                         "psichedelico")}, "chitarrasola": "nylon",
                **{g: "horn" for g in ("jazz", "swing", "bigband", "soul", "funk", "ska", "fusion")}}
 
 # i «sapori» di un genere, scelti dall'atmosfera: la new wave cupa (minore, il basso che porta il riff, la chitarra
