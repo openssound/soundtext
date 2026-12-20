@@ -2722,6 +2722,11 @@ dell'accordo, ci sono quattro stili che scrivono una **vera melodia**:
   **valzer** un controcanto entra alla seconda strofa. Nel **pianoforte solo** la sinistra apre
   gli accordi in un arpeggio largo e la destra canta. Il **preludio** tiene una figura sola,
   sale fino al culmine nello sviluppo e chiude sul pedale.
+  Nel **rock'n'roll** il pianoforte segna i levare nella strofa e martella a crome nel
+  ritornello, sul basso boogie. Nel **blues** l'organo tiene la terza e la settima senza urtare
+  la voce. Il **metal** e lo **ska** cambiano qualcosa a ogni ripresa: la coda del riff, la
+  seconda frase del tema. Il **corale** ha quattro voci vere, un accordo per tempo; quando il
+  tema torna l'armonia cambia, e alla fine il pedale raddoppia sotto.
 - **Armonia**: sui tempi forti (primo tempo e metà battuta, e le note lunghe)
   la melodia usa note dell'accordo; sugli altri tempi preferisce le note
   dell'accordo; in levare le note della scala, di preferenza per grado

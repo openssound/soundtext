@@ -119,7 +119,8 @@ def rocknroll_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, ba
     """Le note [(inizio, durata, MIDI, frase-B?)] su 'chords' per 'total' beat, l'armonia usata, gli inizi delle frasi e la
     lunghezza della frase in beat. 'role': "chorus", "end" (come il ritornello, la tonica finale tiene), "solo" o la strofa."""
     part = "chorus" if role in ("chorus", "end") else "solo" if role == "solo" else "verse"
-    rng = random.Random(f"{seed}/rocknroll/{part}")
+    theme, turn = divmod(int(seed), 8)                     # 'seed': il seme del tema per otto, piu' la volta della sezione
+    rng = random.Random(f"{theme}/rocknroll/{part}")
     reach = min(range_high, comfort_high) if comfort_high else range_high
     home = 60 + tonic                                      # la tonica fra do4 e si4, o un'ottava sotto se la strofa non ci sta
     while home + 10 > reach and home - 12 >= range_low:
@@ -147,10 +148,14 @@ def rocknroll_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, ba
         while t < answer_at - 1e-6:
             # la voce ripete la sua frase; l'assolo la dice due volte e poi va avanti
             figure = call if part != "solo" or k % 4 < 2 else others[(k + int(t0 // CYCLE)) % len(others)]
+            if part == "verse" and turn % 2 and k % 4 == 3:   # la seconda strofa: l'ultima volta la voce cambia frase
+                figure = others[turn // 2 % len(others)]
             notes += singer.write(figure, t, home, answer_at)
             t += CELL
             k += 1
         answer, landing = rng.choice(ANSWERS), rng.choice(LANDINGS)
+        if turn:                                           # le riprese: un'altra risposta, un'altra discesa
+            answer, landing = ANSWERS[(ANSWERS.index(answer) + turn) % len(ANSWERS)], LANDINGS[(LANDINGS.index(landing) + turn) % len(LANDINGS)]
         # il V e, un tono sotto, il IV: sotto la tonica nella strofa, sopra nel ritornello e nell'assolo
         floor = home - 7 if part == "verse" and home - 7 >= range_low else home
         bar = answer_at

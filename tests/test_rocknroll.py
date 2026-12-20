@@ -21,8 +21,8 @@ def _twelve_bars():
     return out
 
 
-def _notes(role, seed):
-    return rocknroll_notes(_Harmony, _twelve_bars(), BLUES, C, 48.0, 4.0, 44, 79, 75, role, seed)[0]
+def _notes(role, seed, turn=0):
+    return rocknroll_notes(_Harmony, _twelve_bars(), BLUES, C, 48.0, 4.0, 44, 79, 75, role, 8 * seed + turn)[0]
 
 
 @pytest.mark.parametrize("seed", range(8))
@@ -35,6 +35,13 @@ def test_the_verse_repeats_its_call_bends_it_on_the_four_and_leaves_room_to_the_
     gaps = [b[0] - a[0] - a[1] for a, b in zip(verse, verse[1:])]
     assert sum(g >= 2.5 for g in gaps) >= 3
     assert verse[-1][2] % 12 == C and verse[-1][0] < 44                       # la tonica all'undicesima battuta, poi la band
+
+
+@pytest.mark.parametrize("seed", range(8))
+def test_the_second_verse_keeps_the_call_and_changes_its_end(seed):
+    first, second = _notes("verse", seed), _notes("verse", seed, 1)
+    assert [n for n in first if n[0] < 24] == [n for n in second if n[0] < 24]
+    assert [n for n in first if n[0] >= 24] != [n for n in second if n[0] >= 24]
 
 
 @pytest.mark.parametrize("seed", range(8))

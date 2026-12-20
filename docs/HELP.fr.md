@@ -2825,6 +2825,11 @@ notes de l'accord, il y a quatre styles qui écrivent une **vraie mélodie** :
   **valse** un contrechant entre au deuxième couplet. Au **piano seul** la main gauche ouvre les
   accords en un arpège large et la droite chante. Le **prélude** garde une seule figure, monte
   jusqu'au sommet dans le développement et se ferme sur la pédale.
+  Dans le **rock'n'roll** le piano marque les contretemps au couplet et martèle des croches au
+  refrain, sur une basse boogie. Dans le **blues** l'orgue tient la tierce et la septième sans
+  heurter la voix. Le **metal** et le **ska** changent quelque chose à chaque reprise : la fin
+  du riff, la deuxième phrase du thème. Le **choral** a quatre vraies voix, un accord par
+  temps ; au retour du thème l'harmonie change, et à la fin la pédale double en dessous.
 - **Harmonie** : sur les temps forts (premier temps et demi-mesure, et les
   notes longues) la mélodie utilise des notes de l'accord ; sur les autres
   temps elle préfère les notes de l'accord ; en levée les notes de la

@@ -90,7 +90,10 @@ def ska_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_beat
     cells = max(1, int(round(total / CELL)))
     if part == "chorus":
         hook, close = rng.choice(HOOKS), rng.choice(HOOK_CLOSE)
-        plan = [close if k % 4 == 3 or (k == cells - 1 and cells > 1) else hook for k in range(cells)]
+        if turn % 2:                                       # dal secondo ritornello: la terza volta il riff va da un'altra parte
+            close = HOOK_CLOSE[1 - HOOK_CLOSE.index(close)]
+        other = HOOKS[(HOOKS.index(hook) + turn) % len(HOOKS)]
+        plan = [close if k % 4 == 3 or (k == cells - 1 and cells > 1) else other if k % 4 == 2 else hook for k in range(cells)]
     elif part == "solo":
         low, mid, run, top = (rng.choice(t) for t in (SOLO_LOW, SOLO_MID, SOLO_RUN, SOLO_TOP))
         close = rng.choice(HOOK_CLOSE)
@@ -142,6 +145,27 @@ def _harmonized(notes, chords, high: int, scale):
         voices = _block(pitch + up, _chord_at(chords, start), scale)
         out.append((start, dur, ([pitch + up] if up else []) + voices, int(vel * 1.1)))
     return out
+
+
+def steady_bass(body: str, melody_body: Optional[str], chords) -> str:
+    """Il basso che cammina senza tritoni sotto il canto: il passo cromatico che ne farebbe uno prende la nota dell'accordo piu' vicina."""
+    from .bigband import _chord_at, _melody_notes, _write
+    from .melody_generate import _chord_pcs
+    low, sung = _melody_notes(body), _melody_notes(melody_body or "")
+    if not low or not sung:
+        return body
+    out, changed = [], False
+    for t, d, p, v in low:
+        over = {n[2] for n in sung if n[0] < t + d - 1e-6 and t < n[0] + n[1] - 1e-6}
+        clash = lambda m: any((s - m) % 12 in (6, 1) for s in over)
+        if clash(p):
+            pcs = {pc % 12 for pc in _chord_pcs(_chord_at(chords, t))}
+            pool = [m for m in range(max(28, p - 5), p + 6) if m % 12 in pcs and not clash(m)]
+            if pool:
+                p, changed = min(pool, key=lambda m: (abs(m - p), m)), True
+        out.append((t, d, [p], v))
+    total = max(t + d for t, d, _p, _v in low)
+    return _write(out, max(total, 4.0 * round(total / 4.0)), 8) if changed else body
 
 
 def _answers(notes, chords, total: float, bar_beats: float, figure, scale, every: int = 1):

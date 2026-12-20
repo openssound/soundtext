@@ -233,12 +233,14 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
     """Le parti riscritte di una sezione: {"comp": ..., "comp2": ..., e nella chiusa "bass" e "drums"}. Le sezioni che non sono
     un giro di dodici battute (la coda, le forme a canzone) hanno il riff e la risposta, non il turnaround e lo stop."""
     whole = bars == BARS
-    from .bigband import _chord_at, _write
+    from .bigband import _chord_at, _melody_notes, _write
     from .melody_generate import _Harmony
+    from .soul import _clear
     rng = random.Random(f"{seed}/blues/band")
     song = random.Random(f"{c['seeds']['comp']}/blues/riff")  # il riff e' del brano, non del giro
     riff, full = song.choice(RIFFS), song.choice(FULL_RIFFS)
     minor = (tonic + 4) % 12 not in {pc % 12 for pc in scale_pcs}
+    sung = _melody_notes(bodies.get("melody") or "") or []
     sings = role in ("verse", "chorus", "end", "loop") and bool(bodies.get("melody"))
     made: Dict[str, str] = {}
     last = chords[-1]
@@ -275,9 +277,8 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
         spans.append((40, 48))
 
     if bodies.get("comp"):
-        guitar = "Guitar" in str(c["instruments"].get("comp", "")) and c["styles"].get("comp") == "chuck_guitar" \
-            and not (c["parts"].get("comp") or {}).get("style")
-        if guitar:
+        if not (c["parts"].get("comp") or {}).get("style"):     # la chitarra, o il pianoforte con la mano destra sopra il riff
+            piano = "Guitar" not in str(c["instruments"].get("comp", ""))
             events = licks + tail
             figure = riff if role == "verse" else full
             for bar in range(bars):
@@ -289,12 +290,24 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
                 for k, (start, dur, what) in enumerate(figure):
                     if bar % 2 and k == len(figure) - 1 and role == "verse":
                         continue                           # una battuta su due respira
-                    events.append((t + start, dur, _voicing(root, span, what), 86 if start == 0 else 76 + rng.randrange(5)))
-            made["comp"] = _write(events, bars * 4.0, 8)
+                    notes = _voicing(root, span, what)
+                    if piano and what == "c":
+                        notes = [p + 12 if p < 52 else p for p in notes] + [root + 19]
+                    events.append((t + start, dur, notes, 86 if start == 0 else 76 + rng.randrange(5)))
+            made["comp"] = _write(_clear(events, sung), bars * 4.0, 8)
         else:
             text = _keep(bodies["comp"], licks + tail, spans) if spans else None
             if text:
                 made["comp"] = text
+    if bodies.get("comp2") and not (c["parts"].get("comp2") or {}).get("style"):
+        shells = []                                        # l'organo (o il piano elettrico): terza e settima, senza urtare la voce
+        for bar in range(bars):
+            t = bar * 4.0
+            for start, dur in ((0.0, 4.0),) if role == "verse" else ((0.0, 1.5), (1.5, 2.0)) if role != "solo" else ((0.5, 1.0), (2.5, 1.0)):
+                span = _chord_at(chords, t + start)
+                root = _root(span, 48)
+                shells.append((t + start, dur, _voicing(root, span, "c"), 74 if start == 0 else 70))
+        made["comp2"] = bodies["comp2"] = _write(_clear(shells, sung), bars * 4.0, 8)
     if bodies.get("comp2") and whole:
         organ, places = [], []
         if sings and role != "verse":
