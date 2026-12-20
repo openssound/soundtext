@@ -1588,7 +1588,7 @@ def test_new_wave_is_cure_in_the_dark_moods_and_talking_heads_in_the_bright_ones
         drums = "".join(re.findall(r'Box Drums "Ritornello" \|\d+:\n(.*?)\n', song["text"]))
         assert drums and "ride" not in drums and "hihat" in drums
     guitar = "".join(re.findall(r'Box Clean_Guitar "Strofa" \|\d+:\n(.*?)\n\n', q.quick_song({**options, "compact": False})["text"], re.S))
-    stabs = set(re.findall(r"\[[^\]]+\]", guitar))
+    stabs = {frozenset(re.findall(r"[a-g]#?", chord)) for chord in re.findall(r"\[[^\]]+\]", guitar)}      # anche rivoltati, per la voce
     assert 1 <= len(stabs) <= 3, stabs                                          # bicordi secchi su uno, due o tre accordi
 
 
