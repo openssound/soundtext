@@ -2539,6 +2539,10 @@ PROGRESSION_STYLES: Dict[str, dict] = {
     "minor_grunge": {"mode": "minor", "chords": [(0, "m", 1), (5, "m", 1), (3, "", 1), (8, "", 1)]},
     "grunge_crawl": {"mode": "minor", "flats": True, "chords": [(0, "m", 2), (3, "", 1), (1, "", 1)]},                 # i-i-III-bII
     "grunge_drop": {"mode": "minor", "chords": [(0, "m", 1), (3, "", 1), (10, "", 1), (5, "m", 1)]},                  # i-III-VII-iv
+    # il riff resta sulla tonica e si muove solo in fondo; la ballata rock che scende
+    "rock_stay": {"mode": "minor", "chords": [(0, "m", 3), (10, "", 1)]},                                             # i-i-i-VII
+    "rock_climb": {"mode": "minor", "chords": [(0, "m", 2), (3, "", 1), (10, "", 1)]},                                # i-i-III-VII
+    "rock_descent": {"mode": "minor", "chords": [(0, "m", 1), (10, "", 1), (8, "", 1), (7, "m", 1)]},                 # i-VII-VI-v
     # gli accordi sospesi: Isus4-I-IV-Vsus4
     "sus_rock": {"mode": "major", "chords": [(0, "sus4", 1), (0, "", 1), (5, "", 1), (7, "sus4", 1)]},
 }

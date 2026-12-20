@@ -2720,6 +2720,17 @@ notes de l'accord, il y a quatre styles qui écrivent une **vraie mélodie** :
   plus ont la partie **Instrumental**, où les instruments reviennent un à un ; la fin
   est un seul coup de tous. Dans les ambiances vives, environ un morceau sur trois est
   dans la variante nerveuse, en doubles croches sèches. Le
+  **rock** a trois manières, selon l'ambiance : le riff (tendue, épique, sombre,
+  dramatique, hargneuse), une figure de guitare différente à chaque morceau, que la basse
+  double et que la grosse caisse suit ; l'hymne (joyeuse, énergique, festive,
+  aventureuse), des accords pleins avec la quarte suspendue ; la ballade (mélancolique),
+  qui commence par l'arpège clair et grandit jusqu'aux guitares saturées. La voix chante
+  des phrases courtes et, dans les manières rapides, une seconde guitare (ou l'orgue)
+  répond ; le solo monte jusqu'au sommet. Dans la **soul**, les cuivres répondent à la voix
+  dans ses silences et la basse chante en syncopes ; le lent (mélancolique, romantique,
+  calme) commence avec basse, piano électrique et voix, puis ajoute l'orgue, les cuivres
+  et les cordes jusqu'au dernier refrain ; le rapide (joyeuse, festive) ouvre avec le riff
+  des cuivres. Le
   **grunge** a son propre riff de guitare saturée, différent à chaque morceau, qui
   ouvre seul et revient à pleine force dans les refrains, doublé par une seconde
   guitare ; la basse et la grosse caisse le suivent. Le couplet est retenu : la basse et

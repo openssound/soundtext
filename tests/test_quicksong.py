@@ -1626,7 +1626,7 @@ def test_old_school_hip_hop_grunge_progression_and_the_three_rock_flavors(q):
     lou = q.quick_song({"genre": "rock", "mood": "malinconica", "seed": 3, "duration": 60})["choices"]
     assert zep["styles"]["bass"] == "riff8" and zep["styles"]["comp"] == "power_chords"
     assert who["instruments"]["comp2"] == "Rock_Organ" and who["styles"]["comp"] == "block_chords"
-    assert lou["instruments"]["comp"] == "Clean_Guitar" and lou["styles"]["comp"] == "quarter_chords"
+    assert lou["instruments"]["comp"] == "Clean_Guitar" and lou["styles"]["comp"] == "arpeggio_up" and lou["instruments"]["comp2"] == "Distortion_Guitar"
 
 
 def test_flute_melody_stays_out_of_the_shrill_register(q):

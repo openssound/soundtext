@@ -2551,7 +2551,17 @@ notes, there are four styles that write a **real melody**:
   and, in the dark songs, the drums beat on the toms. Songs of 56 bars or more have the **Instrumental**
   section, where the instruments come back one at a time; the ending is a single hit by
   everybody. In the bright moods about one song in three is in the nervous variant, in
-  dry sixteenths. **Grunge** has a distorted guitar riff of its own, different in every
+  dry sixteenths. **Rock** has three ways,
+  depending on the mood: the riff (tense, epic, dark, dramatic, gritty), a guitar figure
+  different in every song, doubled by the bass and followed by the kick; the anthem
+  (cheerful, energetic, festive, adventurous), full chords with the suspended fourth;
+  the ballad (melancholic), which starts with a clean arpeggio and grows up to the
+  distorted guitars. The voice sings short phrases and, in the faster ways, a second
+  guitar (or the organ) answers; the solo climbs to the top. In **soul** the horns answer
+  the voice in its silences and the bass sings in syncopation; the slow one (melancholic,
+  romantic, calm) starts with bass, electric piano and voice and adds the organ, the
+  horns and the strings up to the last chorus, the fast one (cheerful, festive) opens
+  with the horn riff. **Grunge** has a distorted guitar riff of its own, different in every
   song, which opens alone and comes back at full force in the choruses, doubled by a
   second guitar; the bass and the kick follow it. The verse is quiet: the bass and a low,
   almost spoken voice lead it, and the clean guitar comes in halfway; a drum fill
