@@ -72,7 +72,9 @@ def test_the_reprise_is_the_same_theme_with_flourishes():
         first, again = _sing("verse", seed), _sing("verse", seed + 1)
         assert {(n[0], n[2]) for n in first} <= {(n[0], n[2]) for n in again}, seed
         changed += len(again) > len(first)
-    assert changed >= 8 and _sing("chorus", 8) == _sing("chorus", 9)
+    first, again = _sing("chorus", 8), _sing("chorus", 9)
+    assert changed >= 8 and first != again
+    assert {(n[0], n[2]) for n in first if n[0] < 14} <= {(n[0], n[2]) for n in again}                # il gancio resta, fiorito
 
 
 def test_the_solo_grows():

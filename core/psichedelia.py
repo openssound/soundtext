@@ -327,6 +327,7 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
          last_chorus: bool = False, fill_last: bool = True, crash: bool = False) -> Dict[str, str]:
     """Le parti riscritte di una sezione: il riff del basso, la chitarra, l'organo o il bordone pizzicato, la batteria."""
     from .bigband import _melody_notes, _write
+    from .ska import steady_bass
     from .soul import _clear
     free = lambda part: bodies.get(part) and not (c["parts"].get(part) or {}).get("style")
     song = random.Random(f"{c['seeds']['bass']}/psichedelia/riff")          # il riff e' del brano
@@ -340,6 +341,8 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
     made: Dict[str, str] = {}
     if free("bass"):
         made["bass"] = _write(riff_events(chords, total, riff, 28, 106 - down, None if loud else tonic), total, 8)
+        if role != "verse":                                  # nella strofa il riff non si tocca: e' lui il brano
+            made["bass"] = steady_bass(made["bass"], bodies.get("melody"), chords)
     if free("comp") and "Guitar" in c["instruments"]["comp"] and c["styles"].get("comp") == "block_chords":
         made["comp"] = _write(_clear(_guitar(chords, total, role, riff, strum, tonic, 98 - down), sung), total, 8)
     elif free("comp") and role == "solo" and "Organ" in c["instruments"]["comp"]:

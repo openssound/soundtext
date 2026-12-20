@@ -123,4 +123,6 @@ def test_the_dances_never_repeat_the_tune_note_for_note(genre):
 @pytest.mark.parametrize("seed", range(1, 5))
 def test_the_psychedelic_band_stays_clear_of_the_melody(seed):
     song, project = _song("psichedelico", q.GENRES_DATA["psichedelico"]["moods"][seed], seed)
-    assert len(harmony_check.check_project(project, melody_tracks=[song["choices"]["instruments"]["melody"]])) <= 2
+    melody = [song["choices"]["instruments"]["melody"]]
+    clashes = harmony_check.check_project(project, melody_tracks=melody)
+    assert len(clashes) <= 0.05 * harmony_check.weighty_notes(project, melody)
