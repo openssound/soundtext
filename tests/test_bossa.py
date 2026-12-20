@@ -60,12 +60,13 @@ def test_the_chorus_sings_higher_and_closes_on_the_tonic_while_the_verse_stays_o
     assert verse[-1][0] + verse[-1][1] < 32                                   # il respiro prima della sezione dopo
 
 
-def test_the_song_uses_it_and_the_returning_sections_keep_their_melody():
+def test_the_song_uses_it_and_the_returning_sections_keep_their_first_phrase():
     from core import quicksong as q
     song = q.quick_song({"genre": "bossa", "mood": "malinconica", "duration": 90, "seed": 3})
     name = song["choices"]["instruments"]["melody"]
     verses = re.findall(r'^Box %s "Strofa" \|\d+:\n(.*?)\n\n' % name, song["text"] + "\n\n", re.S | re.M)
-    assert len(verses) >= 2 and len(set(verses)) == 1
+    heads = {" ".join(re.sub(r"\d+@ ", "", v).split("|")[0].split()) for v in verses}
+    assert len(verses) >= 2 and len(heads) == 1 and len(set(verses)) == len(verses)
 
 
 def test_the_weighty_notes_rarely_rub_against_the_band():

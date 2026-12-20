@@ -7,6 +7,7 @@ from core import harmony_check
 from core import quicksong as q
 from core.instruments import get_instrument
 from core.project_io import parse_project_text
+from core.rhythm_generate import ChordSpan, parse_key
 from core.riprese import clear_text, varied
 from st_language.midi import resolve_event_notes
 
@@ -29,7 +30,8 @@ def _tunes(song, project, bar):
         tune = [(round(float(e.start) - a, 2), round(float(e.duration), 2), tuple(resolve_event_notes(e, track.instrument)[0]))
                 for e in events if a - 1e-6 <= e.start < b - 1e-6]
         if part["role"] not in ("break", "fade", "intro", "solo", "end") and tune:
-            out.setdefault(part["name"], []).append(tune)
+            tonic = parse_key(part["key"])[0]                 # gli ultimi giri possono salire di tonalita': si contano i gradi
+            out.setdefault(part["name"], []).append([(t, d, tuple((p - tonic) % 12 for p in n)) for t, d, n in tune])
     return out
 
 
@@ -43,9 +45,10 @@ def test_a_returning_theme_is_recognisable_but_never_a_copy(genre, seed):
         for k, tune in enumerate(tunes[1:], 1):
             assert tune not in tunes[:k], (name, k)
             returned += 1
-            first = {(t, n[0] % 12) for t, _d, n in tunes[0]}
-            again = {(t, n[0] % 12) for t, _d, n in tune}
-            assert len(first & again) >= 0.5 * len(first), (name, k)
+            # la prima frase ha lo stesso ritmo, e nel resto la maggior parte delle note parte dove partiva
+            head = lambda notes: [t for t, _d, _n in notes if t < 2 * bar - 1]
+            first, again = ({t for t, _d, _n in notes} for notes in (tunes[0], tune))
+            assert head(tunes[0]) == head(tune) and len(first & again) >= 0.7 * len(first), (name, k)
     assert returned
 
 
@@ -66,7 +69,6 @@ class _Harmony:
     """Un accordo solo, do maggiore."""
 
     def chord_at(self, _t):
-        from core.rhythm_generate import ChordSpan
         return ChordSpan(start_beat=0.0, duration_beats=32.0, root_pc=0, third=4, has_fifth=True, seventh=None)
 
 
