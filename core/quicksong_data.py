@@ -348,8 +348,8 @@ _GENRE_CHARACTER = {
     "lofi": "lazy", "elettronica": "club", "newwave": "newwave", "psichedelico": "psychedelic",
     "orchestrale": "concert", "blues": "blues", "rocknroll": "rocknroll", "reggae": "reggae", "ska": "ska",
     "country": "country", "punk": "punk", "metal": "metal", "grunge": "grunge", "hiphop": "hook",
-    "valzer": "waltz", "mazurka": "folkdance", "marcia": "marching", "polka": "polka", "tarantella": "folkdance", "balcanico78": "balkan",
-    "afro68": "village", "minuetto": "minuet", "preludio": "baroque", "pianosolo": "ballad", "chitarrasola": "guitar",
+    "valzer": "waltzer", "mazurka": "folkdance", "marcia": "marching", "polka": "polka", "tarantella": "folkdance", "balcanico78": "balkan",
+    "afro68": "village", "minuetto": "minuet", "preludio": "baroque", "pianosolo": "recital", "chitarrasola": "guitar",
     "corale": "chorale",
 }
 

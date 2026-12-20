@@ -80,7 +80,7 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
     big, scale = c["genre"] == "bigband", _seven(scale_pcs, tonic)
     sung = _melody_notes(bodies.get("melody") or "") or []
     down = {"light": 5, "normal": 2}.get(level, 0) + (4 if role == "verse" and not turn else 0)
-    line = writer(c, sung, chords, total, total - 4.0 if ring else total, 8, ((0.0, 0.5, 100), (1.5, 1.0, 106)))
+    line = writer(c, sung, chords, total, total - 4.0 if ring else total, 8, ((0.0, 4.0, 84),) if c["genre"] == "jazz" else ((0.0, 0.5, 100), (1.5, 1.0, 106)))
     out: Dict[str, str] = {}
     lap = turn + (1 if role in ("solo", "end") else 0)
     start = lambda part, pool: pool[(random.Random(f"{c['seeds'][part]}/swing").randrange(len(pool)) + lap) % len(pool)]
