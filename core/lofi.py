@@ -42,9 +42,9 @@ GHOSTS = ((7, 15), (9, 14), (6, 15), (11,))
 def layout(target: int, names: dict) -> list:
     """Le sezioni [(nome, ruolo, battute)]: le due parti, la pausa senza batteria e la ripresa."""
     first, second, rest = (names["verse"], "verse", 8), (names["chorus"], "chorus", 8), (names["pause"], "bridge", 4)
-    body = {16: [first], 24: [first, second], 32: [first, second, rest, second], 44: [first, second, rest, first, second], 60: [first, second, first, rest, second, first, second],
-            84: [first, second, first, rest, second, first, rest, second, first, second]}
-    return [(names["intro"], "intro", 4), *body[min(body, key=lambda n: abs(n - target))], (names["end"], "end", 4)]
+    body = ([first], [first, second], [first, second, rest, second], [first, second, rest, first, second], [first, second, first, rest, second, first, second],
+            [first, second, first, rest, second, first, rest, second, first, second])
+    return [(names["intro"], "intro", 4), *min(body, key=lambda b: abs(sum(n for *_names, n in b) + 8 - target)), (names["end"], "end", 4)]
 
 
 def lazy_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_beats: float, range_low: int, range_high: int,

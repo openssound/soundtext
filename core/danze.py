@@ -110,13 +110,13 @@ def layout(genre: str, target: int, names: dict) -> list:
     """Le sezioni [(nome, ruolo, battute)]: prima e seconda parte con le loro riprese, il Trio, e nella tarantella il giro di solo tamburello."""
     first, second, trio, tambourine = (names["verse"], "verse", 8), (names["chorus"], "chorus", 8), (names["trio"], "bridge", 8), (names["drum"], "solo", 8)
     if genre == "tarantella":
-        body = {24: [first, second], 40: [first, second, trio, second], 56: [first, first, second, trio, tambourine, second],
-                80: [first, first, second, second, trio, trio, tambourine, first, second],
-                112: [first, first, second, second, trio, trio, first, tambourine, first, second, second, trio, second]}
+        body = ([first, second], [first, second, trio, second], [first, first, second, trio, tambourine, second],
+                [first, first, second, second, trio, trio, tambourine, first, second],
+                [first, first, second, second, trio, trio, first, tambourine, first, second, second, trio, second])
     else:
-        body = {24: [first, second], 40: [first, second, trio, second], 56: [first, first, second, trio, first, second],
-                72: [first, first, second, second, trio, trio, first, second], 96: [first, first, second, second, first, trio, trio, trio, first, second, second]}
-    return [(names["intro"], "intro", 4), *body[min(body, key=lambda n: abs(n - target))], (names["end"], "end", 4)]
+        body = ([first, second], [first, second, trio, second], [first, first, second, trio, first, second],
+                [first, first, second, second, trio, trio, first, second], [first, first, second, second, first, trio, trio, trio, first, second, second])
+    return [(names["intro"], "intro", 4), *min(body, key=lambda b: abs(sum(n for *_names, n in b) + 8 - target)), (names["end"], "end", 4)]
 
 
 def dance_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_beats: float, range_low: int, range_high: int,
@@ -152,7 +152,7 @@ def _skip(notes: list, scale, top: int) -> list:
 
 # ------------------------------------------------------------ la banda
 
-def bass_line(chords, total: float, kind: str, scale, role: str, velocity: int) -> list:
+def bass_line(chords, total: float, kind: str, scale, role: str, velocity: int, turn: int = 0) -> list:
     """La mazurka: la fondamentale sull'uno (e la quinta una battuta su due), una salita per gradi prima dell'accordo nuovo;
     la tarantella: fondamentale e quinta sulle due pulsazioni."""
     out, bars = [], int(round(total / BAR))
@@ -170,6 +170,8 @@ def bass_line(chords, total: float, kind: str, scale, role: str, velocity: int) 
             continue
         same = bar % 2 and _span_at(chords, t0 - BAR).root_pc == span.root_pc
         out.append((t0, 1.0, [fifth if same else root], velocity))
+        if turn >= 2 and bar % 4 == 1:                       # dalla terza volta la quinta anche sul tre
+            out.append((t0 + 2, 1.0, [root if same else fifth], velocity - 12))
         if bar % 4 == 3 and after.root_pc != span.root_pc and bar < bars - 1:
             goal = _at(after.root_pc, 31)
             way = [p for p in range(goal - 6, goal) if p % 12 in scale and p >= 31][-2:]
@@ -177,8 +179,9 @@ def bass_line(chords, total: float, kind: str, scale, role: str, velocity: int) 
     return out
 
 
-def strum(chords, total: float, kind: str, scale, seed, velocity: int) -> list:
-    figure = random.Random(f"{seed}/{kind}").choice(STRUMS[kind])
+def strum(chords, total: float, kind: str, scale, seed, velocity: int, turn: int = 0) -> list:
+    """La chitarra: a ogni ripresa la figura dopo."""
+    figure = STRUMS[kind][(random.Random(f"{seed}/{kind}").randrange(len(STRUMS[kind])) + turn) % len(STRUMS[kind])]
     return [(BAR * bar + slot / 2.0, 0.5, _grip(_span_at(chords, BAR * bar + slot / 2.0), scale, 52), velocity - 6 + weight)
             for bar in range(int(round(total / BAR))) for slot, weight in figure]
 
@@ -192,7 +195,7 @@ def counter(chords, sung, total: float, scale, velocity: int, low: int = 55, hig
         roof = min([p for s, d, p, _v in sung if s < t0 + BAR and s + d > t0] or [high + 3]) - 2
         prev = _settle(min(prev, roof), _pcs(span), scale, low, max(low + 5, min(high, roof)), True)
         if any(d >= 1.5 and s < t0 + 2 <= s + d + 1e-6 for s, d, _p, _v in sung):
-            steps = [p for p in range(prev - 5, prev + 6) if p % 12 in scale]
+            steps = [p for p in range(prev - 5, prev + 6) if p % 12 in scale or p == prev]
             i = steps.index(prev)
             way = 1 if bar % 2 else -1
             out += [(t0, 1.0, [prev], velocity), (t0 + 1, 1.0, [steps[i + way]], velocity - 4),
@@ -275,12 +278,12 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
         note = _settle(sung[-1][2], [tonic % 12] if tonic % 12 in _pcs(home) else _pcs(home), scale, 40, 110, True)
         out["melody"] = line("melody", [(t, d, [p], v) for t, d, p, v in sung], lambda span: [note])
     if free("bass"):
-        events = bass_line(chords, total, kind, scale, role, 100 - down)
+        events = bass_line(chords, total, kind, scale, role, 100 - down, turn)
         if role == "solo" or role == "intro" and kind == "tarantella":
             events = [e for e in events if e[0] >= total / 2 - 1e-6] if role == "intro" else []
         out["bass"] = line("bass", events, lambda span: [_at(span.root_pc, 31)])
     if free("comp"):
-        out["comp"] = line("comp", _clear(strum(chords, total, kind, scale, c["seeds"]["comp"], 88 - down), sung), lambda span: _grip(span, scale, 52))
+        out["comp"] = line("comp", _clear(strum(chords, total, kind, scale, c["seeds"]["comp"], 88 - down, turn), sung), lambda span: _grip(span, scale, 52))
     if free("comp2"):                                        # la fisarmonica della tarantella: il mantice nella seconda parte, la risposta nel giro di tamburello
         events = []
         if loud or role == "bridge":

@@ -149,7 +149,7 @@ GENRES_DATA = {
                   ens="elettrica", form="canzone", moods=("allegra", "festosa", "romantica", "malinconica", "giocosa", "energica", "sensuale"),
                   prog={"major": ("circle", "pop", "royal_road"), "minor": ("minor_circle", "minor_pop", "minor_cadence")}),
     "lofi": dict(meter="4/4", bpm=80, drums="hiphop", bass="root", comp="broken_chord", comp2="sustained", melody="ballata",
-                 ens="elettronica", form="loop", moods=("calma", "malinconica", "nostalgica", "sognante", "romantica", "misteriosa", "serena", "sensuale", "ipnotica"),
+                 ens="elettronica", form="canzone", moods=("calma", "malinconica", "nostalgica", "sognante", "romantica", "misteriosa", "serena", "sensuale", "ipnotica"),
                  prog={"major": ("jazz_251", "gospel", "turnaround"), "minor": ("minor_251", "dorian_vamp", "minor_pop")}),
     "elettronica": dict(meter="4/4", prog={"major": ("pop", "deceptive", "deceptive"), "minor": ("minor_pop", "minor_rock", "minor_rock")},
                        bpm=124, drums="disco", bass="octaves", comp="sustained", comp2="arpeggio_up", melody="vivace",
@@ -214,10 +214,10 @@ GENRES_DATA = {
                         "minor": ("liscio_minor", "liscio_minor_fourth", "liscio_long")}),
     "mazurka": dict(meter="3/4", bpm=150, drums="mazurka", bass="waltz", comp="waltz_comp", comp2="sustained", melody="cantabile",
                     ens="acustica", form="canzone", moods=("allegra", "romantica", "nostalgica", "malinconica", "festosa", "serena", "giocosa"),
-                    prog={"major": ("three_chord", "pop", "canon"), "minor": ("minor_three", "minor_cadence", "minor_circle")}),
+                    prog={"major": ("liscio_long", "liscio_fourth", "liscio_second"), "minor": ("liscio_minor", "liscio_minor_fourth", "liscio_long")}),
     "tarantella": dict(meter="6/8", bpm=170, drums="tarantella", bass="two_feel", comp="arpeggio_68", comp2="sustained", melody="vivace",
                        ens="acustica", form="canzone", moods=("allegra", "festosa", "giocosa", "energica", "tesa", "drammatica"),
-                       prog={"major": ("three_chord", "pop", "three_chord"), "minor": ("minor_three", "minor_cadence", "minor_three")}),
+                       prog={"major": ("liscio_fourth", "liscio_long", "liscio_long"), "minor": ("minor_cadence", "andalusian", "liscio_long")}),
     # strumento solo: la melodia (la mano destra) e l'accompagnamento (la sinistra) sullo stesso strumento, in due tracce
     "pianosolo": dict(meter="4/4", bpm=84, drums=None, bass="root", comp="arpeggio_up", comp2="sustained", melody="cantabile",
                       ens="piano", form="ponte", tracks={"melody": "right", "comp": "left"},
@@ -304,7 +304,11 @@ _GENRE_PART_VELOCITY = {("grunge", "comp2"): 0.72, ("grunge", "comp"): 1.02, ("g
                          ("newwave", "pad"): 0.82, ("newwave", "comp2"): 0.82,
                          ("marcia", "horn"): 1.2, ("marcia", "comp"): 1.05, ("marcia", "comp2"): 1.05, ("marcia", "bass"): 0.88, ("marcia", "melody"): 0.96,
                          ("orchestrale", "pad"): 1.3, ("orchestrale", "comp2"): 1.2, ("orchestrale", "comp"): 0.97, ("orchestrale", "drums"): 0.9,
-                         ("elettronica", "comp"): 1.02, ("elettronica", "comp2"): 1.15, ("elettronica", "drums"): 0.86, ("elettronica", "bass"): 0.88, ("elettronica", "melody"): 0.93}
+                         ("elettronica", "comp"): 1.02, ("elettronica", "comp2"): 1.15, ("elettronica", "drums"): 0.86, ("elettronica", "bass"): 0.88, ("elettronica", "melody"): 0.93,
+                         ("mazurka", "melody"): 1.5, ("mazurka", "bass"): 0.84, ("mazurka", "drums"): 0.84, ("mazurka", "comp"): 0.9, ("mazurka", "harm"): 1.1,
+                         ("tarantella", "melody"): 1.42, ("tarantella", "bass"): 0.86, ("tarantella", "drums"): 0.77, ("tarantella", "comp"): 0.95, ("tarantella", "comp2"): 1.15,
+                         ("afro68", "pad"): 1.2, ("afro68", "comp"): 1.14, ("afro68", "comp2"): 1.2, ("afro68", "bass"): 0.86, ("afro68", "drums"): 0.86,
+                         ("lofi", "comp"): 1.1, ("lofi", "comp2"): 1.1, ("lofi", "bass"): 0.93, ("lofi", "melody"): 1.3}
 
 # l'ottava di partenza della melodia (la mano destra del pianoforte sta sopra la sinistra) e dell'accompagnamento
 # l'hip hop: il «campione» sopra il pianoforte; lo ska: il fiato sopra lo skank della chitarra e dell'organo (all'ottava 4
@@ -332,11 +336,11 @@ _NEW_MOODS = {"intima": ("pop", "ballata", "jazz", "bossa", "country", "soul", "
 _GENRE_CHARACTER = {
     "pop": "pop", "rock": "rock", "ballata": "ballad", "ballata68": "ballad", "bossa": "bossa", "samba": "latin", "chacha": "chacha",
     "jazz": "standard", "swing": "standard", "bigband": "bigband", "fusion": "fusion", "funk": "funk", "soul": "soul", "disco": "disco",
-    "lofi": "hypnotic", "elettronica": "club", "newwave": "newwave", "psichedelico": "psychedelic",
+    "lofi": "lazy", "elettronica": "club", "newwave": "newwave", "psichedelico": "psychedelic",
     "orchestrale": "concert", "blues": "blues", "rocknroll": "rocknroll", "reggae": "reggae", "ska": "ska",
     "country": "country", "punk": "punk", "metal": "metal", "grunge": "grunge", "hiphop": "hook",
-    "valzer": "waltz", "mazurka": "waltz", "marcia": "marching", "polka": "polka", "tarantella": "dance", "balcanico78": "balkan",
-    "afro68": "afro", "minuetto": "baroque", "preludio": "baroque", "pianosolo": "ballad", "chitarrasola": "guitar",
+    "valzer": "waltz", "mazurka": "folkdance", "marcia": "marching", "polka": "polka", "tarantella": "folkdance", "balcanico78": "balkan",
+    "afro68": "village", "minuetto": "baroque", "preludio": "baroque", "pianosolo": "ballad", "chitarrasola": "guitar",
     "corale": "chorale",
 }
 
@@ -465,6 +469,9 @@ _CONCERT_PROGS = {"major": (("canon", "liscio_second", "plagal", "half_cadence")
                   "minor": (("minor_cadence", "minor_circle", "minor_plagal", "minor_deceptive"), ("andalusian", "minor_circle", "minor_epic", "minor_pop"))}
 _CLUB_PROGS = {"major": (("pop", "deceptive", "ballad"), ("pop", "deceptive", "royal_road")),
                "minor": (("minor_pop", "minor_rock", "minor_epic"), ("minor_pop", "minor_rock", "andalusian", "minor_epic"))}
+# l'etnico 6/8 e il lo-fi: i giri della strofa e del ritornello
+_VILLAGE_PROGS = {"major": ("plagal", "three_chord", "half_cadence", "pop"), "minor": ("minor_plagal", "minor_three", "minor_epic", "minor_pop")}
+_ROOM_PROGS = {"major": ("jazz_251", "turnaround", "hip_gold", "hip_sun", "circle"), "minor": ("minor_251", "minor_circle", "dorian_vamp", "minor_deceptive")}
 _BALKAN_PROGS = {"major": ("balkan_hijaz", "balkan_brass", "balkan_fall"), "minor": ("balkan_sirba", "balkan_kolo", "balkan_dance")}
 
 # la chitarra sola: la strofa sul basso che scende, il ritornello, il ponte (in maggiore se il brano e' in minore)
@@ -734,14 +741,15 @@ _GENRE_ENTER = {
                     **{part: ("intro", "verse", "chorus", "bridge", "solo", "end", "loop") for part in ("comp", "comp2", "horn", "bass", "pad", "drums")}},
     # marcia: la fanfara di tutta la banda
     "marcia": {part: ("intro", "verse", "chorus", "bridge", "solo", "end", "loop") for part in ("melody", "comp", "comp2", "horn", "bass", "drums")},
-    # l'afro 6/8: l'intro e' la sola batteria (le percussioni), poi entrano gli accordi
-    "afro68": {"comp": ("verse", "chorus", "bridge", "solo", "end", "loop", "fade"),
-               "drums": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop")},
+    # l'etnico 6/8: le percussioni entrano una alla volta, poi la marimba e le voci
+    "afro68": {"melody": ("verse", "chorus", "bridge", "solo", "end", "loop"), **{part: ("intro", "verse", "chorus", "bridge", "solo", "end", "loop") for part in ("comp", "comp2", "bass", "pad", "drums")}},
+    "mazurka": {"melody": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop"), "bass": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop"), "drums": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop")},
     "polka": {"melody": ("chorus", "bridge", "solo", "end", "loop")},                    # il trio ha il suo tema
     "ska": {"horn": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop")},                    # i fiati: riff e risposte
     "metal": {"drums": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop")},                # l'attacco: batteria e riff insieme
     "punk": {"drums": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop")},                 # il conto e l'attacco
-    "lofi": {"comp2": ("verse", "chorus", "bridge", "solo", "end", "loop")},                          # il Rhodes da solo, poi il pad
+    "lofi": {"melody": ("verse", "chorus", "bridge", "solo", "end", "loop"),                         # il Rhodes da solo, poi il pad
+             **{part: ("intro", "verse", "chorus", "bridge", "solo", "end", "loop") for part in ("comp", "comp2", "bass", "drums")}},
     "bossa": {"comp2": ("verse", "chorus", "bridge", "solo", "end", "loop")},                         # la chitarra apre, il pianoforte elettrico entra dopo
     "blues": {"melody": ("verse", "chorus", "solo", "end", "loop")},                                  # l'armonica canta gia' il primo giro
     "rocknroll": {"drums": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop"),             # il conto e il boogie insieme:
@@ -763,9 +771,8 @@ _GENRE_ENTER = {
     "grunge": {"comp": ("intro", "chorus", "bridge", "solo", "end", "loop"), "pad": ("intro", "chorus", "solo", "end", "loop"),
                "comp2": ("verse", "bridge", "fade"),
                **{part: ("intro", "verse", "chorus", "bridge", "solo", "end", "loop", "fade") for part in ("bass", "drums")}},
-    # tarantella: l'intro e' il tamburello da solo
-    "tarantella": {"comp": ("verse", "chorus", "bridge", "solo", "end", "loop", "fade"),
-                   "drums": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop")},
+    # tarantella: il tamburello e la chitarra, poi il basso
+    "tarantella": {"melody": ("verse", "chorus", "bridge", "solo", "end", "loop"), **{part: ("intro", "verse", "chorus", "bridge", "solo", "end", "loop") for part in ("comp", "comp2", "bass", "drums")}},
     "elettronica": {"comp": ("verse", "chorus", "bridge", "solo", "end", "loop", "fade"),   # l'intro e' cassa, piatti e arpeggio
                     **{part: ("intro", "verse", "chorus", "bridge", "solo", "end", "loop") for part in ("drums", "comp2", "bass")},
                     "melody": ("verse", "chorus", "bridge", "solo", "end", "loop")},     # nella salita la nota che martella

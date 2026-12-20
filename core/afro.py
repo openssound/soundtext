@@ -61,9 +61,9 @@ LEADS = (((6, "timbale_hi", 92), (7, "timbale_hi", 80), (8, "timbale_low", 92), 
 def layout(target: int, names: dict) -> list:
     """Le sezioni [(nome, ruolo, battute)]: strofa (chiamata e risposta), ritornello (tutti), il giro di percussioni."""
     verse, chorus, drum = (names["verse"], "verse", 8), (names["chorus"], "chorus", 8), (names["drum"], "solo", 8)
-    body = {16: [verse, chorus], 24: [verse, chorus, chorus], 40: [verse, chorus, verse, drum, chorus], 52: [verse, chorus, verse, chorus, drum, chorus],
-            68: [verse, verse, chorus, verse, chorus, drum, chorus, chorus], 96: [verse, verse, chorus, verse, chorus, drum, verse, chorus, drum, verse, chorus, chorus]}
-    return [(names["intro"], "intro", 8 if target >= 40 else 4), *body[min(body, key=lambda n: abs(n - target))], (names["end"], "end", 4)]
+    body = ([verse, chorus], [verse, chorus, chorus], [verse, chorus, verse, drum, chorus], [verse, chorus, verse, chorus, drum, chorus],
+            [verse, verse, chorus, verse, chorus, drum, chorus, chorus], [verse, verse, chorus, verse, chorus, drum, verse, chorus, drum, verse, chorus, chorus])
+    return [(names["intro"], "intro", 8 if target >= 40 else 4), *min(body, key=lambda b: abs(sum(n for *_names, n in b) + (16 if target >= 40 else 8) - target)), (names["end"], "end", 4)]
 
 
 def reply_of(seed) -> tuple:
@@ -79,7 +79,9 @@ def call_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_bea
     cells, rng = max(1, int(round(total / CELL))), random.Random(f"{theme}/etnico/{'verse' if role in ('verse', 'solo') else 'chorus'}")
     if role in ("verse", "solo"):
         first, second = rng.choice(CALLS)
-        order = (first, second) if turn % 2 == 0 else (second, first)
+        if turn % 2:                                         # la ripresa: la stessa chiamata, la seconda finisce in alto
+            second = (*second[:-2], *((s, d, g + 2) for s, d, g in second[-2:]))
+        order = (first, second)
         plan = [order[k // 2 % 2] if k % 2 == 0 else () for k in range(cells)]
     else:
         hook, reply = rng.choice(HOOKS), reply_of(theme)
