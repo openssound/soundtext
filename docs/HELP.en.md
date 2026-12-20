@@ -2613,6 +2613,15 @@ notes, there are four styles that write a **real melody**:
   phrases; the repeated verse and the last chorus carry the theme in thirds and sixths. The
   bridge of a minor song turns to major, sometimes in tremolo, and the song ends on a rolled
   chord and a harmonic. In the cheerful and playful moods the thumb alternates on every beat.
+  The **march** parades like a band: the fanfare, a dotted first strain, a broader second
+  one, then the **Trio** a fourth higher, soft the first time and with the full band and the
+  piccolo the second; in between basses and trumpets answer each other. The tuba keeps the
+  step, the brass answer off the beat, the horns sing the countermelody. The **orchestral**
+  genre has two themes, the first on a solo woodwind and the second broad, with the strings,
+  and a **development** where soloist and strings pass the head of the first theme around
+  while the timpani roll. **Electronic** goes from the verse to the **build-up** (the snare
+  doubles its pace, then a moment of silence) and the **drop**; the second verse is the
+  breakdown without the kick. These forms apply in 4/4, from about thirty seconds up.
 - **Harmony**: on the strong beats (first beat and half bar, and long notes)
   the melody uses chord notes; on the other beats it prefers chord notes;
   on the off-beats scale notes, preferably by step. Chord notes outside the

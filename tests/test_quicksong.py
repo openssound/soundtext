@@ -762,20 +762,24 @@ def _boxes(song, section):
     return sorted(set(_re.findall(r'Box (\S+) "' + section + '"', song["text"])))
 
 
-def test_orchestral_starts_with_the_harp_then_strings_and_the_horns_come_with_the_chorus(q):
+def test_orchestral_opens_with_the_horn_call_and_keeps_the_first_theme_light(q):
     song = q.quick_song({"genre": "orchestrale", "mood": "solenne", "duration": 120, "seed": 2, "variety": 0})
-    assert _boxes(song, "Intro") == ["Harp"]
-    assert "Strings" in _boxes(song, "Strofa") and "French_Horn" not in _boxes(song, "Strofa") and "French_Horn" in _boxes(song, "Ritornello")
+    assert _boxes(song, "Intro") == ["Cello", "French_Horn", "Harp", "Strings", "Timpani"]                              # il richiamo dei corni
+    assert "Strings" in _boxes(song, "Strofa") and "Timpani" not in _boxes(song, "Strofa")
+    assert {"French_Horn", "Timpani", "Drums"} <= set(_boxes(song, "Ritornello"))
     assert song["choices"]["instruments"].get("harm") == "Clarinet" and "Clarinet" in _boxes(song, "Ritornello")      # i legni in terze
-    assert _boxes(song, "Break") == ["Cello", "French_Horn", "Harp", "Strings"]                                         # il tutti e il silenzio
+    assert _boxes(song, "Break") == ["Cello", "Drums", "French_Horn", "Harp", "Strings"]                                         # il tutti e il silenzio
 
 
-def test_the_march_is_a_brass_band_with_a_drum_intro_and_a_roll_before_the_last_chorus(q):
+def test_the_march_is_a_brass_band_with_a_fanfare_and_a_break_before_the_last_trio(q):
     song = q.quick_song({"genre": "marcia", "mood": "solenne", "duration": 120, "seed": 2, "variety": 0})
     instruments = song["choices"]["instruments"]
-    assert instruments["comp"] == "Brass_Section" and instruments["comp2"] == "Accordion" and "Strings" not in song["text"] and "Harp" not in song["text"]
-    assert _boxes(song, "Intro") == ["Drums"] and _boxes(song, "Break") == ["Drums"]
-    assert q.quick_song({"genre": "marcia", "mood": "solenne", "duration": 120, "seed": 2, "variety": 0, "breaks": False})["text"].count('"Break"') == 0
+    assert instruments["comp"] == "Brass_Section" and instruments["comp2"] == "Piccolo" and "Strings" not in song["text"] and "Harp" not in song["text"]
+    assert {"Trumpet", "French_Horn", "Drums"} <= set(_boxes(song, "Intro"))
+    song = q.quick_song({"genre": "marcia", "mood": "allegra", "duration": 120, "seed": 2, "variety": 0})
+    assert [s["name"] for s in song["sections"]][-4:] == ["Trio", "Break", "Trio", "Finale"]
+    assert "Tuba" in _boxes(song, "Break") and "Piccolo" not in _boxes(song, "Break")                # i bassi e gli squilli
+    assert q.quick_song({"genre": "marcia", "mood": "allegra", "duration": 120, "seed": 2, "variety": 0, "breaks": False})["text"].count('"Break"') == 0
 
 
 def test_afro_six_eight_starts_with_the_percussion_and_fades(q):
@@ -874,7 +878,7 @@ def test_blues_rocknroll_bossa_valzer_afro_and_electronic_have_kits_entries_and_
     for genre, program in (("blues", 8), ("rocknroll", 8), ("afro68", 8)):
         assert q._GENRE_KIT[genre][1] == program
     elettronica = q.quick_song({"genre": "elettronica", "mood": "allegra", "duration": 120, "seed": 2, "variety": 0})
-    assert _boxes(elettronica, "Break") == sorted([elettronica["choices"]["instruments"]["comp"], elettronica["choices"]["instruments"]["comp2"]])
+    assert not _boxes(elettronica, "Break") and [x["name"] for x in elettronica["sections"]].count("Salita") == 2      # al posto dello stacco la salita
     for genre in ("bossa", "valzer", "rocknroll"):
         song = q.quick_song({"genre": genre, "mood": "allegra", "duration": 120, "seed": 2, "variety": 0})
         assert any(s["role"] == "break" for s in song["sections"]), genre
@@ -985,8 +989,8 @@ def test_every_coloured_chord_is_in_the_scale_of_the_melody_in_every_genre_and_m
 def test_the_metal_drammatica_song_of_the_report_has_no_major_seventh_on_the_tonic(q):
     song = q.quick_song({"genre": "metal", "mood": "drammatica", "seed": 972825931, "key": "Gm", "duration": 60})
     assert "mMaj7" not in song["text"] and "GmMaj7" not in song["text"]
-    classic = q.quick_song({"genre": "orchestrale", "mood": "tesa", "seed": 3, "key": "Gm", "duration": 60, "variety": 0})
-    assert "mMaj7" in classic["text"]                                     # la scala armonica ha il Fa#: li' il colore resta
+    classic = q._color_chords("Gm", 7, "tension", q._melody_scale("orchestrale", 7, "minor"))
+    assert classic == "GmMaj7"                                            # la scala armonica ha il Fa#: li' il colore resta
 
 
 def test_the_melody_receives_the_chords_the_accompaniment_plays(q):
