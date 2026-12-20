@@ -2696,6 +2696,14 @@ dell'accordo, ci sono quattro stili che scrivono una **vera melodia**:
   L'**elettronica** va dalla strofa alla **salita** (il rullante raddoppia, poi un attimo di
   silenzio) e al **drop**; la seconda strofa è la pausa senza cassa. Queste forme valgono in
   4/4, da circa trenta secondi in su.
+  La **mazurka** ha il ritmo puntato con l'accento sul secondo tempo, due parti con le loro
+  riprese fiorite e il Trio una quarta sopra; il clarinetto fa il controcanto. La
+  **tarantella** corre a crome sul tamburello, di solito in minore col Trio in maggiore, e a
+  metà lascia soli tamburello e chitarra col richiamo del solista. Nell'**etnico 6/8** la
+  campana regge tutto: il solista chiama, il coro risponde sempre con la stessa frase,
+  marimba e chitarra si incastrano e un giro è di sole percussioni. Il **lo-fi** ha gli
+  accordi pigri del pianoforte elettrico, la batteria molle e una melodia che dice una frase
+  e tace; a metà la batteria esce.
 - **Armonia**: sui tempi forti (primo tempo e metà battuta, e le note lunghe)
   la melodia usa note dell'accordo; sugli altri tempi preferisce le note
   dell'accordo; in levare le note della scala, di preferenza per grado

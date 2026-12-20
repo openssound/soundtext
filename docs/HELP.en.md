@@ -2622,6 +2622,14 @@ notes, there are four styles that write a **real melody**:
   while the timpani roll. **Electronic** goes from the verse to the **build-up** (the snare
   doubles its pace, then a moment of silence) and the **drop**; the second verse is the
   breakdown without the kick. These forms apply in 4/4, from about thirty seconds up.
+  The **mazurka** has its dotted rhythm with the accent on beat two, two strains with
+  ornamented repeats and the Trio a fourth higher; the clarinet plays the countermelody. The
+  **tarantella** runs in eighths over the tambourine, usually in minor with the Trio in
+  major, and halfway through leaves tambourine and guitar alone with the soloist's call. In
+  the **ethnic 6/8** the bell holds everything together: the soloist calls, the choir always
+  answers with the same phrase, marimba and guitar interlock and one round is percussion
+  only. **Lo-fi** has lazy electric piano chords, soft drums and a melody that says a phrase
+  and rests; halfway through the drums drop out.
 - **Harmony**: on the strong beats (first beat and half bar, and long notes)
   the melody uses chord notes; on the other beats it prefers chord notes;
   on the off-beats scale notes, preferably by step. Chord notes outside the

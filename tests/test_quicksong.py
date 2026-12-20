@@ -784,7 +784,7 @@ def test_the_march_is_a_brass_band_with_a_fanfare_and_a_break_before_the_last_tr
 
 def test_afro_six_eight_starts_with_the_percussion_and_fades(q):
     song = q.quick_song({"genre": "afro68", "mood": "allegra", "duration": 120, "seed": 2, "variety": 0})
-    assert _boxes(song, "Intro") == ["Drums"] and _boxes(song, "Break") == ["Drums"]
+    assert _boxes(song, "Intro") == ["Drums", "Marimba"] and "Bass" not in _boxes(song, "Percussioni")
     assert song["choices"]["ending"] == "sfumato" and any(s["role"] == "fade" for s in song["sections"])
     assert q.quick_song({"genre": "afro68", "mood": "allegra", "duration": 120, "seed": 2, "variety": 0, "loop": True})["choices"]["ending"] == "cadenza"
 

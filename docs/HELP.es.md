@@ -2741,6 +2741,14 @@ de verdad**:
   estrofa a la **subida** (la caja dobla el paso y luego un instante de silencio) y al
   **drop**; la segunda estrofa es la pausa sin bombo. Estas formas valen en 4/4, desde unos
   treinta segundos.
+  La **mazurca** tiene el ritmo con puntillo y el acento en el segundo tiempo, dos partes
+  con sus repeticiones adornadas y el Trío una cuarta más arriba; el clarinete hace el
+  contracanto. La **tarantela** corre en corcheas sobre la pandereta, casi siempre en menor
+  con el Trío en mayor, y a mitad deja solas la pandereta y la guitarra con la llamada del
+  solista. En el **étnico 6/8** la campana lo sostiene todo: el solista llama, el coro
+  responde siempre con la misma frase, marimba y guitarra encajan y una vuelta es solo de
+  percusión. El **lo-fi** tiene los acordes perezosos del piano eléctrico, la batería blanda
+  y una melodía que dice una frase y calla; a mitad la batería desaparece.
 - **Armonía**: en los tiempos fuertes (primer tiempo y mitad del compás, y
   las notas largas) la melodía usa notas del acorde; en los demás tiempos
   prefiere las notas del acorde; a contratiempo las notas de la escala,
