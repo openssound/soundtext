@@ -25,20 +25,28 @@ BRIDGE_UP = 4                 # semitoni: di quanto il centro del ponte sta sopr
 
 # Le figure del riff in due battute: (inizio, durata, tipo, indice). Tipo "c": la nota dell'accordo 'indice' gradini sopra
 # (sotto se negativo) quella vicina al punto d'appoggio del riff; "a": il semitono sotto quella nota (l'appoggio cromatico);
-# "s": il grado della scala sotto quella nota. Le pause sono i buchi fra le note: la seconda battuta resta per meta' vuota.
+# "s": il grado della scala sotto quella nota. Le figure sono quelle dei riff dello swing: crome con le ribattute, l'ottavo
+# anticipato legato oltre la stanghetta, l'appoggio cromatico; la seconda battuta lascia un buco di almeno un tempo e mezzo,
+# dove rispondono gli ottoni. Prima le figure avevano due o tre note per battuta, prese dall'accordo: un arpeggio a singhiozzo.
 RIFFS: Tuple[Tuple[Tuple[float, float, str, int], ...], ...] = (
-    # l'arpeggio che sale e la nota tenuta in sincope, poi la risposta corta
-    ((0.0, 0.5, "c", 0), (0.5, 0.5, "c", 1), (1.0, 0.5, "c", 2), (1.5, 1.5, "c", 1), (4.5, 0.5, "a", 0), (5.0, 1.0, "c", 0)),
-    # la nota corta sul primo tempo e quella lunga sul levare del due, ribattute nella seconda battuta
-    ((0.0, 0.5, "c", 1), (1.5, 1.0, "c", 2), (3.5, 0.5, "c", 1), (4.0, 0.5, "c", 0), (5.5, 1.0, "c", 1)),
-    # la discesa col grado di passaggio e l'appoggio cromatico, la nota lunga che risponde
-    ((0.0, 0.5, "c", 2), (0.5, 0.5, "s", 2), (1.0, 0.5, "c", 1), (1.5, 0.5, "a", 1), (2.0, 1.0, "c", 1), (4.5, 1.5, "c", 0)),
-    # i colpi in levare
-    ((0.5, 0.5, "c", 1), (1.5, 0.5, "c", 1), (2.5, 1.0, "c", 2), (4.5, 0.5, "c", 1), (5.0, 1.0, "c", 0)),
-    # la nota lunga e le crome che scendono
-    ((0.0, 1.5, "c", 2), (1.5, 0.5, "c", 1), (2.5, 0.5, "c", 0), (3.0, 1.0, "c", 1), (4.5, 0.5, "s", 1), (5.0, 1.0, "c", 0)),
-    # la stessa figura due volte, la seconda piu' in alto
-    ((0.0, 0.5, "c", 0), (0.5, 1.0, "c", 1), (2.0, 0.5, "c", 1), (2.5, 1.0, "c", 2), (4.5, 0.5, "c", 1), (5.0, 0.5, "c", 0)),
+    # le crome che salgono con l'appoggio cromatico (il colore del blues), la nota anticipata legata oltre la stanghetta, la coda
+    ((0.0, 0.5, "c", 0), (0.5, 0.5, "a", 1), (1.0, 0.5, "c", 1), (1.5, 0.5, "c", 2), (2.0, 0.5, "c", 1), (2.5, 1.0, "c", 0),
+     (3.5, 1.0, "c", 1), (4.5, 0.5, "c", 0), (5.0, 1.0, "c", 1)),
+    # la nota ribattuta, l'appoggio e il salto in alto in levare («doo-dat, doo-ba-DAH»), poi la risposta corta
+    ((0.0, 0.5, "c", 0), (0.5, 0.5, "c", 0), (1.0, 0.5, "a", 1), (1.5, 0.5, "c", 1), (2.0, 0.5, "c", 0), (2.5, 1.5, "c", 2),
+     (4.5, 0.5, "c", 1), (5.0, 1.0, "c", 0)),
+    # l'arpeggio a crome che sale, il grado sotto la nota alta e di nuovo su, fermo anticipato sulla battuta dopo
+    ((0.0, 0.5, "c", 0), (0.5, 0.5, "c", 1), (1.0, 0.5, "c", 2), (1.5, 0.5, "s", 2), (2.0, 0.5, "c", 1), (2.5, 0.5, "c", 2),
+     (3.0, 0.5, "s", 2), (3.5, 1.0, "c", 1)),
+    # il ritmo del charleston con la nota lunga in levare, l'appoggio cromatico e la sincope oltre la stanghetta
+    ((0.0, 0.5, "c", 2), (1.5, 1.0, "c", 1), (3.0, 0.5, "a", 1), (3.5, 1.5, "c", 1), (5.5, 0.5, "c", 0), (6.0, 0.5, "c", 1)),
+    # la linea che scende per gradi in due passi, la nota anticipata oltre la stanghetta e la risposta (con l'appoggio cromatico
+    # in discesa le note dell'accordo vicine facevano una scala cromatica)
+    ((0.0, 0.5, "c", 2), (0.5, 0.5, "s", 2), (1.0, 1.0, "c", 1), (2.5, 0.5, "c", 1), (3.0, 0.5, "s", 1), (3.5, 1.0, "c", 0),
+     (5.0, 0.5, "c", 1), (5.5, 1.0, "c", 0)),
+    # la domanda in due colpi e la nota lunga che scavalca la battuta, poi due crome ribattute
+    ((0.0, 0.5, "c", 0), (0.5, 0.5, "c", 1), (1.0, 1.0, "c", 1), (2.5, 0.5, "c", 1), (3.0, 0.5, "c", 2), (3.5, 1.5, "c", 1),
+     (5.5, 0.5, "a", 0), (6.0, 0.5, "c", 0)),
 )
 
 # la chiusa della frase (la settima battuta): aperta (l'ottava battuta vuota) o finale (la tonica tenuta)
@@ -82,8 +90,11 @@ def _register(tonic: int, range_low: int, range_high: int, comfort_high: Optiona
     center = min((m for m in range(range_low, reach + 1) if m % 12 == tonic), key=lambda m: (abs(m - CENTER), m), default=None)
     if center is None:
         center = (range_low + reach) // 2
-    while center + 7 > reach and center - 12 >= range_low + 5:
+    # il riff si appoggia al tetto se serve (hi): l'ottava sotto si sceglie solo se non c'e' spazio nemmeno per la quinta e un
+    # tono (prima bastava che mancasse la quinta e un'ottava giusta, e il contralto in re suonava dal re4, la sezione nel grave)
+    while center + 5 > reach and center - 12 >= range_low + 5:
         center -= 12
+    center -= 3                 # il riff sale dalla nota d'appoggio (fino a tre note dell'accordo sopra): l'appoggio una terza sotto
     center += lift
     lo = max(range_low, center - 9)
     hi = min(reach, center + 10)

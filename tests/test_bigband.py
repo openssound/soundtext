@@ -40,9 +40,11 @@ def test_the_theme_is_a_two_bar_riff_stated_three_times_with_the_last_bar_left_t
     onsets = [[round(s - 8 * k, 3) for s, _d, _p, _b in notes if 8 * k <= s < 8 * k + 8] for k in range(3)]
     assert onsets[0] == onsets[1] == onsets[2]                              # lo stesso ritmo ogni volta
     assert tuple(onsets[0]) in {tuple(start for start, *_ in r) for r in RIFFS}
-    for k in range(3):                                                     # nel riff ci sono i buchi per gli ottoni
-        sounding = sum(d for s, d, _p, _b in notes if 8 * k <= s < 8 * k + 8)
-        assert sounding <= 5.0
+    for k in range(3):                     # nel riff c'e' il buco (un tempo e mezzo, come in core.bigband._gaps) per gli ottoni
+        inside = sorted((s, s + d) for s, d, _p, _b in notes if 8 * k <= s < 8 * k + 8)
+        ends = [8 * k] + [e for _s, e in inside]
+        starts = [s for s, _e in inside] + [8 * k + 8]
+        assert max(b - a for a, b in zip(ends, starts)) >= 1.5 - 1e-6
     assert not [n for n in notes if n[0] + n[1] > 28 + 1e-6]              # l'ottava battuta e' vuota
 
 

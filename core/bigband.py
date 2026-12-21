@@ -46,9 +46,10 @@ def _chord_at(chords, t: float):
 
 def _four_pcs(span) -> List[int]:
     """Le quattro note dell'accordo per il voicing a blocchi: la settima se c'e', altrimenti la sesta (maggiore) o la settima
-    minore (minore), come negli arrangiamenti dello swing."""
+    minore (minore), come negli arrangiamenti dello swing. Su un accordo che ha gia' la settima (ma non la quinta o la terza)
+    la sesta non si aggiunge: a un semitono dalla settima, nel blocco stretto faceva un grappolo (fa#-sol sul la7)."""
     pcs = list(dict.fromkeys(_chord_pcs(span)))
-    if len(pcs) < 4:
+    if len(pcs) < 4 and span.seventh is None:
         extra = (span.root_pc + (10 if span.third == 3 else 9)) % 12
         if extra not in pcs:
             pcs.append(extra)
@@ -83,9 +84,11 @@ def block_below(top: int, span, voices: int = 3, passing: bool = False) -> List[
         if m % 12 in use and m % 12 not in {o % 12 for o in out}:
             out.append(m)
         m -= 1
-    while len(out) < voices:                            # accordo di tre note sole: si raddoppia una delle note sotto
+    if len(out) < voices and top - 12 not in out:     # accordo di tre note sole: la melodia raddoppiata all'ottava sotto
+        out.append(top - 12)                            # (il blocco resta dentro l'ottava; prima la voce scendeva sotto)
+    while len(out) < voices:
         out.append(out[-1] - 12 if out else top - 12)
-    return out
+    return sorted(out, reverse=True)
 
 
 def _events(body: str):
