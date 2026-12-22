@@ -645,7 +645,7 @@ _GENRE_SWING = {"jazz": ("swing", 64, 140), "swing": ("swing", 60, 160), "blues"
                 "hiphop": ("swing16", 57, None),
                 "samba": ("swing16", 54, None), "soul": ("swing16", 54, None), "funk": ("swing16", 54, None), "lofi": ("swing16", 57, None)}
 
-_SWING_PARTS = ("comp", "comp2", "horn", "bass", "melody", "harm")
+_SWING_PARTS = ("comp", "comp2", "horn", "bass", "melody", "harm", "bari")
 
 # gli effetti con cui parte ogni genere (8.8.4): la catena master (riga per effetto), perche' e' quella che si sente sia sul
 # computer sia sul telefono, dove le tracce escono da un solo sintetizzatore. Si cambiano o si tolgono come gli altri;
@@ -715,7 +715,7 @@ _ROOT_PC = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
 # in quali sezioni suona ogni parte
 _ENTER = {
     "progression": (), "comp": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop", "fade"),
-    "comp2": ("chorus", "bridge", "solo", "end", "loop"), "horn": ("chorus", "solo", "end"), "pad": ("chorus", "bridge", "end"), "harm": (),
+    "comp2": ("chorus", "bridge", "solo", "end", "loop"), "horn": ("chorus", "solo", "end"), "pad": ("chorus", "bridge", "end"), "harm": (), "bari": (),
     "bass": ("verse", "chorus", "bridge", "solo", "end", "loop"), "drums": ("verse", "chorus", "bridge", "solo", "end", "loop"),
     "melody": ("chorus", "solo", "end", "loop"),
 }

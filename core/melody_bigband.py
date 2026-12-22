@@ -33,13 +33,13 @@ RIFFS: Tuple[Tuple[Tuple[float, float, str, int], ...], ...] = (
     ((0.0, 0.5, "c", 0), (0.5, 0.5, "a", 1), (1.0, 0.5, "c", 1), (1.5, 0.5, "c", 2), (2.0, 0.5, "c", 1), (2.5, 1.0, "c", 0),
      (3.5, 1.0, "c", 1), (4.5, 0.5, "c", 0), (5.0, 1.0, "c", 1)),
     # la nota ribattuta, l'appoggio e il salto in alto in levare («doo-dat, doo-ba-DAH»), poi la risposta corta
-    ((0.0, 0.5, "c", 0), (0.5, 0.5, "c", 0), (1.0, 0.5, "a", 1), (1.5, 0.5, "c", 1), (2.0, 0.5, "c", 0), (2.5, 1.5, "c", 2),
+    ((0.0, 0.5, "c", 0), (0.5, 0.5, "a", 1), (1.0, 0.5, "s", 1), (1.5, 0.5, "c", 1), (2.0, 0.5, "c", 0), (2.5, 1.5, "c", 2),
      (4.5, 0.5, "c", 1), (5.0, 1.0, "c", 0)),
     # l'arpeggio a crome che sale, il grado sotto la nota alta e di nuovo su, fermo anticipato sulla battuta dopo
     ((0.0, 0.5, "c", 0), (0.5, 0.5, "c", 1), (1.0, 0.5, "c", 2), (1.5, 0.5, "s", 2), (2.0, 0.5, "c", 1), (2.5, 0.5, "c", 2),
      (3.0, 0.5, "s", 2), (3.5, 1.0, "c", 1)),
     # il ritmo del charleston con la nota lunga in levare, l'appoggio cromatico e la sincope oltre la stanghetta
-    ((0.0, 0.5, "c", 2), (1.5, 1.0, "c", 1), (3.0, 0.5, "a", 1), (3.5, 1.5, "c", 1), (5.5, 0.5, "c", 0), (6.0, 0.5, "c", 1)),
+    ((0.0, 0.5, "c", 2), (1.5, 1.0, "c", 1), (3.0, 0.5, "s", 1), (3.5, 1.5, "c", 1), (5.5, 0.5, "c", 0), (6.0, 0.5, "c", 1)),
     # la linea che scende per gradi in due passi, la nota anticipata oltre la stanghetta e la risposta (con l'appoggio cromatico
     # in discesa le note dell'accordo vicine facevano una scala cromatica)
     ((0.0, 0.5, "c", 2), (0.5, 0.5, "s", 2), (1.0, 1.0, "c", 1), (2.5, 0.5, "c", 1), (3.0, 0.5, "s", 1), (3.5, 1.0, "c", 0),
@@ -85,6 +85,15 @@ class _Riff:
         return min(tones, key=lambda m: (abs(m - anchor), m))
 
 
+def _kept(line: _Line, t: float, pitch: int) -> Optional[int]:
+    """'pitch' se sull'accordo al tempo 't' sta bene (nota dell'accordo, o della scala senza una nota dell'accordo un semitono
+    sotto), altrimenti None."""
+    pcs = {m % 12 for m in line.chord_tones(t)}
+    if not pcs or pitch % 12 in pcs:
+        return pitch
+    return pitch if (pitch - 1) % 12 not in pcs and pitch % 12 in set(line.scale_pcs) else None
+
+
 def _register(tonic: int, range_low: int, range_high: int, comfort_high: Optional[int], lift: int):
     reach = min(range_high, comfort_high) if comfort_high else range_high
     center = min((m for m in range(range_low, reach + 1) if m % 12 == tonic), key=lambda m: (abs(m - CENTER), m), default=None)
@@ -124,7 +133,13 @@ def chart_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_be
     for s in range(statements):
         t0 = s * STATEMENT
         anchor = line.next_tone(t0, first, 1) if s == 2 and climb else first
-        notes += riff.write(figure, t0, anchor, total)
+        made = riff.write(figure, t0, anchor, total)
+        if s and not (s == 2 and climb):
+            # il riff torna con le stesse note (e' un riff: si riconosce perche' non cambia), tranne quelle che sull'accordo di
+            # adesso stonerebbero (un semitono sopra una nota dell'accordo): quelle si rifanno sull'accordo
+            model = notes[:len(figure)]
+            made = [(st, d, _kept(line, st, m[2]) or p, b) for (st, d, p, b), m in zip(made, model)] + made[len(model):]
+        notes += made
     tail_at = statements * STATEMENT
     if bars >= 4 and tail_at < total - 1e-6:
         tail = _TAIL_FINAL if role == "end" else _TAIL_OPEN
@@ -137,8 +152,8 @@ def chart_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_be
 
 
 def _bridge(line: _Line, riff: _Riff, total: float, bar_beats: float, center: int, rng: random.Random):
-    """Il ponte: ogni due battute una nota guida tenuta (la terza o la settima dell'accordo, vicina alla precedente e al centro),
-    due crome per grado (in giu' dall'alto, in su dal basso), poi una nota dell'accordo e la pausa; l'ultima battuta sale a crome
+    """Il ponte: ogni due battute una nota guida tenuta (la terza o la settima dell'accordo, vicina alla precedente e al centro;
+    nella seconda frase di ogni coppia anticipata di mezzo beat, la risposta alla prima), due crome per grado (in giu' dall'alto, in su dal basso), poi una nota dell'accordo e la pausa; l'ultima battuta sale a crome
     verso l'A."""
     notes: List[Tuple[float, float, int, bool]] = []
     high = center + BRIDGE_UP                              # il ponte canta piu' in alto del riff
@@ -154,7 +169,9 @@ def _bridge(line: _Line, riff: _Riff, total: float, bar_beats: float, center: in
         # vicina alla nota di prima, ma tirata verso il centro: la linea non scivola in fondo al registro
         g = min(pool, key=lambda m: (abs(m - (prev + high) / 2.0), m))
         last = t0 + chunk >= total - 1e-6
-        notes.append((t0, 2.5, g, True))
+        # la risposta (la seconda frase di ogni coppia) arriva in anticipo: la nota guida sul levare del quattro, legata
+        push = 0.5 if int(round(t0 / chunk)) % 2 == 1 and notes and notes[-1][0] + notes[-1][1] <= t0 - 0.5 + 1e-6 else 0.0
+        notes.append((t0 - push, 2.5 + push, g, True))
         way = -1 if g >= high else 1                     # le crome scendono dall'alto, salgono dal basso
         a, b = line.step(g, way), line.step(g, 2 * way)
         notes.append((t0 + 2.5, 0.5, a, True))
