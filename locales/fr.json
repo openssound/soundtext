@@ -3772,5 +3772,8 @@
   "Sovrascrivi": "Écraser",
   "saltata: {content}": "ignorée : {content}",
   "… e altre {n}.": "… et {n} autres.",
-  "Riorganizzazione annullata: il progetto non è cambiato.": "Réorganisation annulée : le projet n'a pas changé."
+  "Riorganizzazione annullata: il progetto non è cambiato.": "Réorganisation annulée : le projet n'a pas changé.",
+  "arrivati {} byte su {}": "{} octets reçus sur {}",
+  "l'archivio {} e' rovinato: l'ho cancellato, rilancia per scaricarlo di nuovo": "l'archive {} est endommagée : je l'ai supprimée, relancez pour la télécharger à nouveau",
+  "{} campioni incompleti, li scarico di nuovo": "{} échantillons incomplets, je les télécharge à nouveau"
 }

@@ -53,13 +53,17 @@ presenti vengono saltati.
 """
 
 import ctypes
+import gzip
 import hashlib
+import http.client
 import json
+import lzma
 import os
 import platform
 import re
 import shutil
 import stat
+import struct
 import subprocess
 import sys
 import tarfile
@@ -68,6 +72,7 @@ import time
 import urllib.error
 import urllib.request
 import zipfile
+import zlib
 from pathlib import Path
 
 if sys.platform == "win32":
@@ -468,7 +473,19 @@ def _sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
+def _byte_totali(resp, gia: int) -> int:
+    """La lunghezza del file intero secondo il server, 0 se non la dice."""
+    m = re.fullmatch(r"bytes (?:\d+-\d+|\*)/(\d+)", resp.headers.get("Content-Range") or "")
+    if m:
+        return int(m.group(1))
+    lunghezza = int(resp.headers.get("Content-Length") or 0)
+    return lunghezza + gia if lunghezza else 0
+
+
 def _scarica_file(url: str, dest: Path, tentativi: int = 3, silenzioso: bool = False):
+    """Scarica url in dest. Una connessione caduta a meta' non da' errore in
+    lettura: il file vale solo se e' lungo quanto dice il server, altrimenti
+    si riprende da dov'era."""
     dest.parent.mkdir(parents=True, exist_ok=True)
     for tentativo in range(1, tentativi + 1):
         gia = dest.stat().st_size if dest.exists() else 0
@@ -476,7 +493,7 @@ def _scarica_file(url: str, dest: Path, tentativi: int = 3, silenzioso: bool = F
         try:
             with urllib.request.urlopen(req, timeout=60) as resp:
                 riprende = gia and resp.status == 206
-                totale = int(resp.headers.get("Content-Length") or 0) + (gia if riprende else 0)
+                totale = _byte_totali(resp, gia if riprende else 0)
                 fatto = gia if riprende else 0
                 ultimo = 0.0
                 with open(dest, "ab" if riprende else "wb") as f:
@@ -490,14 +507,20 @@ def _scarica_file(url: str, dest: Path, tentativi: int = 3, silenzioso: bool = F
                             ultimo = time.monotonic()
                             perc = f" {fatto * 100 // totale}%" if totale else ""
                             print(f"\r   {fatto / 1e6:.0f} MB{perc}   ", end="", flush=True)
+                if totale and fatto != totale:
+                    if fatto > totale:              # la parte che c'era non e' di questo file: da capo
+                        dest.unlink()
+                    raise OSError(tr("arrivati {} byte su {}", fatto, totale))
                 if not silenzioso:
                     print("\r   " + tr("{:.0f} MB scaricati", fatto / 1e6) + "      ")
                 return
         except urllib.error.HTTPError as e:
-            if e.code == 416 and gia:          # gia' completo
-                return
+            if e.code == 416 and gia:          # non c'e' altro da scaricare: gia' completo, o la parte non e' di questo file
+                if _byte_totali(e, 0) == gia:
+                    return
+                dest.unlink()
             errore = e
-        except (urllib.error.URLError, OSError) as e:
+        except (urllib.error.URLError, http.client.HTTPException, OSError) as e:
             errore = e
         print("\n   " + tr("errore ({}), tentativo {} di {}", errore, tentativo, tentativi))
         time.sleep(2 * tentativo)
@@ -624,6 +647,30 @@ def estrai(file: Path, cartella: Path):
         raise Errore(tr("formato sconosciuto: {}", file.name))
 
 
+def _archivio_guasto(file: Path, errore: Exception) -> bool:
+    """L'estrazione e' fallita perche' l'archivio e' rovinato, e non per altro
+    (disco pieno, 7-Zip che manca...)?"""
+    if isinstance(errore, (zipfile.BadZipFile, tarfile.TarError, gzip.BadGzipFile, lzma.LZMAError, zlib.error, EOFError)):
+        return True
+    sette = programma_7z()
+    if isinstance(errore, subprocess.CalledProcessError) and file.name.lower().endswith(".7z") and sette:
+        return subprocess.run([sette, "t", "-y", str(file)], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                              stderr=subprocess.DEVNULL).returncode != 0
+    return type(errore).__name__ == "Bad7zFile"         # py7zr, se c'e'
+
+
+def estrai_scaricato(file: Path, cartella: Path):
+    """estrai() di un archivio in _download: se e' rovinato lo cancella,
+    altrimenti a ogni tentativo si ritroverebbe lo stesso."""
+    try:
+        estrai(file, cartella)
+    except Exception as e:
+        if not _archivio_guasto(file, e):
+            raise
+        file.unlink()
+        raise Errore(tr("l'archivio {} e' rovinato: l'ho cancellato, rilancia per scaricarlo di nuovo", file.name)) from e
+
+
 def estrai_deb(file: Path, cartella: Path):
     """I file di un pacchetto .deb, senza installarlo (niente password di
     amministratore): un .deb e' un archivio "ar" che contiene data.tar.*
@@ -716,9 +763,28 @@ def _rimuovi(path: Path):
         shutil.rmtree(path, onerror=sblocca)
 
 
+def _wav_troncato(path: Path) -> bool:
+    """Un WAV piu' corto di quanto dice la sua intestazione."""
+    try:
+        with open(path, "rb") as f:
+            testa = f.read(8)
+        if len(testa) < 8:
+            return True
+        return testa[:4] == b"RIFF" and struct.unpack("<I", testa[4:])[0] + 8 > path.stat().st_size
+    except OSError:
+        return False
+
+
 def scarica(voce):
     nome, desc, url, sotto = voce
     cartella = DEST / sotto / nome
+    if (cartella / ".completo").exists() and nome in ORCHESTRA_SFZ:
+        troncati = [p for p in cartella.rglob("*.wav") if _wav_troncato(p)]
+        if troncati:                            # presi per interi prima che si controllasse la lunghezza
+            print(f"== {nome}: " + tr("{} campioni incompleti, li scarico di nuovo", len(troncati)))
+            (cartella / ".completo").unlink()
+            for p in troncati:
+                p.unlink()
     if (cartella / ".completo").exists():
         if nome.startswith("vsco-"):
             ritocca_vsco(cartella)          # le correzioni arrivate dopo il download
@@ -738,7 +804,7 @@ def scarica(voce):
             scarica_file(archivio_github(url), file)
             appoggio = DEST / sotto / f".{nome}.estrazione"
             _rimuovi(appoggio)
-            estrai(file, appoggio)
+            estrai_scaricato(file, appoggio)
             interne = list(appoggio.iterdir())
             (interne[0] if len(interne) == 1 and interne[0].is_dir() else appoggio).rename(cartella)
             _rimuovi(appoggio)
@@ -746,7 +812,7 @@ def scarica(voce):
     else:
         file = download / url.rsplit("/", 1)[-1]
         scarica_file(url, file)
-        estrai(file, cartella)
+        estrai_scaricato(file, cartella)
         if nome == "batteria":
             crea_sfz_gm(cartella)
         file.unlink()

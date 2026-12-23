@@ -3772,5 +3772,8 @@
   "Sovrascrivi": "Sobrescribir",
   "saltata: {content}": "omitida: {content}",
   "… e altre {n}.": "… y {n} más.",
-  "Riorganizzazione annullata: il progetto non è cambiato.": "Reorganización cancelada: el proyecto no ha cambiado."
+  "Riorganizzazione annullata: il progetto non è cambiato.": "Reorganización cancelada: el proyecto no ha cambiado.",
+  "arrivati {} byte su {}": "recibidos {} bytes de {}",
+  "l'archivio {} e' rovinato: l'ho cancellato, rilancia per scaricarlo di nuovo": "el archivo {} está dañado: lo he borrado, vuelve a ejecutar para descargarlo de nuevo",
+  "{} campioni incompleti, li scarico di nuovo": "{} muestras incompletas, las descargo de nuevo"
 }

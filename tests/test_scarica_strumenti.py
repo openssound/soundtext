@@ -552,3 +552,124 @@ def test_vsco_clarinet_skips_the_slow_start_of_its_samples(tmp_path):
     assert "offset" not in altro and "ampeg_release=0.7\n" in altro
     ss.ritocca_vsco(tmp_path)                                 # rifarlo non cambia niente
     assert (tmp_path / "ClarinetSus.sfz").read_text() == corretto
+
+
+# ---------------------------------------------------------------------------
+# download interrotti (server locale)
+# ---------------------------------------------------------------------------
+
+@pytest.fixture
+def server(monkeypatch):
+    """Un server che serve server.dati; server.cadute = quante risposte si
+    interrompono a meta' pur avendo dichiarato la lunghezza intera."""
+    import http.server
+    import threading
+
+    class Gestore(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            s = self.server
+            s.richieste.append(self.headers.get("Range"))
+            inizio = int(self.headers["Range"][6:-1]) if self.headers.get("Range") else 0
+            if inizio >= len(s.dati):
+                self.send_response(416)
+                self.send_header("Content-Range", f"bytes */{len(s.dati)}")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            corpo = s.dati[inizio:]
+            self.send_response(206 if inizio else 200)
+            if inizio:
+                self.send_header("Content-Range", f"bytes {inizio}-{len(s.dati) - 1}/{len(s.dati)}")
+            self.send_header("Content-Length", str(len(corpo)))
+            self.end_headers()
+            if s.cadute > 0:
+                s.cadute -= 1
+                corpo = corpo[:len(corpo) // 2]
+            self.wfile.write(corpo)
+            self.close_connection = True
+
+        def log_message(self, *a):
+            pass
+
+    monkeypatch.setattr(ss.time, "sleep", lambda s: None)
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Gestore)
+    srv.dati, srv.cadute, srv.richieste = os.urandom(300_000), 0, []
+    srv.url = f"http://127.0.0.1:{srv.server_port}/file.zip"
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    yield srv
+    srv.shutdown()
+    srv.server_close()
+
+
+def test_a_dropped_download_resumes_until_it_is_whole(server, tmp_path):
+    server.cadute = 2
+    ss.scarica_file(server.url, tmp_path / "a.zip")
+    assert (tmp_path / "a.zip").read_bytes() == server.dati
+    assert server.richieste == [None, "bytes=150000-", "bytes=225000-"]
+
+
+def test_a_download_that_never_ends_is_an_error_and_not_a_short_file(server, tmp_path):
+    server.cadute = 99
+    with pytest.raises(ss.Errore):
+        ss.scarica_file(server.url, tmp_path / "a.zip")
+
+
+def test_a_complete_file_is_kept_and_a_wrong_part_starts_again(server, tmp_path):
+    file = tmp_path / "a.zip"
+    file.write_bytes(server.dati)
+    ss.scarica_file(server.url, file)
+    assert server.richieste == ["bytes=300000-"] and file.read_bytes() == server.dati
+    file.write_bytes(b"x" * 400_000)                # la parte di un altro file, piu' lunga
+    ss.scarica_file(server.url, file)
+    assert file.read_bytes() == server.dati
+
+
+def _voce_zip(server, monkeypatch, tmp_path):
+    monkeypatch.setattr(ss, "DEST", tmp_path)
+    return ("prova", "prova", server.url, "sfz")
+
+
+def test_a_broken_archive_is_deleted_so_the_next_try_works(server, tmp_path, monkeypatch):
+    voce = _voce_zip(server, monkeypatch, tmp_path)
+    with pytest.raises(ss.Errore):
+        ss.scarica(voce)                            # 300 kB a caso: non e' uno zip
+    assert not (tmp_path / "_download" / "file.zip").exists()
+    dati = io.BytesIO()
+    with zipfile.ZipFile(dati, "w") as z:
+        z.writestr("a.sfz", "<region>")
+    server.dati = dati.getvalue()
+    ss.scarica(voce)
+    assert (tmp_path / "sfz" / "prova" / "a.sfz").exists() and (tmp_path / "sfz" / "prova" / ".completo").exists()
+
+
+def test_an_archive_is_kept_when_the_disk_is_full(tmp_path, monkeypatch):
+    file = tmp_path / "a.zip"
+    file.write_bytes(b"archivio buono")
+
+    def pieno(*a):
+        raise OSError(28, "No space left on device")
+
+    monkeypatch.setattr(ss, "estrai", pieno)
+    with pytest.raises(OSError):
+        ss.estrai_scaricato(file, tmp_path / "x")
+    assert file.exists()
+
+
+def test_truncated_orchestra_samples_are_downloaded_again(tmp_path, monkeypatch):
+    def wav(dichiarati, presenti):
+        return b"RIFF" + (dichiarati + 4).to_bytes(4, "little") + b"WAVE" + b"\0" * presenti
+
+    voce = next(v for v in ss.ORCHESTRA if v[0] in ss.ORCHESTRA_SFZ)
+    monkeypatch.setattr(ss, "DEST", tmp_path)
+    cartella = tmp_path / voce[3] / voce[0]
+    cartella.mkdir(parents=True)
+    (cartella / ".completo").touch()
+    (cartella / "intero.wav").write_bytes(wav(100, 100))
+    chiamate = []
+    monkeypatch.setattr(ss, "scarica_orchestra", lambda *a: chiamate.append(a))
+    ss.scarica(voce)
+    assert not chiamate and (cartella / "intero.wav").exists()
+    (cartella / "corto.wav").write_bytes(wav(100, 40))
+    ss.scarica(voce)
+    assert len(chiamate) == 1 and not (cartella / "corto.wav").exists() and (cartella / "intero.wav").exists()
+    assert (cartella / ".completo").exists()

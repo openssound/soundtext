@@ -3772,5 +3772,8 @@
   "Sovrascrivi": "Overwrite",
   "saltata: {content}": "skipped: {content}",
   "… e altre {n}.": "… and {n} more.",
-  "Riorganizzazione annullata: il progetto non è cambiato.": "Reorganization cancelled: the project has not changed."
+  "Riorganizzazione annullata: il progetto non è cambiato.": "Reorganization cancelled: the project has not changed.",
+  "arrivati {} byte su {}": "received {} of {} bytes",
+  "l'archivio {} e' rovinato: l'ho cancellato, rilancia per scaricarlo di nuovo": "the archive {} is damaged: I deleted it, run this again to download it once more",
+  "{} campioni incompleti, li scarico di nuovo": "{} incomplete samples, downloading them again"
 }
