@@ -1669,8 +1669,10 @@ PATTERN_ALTS: Dict[str, List[list]] = {
                     (2 + 2 * _T, "fifth"), (3.0, "root"), (3 + 2 * _T, "approach")]],
     "guide_tones": [[(0.0, "third"), (1.0, "fifth"), (2.0, "seventh")]],
     "call_response": [[(0.0, "rest"), (2.0, "root"), (2.5, "third"), (3.0, "fifth"), (3.5, "root_hi")]],
-    "scale_run": [[(0.0, "root_hi"), (0.5, "seventh"), (1.0, "fifth"), (1.5, "third"),
-                   (2.0, "root"), (3.0, "fifth"), (3.5, "approach")]],
+    "scale_run": [[(0.0, "root_hi"), (0.5, "s7"), (1.0, "s6"), (1.5, "fifth"),
+                   (2.0, "s4"), (2.5, "third"), (3.0, "s2"), (3.5, "approach")],
+                  [(0.0, "third"), (0.5, "s4"), (1.0, "fifth"), (1.5, "s6"),
+                   (2.0, "fifth"), (3.0, "third"), (3.5, "approach")]],
     "arpeggio_updown": [[(0.0, "root_hi"), (0.5, "fifth"), (1.0, "third"), (1.5, "root"),
                          (2.0, "third"), (2.5, "fifth"), (3.0, "root_hi"), (3.5, "approach")]],
     "pedal_riff": [[(0.0, "root"), (0.5, "root"), (1.0, "root_hi"), (1.5, "root"),
@@ -2190,18 +2192,18 @@ MELODIC_PATTERNS: Dict[str, dict] = {
     "guide_tones": {"grid": "4:", "polyphonic": False,
                      "bar": [(0.0, "third"), (2.0, "seventh")],
                      "variant": [(0.0, "seventh"), (2.0, "third")]},
-    # Passaggio scalare (note dell'accordo) verso l'accordo successivo.
+    # Passaggio scalare: i gradi della scala ("s2" = il secondo sopra la fondamentale) che salgono e portano all'accordo successivo.
     "scale_run": {"grid": "8:", "polyphonic": False,
-                  "bar": [(0.0, "root"), (0.5, "third"), (1.0, "fifth"), (1.5, "seventh"),
-                          (2.0, "root_hi"), (3.0, "fifth"), (3.5, "approach")],
-                  "variant": [(0.0, "fifth"), (0.5, "third"), (1.0, "root"), (2.0, "third"),
-                              (3.0, "fifth"), (3.5, "approach")]},
+                  "bar": [(0.0, "root"), (0.5, "s2"), (1.0, "third"), (1.5, "s4"),
+                          (2.0, "fifth"), (3.0, "third"), (3.5, "approach")],
+                  "variant": [(0.0, "fifth"), (0.5, "s4"), (1.0, "third"), (1.5, "s2"),
+                              (2.0, "root"), (3.0, "rest")]},
     # Lick blues a terzine, stile chorus/sax/armonica.
     "blues_lick": {"grid": "8T:", "polyphonic": False,
                    "bar": [(0.0, "root"), (2 * _T, "flat7"), (1.0, "fifth"), (1 + 2 * _T, "flat7"),
                            (2.0, "third"), (2 + 2 * _T, "root"), (3.0, "fifth"), (3 + 2 * _T, "approach")],
                    "variant": [(0.0, "flat7"), (2 * _T, "fifth"), (1.0, "third"), (1 + 2 * _T, "root"),
-                               (2.0, "fifth"), (2 + 2 * _T, "flat7"), (3.0, "root"), (3 + 2 * _T, "approach")]},
+                               (2.0, "fifth"), (2 + 2 * _T, "third"), (3.0, "root"), (3 + 2 * _T, "rest")]},
     # Arpeggio su e giu' (salita poi discesa sulle note dell'accordo).
     "arpeggio_updown": {"grid": "8:", "polyphonic": False,
                         "bar": [(0.0, "root"), (0.5, "third"), (1.0, "fifth"), (1.5, "root_hi"),
@@ -2273,6 +2275,37 @@ def _resolve_roles(role, span: ChordSpan, next_root_pc: Optional[int]) -> List[T
         if resolved is not None and resolved not in out:
             out.append(resolved)
     return out
+
+
+# Le linee a note singole: le note dell'accordo si contano sopra la fondamentale. Ognuna nella stessa ottava, su La minore e Fa
+# l'arpeggio saliva a meta' (la*4 do*4 mi*4 la*5: giu' di una sesta, poi su di un'undicesima).
+_LINEAR_STYLES = ("riff_short", "call_response", "guide_tones", "scale_run", "blues_lick", "arpeggio_updown",
+                  "arpeggio_up", "arpeggio_68", "organ_ostinato", "banjo_roll", "broken_chord")
+_SCALE_ROLES = {"s2": (1, 2), "s4": (5, 6), "s6": (8, 9), "s7": (10, 11)}      # semitoni possibili sopra la fondamentale
+
+
+def _scale_interval(role: str, span: ChordSpan, scale) -> int:
+    """I semitoni sopra la fondamentale di un grado della scala: quello della tonalita' (la settima dell'accordo se ce l'ha)."""
+    if role == "s7" and span.seventh is not None:
+        return span.seventh
+    low, high = _SCALE_ROLES[role]
+    inside = [i for i in (low, high) if (span.root_pc + i) % 12 in scale]
+    natural = low if role in ("s4", "s7") else high
+    return natural if natural in inside or not inside else inside[0]
+
+
+def _line_roots(chords: List[ChordSpan], octave: int, low: int, high: int, top: int) -> List[int]:
+    """La fondamentale (nota MIDI) di ogni accordo per le linee a note singole, sopra cui si contano le altre note: nel registro
+    dello strumento con le 'top' note sopra, vicina a quella dell'accordo prima e al centro del registro chiesto."""
+    center = max(low, min(high - top, midi_note(0, octave)))
+    roots: List[int] = []
+    for span in chords:
+        options = [n for n in range(span.root_pc, 128, 12) if low <= n <= high]
+        if not options:
+            options = [midi_note(span.root_pc, octave)]
+        prev = roots[-1] if roots else center
+        roots.append(min(options, key=lambda n: (max(0, n + top - high) * 10 + abs(n - center) + 0.5 * abs(n - prev), n)))
+    return roots
 
 
 _STRICT_STYLES = ("prelude_arpeggio", "alberti", "travis", "chorale", "boom_chick")
@@ -2370,8 +2403,52 @@ def generate_melodic_line(chords: List[ChordSpan], style: str, octave: int,
         return midi
 
     voicing = {"prev": None, "anchor": None}
+    linear = style in _LINEAR_STYLES
+    if linear:
+        # quanto sale il disegno sopra la fondamentale: l'ottava, o la decima dei disegni che hanno "third_hi"
+        used = [r for events in [pattern["bar"], pattern["variant"] or []] + list(PATTERN_ALTS.get(style, ())) for _t, r in events]
+        top = 16 if any("third_hi" in r for r in used) else 19 if any("fifth_hi" in r for r in used) else 12
+        roots = _line_roots(chords, octave, range_low, range_high, top)
+        root_of = {id(span): n for span, n in zip(chords, roots)}
+        next_of = {id(span): n for span, n in zip(chords, roots[1:])}
+        if key:
+            tonic, mode, _flats = parse_key(key)
+        else:
+            from .melody_generate import estimate_key         # import locale: evita il ciclo
+            tonic, mode = estimate_key(chords)
+        scale = {(tonic + i) % 12 for i in ((0, 2, 3, 5, 7, 8, 10) if mode == "minor" else (0, 2, 4, 5, 7, 9, 11))}
+
+    def in_line(name, span, next_root) -> Optional[int]:
+        """La nota di un ruolo in una linea a note singole, contata sopra la fondamentale dell'accordo."""
+        base = root_of[id(span)]
+        if name in _SCALE_ROLES:
+            midi = base + _scale_interval(name, span, scale)
+        else:
+            resolved = _resolve_roles(name, span, next_root)
+            if not resolved:
+                return None
+            pc = resolved[0][0]
+            if name in _APPROACH_STEPS:
+                target = next_of.get(id(span), base)
+                midi = min((n for n in range(pc, 128, 12)), key=lambda n: abs(n - target))
+            else:
+                midi = base + (pc - span.root_pc) % 12
+                if name.endswith("_hi"):
+                    midi += 12
+        while midi > range_high and midi - 12 >= range_low:
+            midi -= 12
+        while midi < range_low and midi + 12 <= range_high:
+            midi += 12
+        return midi
 
     def render(role, span, next_root):
+        if linear:
+            line_notes = [in_line(name, span, next_root) for name in (role if isinstance(role, list) else [role])]
+            line_notes = sorted({n for n in line_notes if n is not None})
+            if not line_notes:
+                return None
+            names = [_note_token(n % 12, n // 12 - 1) for n in line_notes]
+            return names[0] if len(names) == 1 else "[" + " ".join(names) + "]"
         resolved = _resolve_roles(role, span, next_root)
         if not resolved:
             return None

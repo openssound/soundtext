@@ -2605,7 +2605,8 @@ instrumentos personalizados), así que valen para todos los proyectos.
 
 En **Generar riff/melodía** (instrumentos monofónicos: trompeta, saxo,
 flauta, voz, synth lead...), además de los riffs que repiten un patrón
-sobre las notas del acorde, hay cuatro estilos que escriben una **melodía
+sobre las notas del acorde (el **Pasaje de escala** avanza por las notas de la
+escala), hay cuatro estilos que escriben una **melodía
 de verdad**:
 - **Melodía por frases (A A' B A)**: tema, tema repetido con otro final,
   una frase de contraste y la vuelta del tema;

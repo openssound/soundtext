@@ -2493,7 +2493,8 @@ all projects.
 
 In **Generate riff/melody** (monophonic instruments: trumpet, sax, flute,
 voice, synth lead...), besides the riffs that repeat a pattern on the chord
-notes, there are four styles that write a **real melody**:
+notes (**Scale run** walks along the notes of the scale), there are
+four styles that write a **real melody**:
 - **Phrased melody (A A' B A)**: theme, theme repeated with a different
   ending, a contrasting phrase and the return of the theme;
 - **Question-and-answer melody (A A')**: the first phrase stays "open", the
