@@ -736,7 +736,10 @@ I commenti e gli a capo si conservano nel file `.st`, nei box, nella
 trasposizione dei box e nel congelamento degli accordi. Non si conservano
 invece nel corpo dei pattern (che sono salvati come sequenza di token) ne'
 nelle operazioni che riscrivono tutto il testo della traccia (Riorganizza
-con i pattern, Espandi i pattern). Nel file `.st` una riga vuota chiude un
+con i pattern, Espandi i pattern). I commenti fuori dalle tracce (la
+descrizione in cima, i titoli sopra i blocchi) restano sopra il blocco che
+li segue; una riga di solo commento dentro un pattern passa sopra il
+pattern. Nel file `.st` una riga vuota chiude un
 blocco: le righe vuote dentro il testo di una traccia si tolgono al
 salvataggio (prima troncavano il resto della traccia). Se aprendo un file
 SoundText salta delle righe (per esempio le note dopo una riga vuota), le

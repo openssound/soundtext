@@ -83,7 +83,7 @@ def test_project_keeps_quick_song_choices_for_remix():
     assert json_of(project.quick)["seed"] == 7
     text = project_to_text(project)
     assert quick_read(text)["genre"] == "pop" and quick_read(text)["seed"] == 7
-    assert text.splitlines()[0].startswith("ST:")
+    assert text.splitlines()[0] == made["text"].splitlines()[0]                # la descrizione in cima resta (Project.comments)
     assert project_to_text(parse_project_text(text, "Brano")) == text          # stabile a ogni salvataggio
     link = make_url("Brano", text)
     assert "// quick: {" in read_fragment(link.split("#", 1)[1])[1].decode()

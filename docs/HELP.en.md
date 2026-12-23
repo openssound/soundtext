@@ -712,7 +712,10 @@ keeps its usual meaning.
 Comments and line breaks are kept in the `.st` file, in boxes, in box
 transposition and in chord freezing. They are not kept in pattern bodies
 (saved as a sequence of tokens) nor by the operations that rewrite the
-whole track text (Reorganize with patterns, Expand patterns). In the `.st`
+whole track text (Reorganize with patterns, Expand patterns). Comments
+outside the tracks (the description at the top, titles above the blocks)
+stay above the block that follows them; a comment-only line inside a
+pattern moves above the pattern. In the `.st`
 file an empty line closes a block: empty lines inside a track text are
 removed when saving (they used to truncate the rest of the track). If
 SoundText skips any lines when opening a file (for example the notes after
