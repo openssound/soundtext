@@ -177,7 +177,7 @@ def test_dialog_discards_the_copy(tmp_path):
 
 def _answer(monkeypatch, *texts):
     asked, left = [], list(texts)
-    monkeypatch.setattr(QMessageBox, "exec", lambda self: asked.append(self.windowTitle()) or 0)
+    monkeypatch.setattr(QMessageBox, "exec", lambda self: asked.append(self.text()) or 0)      # il titolo su macOS e' vuoto
 
     def clicked(self):
         text = left.pop(0)
@@ -194,7 +194,8 @@ def test_startup_puts_the_take_back_in_the_recovered_project(monkeypatch):
     w = _window()
     asked = _answer(monkeypatch, "Recupera", "Recupera")
     w.autosave.offer_recovery()
-    assert asked == ["Recupero del progetto", "Recupero di una registrazione"]
+    assert asked == ["L'ultima volta SoundText non si è chiuso normalmente.",
+                     "SoundText si è chiuso durante una registrazione, ma l'audio è stato salvato."]
     [clip] = w.project.find_track("Voce").audio_clips
     assert clip.start_beat == 8.0 and clip.trim_start == pytest.approx(2.0 + 0.008 + 0.005)
     samples, rate = read_wav(clip.file)
