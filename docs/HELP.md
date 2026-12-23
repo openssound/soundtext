@@ -736,7 +736,10 @@ I commenti e gli a capo si conservano nel file `.st`, nei box, nella
 trasposizione dei box e nel congelamento degli accordi. Non si conservano
 invece nel corpo dei pattern (che sono salvati come sequenza di token) ne'
 nelle operazioni che riscrivono tutto il testo della traccia (Riorganizza
-con i pattern, Espandi i pattern). Nel file `.st` una riga vuota chiude un
+con i pattern, Espandi i pattern). I commenti fuori dalle tracce (la
+descrizione in cima, i titoli sopra i blocchi) restano sopra il blocco che
+li segue; una riga di solo commento dentro un pattern passa sopra il
+pattern. Nel file `.st` una riga vuota chiude un
 blocco: le righe vuote dentro il testo di una traccia si tolgono al
 salvataggio (prima troncavano il resto della traccia). Se aprendo un file
 SoundText salta delle righe (per esempio le note dopo una riga vuota), le
@@ -1317,6 +1320,9 @@ barra lo accetta (101,4). Un brano con un tempo decimale si salva con
 `ST: 2.9` in cima: SoundText 1.8.0 e precedenti non leggerebbero quella
 riga `Tempo:` (e lo segnalano all'apertura). Con i soli tempi interi il
 file resta `ST: 2.8`, leggibile da tutte.
+Un tempo va da 4 a 999
+BPM: una riga `Tempo:` fuori da questi valori (per esempio `Tempo: 0 BPM`) si
+salta, e all'apertura SoundText lo dice.
 
 **Barra di avanzamento, evidenziazione e campi Tempo/Metrica durante la
 riproduzione**: il file MIDI esportato, la barra di avanzamento,

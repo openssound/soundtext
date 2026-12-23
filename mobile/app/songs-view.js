@@ -118,8 +118,14 @@ async function newSong() {
   await openSong(song.id);
 }
 
+function notUtf8Message(name) {
+  return t("Il file «{name}» non è salvato in UTF-8, la codifica dei brani di SoundText. Aprilo con un editor di testo (per esempio il Blocco note), scegli «Salva con nome» con codifica UTF-8, poi aprilo di nuovo qui. Il file non è stato modificato.", { name });
+}
+
 async function openFile(file) {
-  const f = StFormat.fromBytes(new Uint8Array(await file.arrayBuffer()));
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  if (!StFormat.isUtf8(bytes)) throw new Error(notUtf8Message(file.name));
+  const f = StFormat.fromBytes(bytes);
   const name = await Songs.freeName(StFormat.nameFromFile(file.name));
   const song = await Songs.create({ name, text: f.text, eol: f.eol, bom: f.bom, source: "file " + file.name });
   await openSong(song.id);

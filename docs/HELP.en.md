@@ -712,7 +712,10 @@ keeps its usual meaning.
 Comments and line breaks are kept in the `.st` file, in boxes, in box
 transposition and in chord freezing. They are not kept in pattern bodies
 (saved as a sequence of tokens) nor by the operations that rewrite the
-whole track text (Reorganize with patterns, Expand patterns). In the `.st`
+whole track text (Reorganize with patterns, Expand patterns). Comments
+outside the tracks (the description at the top, titles above the blocks)
+stay above the block that follows them; a comment-only line inside a
+pattern moves above the pattern. In the `.st`
 file an empty line closes a block: empty lines inside a track text are
 removed when saving (they used to truncate the rest of the track). If
 SoundText skips any lines when opening a file (for example the notes after
@@ -1283,6 +1286,8 @@ it too. A song with a decimal tempo is saved with `ST: 2.9` at the top:
 SoundText 1.8.0 and earlier would not read that `Tempo:` line (and warn when
 opening it). With whole tempos only the file stays `ST: 2.8`, readable by
 all of them.
+A tempo goes from 4 to 999 BPM: a `Tempo:` line outside these values
+(for example `Tempo: 0 BPM`) is skipped, and SoundText says so when opening.
 
 **Progress bar, highlighting and Tempo/Time sig. fields during playback**:
 the exported MIDI file, the progress bar, the highlighting of the token

@@ -215,6 +215,10 @@ def copy_synth(dst: "Track", src: Optional["Track"]) -> "Track":
     return dst
 
 
+# I blocchi del file che portano il nome di una traccia (vedi Project.comments)
+TRACK_COMMENT_KINDS = ("track", "mixer", "fx", "synth", "conversion", "box", "audio")
+
+
 @dataclass
 class Project:
     name: str = "Nuovo progetto"
@@ -246,6 +250,10 @@ class Project:
     # progetto sopra quel file si perderebbero (la finestra avvisa e chiede
     # conferma). I commenti non ci sono. Non si salvano.
     skipped_lines: List[tuple] = field(default_factory=list, compare=False)
+    # I commenti "//" fuori dal testo delle tracce, {(blocco, nome): [righe]}: ognuno sta sopra il blocco che segue
+    # nel file ("track", "pattern", "mixer"...), quelli in cima al brano in ("head", ""), quelli in fondo in
+    # ("end", ""). Vedi core.project_io.
+    comments: Dict[tuple, List[str]] = field(default_factory=dict)
     # False se nel file non c'era niente di un brano (un .txt qualunque).
     file_recognized: bool = field(default=True, compare=False)
     # Battuta in levare, in quarti (intestazione "Levare:"): la battuta 1 e'
@@ -303,6 +311,11 @@ class Project:
         """La traccia con quel nome, o None (nome vuoto o non esistente)."""
         return next((t for t in self.tracks if name and t.name == name), None)
 
+    def _move_comments(self, kinds: tuple, old_name: str, new_name: str) -> None:
+        """I commenti di una traccia (o di un pattern) che cambia nome la seguono."""
+        self.comments = {(kind, new_name if kind in kinds and name == old_name else name): lines
+                         for (kind, name), lines in self.comments.items()}
+
     def update_track(self, old_name: str, new_name: str, new_instrument: str):
         """Rinomina la traccia e/o le cambia strumento (funzionalita' 2)."""
         track = self.get_track(old_name)
@@ -311,6 +324,7 @@ class Project:
         if track.is_audio:
             # Una traccia audio resta audio: qui si puo' solo rinominarla.
             track.name = new_name
+            self._move_comments(TRACK_COMMENT_KINDS, old_name, new_name)
             for t in self.tracks:          # le tracce convertite (e congelate) la seguono
                 if t.conversion and t.conversion.get("from") == old_name:
                     t.conversion = dict(t.conversion, **{"from": new_name})
@@ -320,6 +334,7 @@ class Project:
         if new_instrument not in self.instruments:
             get_instrument(new_instrument)  # valida
         track.name = new_name
+        self._move_comments(TRACK_COMMENT_KINDS, old_name, new_name)
         track.instrument_name = new_instrument
         track.instrument_def = self.instruments.get(new_instrument)
 
@@ -361,6 +376,7 @@ class Project:
         pattern = self.patterns.pop(old_name)
         pattern.name = new_name
         self.patterns[new_name] = pattern
+        self._move_comments(("pattern",), old_name, new_name)
 
         # (?!\w) evita di rinominare per sbaglio un riferimento a un pattern
         # con un nome piu' lungo che inizia allo stesso modo (es. %Vamp non

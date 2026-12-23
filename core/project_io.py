@@ -22,6 +22,7 @@ from typing import Optional, List
 from .model import Project, Clip, AudioClip, AudioTake, AUDIO_INSTRUMENT_NAME, Effect, FADE_SHAPES, CLIP_CHANNELS
 from .arrangement import flatten_clips_to_text
 from .notation import upgrade_midi_refs
+from .i18n import tr
 from .effects import DEFAULT_REVERB_ROOM, EFFECT_KINDS, REVERB_ROOMS, choice_key, clamp_params
 from .instruments import (
     list_instrument_names, is_custom_instrument,
@@ -298,9 +299,9 @@ def _parse_audio_clip_body(name: str, start_beat: float, body: str,
     bpm = RE_AUDIO_BPM.search(rest)
     if bpm:
         clip.source_bpm = float(bpm.group(1))
-    tr = RE_AUDIO_TRANSPOSE.search(rest)
-    if tr:
-        clip.transpose = max(-24.0, min(24.0, float(tr.group(1))))
+    transpose = RE_AUDIO_TRANSPOSE.search(rest)
+    if transpose:
+        clip.transpose = max(-24.0, min(24.0, float(transpose.group(1))))
     clip.reverse = RE_AUDIO_REVERSE.search(rest) is not None
     clip.invert = RE_AUDIO_INVERT.search(rest) is not None
     ch = RE_AUDIO_CHANNEL.search(rest)
@@ -446,6 +447,26 @@ def parse_project_text(text: str, project_name: str = "Progetto", base_dir: Opti
     return _SongReader(text, project_name, base_dir).read()
 
 
+# I tempi che un brano puo' avere: sotto i 3,6 BPM un file MIDI non sa scriverli (0 fermerebbe i calcoli dei
+# secondi), 999 e' il massimo di tempo= nelle tracce.
+MIN_SONG_BPM, MAX_SONG_BPM = 4, 999
+
+
+def _tempo_problem(rx, m) -> str:
+    """Perche' una riga Tempo: non si puo' usare, "" se va bene."""
+    if rx is RE_TEMPO:
+        values = [parse_bpm(m.group(1))]
+    elif rx is RE_TEMPO_LIST_HDR:
+        values = [bpm for _bar, bpm in _parse_bar_value_list(m.group(1), is_metrica=False)]
+    else:
+        return ""
+    wrong = [bpm for bpm in values if not MIN_SONG_BPM <= bpm <= MAX_SONG_BPM]
+    if not wrong:
+        return ""
+    return tr("saltata: il tempo {bpm} BPM non è possibile, va da {low} a {high}", bpm=f"{wrong[0]:g}",
+              low=MIN_SONG_BPM, high=MAX_SONG_BPM)
+
+
 def _set_tempo_list(project: Project, m) -> None:
     project.tempo_changes = _parse_bar_value_list(m.group(1), is_metrica=False)
     bar1 = next((v for b, v in project.tempo_changes if b == 1), None)
@@ -505,6 +526,12 @@ _BLOCK_HEADERS = (
     (RE_AUDIO_HDR, "box", False),
 )
 
+# Di che blocco sono i commenti scritti sopra ogni intestazione (vedi Project.comments)
+_COMMENT_KINDS = {
+    RE_PATTERN_HDR: "pattern", RE_INSTRUMENT_HDR: "instrument", RE_MIXER_HDR: "mixer", RE_EFFECTS_HDR: "fx",
+    RE_MASTER_CHAIN_HDR: "master", RE_SYNTH_HDR: "synth", RE_CONVERSION_HDR: "conversion", RE_BOX_HDR: "box", RE_AUDIO_HDR: "audio",
+}
+
 _MIXER_FIELDS = ("volume", "pan", "mute", "solo", "reverb", "chorus")
 
 
@@ -545,6 +572,8 @@ class _SongReader:
         self.current_name = None
         self.current_instrument = None
         self.buffer = []
+        self.pending = []           # i commenti letti fuori da un blocco, in attesa di sapere che cosa segue
+        self.comment_key = None     # il blocco aperto, se i commenti nel suo corpo vanno messi da parte
 
     def _read_side_blocks(self) -> None:
         """I blocchi 'Mixer <Traccia>:' (volume/pan/mute/solo per traccia),
@@ -587,6 +616,7 @@ class _SongReader:
         for line_number, raw_line in enumerate(self.lines, start=1):
             self._read_line(raw_line.strip(), line_number)
         self._close_block()
+        self._keep_comments("end")
         self._attach_boxes()
         _read_conversions(self.project, self.lines)
         self.project.file_recognized = self.recognized
@@ -598,12 +628,21 @@ class _SongReader:
         if not line.startswith("//"):
             self.project.skipped_lines.append((line_number - self.added_lines, line))
 
+    def _keep_comments(self, kind: str, name: str = "") -> None:
+        """I commenti in attesa sono di questo blocco."""
+        if self.pending:
+            self.project.comments.setdefault((kind, name), []).extend(self.pending)
+            self.pending = []
+
     def _read_line(self, line: str, line_number: int) -> None:
         if line == "":
             self._close_block()
+            if self.pending and self.pending[-1]:       # la riga vuota fra due commenti, una sola
+                self.pending.append("")
             return
         if RE_ST_VERSION.match(line):
             self._close_block()
+            self._keep_comments("head")
             # quella scritta nel file, come st_language.read_song: non la 2.12 della conversione
             declared = self.declared
             self.project.st_version = (int(declared.group(1)), int(declared.group(2))) if declared else None
@@ -612,18 +651,29 @@ class _SongReader:
             m = rx.match(line)
             if m:
                 self._close_block()
+                self._keep_comments("head")
                 self.recognized = True
+                problem = _tempo_problem(rx, m)
+                if problem:                     # il brano tiene il tempo che ha (120 se non ce n'e' un altro)
+                    self._skip_line(line, line_number)
+                    self.project.file_warnings.append((line_number - self.added_lines, problem))
+                    return
                 apply(self.project, m)
                 return
         for rx, mode, named in _BLOCK_HEADERS:
             m = rx.match(line)
             if m:
                 self._open_block(mode, m.group(1) if named else None)
+                key = (_COMMENT_KINDS[rx], m.group(1).strip() if rx is not RE_MASTER_CHAIN_HDR else "")
+                self._keep_comments(*key)
+                # il testo di un box lo tiene chi lo legge; negli altri blocchi un commento va sopra l'intestazione
+                self.comment_key = key if key[0] != "box" else None
                 self.recognized = True
                 if mode == "box":
                     self.box_headers.append((line_number, m.group(1).strip(), line))
                 return
         if self._read_track_header(line, line_number):
+            self._keep_comments("track", self.current_name)
             self.recognized = True
             return
         # Una riga "Nome:" che non e' uno strumento noto, solo dove comincia
@@ -634,6 +684,13 @@ class _SongReader:
             self.unrecognized_line = line_number - self.added_lines
             self._skip_line(line, line_number)
             return
+        if line.startswith("//"):
+            if self.comment_key:
+                self.project.comments.setdefault(self.comment_key, []).append(line)
+                return
+            if self.mode in (None, "unrecognized"):
+                self.pending.append(line)
+                return
         # riga di corpo (token della traccia/pattern corrente, o parametri
         # strumento/mixer); fuori da un blocco le righe non riconosciute si
         # saltano (commenti liberi / righe descrittive del documento, ma anche
@@ -685,6 +742,7 @@ class _SongReader:
 
     def _close_block(self) -> None:
         mode, name = self.mode, self.current_name
+        self.comment_key = None
         if not mode:
             return
         # Le righe del testo di una traccia restano righe: un commento '//'
@@ -777,8 +835,24 @@ def project_to_text(project: Project, base_dir: Optional[str] = None) -> str:
         metrica_line = "Metrica: " + ", ".join(f"{b}: {v}" for b, v in project.metrica_changes)
     else:
         metrica_line = f"Metrica: {project.time_sig}"
+    comments = {key: list(value) for key, value in project.comments.items()}
+
+    def comment(kind: str, name: str = "") -> list:
+        """I commenti sopra un blocco, una volta sola."""
+        return comments.pop((kind, name), [])
+
+    def adopt(kind: str, tracks: list) -> list:
+        """'tracks' sono le tracce con un blocco di questo tipo: la prima prende anche i commenti di quelle che non lo
+        scrivono (un titolo come "// --- mixer" sopra il mixer di una traccia coi valori di partenza)."""
+        names = {t.name for t in tracks}
+        left = [key for key in comments if key[0] == kind and key[1] not in names]
+        if tracks and left:
+            first = (kind, tracks[0].name)
+            comments[first] = [line for key in left for line in comments.pop(key)] + comments.get(first, [])
+        return tracks
+
     # la versione del linguaggio in cima (i lettori piu' vecchi la ignorano)
-    lines = ["ST: %d.%d" % _file_language_version(project)]
+    lines = comment("head") + ["ST: %d.%d" % _file_language_version(project)]
     if project.quick:
         lines.append("// quick: " + project.quick)
     for label, value in (("Titolo", project.title), ("Autore", project.composer), ("Parole", project.lyricist)):
@@ -812,6 +886,7 @@ def project_to_text(project: Project, base_dir: Optional[str] = None) -> str:
                 and t.instrument.resolved:
             seen[t.instrument_name] = t.instrument
     for name, instr in seen.items():
+        lines.extend(comment("instrument", name))
         lines.append(f"Strumento {name}:")
         lines.append("  " + _instrument_body_text(instr))
         lines.append("")
@@ -821,6 +896,7 @@ def project_to_text(project: Project, base_dir: Optional[str] = None) -> str:
     # l'intestazione corta "Lead8basslead:" trova gia' definito lo strumento
     # che nomina. La lettura non dipende dalla posizione dei blocchi.
     for t in project.tracks:
+        lines.extend(comment("track", t.name))
         if t.is_audio:
             # Sempre in forma esplicita: "Audio:" da solo non e' un'intestazione
             # di traccia valida (Audio non e' fra gli strumenti).
@@ -850,11 +926,13 @@ def project_to_text(project: Project, base_dir: Optional[str] = None) -> str:
     for t in project.tracks:
         conversion = linked_conversion(project, t)
         if conversion:
+            lines.extend(comment("conversion", t.name))
             lines.append(f"Conversione {t.name}:")
             lines.append("  " + conversion_body_text(conversion))
             lines.append("")
 
     for name, pat in project.patterns.items():
+        lines.extend(comment("pattern", name))
         lines.append(f"Pattern %{name}:")
         lines.append("  " + " ".join(pat.tokens))
         lines.append("")
@@ -863,30 +941,35 @@ def project_to_text(project: Project, base_dir: Optional[str] = None) -> str:
     # andrebbero perduti ad ogni salvataggio/ricaricamento). Le tracce con
     # impostazioni tutte di default non generano alcun blocco, per non
     # appesantire inutilmente i file piu' semplici.
-    for t in project.tracks:
+    def has_mixer(t) -> bool:
+        return (t.volume != 100 or t.pan != 64 or t.mute or t.solo or t.reverb or t.chorus
+                or project.find_track(t.frozen) is not None)
+
+    for t in adopt("mixer", [t for t in project.tracks if has_mixer(t)]):
         frozen = t.frozen if project.find_track(t.frozen) is not None else ""
-        if t.volume != 100 or t.pan != 64 or t.mute or t.solo or t.reverb or t.chorus or frozen:
-            lines.append(f"Mixer {t.name}:")
-            sends = (f" riverbero: {t.reverb}" if t.reverb else "") + (f" chorus: {t.chorus}" if t.chorus else "")
-            sends += f' congelata: "{frozen}"' if frozen else ""
-            lines.append(
-                f"  volume: {t.volume} pan: {_pan_0_127_to_normalized(t.pan)} "
-                f"mute: {'si' if t.mute else 'no'} solo: {'si' if t.solo else 'no'}{sends}"
-            )
-            lines.append("")
+        lines.extend(comment("mixer", t.name))
+        lines.append(f"Mixer {t.name}:")
+        sends = (f" riverbero: {t.reverb}" if t.reverb else "") + (f" chorus: {t.chorus}" if t.chorus else "")
+        sends += f' congelata: "{frozen}"' if frozen else ""
+        lines.append(
+            f"  volume: {t.volume} pan: {_pan_0_127_to_normalized(t.pan)} "
+            f"mute: {'si' if t.mute else 'no'} solo: {'si' if t.solo else 'no'}{sends}"
+        )
+        lines.append("")
 
     # Catene di effetti (solo le tracce che ne hanno) e del master.
-    for t in project.tracks:
-        if t.effects:
-            lines.append(f"Effetti {t.name}:")
-            lines.extend(_effects_body_lines(t.effects, base_dir))
-            lines.append("")
-    for t in project.tracks:
-        if t.synth and not t.is_audio:
-            lines.append(f"Plugin {t.name}:")
-            lines.append("  " + " ".join(_plugin_items(t.synth, t.synth_params, t.synth_state)))
-            lines.append("")
+    for t in adopt("fx", [t for t in project.tracks if t.effects]):
+        lines.extend(comment("fx", t.name))
+        lines.append(f"Effetti {t.name}:")
+        lines.extend(_effects_body_lines(t.effects, base_dir))
+        lines.append("")
+    for t in adopt("synth", [t for t in project.tracks if t.synth and not t.is_audio]):
+        lines.extend(comment("synth", t.name))
+        lines.append(f"Plugin {t.name}:")
+        lines.append("  " + " ".join(_plugin_items(t.synth, t.synth_params, t.synth_state)))
+        lines.append("")
     if project.master_effects:
+        lines.extend(comment("master"))
         lines.append("Catena master:")
         lines.extend(_effects_body_lines(project.master_effects, base_dir))
         lines.append("")
@@ -896,6 +979,7 @@ def project_to_text(project: Project, base_dir: Optional[str] = None) -> str:
     for t in project.tracks:
         for clip in sorted(t.clips, key=lambda c: c.start_beat):
             box_name = clip.name.replace('"', "'")
+            lines.extend(comment("box", t.name))
             lines.append(f'Box {t.name} "{box_name}" |{_format_beat(clip.start_beat)}:')
             lines.extend(_notation_body_lines(clip.text))
             lines.append("")
@@ -903,17 +987,28 @@ def project_to_text(project: Project, base_dir: Optional[str] = None) -> str:
     for t in project.tracks:
         for clip in sorted(t.audio_clips, key=lambda c: c.start_beat):
             clip_name = clip.name.replace('"', "'")
+            lines.extend(comment("audio", t.name))
             lines.append(f'Audio {t.name} "{clip_name}" |{_format_beat(clip.start_beat)}:')
             lines.append("  " + _audio_clip_body_text(clip, base_dir))
             lines.append("")
 
+    # in fondo, dopo quelli che c'erano gia', i commenti dei blocchi che non ci sono piu' (una traccia eliminata, un mixer
+    # tornato ai valori di partenza): non si butta via quello che ha scritto l'utente
+    for left in filter(None, [comment("end"), *comments.values()]):
+        lines += [*left, ""] if left[-1] else left
     return "\n".join(lines).rstrip() + "\n"
 
 
 def load_project_file(path: str) -> Project:
     # utf-8-sig: il Blocco note di Windows puo' mettere un segno (BOM) in testa, che nascondeva la prima riga
-    with open(path, "r", encoding="utf-8-sig") as f:
-        text = f.read()
+    try:
+        with open(path, "r", encoding="utf-8-sig") as f:
+            text = f.read()
+    except UnicodeDecodeError as e:         # un file Latin-1 o UTF-16, di un altro editor
+        raise ValueError(tr(
+            "Il file «{name}» non è salvato in UTF-8, la codifica dei brani di SoundText. Aprilo con un editor di testo "
+            "(per esempio il Blocco note), scegli «Salva con nome» con codifica UTF-8, poi aprilo di nuovo qui. "
+            "Il file non è stato modificato.", name=os.path.basename(path))) from e
     name = os.path.splitext(os.path.basename(path))[0]
     return parse_project_text(text, project_name=name, base_dir=os.path.dirname(os.path.abspath(path)))
 

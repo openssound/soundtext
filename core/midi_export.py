@@ -269,7 +269,9 @@ def export_project_to_midi(project: Project, path: str, only_audible: bool = Tru
             tempo_track_events.append((max(0, round(beat * TICKS_PER_BEAT)), 0, mido.MetaMessage(
                 "time_signature", numerator=numerator, denominator=2 ** exponent)))
     for tick, bpm in tempo_map:
-        tempo_track_events.append((tick, 1, mido.MetaMessage("set_tempo", tempo=mido.bpm2tempo(bpm))))
+        # un tempo= di 1-3 BPM in una traccia (o una corona su un tempo lentissimo) non sta nei 3 byte del MIDI
+        tempo = min(0xFFFFFF, mido.bpm2tempo(bpm))
+        tempo_track_events.append((tick, 1, mido.MetaMessage("set_tempo", tempo=tempo)))
     last_tempo_tick = 0
     for tick, _order, msg in sorted(tempo_track_events, key=lambda e: (e[0], e[1])):
         msg.time = max(0, tick - last_tempo_tick)

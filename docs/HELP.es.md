@@ -739,7 +739,10 @@ Los comentarios y los saltos de línea se conservan en el archivo `.st`, en
 los box, en la transposición de los box y al congelar los acordes. No se
 conservan en el cuerpo de los patterns (guardados como secuencia de tokens)
 ni en las operaciones que reescriben todo el texto de la pista (Reorganizar
-con patterns, Expandir patterns). En el archivo `.st` una línea vacía
+con patterns, Expandir patterns). Los comentarios fuera de las pistas (la
+descripción al principio, los títulos sobre los bloques) quedan encima del
+bloque que les sigue; una línea de solo comentario dentro de un pattern
+pasa encima del pattern. En el archivo `.st` una línea vacía
 cierra un bloque: las líneas vacías dentro del texto de una pista se
 eliminan al guardar (antes truncaban el resto de la pista). Si al abrir un
 archivo SoundText omite líneas (por ejemplo las notas después de una línea
@@ -1328,6 +1331,9 @@ la barra lo acepta. Una canción con un tempo decimal se guarda con
 `ST: 2.9` arriba: SoundText 1.8.0 y anteriores no leerían esa línea
 `Tempo:` (y lo avisan al abrirla). Con solo tempos enteros el archivo sigue
 siendo `ST: 2.8`, legible por todas.
+Un tempo va de 4 a 999 BPM: una línea
+`Tempo:` fuera de estos valores (por ejemplo `Tempo: 0 BPM`) se omite, y
+SoundText lo avisa al abrir.
 
 **Barra de progreso, resaltado y campos Tempo/Compás durante la
 reproducción**: el archivo MIDI exportado, la barra de progreso, el

@@ -3796,5 +3796,7 @@
   "Questi file di configurazione sono rovinati o non si leggono del tutto. SoundText usa i valori predefiniti per quello che manca:": "These configuration files are damaged or cannot be read completely. SoundText uses the default values for what is missing:",
   "C'è una versione nuova del pacchetto che hai sul telefono: {size} MB. Prende il suo posto.": "There is a new version of the pack you have on the phone: {size} MB. It takes its place.",
   "Aggiorna «{title}» ({size} MB)": "Update “{title}” ({size} MB)",
-  "«{title}» aggiornato. Lo senti dal prossimo Play.": "“{title}” updated. You will hear it from the next Play."
+  "«{title}» aggiornato. Lo senti dal prossimo Play.": "“{title}” updated. You will hear it from the next Play.",
+  "saltata: il tempo {bpm} BPM non è possibile, va da {low} a {high}": "skipped: a tempo of {bpm} BPM is not possible, it goes from {low} to {high}",
+  "Il file «{name}» non è salvato in UTF-8, la codifica dei brani di SoundText. Aprilo con un editor di testo (per esempio il Blocco note), scegli «Salva con nome» con codifica UTF-8, poi aprilo di nuovo qui. Il file non è stato modificato.": "The file “{name}” is not saved in UTF-8, the encoding of SoundText songs. Open it with a text editor (for example Notepad), choose “Save as” with UTF-8 encoding, then open it here again. The file has not been changed."
 }
