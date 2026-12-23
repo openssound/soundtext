@@ -528,3 +528,27 @@ def test_tar_without_data_filter_still_refuses_unsafe_members(tmp_path, monkeypa
         with pytest.raises(ss.Errore, match="percorso non valido"):
             ss.estrai(_targz_con(cartella, membri), cartella / "estratto")
     assert not (tmp_path / "fuori.txt").exists()
+
+
+def test_vsco_clarinet_skips_the_slow_start_of_its_samples(tmp_path):
+    """Il clarinetto tenuto arrivava 80-300 ms dopo il tempo: SoundText
+    salta l'inizio lento di ogni campione."""
+    testo = ("<control>\ndefault_path=Woodwinds\\Clarinet\\susLong\\\n<global>\nampeg_attack=0.001\nampeg_release=0.7\n<group>\n"
+             "<region>\nsample=DCClar_susLong_D4_v1_rr1_sum.wav\nlokey=72\n"
+             "<region>\nsample=DCClar_susLong_F#5_v3_rr1_sum.wav\nlokey=88\n"
+             "<region>\nsample=altro.wav\nlokey=20\n")
+    for nome in ("ClarinetSus.sfz", "OboeSusVib.sfz"):
+        (tmp_path / nome).write_text(testo)
+    ss.ritocca_vsco(tmp_path)
+    corretto = (tmp_path / "ClarinetSus.sfz").read_text()
+    regioni = corretto.split("<region>")[1:]
+    inizi = ss.VSCO_ATTACCHI["ClarinetSus.sfz"][1]
+    assert len(inizi) == 33                                                # 11 altezze per 3 dinamiche
+    assert f"sample=DCClar_susLong_D4_v1_rr1_sum.wav\noffset={inizi['D4_v1']}\n" in regioni[0]
+    assert f"offset={inizi['F#5_v3']}\n" in regioni[1] and "offset" not in regioni[2]
+    assert "ampeg_attack=0.02\n" in corretto and "ampeg_release=0.12\n" in corretto
+    assert len(ss.campioni_sfz(corretto)) == 3                             # i nomi dei campioni restano leggibili
+    altro = (tmp_path / "OboeSusVib.sfz").read_text()
+    assert "offset" not in altro and "ampeg_release=0.7\n" in altro
+    ss.ritocca_vsco(tmp_path)                                 # rifarlo non cambia niente
+    assert (tmp_path / "ClarinetSus.sfz").read_text() == corretto

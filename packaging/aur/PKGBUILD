@@ -6,7 +6,7 @@
 # (makepkg --printsrcinfo > .SRCINFO). Vedi README.md in questa cartella.
 
 pkgname=soundtext-bin
-pkgver=1.27.1
+pkgver=1.27.2
 pkgrel=1
 pkgdesc="Text-based music composition: write notes and chords as plain text, hear, arrange and mix them"
 arch=('x86_64')
@@ -24,7 +24,7 @@ conflicts=('soundtext')
 options=('!strip' '!debug')
 source=("SoundText-linux-portable-v${pkgver}.tar.gz::${url}/releases/download/v${pkgver}/SoundText-linux-portable-v${pkgver}.tar.gz"
         "soundtext.desktop")
-sha256sums=('80a68327dbb33d37b9463f46c9099c9a361226a3ad77e5df7bb76f2c578311f7'
+sha256sums=('00dba4fa0e9075697341a29d1cc7b69b23874bcb0abb35e4b424596cd3d71d64'
             '50a0a4954c997cd6e7899b28cc17744b9dcd6b7ffdc17583ad9f435dc19e5fd4')
 
 package() {

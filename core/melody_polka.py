@@ -78,6 +78,25 @@ class _Line:
         return out
 
 
+def _bounce(move, pitch: int, direction: int) -> Tuple[int, int]:
+    """La nota dopo 'pitch' secondo 'move(nota, direzione)' e la direzione presa: al bordo del registro, dove 'move' resterebbe
+    sulla stessa nota, la linea torna indietro (prima le note che non ci stavano si schiacciavano sull'ultima: re si si si)."""
+    out = move(pitch, direction)
+    if out == pitch:
+        direction = -direction
+        out = move(pitch, direction)
+    return out, direction
+
+
+def _walk(move, first: int, direction: int, count: int) -> Tuple[List[int], int]:
+    """'count' note da 'first' con '_bounce', e la direzione dell'ultimo passo."""
+    out = [first]
+    while len(out) < count:
+        pitch, direction = _bounce(move, out[-1], direction)
+        out.append(pitch)
+    return out, direction
+
+
 def _cell(kind: str, line: _Line, t: float, prev: int, center: float, direction: int) -> List[Tuple[float, Optional[int]]]:
     """Le note [(durata, nota o None = pausa)] di una figura di mezza battuta che parte al beat 't', dopo la nota 'prev'. La
     direzione si rovescia vicino al bordo del registro; la prima nota e' una nota dell'accordo vicina a 'prev', tirata un po'
@@ -87,41 +106,37 @@ def _cell(kind: str, line: _Line, t: float, prev: int, center: float, direction:
     elif direction < 0 and prev < line.lo + 7:
         direction = 1
     first = line.near_tone(t, prev + 0.35 * (center - prev), avoid=prev)      # non ribatte la nota con cui finiva la figura prima
+    tone = lambda p, way: line.next_tone(t, p, way)
     if kind == "arp":                                        # quattro crome sulle note dell'accordo
-        a = first
-        b = line.next_tone(t, a, direction)
-        c = line.next_tone(t, b, direction)
-        d = line.next_tone(t, c, direction)
+        (a, b, c, d), _way = _walk(tone, first, direction, 4)
         return [(0.5, a), (0.5, b), (0.5, c), (0.5, d)]
     if kind == "arp16":                                      # quattro semicrome d'arpeggio, poi la semiminima un gradino indietro
-        a = first
-        b = line.next_tone(t, a, direction)
-        c = line.next_tone(t, b, direction)
-        d = line.next_tone(t, c, direction)
+        (a, b, c, d), _way = _walk(tone, first, direction, 4)
         return [(0.25, a), (0.25, b), (0.25, c), (0.25, d), (1.0, c)]
     if kind == "volata":                                     # quattro semicrome per grado e la nota d'arrivo sul tempo
-        run = [line.step(first, direction * k) for k in range(4)]
-        land = line.near_tone(t + 1.0, line.step(first, direction * 4), avoid=run[-1])
+        run, way = _walk(line.step, line.step(first, 0), direction, 4)
+        land = line.near_tone(t + 1.0, line.step(run[-1], way), avoid=run[-1])
         return [(0.25, run[0]), (0.25, run[1]), (0.25, run[2]), (0.25, run[3]), (1.0, land)]
     if kind == "volta":                                      # la nota, il semitono sotto, la nota; poi su e giu' per grado
-        up = line.next_tone(t, first, direction)
-        return [(0.5, first), (0.25, first - 1), (0.25, first), (0.5, up), (0.5, line.step(up, -direction))]
+        up, way = _bounce(tone, first, direction)
+        turn = first - 1 if first > line.lo else line.step(first, 1)
+        return [(0.5, first), (0.25, turn), (0.25, first), (0.5, up), (0.5, line.step(up, -way))]
     if kind == "papa":                                       # due crome di passaggio e la semiminima sulla nota dell'accordo
-        target = line.next_tone(t, first, direction)
-        middle = line.step(first, direction)
+        target, way = _bounce(tone, first, direction)
+        middle = line.step(first, way)
         if middle == target:
-            target = line.next_tone(t, target, direction)
+            target = _bounce(tone, target, way)[0]
         return [(0.5, first), (0.5, middle), (1.0, target)]
     if kind == "pair":                                       # crome ribattute a coppie: pa-pa, pa-pa
-        up = line.next_tone(t, first, direction)
+        up = _bounce(tone, first, direction)[0]
         return [(0.5, first), (0.5, first), (0.5, up), (0.5, up)]
     if kind == "salto":                                      # la semiminima in alto, poi due crome che scendono per grado
         high = line.next_tone(t, first, 1, 2) if direction > 0 else line.next_tone(t, first, 1)
         return [(1.0, high), (0.5, line.step(high, -1)), (0.5, line.step(high, -2))]
     if kind == "lunga":                                      # la semiminima puntata e la croma che porta avanti
-        return [(1.5, first), (0.5, line.step(first, direction))]
+        return [(1.5, first), (0.5, _bounce(line.step, first, direction)[0])]
     if kind == "canto":                                      # due semiminime sulle note dell'accordo
-        return [(1.0, first), (1.0, line.next_tone(t, first, direction))]
+        return [(1.0, first), (1.0, _bounce(tone, first, direction)[0])]
     raise ValueError(kind)
 
 

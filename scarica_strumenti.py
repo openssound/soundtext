@@ -302,6 +302,23 @@ VSCO_CORREZIONI = {
                     ("Timpani5_Hit_v1_", "volume", "23", "40")],
 }
 
+# Campioni che partono piano: file -> (nome del campione con {}, {campione:
+# frame da saltare}, [(opcode, valore di VSCO, valore corretto)]). Il
+# clarinetto tenuto arrivava a meta' volume 80-300 ms dopo l'attacco, piu' di
+# una semicroma a 135 BPM: le note veloci suonavano in ritardo e impastate.
+# Ogni campione parte dal punto in cui e' al 60 % del suo volume tenuto, con
+# 20 ms di attacco (niente schiocco) e un rilascio che non copre la nota dopo.
+VSCO_ATTACCHI = {
+    "ClarinetSus.sfz": ("DCClar_susLong_{}_rr1_sum.wav", {
+        "A#2_v1": 5220, "A#3_v1": 9790, "A#4_v1": 6380, "D2_v1": 6010, "D3_v1": 7940, "D4_v1": 13760,
+        "D5_v1": 4960, "F#5_v1": 4130, "F2_v1": 7760, "F3_v1": 5280, "F4_v1": 7730, "A#2_v2": 6170,
+        "A#3_v2": 7330, "A#4_v2": 3660, "D2_v2": 17180, "D3_v2": 4560, "D4_v2": 3850, "D5_v2": 5430,
+        "F#5_v2": 3610, "F2_v2": 5840, "F3_v2": 5800, "F4_v2": 12230, "A#2_v3": 6330, "A#3_v3": 7560,
+        "A#4_v3": 2140, "D2_v3": 14080, "D3_v3": 7440, "D4_v3": 5610, "D5_v3": 3490, "F#5_v3": 4100,
+        "F2_v3": 9730, "F3_v3": 5180, "F4_v3": 5490,
+    }, [("ampeg_attack", "0.001", "0.02"), ("ampeg_release", "0.7", "0.12")]),
+}
+
 
 class Errore(Exception):
     pass
@@ -792,13 +809,37 @@ def _con_correzioni(testo: str, correzioni: list) -> str:
     return "".join(parti)
 
 
+def _con_attacchi(testo: str, attacchi) -> str:
+    """Il .sfz con gli attacchi di VSCO_ATTACCHI: offset= nelle regioni di
+    quei campioni che non ne hanno gia' uno, e l'inviluppo se ha ancora il
+    valore di VSCO."""
+    if not attacchi:
+        return testo
+    modello, inizi, opcode = attacchi
+    parti = re.split(r"(?=<region>)", testo)
+    for i, parte in enumerate(parti):
+        if "offset=" in parte:
+            continue
+        for campione, frame in inizi.items():
+            citato = "sample=" + modello.format(campione)
+            if citato in parte:
+                parti[i] = parte.replace(citato, f"{citato}\noffset={frame}", 1)
+                break
+    testo = "".join(parti)
+    for nome, vecchio, nuovo in opcode:
+        testo = re.sub(rf"(?<![\w]){nome}={re.escape(vecchio)}(?![\d.])", f"{nome}={nuovo}", testo)
+    return testo
+
+
 def ritocca_vsco(cartella: Path):
     """Le correzioni di SoundText ai .sfz di un gruppo VSCO gia' scaricato:
-    il guadagno (VSCO_GUADAGNO_DB) e le correzioni di VSCO_CORREZIONI.
+    il guadagno (VSCO_GUADAGNO_DB), le correzioni di VSCO_CORREZIONI e gli
+    attacchi di VSCO_ATTACCHI.
     Si possono rifare: un file gia' corretto resta com'e'."""
     for file in cartella.glob("*.sfz"):
         testo = file.read_text(encoding="utf-8", errors="replace")
         nuovo = _con_correzioni(_con_guadagno(testo, VSCO_GUADAGNO_DB), VSCO_CORREZIONI.get(file.name, []))
+        nuovo = _con_attacchi(nuovo, VSCO_ATTACCHI.get(file.name))
         if nuovo != testo:
             file.write_text(nuovo, encoding="utf-8")
 

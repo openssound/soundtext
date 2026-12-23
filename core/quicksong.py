@@ -504,7 +504,9 @@ def _chart_sections(target: int) -> List[Tuple[str, str, int]]:
     out += head
     for _ in range(cycles - 2):                          # i giri in mezzo: l'assolo sugli stessi accordi
         out += [(tr("Assolo A"), "solo", 8), (tr("Assolo A"), "solo", 8), (tr("Assolo B"), "solo", 8), (tr("Assolo A"), "solo", 8)]
-    if cycles >= 2:
+    if cycles == 2:                                      # due giri: nel secondo le prime due A sono l'assolo, il tema rientra dal ponte
+        out += [(tr("Assolo A"), "solo", 8), (tr("Assolo A"), "solo", 8), head[2], (tr("A"), "end", 8)]
+    elif cycles > 2:
         out += head[:3] + [(tr("A"), "end", 8)]
     else:
         out[-1] = (tr("A"), "end", 8)
@@ -1377,6 +1379,10 @@ def _section_bodies(c, options, form, key, bars, role, beats_per_bar, bar_beats,
         from .rhythm_generate import parse_key
         tonic_pc, mode_now = parse_key(skey)[:2]
         colored = _color_chords(progression, tonic_pc, how, _melody_scale(c["genre"], tonic_pc, mode_now))   # solo settime della scala
+    if c["genre"] in _CHART_GENRES and not written:
+        # la big band: sugli accordi maggiori la sesta, non la settima maggiore (come la suonano la sezione e gli ottoni, e come
+        # negli arrangiamenti dello swing); la chitarra e il pianoforte con il maj7 urtavano con la fondamentale dei fiati
+        colored = re.sub(r"(?<=[A-G])([#b]?)maj7\b", r"\g<1>6", colored)
     if not written and c["genre"] in _GENRE_CHORD_STYLE:                  # i colori che il genere non usa (maj7 in una marcia)
         progression = _genre_chords(progression, c["genre"])
         colored = _genre_chords(colored, c["genre"])
@@ -1430,8 +1436,8 @@ def _section_bodies(c, options, form, key, bars, role, beats_per_bar, bar_beats,
                                                 "symbols": options.get("symbols", True) not in (False, 0, "0", "no")
                                                 and not (part == "horn" and "melody" in bodies)})["text"]
             if part == "horn" and c["genre"] in _CHART_GENRES:
-                # la big band: i colpi degli ottoni (l'introduzione, le risposte al riff, lo shout dell'ultima A); nel ponte e
-                # nell'assolo restano i background, piu' piano
+                # la big band: i colpi degli ottoni (l'introduzione, le risposte al riff e nel ponte, i riff di sottofondo
+                # dietro l'assolo, lo shout dell'ultima A)
                 from .bigband import brass_part
                 if role == "chorus" and not c["_turn"] and c["duration"] and float(c["duration"]) > 45:
                     continue                                 # la prima A: il tema e i sassofoni soli; gli ottoni rispondono dalla seconda
@@ -1471,6 +1477,13 @@ def _section_bodies(c, options, form, key, bars, role, beats_per_bar, bar_beats,
                                   max(_gi(c["instruments"]["harm"]).range_low, E.REAL_LOW.get(c["instruments"]["harm"], 0)))
             if section:
                 bodies["harm"] = section
+            if "bari" in active:                              # il baritono: il tema un'ottava sotto, il fondo della sezione
+                from .bigband import baritone
+                low_bari = _gi(c["instruments"]["bari"]).range_low
+                bari = baritone(body, bars * bar_beats, low_bari, _COMFORT_HIGH.get(c["instruments"]["bari"], 68) + 1,
+                                E._chords_of(project_color, chords_track, None)[0])
+                if bari:
+                    bodies["bari"] = bari
         elif part == "melody" and (role == "chorus" or c["genre"] == "polka" and role in ("bridge", "end")
                                   or c["genre"] in ("marcia", "mazurka") and role == "bridge" and c.get("_turn")) and "harm" in active:
             from core.instruments import get_instrument as _gi
@@ -1505,6 +1518,8 @@ def _write_part(c, active, auto_voice, bar_beats, bars, beats_per_bar, boxes, bp
     hot = _part_velocity(part, c["instruments"].get(part, ""))
     if (c["genre"], part) in _GENRE_PART_VELOCITY:          # una parte che nel genere fa un altro lavoro
         hot = _GENRE_PART_VELOCITY[(c["genre"], part)]
+    if c["genre"] in _CHART_GENRES and part == "horn" and role == "end":
+        hot = max(hot, 0.85)                           # lo shout: gli ottoni a piena voce sopra la sezione (con 0,61 restavano sotto il contralto)
     if hot != 1:                                       # gli strumenti che a pari velocity coprono le altre parti suonano piu' piano
         body = _scale_velocity(body, hot)
     if fading and role == "end":
@@ -1519,7 +1534,7 @@ def _write_part(c, active, auto_voice, bar_beats, bars, beats_per_bar, boxes, bp
         body = compact(body, bar_beats, part, make_patterns=False)["text"]
     if compact_on and role != "fade":                 # barre e pattern: il testo si legge e si modifica, il suono e' lo stesso
         from .compact_text import compact
-        label = {"melody": "Melodia", "harm": "Sezione"}.get(part) or ("Ottoni" if part == "horn" and c["genre"] in _CHART_GENRES else None) or (
+        label = {"melody": "Melodia", "harm": "Sezione", "bari": "Baritono"}.get(part) or ("Ottoni" if part == "horn" and c["genre"] in _CHART_GENRES else None) or (
             {("reggae", "bass"): "Riddim", ("hiphop", "comp"): "Campione", ("hiphop", "bass"): "Basso"}.get((c["genre"], part))
             if bodies.get("_chords") and c["genre"] in ("reggae", "hiphop") and not (c["parts"].get(part) or {}).get("style") else None) or (
             "Riff" if part == "comp" and c["genre"] in ("metal", "grunge") and not (c["parts"].get("comp") or {}).get("style") else None) or (bass_style if part == "bass" else c["styles"].get(part)) or part
@@ -1826,6 +1841,10 @@ def quick_song(options: Optional[dict] = None) -> dict:
         active.append("harm")
         from core.instruments import make_instrument_available as _available
         _available(c["instruments"]["harm"])
+        if c["genre"] in _CHART_GENRES and "Baritone_Sax" not in taken | {harm}:
+            c["instruments"]["bari"] = "Baritone_Sax"         # la sezione a cinque: il baritono sotto le voci strette
+            active.append("bari")
+            _available("Baritone_Sax")
     verse_mean = None                                       # l'altezza media della melodia della strofa
     for idx, (sname, role, bars) in enumerate(sections):
         skey = _shift_key(key, 2) if 0 <= mod_from <= idx else key
@@ -2045,6 +2064,21 @@ def quick_song(options: Optional[dict] = None) -> dict:
                 from .riprese import clear_text
                 made["comp"] = clear_text(made["comp"], bodies.get("melody"), c["instruments"]["comp"], bars * bar_beats)
             bodies.update({part: text for part, text in made.items() if bodies.get(part)})
+        if c["genre"] in _CHART_GENRES and bodies.get("comp") and bodies.get("_chords") and c["instruments"].get("comp") == "Jazz_Guitar" \
+                and not (c["parts"].get("comp") or {}).get("style") and role != "intro":
+            from .bigband import freddie_green               # la chitarra alla Freddie Green: terza e settima a quarti, nel grave
+            from .riprese import clear_text
+            green = freddie_green(bodies["_chords"], bars * bar_beats, bar_beats)
+            if green:                                        # e lontana un semitono dal tema (scende d'ottava o tace)
+                bodies["comp"] = clear_text(green, bodies.get("melody"), c["instruments"]["comp"], bars * bar_beats)
+        if c["genre"] in _CHART_GENRES and closing and idx == last and role == "end" and c["ending"] == "cadenza" and not c["loop"]:
+            # il finale alla Basie: tre tempi di silenzio con le tre note acute del pianoforte, poi il colpo di tutta la band
+            from .bigband import basie_ending
+            tonic, mode = parse_key_now(skey)
+            for part in active:
+                if bodies.get(part):
+                    bodies[part] = basie_ending(bodies[part], bars * bar_beats, bar_beats, tonic, mode,
+                                                plinks=c["instruments"].get(part) == "Piano")
         sec_start = start_bar * beats_per_bar
         for part in active:
             if part not in bodies:

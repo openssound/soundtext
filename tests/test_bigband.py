@@ -40,9 +40,11 @@ def test_the_theme_is_a_two_bar_riff_stated_three_times_with_the_last_bar_left_t
     onsets = [[round(s - 8 * k, 3) for s, _d, _p, _b in notes if 8 * k <= s < 8 * k + 8] for k in range(3)]
     assert onsets[0] == onsets[1] == onsets[2]                              # lo stesso ritmo ogni volta
     assert tuple(onsets[0]) in {tuple(start for start, *_ in r) for r in RIFFS}
-    for k in range(3):                                                     # nel riff ci sono i buchi per gli ottoni
-        sounding = sum(d for s, d, _p, _b in notes if 8 * k <= s < 8 * k + 8)
-        assert sounding <= 5.0
+    for k in range(3):                     # nel riff c'e' il buco (un tempo e mezzo, come in core.bigband._gaps) per gli ottoni
+        inside = sorted((s, s + d) for s, d, _p, _b in notes if 8 * k <= s < 8 * k + 8)
+        ends = [8 * k] + [e for _s, e in inside]
+        starts = [s for s, _e in inside] + [8 * k + 8]
+        assert max(b - a for a, b in zip(ends, starts)) >= 1.5 - 1e-6
     assert not [n for n in notes if n[0] + n[1] > 28 + 1e-6]              # l'ottava battuta e' vuota
 
 
@@ -60,7 +62,8 @@ def test_the_bridge_holds_guide_tones_and_climbs_back_to_the_a():
     chords = [_span(0, 8, 8, 4, 10), _span(8, 8, EB, 4, 10), _span(16, 8, 10, 4, 10), _span(24, 8, 10, 4, 10)]
     notes = _notes("bridge", 1, chords)
     for t0 in (0.0, 8.0, 16.0, 24.0):
-        long_note = next(n for n in notes if n[0] == t0)
+        long_note = next(n for n in notes if n[0] in (t0, t0 - 0.5))   # la seconda frase di ogni coppia: anticipata
+        assert (long_note[0] == t0) == (t0 in (0.0, 16.0))
         span = next(c for c in chords if c.start_beat <= t0 < c.start_beat + c.duration_beats)
         assert long_note[1] >= 2.5
         assert (long_note[2] - span.root_pc) % 12 in (span.third, span.seventh)     # terza o settima
@@ -100,17 +103,25 @@ def test_brass_answer_in_the_gaps_of_the_riff_and_shout_the_last_a():
             for ch in re.findall(r"\[([^\]]+)\]", text)]
     assert 70 <= min(tops) and max(tops) <= 81                        # la prima tromba fra il la#4 e il la5
     shout, shout_hits = brass_part("end", theme, _a_section(), 32.0, 4.0, 1)
-    assert len(shout_hits) == len(melody)                                  # tutti gli ottoni sul ritmo del riff
+    assert shout.count("[") == len(melody)                                 # tutti gli ottoni sul ritmo del riff
+    run = "8: 90@ g*4 a*4 a#*4 c*5 2d*5 2r 8r 8r 8r"                       # la cassa: chi apre la frase e le note lunghe
+    assert brass_part("end", run, _a_section(), 16.0, 4.0, 1)[1] == [0.0, 2.0]
     assert max(map(int, re.findall(r"(\d+)@", shout))) > max(map(int, re.findall(r"(\d+)@", text)))   # piu' forte
     intro, intro_hits = brass_part("intro", None, _a_section()[:4], 16.0, 4.0, 1)
     assert intro_hits[:2] == [0.0, 1.5] and intro_hits[-3:] == [12.0, 13.0, 14.0]   # il charleston, poi tre colpi
-    assert brass_part("bridge", theme, _a_section(), 32.0, 4.0, 1) is None          # il ponte: restano i background
+    bridge, bridge_hits = brass_part("bridge", theme, _a_section(), 32.0, 4.0, 1)  # il ponte: le risposte, piu' piano
+    assert bridge_hits and not any(s - 1e-6 <= t < s + d - 1e-6 for t in bridge_hits for s, d, _p, _v in melody)
+    assert max(map(int, re.findall(r"(\d+)@", bridge))) < max(map(int, re.findall(r"(\d+)@", text)))
+    solo, solo_hits = brass_part("solo", None, _a_section(), 32.0, 4.0, 1)        # l'assolo: i riff di sottofondo, piano
+    assert solo_hits and all(t % 8 >= 4 for t in solo_hits)                       # nella seconda battuta di ogni coppia
+    assert max(map(int, re.findall(r"(\d+)@", solo))) < max(map(int, re.findall(r"(\d+)@", bridge)))
+    assert brass_part("break", theme, _a_section(), 32.0, 4.0, 1) is None
 
 
 def test_the_kick_drum_catches_the_brass_hits():
     drums = "8T: 80@ ride 2r 70@ [ride hihat_pedal] 2r 80@ ride 2r 70@ [ride hihat_pedal] 2r"
     out = add_kicks(drums, [0.0, 1.5])
-    assert out.startswith("8T: 92@ [ride kick]")
+    assert out.startswith("8T: 80@ [ride kick]")                          # il piatto resta al suo volume
     assert "kick" in out.split("[ride hihat_pedal]")[1]                    # il levare del due: l'ultima terzina
     assert add_kicks("non e' batteria", [0.0]) == "non e' batteria"
 
@@ -130,3 +141,25 @@ def test_a_big_band_song_has_the_riff_the_section_the_brass_answers_and_a_sparse
     piano = re.search(r'Box Piano "A" \|\d+:\n(.*?)\n\n', text, re.S).group(1)
     assert len(re.findall(r"\[|[A-G][#b]?m?7", piano)) <= 16               # al piu' due accordi a battuta
     assert "kick" in re.search(r'Box Drums "Intro" \|\d+:\n(.*?)\n\n', text, re.S).group(1)
+
+
+def test_the_basie_ending_rests_three_beats_with_the_piano_plinks_then_the_band_hits_on_four():
+    from core.bigband import basie_ending
+    band = basie_ending("8: 90@ 8a*4 99@ 8[g*4 a#*4 c*5 d#*5]", 8.0, 4.0)
+    assert band == "8: 90@ 8a*4 6r 112@ 2[g*4 a#*4 c*5 d#*5]"                # tre tempi di silenzio, il colpo sul quattro
+    piano = basie_ending("8: 8r 107@ [d*4 g*4 a#*4] 2r 113@ 2[d*4 g*4 a#*4] 3r", 8.0, 4.0, 2, "minor", plinks=True)
+    assert piano == "8: 8r 72@ a*5 r 72@ c*6 r 72@ d*6 r 112@ 2[d*4 g*4 a#*4]"   # plink plink plink (la do re acuti in re minore)
+    assert basie_ending("16: 80@ ride 15r 106@ [crash kick] 15r", 8.0, 4.0).endswith("12r 112@ 4[crash kick]")
+    assert basie_ending("8: 8r 4r 8d*5 4r", 12.0, 4.0) == "8: 8r 4r 8d*5 4r"   # una nota che scavalca il barline: com'era
+
+
+def test_the_baritone_doubles_the_lead_an_octave_or_two_below():
+    from core.bigband import baritone
+    assert baritone("8: 90@ d*5 r 2g*5 4r", 4.0) == "8: 72@ d*4 r 72@ 2g*4 4r"
+    assert baritone("8: 90@ 8b*5", 4.0, 49, 69) == "8: 72@ 8b*3"                   # il si4 sarebbe troppo alto: due ottave
+
+
+def test_a_two_chorus_chart_solos_on_the_first_two_a_and_the_theme_comes_back_at_the_bridge():
+    from core.quicksong import _chart_sections
+    roles = [r for _n, r, _b in _chart_sections(68)]
+    assert roles == ["intro", "chorus", "chorus", "bridge", "chorus", "solo", "solo", "bridge", "end"]

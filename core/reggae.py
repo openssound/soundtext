@@ -9,7 +9,7 @@ batteria cambiava stile a meta' sezione.
 import random
 from typing import Dict, List, Optional, Tuple
 
-from .newwave import _at, _degree, _pcs, _settle
+from .newwave import _at, _degree, _pcs, _scale_on, _settle
 from .rock import _span_at
 from .soul import _clear, _section, _seven, _voicing
 
@@ -71,10 +71,11 @@ _FILLS = ({12: "snare", 13: "snare", 14: "tom1", 15: "floor"}, {10: "timbale_hi"
 
 
 def sing(harmony_cls, chords, scale, tonic: int, total: float, range_low: int, range_high: int, comfort_high: Optional[int], plan, stop: float,
-         lift: int, turn: int = 0, ending: bool = False, late: float = 0.0, cell: float = CELL, bar: float = 4.0):
+         lift: int, turn: int = 0, ending: bool = False, late: float = 0.0, cell: float = CELL, bar: float = 4.0, ahead: bool = False):
     """Le figure di 'plan' (una ogni due battute) sulle note dell'accordo e della scala. 'turn': dalla seconda strofa le note tenute
     girano sulla vicina di sopra; 'late': di quanto l'ultima nota entra dopo il colpo finale; 'cell' e 'bar': la figura e la
-    battuta in quarti (6 e 3 nei balli in tre). Usata anche dagli altri generi."""
+    battuta in quarti (6 e 3 nei balli in tre); 'ahead': la nota che parte un ottavo prima della battuta e la scavalca canta gia'
+    l'accordo che arriva (la sincope del samba). Usata anche dagli altri generi."""
     reach = min(range_high, comfort_high) if comfort_high else range_high
     home = 55 + (tonic - 55) % 12
     while home + 15 > reach and home - 12 >= range_low:
@@ -84,18 +85,35 @@ def sing(harmony_cls, chords, scale, tonic: int, total: float, range_low: int, r
     home += 12 * (lift // 12)
     harmony = harmony_cls(chords, scale, max(range_low, home - 4), reach)
     notes: List[Tuple[float, float, int, bool]] = []
+    last_degree = None
     for k, figure in enumerate(plan):
         for start, dur, degree in figure:
             t = k * cell + start
             if t >= stop - 1e-6:
                 break
             dur = min(dur, stop - t)
-            pcs = _pcs(harmony.chord_at(t))
-            pitch = _settle(home + _degree(scale, tonic, degree), pcs, scale, harmony.low, harmony.high, dur >= 1.0 or t % bar < 1e-6)
+            early = ahead and dur > 0.5 and abs((t + 0.5) % bar) < 1e-6
+            pcs = _pcs(harmony.chord_at(t + 0.5 if early else t))
+            pitch = _settle(home + _degree(scale, tonic, degree), pcs, scale, harmony.low, harmony.high, dur >= 1.0 or t % bar < 1e-6 or early)
+            if ahead and notes and last_degree is not None and degree != last_degree and pitch == notes[-1][2]:
+                strong = dur >= 1.0 or t % bar < 1e-6 or early
+                allowed = set(pcs) if strong else set(_scale_on(pcs, scale))
+                way = 1 if degree > last_degree else -1
+                moved = next((m for m in range(pitch + way, pitch + 13 * way, way)
+                              if harmony.low <= m <= harmony.high and m % 12 in allowed), None)
+                pitch = moved if moved is not None else pitch
+            last_degree = degree
+            rest = None
             for span in harmony.chords:
                 if t + 1e-6 < span.start_beat < t + dur - 1e-6 and pitch % 12 not in _pcs(span):
+                    if ahead and t + dur - span.start_beat >= 1.0:     # la nota lunga riparte sull'accordo nuovo invece di tacere
+                        rest = (span.start_beat, t + dur - span.start_beat,
+                                _settle(pitch, _pcs(span), scale, harmony.low, harmony.high, True))
                     dur = span.start_beat - t
                     break
+            if rest:
+                notes += [(t, dur, pitch, False), (*rest, False)]
+                continue
             if dur >= 1.5 and turn and k % 2 and (t + dur - 1.0) % bar > 1e-6:
                 above = _settle(pitch + 2, pcs, scale, harmony.low, harmony.high, False)
                 if above != pitch:
