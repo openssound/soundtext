@@ -1484,9 +1484,10 @@ class MainWindow(AccessibilityMixin, MixerMixin, ProjectMixin, PlaybackMixin, QM
             self.refresh_mixer()
             if self.current_track_name in self.track_headers:
                 self.select_track(self.current_track_name)
+            # una modifica come le altre (copia di recupero, Partitura, ascolto preparato), ma non un nuovo passo
+            self._mark_dirty()
         finally:
             self._restoring_history = False
-        self._dirty = True
         self._update_undo_actions()
         self.statusBar().showMessage(message, 3000)
 
