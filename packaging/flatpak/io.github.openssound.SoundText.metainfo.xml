@@ -58,6 +58,11 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.27.3" date="2026-12-23">
+      <description>
+        <p>Samba with fuller two-bar phrases; big band with baritone sax, brass answers, four-to-the-bar guitar and a new ending; polka melodies no longer get stuck on one note, and the orchestral clarinet plays in time.</p>
+      </description>
+    </release>
     <release version="1.27.2" date="2026-12-20">
       <description>
         <p>Cleaner choruses in metal and cha-cha-cha: the accompaniment no longer plays a semitone away from the melody.</p>
