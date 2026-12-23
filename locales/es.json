@@ -3781,5 +3781,8 @@
   "Riorganizzazione annullata: il progetto non è cambiato.": "Reorganización cancelada: el proyecto no ha cambiado.",
   "arrivati {} byte su {}": "recibidos {} bytes de {}",
   "l'archivio {} e' rovinato: l'ho cancellato, rilancia per scaricarlo di nuovo": "el archivo {} está dañado: lo he borrado, vuelve a ejecutar para descargarlo de nuevo",
-  "{} campioni incompleti, li scarico di nuovo": "{} muestras incompletas, las descargo de nuevo"
+  "{} campioni incompleti, li scarico di nuovo": "{} muestras incompletas, las descargo de nuevo",
+  "• {file}: copia in {copy}": "• {file}: copia en {copy}",
+  "Impostazioni non lette": "Ajustes no leídos",
+  "Questi file di configurazione sono rovinati o non si leggono del tutto. SoundText usa i valori predefiniti per quello che manca:": "Estos archivos de configuración están dañados o no se leen por completo. SoundText usa los valores predeterminados para lo que falta:"
 }

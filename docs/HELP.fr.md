@@ -5471,6 +5471,9 @@ virtualenv lui-même et le met à jour quand `requirements.txt` change.
 - Les instruments personnalisés sont enregistrés dans
   `~/.config/soundtext/instruments.json` et sont donc partagés entre tous
   les projets de l'utilisateur sur cette machine.
+- Si `settings.json` ou `instruments.json` est endommagé, SoundText démarre
+  quand même avec les valeurs par défaut, le signale au démarrage et garde une
+  copie du fichier à côté de l'original, avec `.rovinato` à la fin du nom.
 
 ## 31. Installation sous Windows
 

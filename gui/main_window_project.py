@@ -1151,6 +1151,20 @@ class ProjectMixin:
 
     # ------------------------------------------------------------ avvio
 
+    def show_config_problems(self):
+        """All'avvio: i file di configurazione che non si sono letti (vedi
+        core.settings.read_json_dict), con la copia che se ne e' tenuta."""
+        problems = dict(app_settings.config_problems)       # un file una volta sola
+        app_settings.config_problems.clear()
+        if not problems:
+            return
+        lines = [tr("• {file}: copia in {copy}", file=path, copy=os.path.basename(copy)) if copy else f"• {path}"
+                 for path, copy in problems.items()]
+        self._show_plain_warning(
+            tr("Impostazioni non lette"),
+            tr("Questi file di configurazione sono rovinati o non si leggono del tutto. SoundText usa i valori "
+               "predefiniti per quello che manca:") + "\n\n" + "\n".join(lines))
+
     def offer_instrument_fixes(self):
         """All'avvio, prima di aprire un brano: gli strumenti che le versioni
         prima della 2.11 di st-language avevano salvato in instruments.json

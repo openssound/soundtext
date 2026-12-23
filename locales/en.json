@@ -3781,5 +3781,8 @@
   "Riorganizzazione annullata: il progetto non è cambiato.": "Reorganization cancelled: the project has not changed.",
   "arrivati {} byte su {}": "received {} of {} bytes",
   "l'archivio {} e' rovinato: l'ho cancellato, rilancia per scaricarlo di nuovo": "the archive {} is damaged: I deleted it, run this again to download it once more",
-  "{} campioni incompleti, li scarico di nuovo": "{} incomplete samples, downloading them again"
+  "{} campioni incompleti, li scarico di nuovo": "{} incomplete samples, downloading them again",
+  "• {file}: copia in {copy}": "• {file}: copy in {copy}",
+  "Impostazioni non lette": "Settings not read",
+  "Questi file di configurazione sono rovinati o non si leggono del tutto. SoundText usa i valori predefiniti per quello che manca:": "These configuration files are damaged or cannot be read completely. SoundText uses the default values for what is missing:"
 }

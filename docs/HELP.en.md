@@ -5096,6 +5096,9 @@ virtualenv by itself and updates it when `requirements.txt` changes.
   playable with any other player.
 - Custom instruments are saved in `~/.config/soundtext/instruments.json`
   and are therefore shared by all the user's projects on that machine.
+- If `settings.json` or `instruments.json` is damaged, SoundText still
+  starts with the default values, says so at startup and keeps a copy of the
+  file next to the original, with `.rovinato` at the end of its name.
 
 ## 31. Installation on Windows
 
