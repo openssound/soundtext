@@ -386,7 +386,9 @@ function selectRange(start, end) {
 }
 
 function typeText(s) {
+  const placed = caretPos() !== null;
   $("text").focus({ preventScroll: true });
+  if (!placed) selectRange(state.doc.text.length, state.doc.text.length);   // mai toccato il testo: in fondo, non in cima
   document.execCommand("insertText", false, s);
 }
 

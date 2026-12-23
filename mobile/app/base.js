@@ -141,21 +141,27 @@ async function prefetchForOffline() {
 // motore (il testo analizzato e' state.song.text): se il testo cambia, si
 // rianalizza al prossimo Play.
 
-// I commenti nella lingua dell'app; le parole del formato (Tempo:,
-// Metrica:...) restano quelle del file .st.
+// Un brano nuovo e' vuoto: solo commenti con le indicazioni per scrivere, niente tempo, metrica, tonalita' o note
+// decisi dall'app. I commenti sono nella lingua dell'app; le parole del formato (Tempo:, Metrica:...) restano quelle
+// del file .st. Gli esempi, tolte le //, sono testo valido (tests/test_mobile_new_song.py).
 const newSongText = () => `// ${t("Nuovo brano: scrivi qui la tua musica.")}
+// ${t("Le righe che cominciano con // sono appunti: non suonano e puoi cancellarle.")}
+//
+// ${t("Tempo, metrica e tonalità, se vuoi indicarli:")}
+//   Tempo: 90 BPM
+//   Metrica: 3/4
+//   Tonalita: G
+//
 // ${t("Ogni traccia comincia con il suo nome e i due punti; le battute si separano con |")}
+// ${t("Il tasto ＋ qui sopra aggiunge una traccia, pronta per scriverci le note")}
+//   Piano:
+//     4: 3G | 3C | 3D7 | 3G |
+//   Flute:
+//     4: g*5 b*5 d*6 | 2c*6 e*5 | 8: d*5 e*5 f#*5 g*5 a*5 f#*5 | 4: 3g*5 |
+//
+// ${t("Lettere minuscole = note (c d e f g a b = do re mi fa sol la si), maiuscole = accordi (C, Am, G7), r = pausa")}
+// ${t("4: = note da un quarto, 8: = da un ottavo; 2c dura il doppio; c*5 è il do dell'ottava 5; f# e bb sono fa diesis e si bemolle")}
 
-ST: 2.6
-Tempo: 100 BPM
-Metrica: 4/4
-Tonalita: C
-
-Piano:
-  1: C | F | G7 | C |
-
-Bass:
-  4: c*2 e*2 g*2 e*2 | f*2 a*2 c*3 a*2 | g*2 b*2 d*3 b*2 | 4c*2 |
 `;
 
 function codepointOffsets(text) {
