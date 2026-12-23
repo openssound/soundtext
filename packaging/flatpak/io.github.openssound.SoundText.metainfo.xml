@@ -58,6 +58,18 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.27.4" date="2026-12-24">
+      <description>
+        <p>Your work is safer: recordings, songs and settings survive crashes, restarts and damaged files.</p>
+        <ul>
+          <li>A take is saved to disk while you record, and SoundText offers it back after a crash; recordings of a project never saved survive a restart</li>
+          <li>On Windows, uninstalling no longer deletes your songs and sounds</li>
+          <li>Opening a file tells you about lines it cannot read, impossible tempos and text encodings it does not support, and comments outside the tracks are kept</li>
+          <li>Damaged settings no longer stop SoundText from starting, and interrupted downloads are no longer taken as complete</li>
+          <li>Cancelling a pattern reorganization or nesting too many patterns no longer freezes the program</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.27.3" date="2026-12-23">
       <description>
         <p>Samba with fuller two-bar phrases; big band with baritone sax, brass answers, four-to-the-bar guitar and a new ending; polka melodies no longer get stuck on one note, and the orchestral clarinet plays in time.</p>
