@@ -3760,5 +3760,16 @@
  "Preparo il suono…": "Preparing the sound…",
   "Tutto il brano, sezione per sezione": "Whole song, section by section",
   "Un box per ogni sezione della traccia degli accordi (Strofa, Ritornello, Ponte...), con lo stesso nome: il ritornello pieno e piu' alto, le sezioni che tornano uguali. Vale su una traccia vuota.": "One box for each section of the chord track (Verse, Chorus, Bridge...), with the same name: a fuller, higher chorus, and sections that come back unchanged. Works on an empty track.",
-  "Pianoforte rado in levare (big band)": "Sparse offbeat piano (big band)"
+  "Pianoforte rado in levare (big band)": "Sparse offbeat piano (big band)",
+  "Aprendo «{name}» ho trovato questo:": "While opening “{name}” I found this:",
+  "Avvisi del file": "File warnings",
+  "Il file contiene righe che SoundText ha saltato: sovrascrivendolo si perdono.": "The file contains lines that SoundText skipped: overwriting it loses them.",
+  "In «{name}» non c'è niente che SoundText riconosca come un brano. Il progetto si apre vuoto e senza nome: Salva chiederà dove salvarlo e il file resta com'è.": "SoundText found nothing it recognizes as a song in “{name}”. The project opens empty and untitled: Save will ask where to store it, and the file stays as it is.",
+  "Le righe saltate non fanno parte del progetto. Una riga vuota chiude una traccia: le note che seguono si saltano.": "The skipped lines are not part of the project. An empty line closes a track: the notes after it are skipped.",
+  "Non sembra un brano": "Not a song file",
+  "Prima di sovrascrivere il file, Salva chiederà conferma.": "Save will ask for confirmation before overwriting the file.",
+  "Righe che andrebbero perse": "Lines that would be lost",
+  "Sovrascrivi": "Overwrite",
+  "saltata: {content}": "skipped: {content}",
+  "… e altre {n}.": "… and {n} more."
 }

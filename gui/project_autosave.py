@@ -21,6 +21,7 @@ from PySide6.QtWidgets import QMessageBox
 
 from core.autosave import AUTOSAVE_INTERVAL_S, RecoverySession, find_recoverable
 from core.i18n import tr
+from core.project_io import load_project_file
 
 
 class ProjectAutosave:
@@ -109,10 +110,16 @@ class ProjectAutosave:
             return False
         original = cand.original_path if cand.original_path and os.path.isdir(
             os.path.dirname(cand.original_path)) else None
+        # le righe saltate del file originale non sono nella copia: Salva deve chiedere conferma come dopo Apri
+        try:
+            has_skipped_lines = bool(original) and bool(load_project_file(original).skipped_lines)
+        except Exception:
+            has_skipped_lines = False           # il file non c'e' piu' o non si legge
         title = os.path.basename(original) if original else (project.name or tr("Nuovo progetto"))
         window._replace_project(project, path=original, title=tr("{title} (recuperato)", title=title),
                                 status_msg=tr("Progetto recuperato: salvalo per conservare le modifiche."),
                                 status_timeout=10000)
+        window._file_has_skipped_lines = has_skipped_lines
         cand.discard()
         # Recuperato ma non ancora salvato: resta "modificato", e la copia
         # passa subito a questa sessione (se si chiudesse male di nuovo).

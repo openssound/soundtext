@@ -34,6 +34,8 @@ from .worker import Worker
 from core.i18n import tr
 from .file_dialogs import file_dialog_options
 
+MAX_FILE_WARNINGS = 12          # quante righe elenca al massimo l'avviso all'apertura di un file
+
 
 class ProjectMixin:
     """Ciclo di vita del progetto (nuovo/apri/salva, import/export MIDI
@@ -193,6 +195,7 @@ class ProjectMixin:
         self.schedule_playback_prepare()
         set_session_instruments(project.instruments)
         self.current_path = path
+        self._file_has_skipped_lines = False    # vedi _show_file_warnings
         disk_cache.set_project(path)       # i rendering salvati accanto al progetto
         self.current_track_name = None
         # Il progetto appena sostituito e' per definizione "a riposo": non ci
@@ -298,8 +301,13 @@ class ProjectMixin:
         if as_example:
             title = tr("{name} (esempio)", name=os.path.basename(path))
             self._replace_project(project, path=None, title=title)
+        elif not project.file_recognized:
+            # un .txt qualunque: senza percorso, cosi' Salva non lo sostituisce con un brano vuoto
+            self._replace_project(project, path=None, title=tr("Nuovo progetto"))
         else:
             self._replace_project(project, path=path, title=os.path.basename(path))
+
+        self._show_file_warnings(project, path)
 
         from st_language.stfile import LANGUAGE_VERSION
         if project.st_version and project.st_version > LANGUAGE_VERSION:
@@ -320,15 +328,71 @@ class ProjectMixin:
         else:
             self.statusBar().showMessage(tr("Progetto caricato: {path}", path=path), 4000)
 
+    def _show_file_warnings(self, project, path):
+        """Dice che cosa non e' stato letto di un file appena aperto. Se delle
+        righe sono state saltate, Salva chiedera' conferma prima di
+        sovrascrivere il file (vedi save_project)."""
+        name = os.path.basename(path)
+        if not project.file_recognized:
+            text = tr("In «{name}» non c'è niente che SoundText riconosca come un brano. Il progetto si apre vuoto e "
+                      "senza nome: Salva chiederà dove salvarlo e il file resta com'è.", name=name)
+            if project.file_warnings:           # "Pianoo:" da solo: puo' essere un nome scritto male
+                text += "\n\n" + "\n".join(tr("Riga {line}: {message}", line=line, message=message)
+                                          for line, message in project.file_warnings[:MAX_FILE_WARNINGS])
+            self._show_plain_warning(tr("Non sembra un brano"), text)
+            return
+        self._file_has_skipped_lines = bool(project.skipped_lines) and self.current_path is not None
+        warned = {line for line, _message in project.file_warnings}
+        found = sorted(project.file_warnings
+                       + [(line, tr("saltata: {content}", content=text if len(text) <= 60 else text[:59] + "…"))
+                          for line, text in project.skipped_lines if line not in warned])
+        if not found:
+            return
+        shown = [tr("Riga {line}: {message}", line=line, message=message)
+                 for line, message in found[:MAX_FILE_WARNINGS]]
+        if len(found) > MAX_FILE_WARNINGS:
+            shown.append(tr("… e altre {n}.", n=len(found) - MAX_FILE_WARNINGS))
+        text = tr("Aprendo «{name}» ho trovato questo:", name=name) + "\n\n" + "\n".join(shown)
+        if project.skipped_lines:
+            text += "\n\n" + tr("Le righe saltate non fanno parte del progetto. Una riga vuota chiude una traccia: "
+                                "le note che seguono si saltano.")
+        if self._file_has_skipped_lines:
+            text += " " + tr("Prima di sovrascrivere il file, Salva chiederà conferma.")
+        self._show_plain_warning(tr("Avvisi del file"), text)
+
+    def _show_plain_warning(self, title: str, text: str) -> None:
+        box = QMessageBox(QMessageBox.Warning, title, text, QMessageBox.Ok, self)
+        box.setTextFormat(Qt.PlainText)         # dentro c'e' testo preso dal file
+        box.exec()
+
+    def _ask_overwrite_skipped(self) -> str:
+        """Il file aperto ha righe che il progetto non contiene: "overwrite",
+        "save_as" o "" (annulla)."""
+        box = QMessageBox(QMessageBox.Warning, tr("Righe che andrebbero perse"),
+                          tr("Il file contiene righe che SoundText ha saltato: sovrascrivendolo si perdono."),
+                          QMessageBox.Cancel, self)
+        save_as = box.addButton(tr("Salva con nome..."), QMessageBox.AcceptRole)
+        overwrite = box.addButton(tr("Sovrascrivi"), QMessageBox.DestructiveRole)
+        box.setDefaultButton(save_as)
+        box.exec()
+        return {save_as: "save_as", overwrite: "overwrite"}.get(box.clickedButton(), "")
+
     def save_project(self):
         if not self.current_path:
             self.save_project_as()
             return
+        if self._file_has_skipped_lines:
+            choice = self._ask_overwrite_skipped()
+            if choice == "save_as":
+                self.save_project_as()
+            if choice != "overwrite":
+                return
         try:
             save_project_file(self.project, self.current_path)
         except OSError as e:
             QMessageBox.critical(self, tr("Errore di salvataggio"), tr("Impossibile salvare '{current_path}':\n{e}", current_path=self.current_path, e=e))
             return
+        self._file_has_skipped_lines = False
         self._dirty = False
         self.autosave.clear_copy()
         self._update_window_title(os.path.basename(self.current_path))
@@ -358,6 +422,7 @@ class ProjectMixin:
             QMessageBox.critical(self, tr("Errore di salvataggio"), tr("Impossibile salvare '{path}':\n{e}", path=path, e=e))
             return
         self.current_path = path
+        self._file_has_skipped_lines = False
         disk_cache.set_project(path)
         # Come al caricamento (load_project_file), il nome del progetto e' il
         # nome del file: cosi' le esportazioni successive lo propongono.

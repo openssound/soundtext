@@ -242,6 +242,12 @@ class Project:
     # Avvisi della lettura del file, [(riga, messaggio)]: per ora gli
     # strumenti che non si riconoscono (vedi core.project_io); non si salvano.
     file_warnings: List[tuple] = field(default_factory=list, compare=False)
+    # Righe del file che la lettura ha saltato, [(riga, testo)]: salvando il
+    # progetto sopra quel file si perderebbero (la finestra avvisa e chiede
+    # conferma). I commenti non ci sono. Non si salvano.
+    skipped_lines: List[tuple] = field(default_factory=list, compare=False)
+    # False se nel file non c'era niente di un brano (un .txt qualunque).
+    file_recognized: bool = field(default=True, compare=False)
     # Battuta in levare, in quarti (intestazione "Levare:"): la battuta 1 e'
     # la prima intera e comincia li'. 0 = nessun levare.
     pickup: float = 0.0

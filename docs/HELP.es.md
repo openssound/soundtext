@@ -733,7 +733,11 @@ conservan en el cuerpo de los patterns (guardados como secuencia de tokens)
 ni en las operaciones que reescriben todo el texto de la pista (Reorganizar
 con patterns, Expandir patterns). En el archivo `.st` una línea vacía
 cierra un bloque: las líneas vacías dentro del texto de una pista se
-eliminan al guardar (antes truncaban el resto de la pista).
+eliminan al guardar (antes truncaban el resto de la pista). Si al abrir un
+archivo SoundText omite líneas (por ejemplo las notas después de una línea
+vacía), las enumera, y Guardar pide confirmación antes de sobrescribir ese
+archivo. Un archivo en el que no reconoce nada de una canción se abre como
+proyecto sin nombre.
 
 ### 4.4 Grupos de repetición
 

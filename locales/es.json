@@ -3760,5 +3760,16 @@
  "Preparo il suono…": "Preparo el sonido…",
   "Tutto il brano, sezione per sezione": "Toda la canción, sección por sección",
   "Un box per ogni sezione della traccia degli accordi (Strofa, Ritornello, Ponte...), con lo stesso nome: il ritornello pieno e piu' alto, le sezioni che tornano uguali. Vale su una traccia vuota.": "Un bloque por cada sección de la pista de acordes (Estrofa, Estribillo, Puente...), con el mismo nombre: el estribillo más lleno y más agudo, y las secciones que vuelven iguales. Sirve en una pista vacía.",
-  "Pianoforte rado in levare (big band)": "Piano escaso a contratiempo (big band)"
+  "Pianoforte rado in levare (big band)": "Piano escaso a contratiempo (big band)",
+  "Aprendo «{name}» ho trovato questo:": "Al abrir «{name}» he encontrado esto:",
+  "Avvisi del file": "Avisos del archivo",
+  "Il file contiene righe che SoundText ha saltato: sovrascrivendolo si perdono.": "El archivo contiene líneas que SoundText ha omitido: al sobrescribirlo se pierden.",
+  "In «{name}» non c'è niente che SoundText riconosca come un brano. Il progetto si apre vuoto e senza nome: Salva chiederà dove salvarlo e il file resta com'è.": "En «{name}» no hay nada que SoundText reconozca como una canción. El proyecto se abre vacío y sin nombre: Guardar preguntará dónde guardarlo y el archivo queda como está.",
+  "Le righe saltate non fanno parte del progetto. Una riga vuota chiude una traccia: le note che seguono si saltano.": "Las líneas omitidas no forman parte del proyecto. Una línea vacía cierra una pista: las notas que siguen se omiten.",
+  "Non sembra un brano": "No parece una canción",
+  "Prima di sovrascrivere il file, Salva chiederà conferma.": "Guardar pedirá confirmación antes de sobrescribir el archivo.",
+  "Righe che andrebbero perse": "Líneas que se perderían",
+  "Sovrascrivi": "Sobrescribir",
+  "saltata: {content}": "omitida: {content}",
+  "… e altre {n}.": "… y {n} más."
 }

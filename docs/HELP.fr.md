@@ -752,7 +752,11 @@ comme une suite de tokens) ni par les opérations qui réécrivent tout le
 texte de la piste (Réorganiser avec les patterns, Développer les patterns).
 Dans le fichier `.st`, une ligne vide ferme un bloc : les lignes vides à
 l'intérieur du texte d'une piste sont supprimées à l'enregistrement
-(auparavant elles tronquaient le reste de la piste).
+(auparavant elles tronquaient le reste de la piste). Si SoundText ignore des
+lignes en ouvrant un fichier (par exemple les notes après une ligne vide),
+il les énumère, et Enregistrer demande confirmation avant d'écraser ce
+fichier. Un fichier où il ne reconnaît rien d'un morceau s'ouvre comme
+projet sans nom.
 
 ### 4.4 Groupes de répétition
 

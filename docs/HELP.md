@@ -731,7 +731,10 @@ invece nel corpo dei pattern (che sono salvati come sequenza di token) ne'
 nelle operazioni che riscrivono tutto il testo della traccia (Riorganizza
 con i pattern, Espandi i pattern). Nel file `.st` una riga vuota chiude un
 blocco: le righe vuote dentro il testo di una traccia si tolgono al
-salvataggio (prima troncavano il resto della traccia).
+salvataggio (prima troncavano il resto della traccia). Se aprendo un file
+SoundText salta delle righe (per esempio le note dopo una riga vuota), le
+elenca, e Salva chiede conferma prima di sovrascrivere quel file. Un file
+in cui non riconosce niente di un brano si apre come progetto senza nome.
 
 ### 4.4 Gruppi di ripetizione
 

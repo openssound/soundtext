@@ -540,6 +540,8 @@ class _SongReader:
         # il blocco aperto
         self.mode = None            # None | "pattern" | "instrument" | "mixer" | "effects" | "box" | "track" | "unrecognized"
         self.unrecognized_line = 0  # la riga di un "Nome:" che non e' uno strumento noto
+        self.recognized = self.declared is not None or not text.strip()     # c'e' almeno una riga di un brano?
+        self.box_headers = []       # (riga, traccia, testo) dei box e delle clip audio
         self.current_name = None
         self.current_instrument = None
         self.buffer = []
@@ -587,7 +589,14 @@ class _SongReader:
         self._close_block()
         self._attach_boxes()
         _read_conversions(self.project, self.lines)
+        self.project.file_recognized = self.recognized
+        self.project.skipped_lines.sort()
         return self.project
+
+    def _skip_line(self, line: str, line_number: int) -> None:
+        """Una riga che non entra nel progetto (vedi Project.skipped_lines)."""
+        if not line.startswith("//"):
+            self.project.skipped_lines.append((line_number - self.added_lines, line))
 
     def _read_line(self, line: str, line_number: int) -> None:
         if line == "":
@@ -603,14 +612,19 @@ class _SongReader:
             m = rx.match(line)
             if m:
                 self._close_block()
+                self.recognized = True
                 apply(self.project, m)
                 return
         for rx, mode, named in _BLOCK_HEADERS:
             m = rx.match(line)
             if m:
                 self._open_block(mode, m.group(1) if named else None)
+                self.recognized = True
+                if mode == "box":
+                    self.box_headers.append((line_number, m.group(1).strip(), line))
                 return
         if self._read_track_header(line, line_number):
+            self.recognized = True
             return
         # Una riga "Nome:" che non e' uno strumento noto, solo dove comincia
         # un blocco: dentro un corpo resta li', e la segnala l'errore di grammatica.
@@ -618,12 +632,16 @@ class _SongReader:
         if unknown:
             self.current_name, self.mode = unknown, "unrecognized"
             self.unrecognized_line = line_number - self.added_lines
+            self._skip_line(line, line_number)
             return
         # riga di corpo (token della traccia/pattern corrente, o parametri
         # strumento/mixer); fuori da un blocco le righe non riconosciute si
-        # ignorano (commenti liberi / righe descrittive del documento)
+        # saltano (commenti liberi / righe descrittive del documento, ma anche
+        # le note dopo una riga vuota) e si tiene nota di quali
         if self.mode:
             self.buffer.append(line)
+        if self.mode in (None, "unrecognized"):
+            self._skip_line(line, line_number)
 
     def _read_track_header(self, line: str, line_number: int) -> bool:
         m = RE_TRACK_HDR_EXPLICIT.match(line)
@@ -711,6 +729,9 @@ class _SongReader:
         nessun'altra parte della pipeline va toccata, legge semplicemente
         Track.text come sempre)."""
         project, lines = self.project, self.lines
+        for line_number, track_name, line in self.box_headers:
+            if project.find_track(track_name) is None:      # il box di una traccia che non c'e' si perde
+                self._skip_line(line, line_number)
         for track_name, box_name, start_beat, body in _extract_box_blocks(lines):
             track = project.find_track(track_name)
             if track is not None and not track.is_audio:
@@ -890,7 +911,8 @@ def project_to_text(project: Project, base_dir: Optional[str] = None) -> str:
 
 
 def load_project_file(path: str) -> Project:
-    with open(path, "r", encoding="utf-8") as f:
+    # utf-8-sig: il Blocco note di Windows puo' mettere un segno (BOM) in testa, che nascondeva la prima riga
+    with open(path, "r", encoding="utf-8-sig") as f:
         text = f.read()
     name = os.path.splitext(os.path.basename(path))[0]
     return parse_project_text(text, project_name=name, base_dir=os.path.dirname(os.path.abspath(path)))

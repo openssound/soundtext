@@ -707,7 +707,11 @@ transposition and in chord freezing. They are not kept in pattern bodies
 (saved as a sequence of tokens) nor by the operations that rewrite the
 whole track text (Reorganize with patterns, Expand patterns). In the `.st`
 file an empty line closes a block: empty lines inside a track text are
-removed when saving (they used to truncate the rest of the track).
+removed when saving (they used to truncate the rest of the track). If
+SoundText skips any lines when opening a file (for example the notes after
+an empty line), it lists them, and Save asks for confirmation before
+overwriting that file. A file in which it recognizes nothing of a song
+opens as an untitled project.
 
 ### 4.4 Repetition groups
 
