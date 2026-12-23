@@ -4162,8 +4162,10 @@ reveals it).
 Takes and imported files (of which SoundText makes a copy at 48 kHz, the
 same rate as playback: the original is never touched) go into the
 **`<ProjectName>_audio/`** folder, next to the `.st` file. If the project
-has not been saved yet they go into a temporary folder and are moved into
-the project folder at the first save. **Save as** copies the audio files
+has not been saved yet they go into SoundText's recovery folder, which a
+computer restart does not empty, and the first save copies them into the
+project folder. Those of a project that was never saved and can no longer be
+recovered are removed automatically after 30 days. **Save as** copies the audio files
 into the new project's folder. To move a project to another computer, copy
 the `.st` file and its `_audio` folder together.
 

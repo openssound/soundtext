@@ -4362,8 +4362,11 @@ borde izquierdo se puede recuperar).
 Las tomas y los archivos importados (de los que SoundText hace una copia a
 48 kHz, la misma frecuencia que la reproducción: el original nunca se toca)
 van a la carpeta **`<NombreProyecto>_audio/`**, junto al archivo `.st`. Si
-el proyecto todavía no se ha guardado, van a una carpeta temporal y se
-mueven a la carpeta del proyecto al guardarlo por primera vez. **Guardar
+el proyecto todavía no se ha guardado, van a la carpeta de
+recuperación de SoundText, que no se vacía al reiniciar el ordenador, y al
+guardarlo por primera vez se copian en la carpeta del proyecto. Los de un
+proyecto nunca guardado y ya no recuperable se eliminan solos después de 30
+días. **Guardar
 como** copia los archivos de audio en la carpeta del nuevo proyecto. Para
 llevar un proyecto a otro ordenador, copia juntos el archivo `.st` y su
 carpeta `_audio`.

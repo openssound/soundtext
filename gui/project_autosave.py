@@ -19,6 +19,7 @@ import time
 from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QMessageBox
 
+from core.audio_tracks import prune_staging_audio
 from core.autosave import AUTOSAVE_INTERVAL_S, RecoverySession, find_recoverable
 from core.i18n import tr
 from core.project_io import load_project_file
@@ -66,6 +67,7 @@ class ProjectAutosave:
         """All'avvio: se una sessione precedente si e' chiusa male lasciando
         modifiche non salvate, propone di recuperarle (la piu' recente; le
         altre al prossimo avvio)."""
+        prune_staging_audio()           # prima di toccare le copie: i file che nominano restano
         candidates = find_recoverable()
         if not candidates:
             return

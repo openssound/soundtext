@@ -4265,8 +4265,10 @@ puo' ritrovare).
 Le riprese e i file importati (di cui SoundText fa una copia a 48 kHz, la
 stessa frequenza della riproduzione: l'originale non viene mai toccato)
 finiscono nella cartella **`<NomeProgetto>_audio/`**, accanto al file `.st`.
-Se il progetto non e' ancora stato salvato vanno in una cartella temporanea
-e vengono spostati nella cartella del progetto al primo salvataggio. **Salva con nome** copia i file
+Se il progetto non e' ancora stato salvato vanno nella cartella di recupero
+di SoundText, che un riavvio del computer non svuota, e il primo salvataggio
+li copia nella cartella del progetto. Quelli di un progetto mai salvato e non
+piu' recuperabile si tolgono da soli dopo 30 giorni. **Salva con nome** copia i file
 audio nella cartella del nuovo progetto. Per spostare un progetto su un
 altro computer copia insieme il file `.st` e la sua cartella `_audio`.
 

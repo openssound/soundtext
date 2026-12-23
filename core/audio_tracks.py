@@ -13,9 +13,11 @@ deve ricampionare niente a ogni ascolto.
 Dove stanno i file:
 - progetto gia' salvato: nella cartella '<NomeProgetto>_audio/' accanto al
   file .st (vedi audio_dir_for_project);
-- progetto mai salvato: in una cartella temporanea (staging_audio_dir), da
-  cui il primo salvataggio li copia nella cartella del progetto
-  (consolidate_project_audio, chiamata da core.project_io.save_project_file).
+- progetto mai salvato: in una cartella accanto alle copie di recupero
+  (staging_audio_dir), da cui il primo salvataggio li copia nella cartella
+  del progetto (consolidate_project_audio, chiamata da
+  core.project_io.save_project_file). Non in quella temporanea del sistema:
+  un riavvio la svuota, e il progetto recuperato resterebbe senza audio.
 In memoria AudioClip.file e' sempre un percorso assoluto; nel file .st e'
 relativo alla cartella del progetto (vedi core.project_io).
 
@@ -30,8 +32,8 @@ from collections import OrderedDict
 import os
 import shutil
 import struct
-import tempfile
 import threading
+import time
 import wave
 from dataclasses import dataclass
 from typing import Dict, List, Optional, Tuple
@@ -321,10 +323,48 @@ def audio_dir_for_project(project_path: str) -> str:
 
 
 def staging_audio_dir() -> str:
-    """Dove finiscono i file importati in un progetto non ancora salvato."""
-    path = os.path.join(tempfile.gettempdir(), "soundtext_audio_non_salvato")
+    """Dove finiscono le registrazioni e i file importati in un progetto non
+    ancora salvato."""
+    from .autosave import RECOVERY_DIR
+    path = os.path.join(RECOVERY_DIR, "audio_non_salvato")
     os.makedirs(path, exist_ok=True)
     return path
+
+
+# Per quanti giorni restano i file di progetti mai salvati che nessuna copia
+# di recupero nomina (progetto scartato, o salvato: li' ce n'e' una copia).
+STAGING_KEEP_DAYS = 30
+
+
+def prune_staging_audio(now: Optional[float] = None) -> int:
+    """Toglie da staging_audio_dir i WAV piu' vecchi di STAGING_KEEP_DAYS che
+    nessuna copia di recupero nomina; ritorna quanti. Se una copia non si
+    legge non toglie niente."""
+    from .autosave import RECOVERY_DIR
+    limit = (time.time() if now is None else now) - STAGING_KEEP_DAYS * 86400
+    removed = 0
+    try:
+        folder = staging_audio_dir()
+        old = [e.path for e in os.scandir(folder)
+               if e.name.lower().endswith(".wav") and e.is_file(follow_symlinks=False) and e.stat().st_mtime < limit]
+        if not old:
+            return 0
+        copies = []
+        for name in os.listdir(RECOVERY_DIR):
+            if name.endswith(".st"):
+                with open(os.path.join(RECOVERY_DIR, name), encoding="utf-8") as f:
+                    copies.append(f.read())
+    except (OSError, ValueError):
+        return 0
+    for path in old:
+        if any(os.path.basename(path) in text for text in copies):
+            continue
+        try:
+            os.remove(path)
+            removed += 1
+        except OSError:
+            pass                    # in uso (Windows): al prossimo avvio
+    return removed
 
 
 def target_audio_dir(project_path: Optional[str]) -> str:
@@ -381,7 +421,7 @@ def import_audio_file(src_path: str, dest_dir: str) -> str:
 
 def consolidate_project_audio(project: Project, project_path: str) -> int:
     """Porta nella cartella audio del progetto (audio_dir_for_project) i
-    file delle clip che stanno altrove (cartella temporanea di un progetto
+    file delle clip che stanno altrove (staging_audio_dir di un progetto
     mai salvato, cartella di un altro progetto dopo 'Salva con nome'),
     copiandoli e aggiornando AudioClip.file. I file mancanti restano
     com'erano. Ritorna quanti file sono stati copiati."""

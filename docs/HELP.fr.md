@@ -4467,9 +4467,11 @@ faisant glisser le bord gauche on peut le retrouver).
 Les prises et les fichiers importés (dont SoundText fait une copie à
 48 kHz, la même fréquence que la lecture : l'original n'est jamais touché)
 vont dans le dossier **`<NomDuProjet>_audio/`**, à côté du fichier `.st`.
-Si le projet n'a pas encore été enregistré, ils vont dans un dossier
-temporaire et sont déplacés dans le dossier du projet au premier
-enregistrement. **Enregistrer sous** copie les fichiers audio dans le
+Si le projet n'a pas encore été enregistré, ils vont dans le dossier
+de récupération de SoundText, qu'un redémarrage de l'ordinateur ne vide pas,
+et le premier enregistrement les copie dans le dossier du projet. Ceux d'un
+projet jamais enregistré et qui n'est plus récupérable sont supprimés
+automatiquement après 30 jours. **Enregistrer sous** copie les fichiers audio dans le
 dossier du nouveau projet. Pour déplacer un projet sur un autre ordinateur,
 copiez ensemble le fichier `.st` et son dossier `_audio`.
 
