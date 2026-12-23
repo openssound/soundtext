@@ -465,6 +465,12 @@ async function loadPackInfo() {
   renderPack();
 }
 
+// Il pacchetto c'e' ma non e' quello pubblicato ora (un pacchetto rifatto ha un'altra dimensione): si propone di aggiornarlo
+function packOutdated(p, list = fonts.list) {
+  const mine = list.find((f) => f.name === p.file);
+  return !!(mine && p.info && mine.size !== p.info.bytes);
+}
+
 function renderPack() {
   for (const p of PACKS) {
     if (!p.boxEl) continue;                          // i riquadri si costruiscono in setupFonts
@@ -472,16 +478,21 @@ function renderPack() {
     const legacy = (p.replaces || []).some((n) => fonts.list.some((f) => f.name === n));
     const allInOne = PACKS.find((x) => x.id === "completo");
     const coveredByAll = p.id !== "completo" && !p.underlay && allInOne && fonts.list.some((f) => f.name === allInOne.file);
-    p.boxEl.hidden = !p.info || installed || coveredByAll;
+    const outdated = packOutdated(p);
+    p.boxEl.hidden = !p.info || (installed && !outdated) || coveredByAll;
     if (!p.info) continue;
     const size = fontMegabytes(p.info.bytes);
     p.titleEl.textContent = p.title();
-    p.infoEl.textContent = legacy && p.id === "orchestra"
+    p.defaultEl.parentElement.hidden = !!p.underlay || outdated;      // un aggiornamento non cambia il predefinito
+    p.infoEl.textContent = outdated
+      ? t("C'è una versione nuova del pacchetto che hai sul telefono: {size} MB. Prende il suo posto.", { size })
+      : legacy && p.id === "orchestra"
       ? t("Una versione più leggera del pacchetto orchestra: stesso suono, {size} MB invece di 46. Sostituisce quella che hai sul telefono.", { size })
       : legacy
         ? `${p.what()} ${t("{size} MB, {license}. Sostituisce i pacchetti che hai sul telefono.", { size, license: p.license() })}`
         : `${p.what()} ${t("{size} MB, {license}. Si scarica una volta sola e resta sul telefono.", { size, license: p.license() })}`;
-    p.getEl.textContent = t("Scarica «{title}» ({size} MB)", { title: p.title(), size });
+    p.getEl.textContent = outdated ? t("Aggiorna «{title}» ({size} MB)", { title: p.title(), size })
+      : t("Scarica «{title}» ({size} MB)", { title: p.title(), size });
     p.getEl.disabled = packBusy;
   }
 }
@@ -489,6 +500,7 @@ function renderPack() {
 async function downloadPack(p, opts = {}) {
   if (packBusy || !p.info) return;
   if (!opts.auto && !confirm(t("Scarico «{title}»: {size} MB. Meglio con il Wi-Fi. Continuo?", { title: p.title(), size: fontMegabytes(p.info.bytes) }))) return;
+  const updating = packOutdated(p);
   packBusy = true;
   renderPack();
   const bar = p.barEl;
@@ -528,7 +540,9 @@ async function downloadPack(p, opts = {}) {
       await loadFontList();
       if (state.synth) resetSynth();
     }
-    if (p.underlay) {
+    if (updating) {
+      fontSay(t("«{title}» aggiornato. Lo senti dal prossimo Play.", { title: p.title() }));
+    } else if (p.underlay) {
       fontSay(t("«{title}» pronta: suona sotto tutti i pacchetti. La senti dal prossimo Play.", { title: p.title() }));
     } else if (added && (legacyWasDefault || (!opts.auto && p.defaultEl.checked))) {
       await setDefaultFont(added.id);

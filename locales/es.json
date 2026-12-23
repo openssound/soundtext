@@ -3784,5 +3784,8 @@
   "{} campioni incompleti, li scarico di nuovo": "{} muestras incompletas, las descargo de nuevo",
   "• {file}: copia in {copy}": "• {file}: copia en {copy}",
   "Impostazioni non lette": "Ajustes no leídos",
-  "Questi file di configurazione sono rovinati o non si leggono del tutto. SoundText usa i valori predefiniti per quello che manca:": "Estos archivos de configuración están dañados o no se leen por completo. SoundText usa los valores predeterminados para lo que falta:"
+  "Questi file di configurazione sono rovinati o non si leggono del tutto. SoundText usa i valori predefiniti per quello che manca:": "Estos archivos de configuración están dañados o no se leen por completo. SoundText usa los valores predeterminados para lo que falta:",
+  "C'è una versione nuova del pacchetto che hai sul telefono: {size} MB. Prende il suo posto.": "Hay una versión nueva del paquete que tienes en el teléfono: {size} MB. Ocupa su lugar.",
+  "Aggiorna «{title}» ({size} MB)": "Actualizar «{title}» ({size} MB)",
+  "«{title}» aggiornato. Lo senti dal prossimo Play.": "«{title}» actualizado. Lo oirás desde el próximo Play."
 }
