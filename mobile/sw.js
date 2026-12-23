@@ -17,6 +17,9 @@ const KEEP = [CACHE, VENDOR, "stmobile-snapshot"];   // l'istantanea di Pyodide,
 const VOICE_MODEL = /\/vendor\/vosk\/[^/]+\.tar\.gz$/;
 // Lo stesso per il pacchetto orchestra (50 MB): lo tiene IndexedDB (soundfonts.js) dopo il download
 const ORCHESTRA_PACK = /\/vendor\/soundfont\/soundtext-[a-z]+\.sf[23]$/;
+// La scheda di un pacchetto (dimensione e SHA-256): prima la rete, se no dopo un pacchetto nuovo si confronterebbe il file
+// scaricato con le misure di quello vecchio, e il download non riuscirebbe mai
+const PACK_INFO = /\/vendor\/soundfont\/soundtext-[a-z]+\.json$/;
 const SHELL = [
   "./", "index.html", "diagnostica.html", "diagnostica.js", "style.css", "app/base.js", "app/text-edits.js", "app/editor.js", "app/voice.js", "app/fonts.js", "app/hum.js", "app/quick.js", "app/study.js", "app/backup.js", "app/access.js", "app/effects.js", "app/export.js", "app/pads.js", "app/exercises.js", "app/system.js", "app/songs-view.js", "app/create.js", "app/structure.js", "app/player.js", "app/balance.js", "app/score.js", "app/main.js",
   "metrics.js", "studio.js", "midicut.js", "svgsafe.js", "zip.js", "songs.js", "share.js", "progress.js", "fxchain.js", "soundfonts.js", "mp4.js", "wav.js", "export-worker.js", "worker.js", "score-worker.js", "voice-worklet.js", "i18n.js",
@@ -45,10 +48,11 @@ self.addEventListener("activate", (ev) => {
     for (const name of await caches.keys()) {
       if (!KEEP.includes(name)) await caches.delete(name);
     }
-    // i modelli della voce non stanno piu' in questa cache (vedi fetch)
+    // i modelli della voce e le schede dei pacchetti non stanno piu' in questa cache (vedi fetch)
     const vendor = await caches.open(VENDOR);
     for (const req of await vendor.keys()) {
-      if (VOICE_MODEL.test(new URL(req.url).pathname)) await vendor.delete(req);
+      const old = new URL(req.url).pathname;
+      if (VOICE_MODEL.test(old) || PACK_INFO.test(old)) await vendor.delete(req);
     }
     await self.clients.claim();
   })());
@@ -92,7 +96,7 @@ self.addEventListener("fetch", (ev) => {
   if (VOICE_MODEL.test(url.pathname) || ORCHESTRA_PACK.test(url.pathname)) return;        // dalla rete, senza cache
   const scope = new URL(self.registration.scope);
   const path = url.pathname.slice(scope.pathname.length);
-  const handler = path.startsWith("vendor/") ? cacheFirst : networkFirst;
+  const handler = path.startsWith("vendor/") && !PACK_INFO.test(url.pathname) ? cacheFirst : networkFirst;
   // Le intestazioni COOP/COEP servono solo alla pagina e ai worker: le altre
   // risposte restano quelle della cache, cosi' il browser puo' tenere il
   // WebAssembly gia' compilato (una Response ricreata perde il suo URL).

@@ -318,6 +318,14 @@ d'abord un fichier temporaire et ne le met à la place du projet qu'à la
 fin, ainsi une interruption en cours de route (disque plein, coupure de
 courant) ne laisse pas un fichier `.st` tronqué.
 
+**Enregistrements.** Pendant que vous enregistrez dans une piste audio, SoundText
+copie la prise sur le disque chaque seconde. S'il se bloque, ou si l'ordinateur
+s'éteint, avant **Garder la prise**, au prochain démarrage il propose de la
+récupérer : **Récupérer** la remet dans sa piste, au point d'où vous
+enregistriez. On perd au plus la dernière seconde environ. Un enregistrement en
+boucle ou en punch-in revient sous forme d'un seul clip entier. Si vous gardez
+ou écartez la prise, la copie est supprimée automatiquement.
+
 ### 1.8 Langue de l'interface
 
 SoundText parle **italien, anglais, français et espagnol**. La langue se
@@ -752,7 +760,11 @@ comme une suite de tokens) ni par les opérations qui réécrivent tout le
 texte de la piste (Réorganiser avec les patterns, Développer les patterns).
 Dans le fichier `.st`, une ligne vide ferme un bloc : les lignes vides à
 l'intérieur du texte d'une piste sont supprimées à l'enregistrement
-(auparavant elles tronquaient le reste de la piste).
+(auparavant elles tronquaient le reste de la piste). Si SoundText ignore des
+lignes en ouvrant un fichier (par exemple les notes après une ligne vide),
+il les énumère, et Enregistrer demande confirmation avant d'écraser ce
+fichier. Un fichier où il ne reconnaît rien d'un morceau s'ouvre comme
+projet sans nom.
 
 ### 4.4 Groupes de répétition
 
@@ -4463,9 +4475,11 @@ faisant glisser le bord gauche on peut le retrouver).
 Les prises et les fichiers importés (dont SoundText fait une copie à
 48 kHz, la même fréquence que la lecture : l'original n'est jamais touché)
 vont dans le dossier **`<NomDuProjet>_audio/`**, à côté du fichier `.st`.
-Si le projet n'a pas encore été enregistré, ils vont dans un dossier
-temporaire et sont déplacés dans le dossier du projet au premier
-enregistrement. **Enregistrer sous** copie les fichiers audio dans le
+Si le projet n'a pas encore été enregistré, ils vont dans le dossier
+de récupération de SoundText, qu'un redémarrage de l'ordinateur ne vide pas,
+et le premier enregistrement les copie dans le dossier du projet. Ceux d'un
+projet jamais enregistré et qui n'est plus récupérable sont supprimés
+automatiquement après 30 jours. **Enregistrer sous** copie les fichiers audio dans le
 dossier du nouveau projet. Pour déplacer un projet sur un autre ordinateur,
 copiez ensemble le fichier `.st` et son dossier `_audio`.
 
@@ -5457,6 +5471,9 @@ virtualenv lui-même et le met à jour quand `requirements.txt` change.
 - Les instruments personnalisés sont enregistrés dans
   `~/.config/soundtext/instruments.json` et sont donc partagés entre tous
   les projets de l'utilisateur sur cette machine.
+- Si `settings.json` ou `instruments.json` est endommagé, SoundText démarre
+  quand même avec les valeurs par défaut, le signale au démarrage et garde une
+  copie du fichier à côté de l'original, avec `.rovinato` à la fin du nom.
 
 ## 31. Installation sous Windows
 
@@ -5467,7 +5484,8 @@ Depuis les [Releases](https://github.com/openssound/soundtext/releases/latest) t
   SoundText parmi les programmes, avec les entrées du menu Démarrer et un
   désinstallateur. À la dernière page une case lance `setup-windows.bat`,
   qui vérifie le Microsoft Visual C++ Redistributable (nécessaire à Qt) et
-  propose de l'installer avec winget s'il manque.
+  propose de l'installer avec winget s'il manque. Le désinstallateur enlève
+  le programme et laisse vos fichiers (morceaux, MIDI, SoundFont, profils).
 - **Portable** : `SoundText-windows-<version>.zip`. Extrayez-le, lancez
   `setup-windows.bat` puis `SoundText.exe`.
 

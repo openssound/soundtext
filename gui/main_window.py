@@ -61,7 +61,9 @@ class MainWindow(AccessibilityMixin, MixerMixin, ProjectMixin, PlaybackMixin, QM
 
         self.project = Project(name=tr("Nuovo progetto"))
         self.current_path = None
+        self._file_has_skipped_lines = False    # vedi _show_file_warnings
         self.current_track_name = None
+        self._reorganize_workers = set()        # vedi _run_reorganize
         # Modifiche non ancora salvate (vedi _mark_dirty/closeEvent in
         # gui.main_window_project): azzerato da _replace_project (nuovo/apri/
         # importa - il progetto appena caricato e' per definizione "a
@@ -1482,9 +1484,10 @@ class MainWindow(AccessibilityMixin, MixerMixin, ProjectMixin, PlaybackMixin, QM
             self.refresh_mixer()
             if self.current_track_name in self.track_headers:
                 self.select_track(self.current_track_name)
+            # una modifica come le altre (copia di recupero, Partitura, ascolto preparato), ma non un nuovo passo
+            self._mark_dirty()
         finally:
             self._restoring_history = False
-        self._dirty = True
         self._update_undo_actions()
         self.statusBar().showMessage(message, 3000)
 

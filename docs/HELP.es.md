@@ -311,6 +311,14 @@ archivo temporal y lo pone en lugar del proyecto solo al final, así una
 interrupción a medias (disco lleno, corte de luz) no deja un archivo `.st`
 truncado.
 
+**Grabaciones.** Mientras grabas en una pista de audio, SoundText copia la toma en
+el disco cada segundo. Si se bloquea, o se apaga el ordenador, antes de
+**Conservar la toma**, en el próximo arranque propone recuperarla:
+**Recuperar** la devuelve a su pista, en el punto desde el que grababas. Se
+pierde como mucho el último segundo, más o menos. Una grabación en bucle o en
+punch-in vuelve como un solo clip entero. Si conservas o descartas la toma, la
+copia se elimina sola.
+
 ### 1.8 Idioma de la interfaz
 
 SoundText habla **italiano, inglés, francés y español**. El idioma se elige
@@ -733,7 +741,11 @@ conservan en el cuerpo de los patterns (guardados como secuencia de tokens)
 ni en las operaciones que reescriben todo el texto de la pista (Reorganizar
 con patterns, Expandir patterns). En el archivo `.st` una línea vacía
 cierra un bloque: las líneas vacías dentro del texto de una pista se
-eliminan al guardar (antes truncaban el resto de la pista).
+eliminan al guardar (antes truncaban el resto de la pista). Si al abrir un
+archivo SoundText omite líneas (por ejemplo las notas después de una línea
+vacía), las enumera, y Guardar pide confirmación antes de sobrescribir ese
+archivo. Un archivo en el que no reconoce nada de una canción se abre como
+proyecto sin nombre.
 
 ### 4.4 Grupos de repetición
 
@@ -4358,8 +4370,11 @@ borde izquierdo se puede recuperar).
 Las tomas y los archivos importados (de los que SoundText hace una copia a
 48 kHz, la misma frecuencia que la reproducción: el original nunca se toca)
 van a la carpeta **`<NombreProyecto>_audio/`**, junto al archivo `.st`. Si
-el proyecto todavía no se ha guardado, van a una carpeta temporal y se
-mueven a la carpeta del proyecto al guardarlo por primera vez. **Guardar
+el proyecto todavía no se ha guardado, van a la carpeta de
+recuperación de SoundText, que no se vacía al reiniciar el ordenador, y al
+guardarlo por primera vez se copian en la carpeta del proyecto. Los de un
+proyecto nunca guardado y ya no recuperable se eliminan solos después de 30
+días. **Guardar
 como** copia los archivos de audio en la carpeta del nuevo proyecto. Para
 llevar un proyecto a otro ordenador, copia juntos el archivo `.st` y su
 carpeta `_audio`.
@@ -5335,6 +5350,9 @@ virtualenv por sí mismo y lo actualiza cuando `requirements.txt` cambia.
 - Los instrumentos personalizados se guardan en
   `~/.config/soundtext/instruments.json` y se comparten así entre todos
   los proyectos del usuario en esa máquina.
+- Si `settings.json` o `instruments.json` están dañados, SoundText arranca
+  igualmente con los valores predeterminados, lo avisa al inicio y guarda una
+  copia del archivo junto al original, con `.rovinato` al final del nombre.
 
 ## 31. Instalación en Windows
 
@@ -5345,7 +5363,8 @@ Desde las [Releases](https://github.com/openssound/soundtext/releases/latest) de
   los programas, con entradas en el menú Inicio y desinstalador. En la
   última página una casilla ejecuta `setup-windows.bat`, que comprueba el
   Microsoft Visual C++ Redistributable (lo necesita Qt) y propone
-  instalarlo con winget si falta.
+  instalarlo con winget si falta. El desinstalador quita el programa y deja
+  tus archivos (canciones, MIDI, SoundFont, perfiles).
 - **Portable**: `SoundText-windows-<versión>.zip`. Extráelo, ejecuta
   `setup-windows.bat` y luego `SoundText.exe`.
 

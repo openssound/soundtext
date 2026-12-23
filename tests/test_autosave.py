@@ -222,3 +222,47 @@ def test_nothing_to_offer_shows_nothing(monkeypatch):
     monkeypatch.setattr(QMessageBox, "exec", lambda self: pytest.fail("nessun dialogo atteso"))
     w.autosave.offer_recovery()
     _close_discarding(w, monkeypatch)
+
+
+# --------------------------------------------- audio di un progetto mai salvato
+
+def test_unsaved_audio_is_not_in_the_system_temp_folder():
+    from core.audio_tracks import staging_audio_dir, target_audio_dir
+    folder = staging_audio_dir()
+    assert os.path.dirname(folder) == autosave.RECOVERY_DIR and os.path.isdir(folder)
+    assert target_audio_dir(None) == folder
+
+
+def test_recovered_project_finds_its_recording_and_saves_it(tmp_path):
+    from core.audio_tracks import AUDIO_SAMPLE_RATE, clip_is_missing, target_audio_dir, write_wav
+    import numpy as np
+    take = os.path.join(target_audio_dir(None), "ripresa_recupero.wav")
+    write_wav(take, np.zeros((480, 1), dtype=np.float32), AUDIO_SAMPLE_RATE, bits=24)
+    p = _project()
+    p.add_audio_track("Voce").audio_clips.append(AudioClip(name="ripresa", file=take, start_beat=0.0))
+    _crash_session(p, None)
+    recovered = autosave.find_recoverable()[0].load()
+    clip = recovered.find_track("Voce").audio_clips[0]
+    assert not clip_is_missing(clip)
+    save_project_file(recovered, str(tmp_path / "Canzone.st"))
+    assert os.path.dirname(clip.file) == str(tmp_path / "Canzone_audio") and os.path.isfile(clip.file)
+    os.remove(take)
+
+
+def test_old_unsaved_audio_is_pruned_unless_a_copy_needs_it():
+    import time
+    from core.audio_tracks import STAGING_KEEP_DAYS, prune_staging_audio, staging_audio_dir
+    files = {name: os.path.join(staging_audio_dir(), name + ".wav") for name in ("serve", "vecchio", "recente")}
+    for path in files.values():
+        with open(path, "wb") as f:
+            f.write(b"x")
+    long_ago = time.time() - (STAGING_KEEP_DAYS + 1) * 86400
+    for name in ("serve", "vecchio"):
+        os.utime(files[name], (long_ago, long_ago))
+    p = _project()
+    p.add_audio_track("Voce").audio_clips.append(AudioClip(name="r", file=files["serve"], start_beat=0.0))
+    _crash_session(p, None)
+    assert prune_staging_audio() == 1
+    assert [name for name, path in files.items() if os.path.exists(path)] == ["serve", "recente"]
+    for name in ("serve", "recente"):
+        os.remove(files[name])

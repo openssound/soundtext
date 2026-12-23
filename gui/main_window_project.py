@@ -1,5 +1,7 @@
+import copy
 import os
 import re
+import threading
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication, QDialog, QFileDialog, QMessageBox, QProgressDialog
@@ -30,9 +32,11 @@ from .midi_library_dialog import MidiLibraryDialog
 from .pattern_editor_dialog import PatternEditorDialog
 from .help_dialog import HelpDialog
 from .about_dialog import AboutDialog
-from .worker import Worker
+from .worker import Worker, WorkerCancelled
 from core.i18n import tr
 from .file_dialogs import file_dialog_options
+
+MAX_FILE_WARNINGS = 12          # quante righe elenca al massimo l'avviso all'apertura di un file
 
 
 class ProjectMixin:
@@ -193,6 +197,7 @@ class ProjectMixin:
         self.schedule_playback_prepare()
         set_session_instruments(project.instruments)
         self.current_path = path
+        self._file_has_skipped_lines = False    # vedi _show_file_warnings
         disk_cache.set_project(path)       # i rendering salvati accanto al progetto
         self.current_track_name = None
         # Il progetto appena sostituito e' per definizione "a riposo": non ci
@@ -298,8 +303,13 @@ class ProjectMixin:
         if as_example:
             title = tr("{name} (esempio)", name=os.path.basename(path))
             self._replace_project(project, path=None, title=title)
+        elif not project.file_recognized:
+            # un .txt qualunque: senza percorso, cosi' Salva non lo sostituisce con un brano vuoto
+            self._replace_project(project, path=None, title=tr("Nuovo progetto"))
         else:
             self._replace_project(project, path=path, title=os.path.basename(path))
+
+        self._show_file_warnings(project, path)
 
         from st_language.stfile import LANGUAGE_VERSION
         if project.st_version and project.st_version > LANGUAGE_VERSION:
@@ -320,15 +330,71 @@ class ProjectMixin:
         else:
             self.statusBar().showMessage(tr("Progetto caricato: {path}", path=path), 4000)
 
+    def _show_file_warnings(self, project, path):
+        """Dice che cosa non e' stato letto di un file appena aperto. Se delle
+        righe sono state saltate, Salva chiedera' conferma prima di
+        sovrascrivere il file (vedi save_project)."""
+        name = os.path.basename(path)
+        if not project.file_recognized:
+            text = tr("In «{name}» non c'è niente che SoundText riconosca come un brano. Il progetto si apre vuoto e "
+                      "senza nome: Salva chiederà dove salvarlo e il file resta com'è.", name=name)
+            if project.file_warnings:           # "Pianoo:" da solo: puo' essere un nome scritto male
+                text += "\n\n" + "\n".join(tr("Riga {line}: {message}", line=line, message=message)
+                                          for line, message in project.file_warnings[:MAX_FILE_WARNINGS])
+            self._show_plain_warning(tr("Non sembra un brano"), text)
+            return
+        self._file_has_skipped_lines = bool(project.skipped_lines) and self.current_path is not None
+        warned = {line for line, _message in project.file_warnings}
+        found = sorted(project.file_warnings
+                       + [(line, tr("saltata: {content}", content=text if len(text) <= 60 else text[:59] + "…"))
+                          for line, text in project.skipped_lines if line not in warned])
+        if not found:
+            return
+        shown = [tr("Riga {line}: {message}", line=line, message=message)
+                 for line, message in found[:MAX_FILE_WARNINGS]]
+        if len(found) > MAX_FILE_WARNINGS:
+            shown.append(tr("… e altre {n}.", n=len(found) - MAX_FILE_WARNINGS))
+        text = tr("Aprendo «{name}» ho trovato questo:", name=name) + "\n\n" + "\n".join(shown)
+        if project.skipped_lines:
+            text += "\n\n" + tr("Le righe saltate non fanno parte del progetto. Una riga vuota chiude una traccia: "
+                                "le note che seguono si saltano.")
+        if self._file_has_skipped_lines:
+            text += " " + tr("Prima di sovrascrivere il file, Salva chiederà conferma.")
+        self._show_plain_warning(tr("Avvisi del file"), text)
+
+    def _show_plain_warning(self, title: str, text: str) -> None:
+        box = QMessageBox(QMessageBox.Warning, title, text, QMessageBox.Ok, self)
+        box.setTextFormat(Qt.PlainText)         # dentro c'e' testo preso dal file
+        box.exec()
+
+    def _ask_overwrite_skipped(self) -> str:
+        """Il file aperto ha righe che il progetto non contiene: "overwrite",
+        "save_as" o "" (annulla)."""
+        box = QMessageBox(QMessageBox.Warning, tr("Righe che andrebbero perse"),
+                          tr("Il file contiene righe che SoundText ha saltato: sovrascrivendolo si perdono."),
+                          QMessageBox.Cancel, self)
+        save_as = box.addButton(tr("Salva con nome..."), QMessageBox.AcceptRole)
+        overwrite = box.addButton(tr("Sovrascrivi"), QMessageBox.DestructiveRole)
+        box.setDefaultButton(save_as)
+        box.exec()
+        return {save_as: "save_as", overwrite: "overwrite"}.get(box.clickedButton(), "")
+
     def save_project(self):
         if not self.current_path:
             self.save_project_as()
             return
+        if self._file_has_skipped_lines:
+            choice = self._ask_overwrite_skipped()
+            if choice == "save_as":
+                self.save_project_as()
+            if choice != "overwrite":
+                return
         try:
             save_project_file(self.project, self.current_path)
         except OSError as e:
             QMessageBox.critical(self, tr("Errore di salvataggio"), tr("Impossibile salvare '{current_path}':\n{e}", current_path=self.current_path, e=e))
             return
+        self._file_has_skipped_lines = False
         self._dirty = False
         self.autosave.clear_copy()
         self._update_window_title(os.path.basename(self.current_path))
@@ -358,6 +424,7 @@ class ProjectMixin:
             QMessageBox.critical(self, tr("Errore di salvataggio"), tr("Impossibile salvare '{path}':\n{e}", path=path, e=e))
             return
         self.current_path = path
+        self._file_has_skipped_lines = False
         disk_cache.set_project(path)
         # Come al caricamento (load_project_file), il nome del progetto e' il
         # nome del file: cosi' le esportazioni successive lo propongono.
@@ -1017,40 +1084,86 @@ class ProjectMixin:
     def _run_reorganize(self, func, on_finished, title):
         """Esegue una funzione di riorganizzazione (core.reorganize) in un
         thread separato, mostrando una QProgressDialog con percentuale reale
-        alimentata dal progress_callback della funzione core."""
+        alimentata dal progress_callback della funzione core. Il lavoro si fa
+        su una copia, che si riporta nel progetto solo alla fine: con Annulla
+        il progetto resta com'era."""
+        from core.reorganize import apply_reorganized
+        project, work = self.project, copy.deepcopy(self.project)
         progress_dlg = QProgressDialog(title, tr("Annulla"), 0, 100, self)
         progress_dlg.setWindowTitle(tr("Riorganizzazione in corso"))
         progress_dlg.setWindowModality(Qt.WindowModal)
         progress_dlg.setMinimumDuration(0)
         progress_dlg.setAutoClose(False)
         progress_dlg.setValue(0)
+        stop = threading.Event()        # Annulla: la legge il thread al passo successivo
+        shown = [0]
 
-        worker = Worker(func, self.project)
-        self._reorganize_worker = worker  # mantiene un riferimento forte finche' il thread e' attivo
+        def report(frac):
+            # Nel thread del lavoro. Un segnale solo quando la percentuale
+            # cambia: setValue di una finestra modale fa girare gli eventi, e
+            # tanti segnali in coda si annidano.
+            if stop.is_set():
+                raise WorkerCancelled()
+            percent = min(100, int(frac * 100))
+            if percent != shown[0]:
+                shown[0] = percent
+                worker.progress.emit(percent)
 
-        def handle_progress(frac):
-            progress_dlg.setValue(min(100, int(frac * 100)))
+        worker = Worker(func, work, progress_callback=report, pass_progress=False)
+        self._reorganize_workers.add(worker)    # un riferimento finche' il thread e' attivo
+
+        def close_dialog():
+            progress_dlg.canceled.disconnect(cancel)    # anche close() emette canceled
+            progress_dlg.close()
+            progress_dlg.deleteLater()
+
+        def cancel():
+            stop.set()
+            close_dialog()
+            self.statusBar().showMessage(tr("Riorganizzazione annullata: il progetto non è cambiato."), 5000)
+
+        def handle_progress(percent):
+            if not stop.is_set():
+                progress_dlg.setValue(int(percent))
 
         def handle_ok(result):
-            worker.wait()
-            progress_dlg.close()
+            if stop.is_set():
+                return              # annullata quando il lavoro era gia' finito
+            close_dialog()
+            if self.project is not project:
+                return              # intanto si e' aperto un altro brano
+            apply_reorganized(project, work)
             on_finished(result)
-            self._reorganize_worker = None
 
         def handle_error(msg):
-            worker.wait()
-            progress_dlg.close()
+            if stop.is_set():
+                return
+            close_dialog()
             QMessageBox.critical(self, tr("Errore durante la riorganizzazione"), msg)
-            self._reorganize_worker = None
 
         worker.progress.connect(handle_progress)
         worker.finished_ok.connect(handle_ok)
         worker.finished_error.connect(handle_error)
-        progress_dlg.canceled.connect(worker.terminate)
+        worker.finished.connect(lambda: self._reorganize_workers.discard(worker))
+        progress_dlg.canceled.connect(cancel)
 
         worker.start()
 
     # ------------------------------------------------------------ avvio
+
+    def show_config_problems(self):
+        """All'avvio: i file di configurazione che non si sono letti (vedi
+        core.settings.read_json_dict), con la copia che se ne e' tenuta."""
+        problems = dict(app_settings.config_problems)       # un file una volta sola
+        app_settings.config_problems.clear()
+        if not problems:
+            return
+        lines = [tr("• {file}: copia in {copy}", file=path, copy=os.path.basename(copy)) if copy else f"• {path}"
+                 for path, copy in problems.items()]
+        self._show_plain_warning(
+            tr("Impostazioni non lette"),
+            tr("Questi file di configurazione sono rovinati o non si leggono del tutto. SoundText usa i valori "
+               "predefiniti per quello che manca:") + "\n\n" + "\n".join(lines))
 
     def offer_instrument_fixes(self):
         """All'avvio, prima di aprire un brano: gli strumenti che le versioni
@@ -1114,6 +1227,8 @@ class ProjectMixin:
         # Chiusura normale: la copia di recupero non serve piu' (sia che le
         # modifiche siano state salvate sia che si sia scelto di scartarle).
         self.autosave.close()
+        for worker in list(self._reorganize_workers):       # annullata, ma il thread sta ancora finendo un passo
+            worker.wait(3000)
         super().closeEvent(event)
 
     def manage_disk_cache(self):

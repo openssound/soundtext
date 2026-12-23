@@ -38,7 +38,7 @@ jobs:
           python-version: "3.12"
       - name: Strumenti
         run: |
-          pip install "numpy>=1.24,<2"
+          pip install "st-language==2.13.0" "numpy>=1.24,<2"      # st-language: la usa scarica_strumenti.py per i messaggi
           sudo apt-get update -qq
           sudo apt-get install -y -qq p7zip-full ffmpeg
           ffmpeg -version | head -1

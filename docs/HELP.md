@@ -312,6 +312,13 @@ un file temporaneo e lo mette al posto del progetto solo alla fine, così
 un'interruzione a metà (disco pieno, corrente che manca) non lascia un
 file `.st` troncato.
 
+**Registrazioni.** Mentre registri in una traccia audio, SoundText copia la
+ripresa su disco ogni secondo. Se si blocca, o si spegne il computer, prima di
+**Tieni la ripresa**, al prossimo avvio propone di recuperarla: **Recupera** la
+rimette nella sua traccia, al punto da cui registravi. Si perde al massimo
+l'ultimo secondo o poco più. Una registrazione in loop o in punch-in torna come
+una clip sola, intera. Se tieni o scarti la ripresa, la copia si toglie da sola.
+
 ### 1.8 Lingua dell'interfaccia
 
 SoundText parla **italiano, inglese, francese e spagnolo**. La lingua si
@@ -731,7 +738,10 @@ invece nel corpo dei pattern (che sono salvati come sequenza di token) ne'
 nelle operazioni che riscrivono tutto il testo della traccia (Riorganizza
 con i pattern, Espandi i pattern). Nel file `.st` una riga vuota chiude un
 blocco: le righe vuote dentro il testo di una traccia si tolgono al
-salvataggio (prima troncavano il resto della traccia).
+salvataggio (prima troncavano il resto della traccia). Se aprendo un file
+SoundText salta delle righe (per esempio le note dopo una riga vuota), le
+elenca, e Salva chiede conferma prima di sovrascrivere quel file. Un file
+in cui non riconosce niente di un brano si apre come progetto senza nome.
 
 ### 4.4 Gruppi di ripetizione
 
@@ -4262,8 +4272,10 @@ puo' ritrovare).
 Le riprese e i file importati (di cui SoundText fa una copia a 48 kHz, la
 stessa frequenza della riproduzione: l'originale non viene mai toccato)
 finiscono nella cartella **`<NomeProgetto>_audio/`**, accanto al file `.st`.
-Se il progetto non e' ancora stato salvato vanno in una cartella temporanea
-e vengono spostati nella cartella del progetto al primo salvataggio. **Salva con nome** copia i file
+Se il progetto non e' ancora stato salvato vanno nella cartella di recupero
+di SoundText, che un riavvio del computer non svuota, e il primo salvataggio
+li copia nella cartella del progetto. Quelli di un progetto mai salvato e non
+piu' recuperabile si tolgono da soli dopo 30 giorni. **Salva con nome** copia i file
 audio nella cartella del nuovo progetto. Per spostare un progetto su un
 altro computer copia insieme il file `.st` e la sua cartella `_audio`.
 
@@ -5213,6 +5225,9 @@ virtualenv da sé e lo aggiorna quando `requirements.txt` cambia.
 - Gli strumenti personalizzati vengono salvati in
   `~/.config/soundtext/instruments.json` e sono quindi condivisi tra tutti
   i progetti dell'utente su quella macchina.
+- Se `settings.json` o `instruments.json` sono rovinati SoundText parte lo
+  stesso coi valori predefiniti, lo dice all'avvio e tiene una copia del file
+  accanto all'originale, con `.rovinato` in fondo al nome.
 
 ## 31. Installazione su Windows
 
@@ -5223,7 +5238,8 @@ Dalle [Release](https://github.com/openssound/soundtext/releases/latest) scarica
   programmi, con le voci nel menu Start e il disinstallatore. Nell'ultima
   pagina una casella lancia `setup-windows.bat`, che controlla il Microsoft
   Visual C++ Redistributable (serve a Qt) e propone di installarlo con
-  winget se manca.
+  winget se manca. Il disinstallatore toglie il programma e lascia i tuoi
+  file (brani, MIDI, SoundFont, profili).
 - **Portable**: `SoundText-windows-<versione>.zip`. Estrailo, lancia
   `setup-windows.bat` e poi `SoundText.exe`.
 

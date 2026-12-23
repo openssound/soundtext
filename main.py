@@ -209,6 +209,7 @@ def main():
     app.open_files_with(window)
 
     window.show()
+    QTimer.singleShot(0, window, window.show_config_problems)
     # Copia di recupero lasciata da una sessione chiusa male (core.autosave):
     # si chiede quando la finestra e' gia' visibile.
     QTimer.singleShot(0, window, window.autosave.offer_recovery)

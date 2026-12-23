@@ -8,9 +8,11 @@ strumento (vedi get_instrument_soundfont), ed e' pensato per essere esteso.
 """
 
 import json
+import logging
 import os
+import shutil
 import sys
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Tuple
 
 # La variabile d'ambiente SOUNDTEXT_CONFIG_DIR sostituisce la cartella di
 # configurazione (impostazioni, strumenti personalizzati, suoni del
@@ -28,18 +30,80 @@ SETTINGS_FILE = os.path.join(CONFIG_DIR, "settings.json")
 
 _cache = None
 
+# Le impostazioni che sono raccolte: una di un altro tipo (file modificato a
+# mano) farebbe cadere chi la legge, e vale come se non ci fosse.
+_CONTAINERS = {
+    "instrument_soundfonts": dict, "drum_kit_overrides": dict, "input_latency_ms": dict, "hide_plugin_twins": dict,
+    "audio_pitch_params": dict, "quantize_settings": dict, "download_sources": dict,
+    "plugin_dirs": list, "instrument_fixes_accepted": list, "instrument_fixes_declined": list,
+}
+
+# I file di configurazione trovati rovinati in questa sessione: [(file, copia
+# o "" se non si e' potuta fare)]. La finestra lo dice all'avvio.
+config_problems: List[Tuple[str, str]] = []
+_unreadable = set()         # file che non si sono potuti aprire: si mettono da parte prima di riscriverli
+
+
+def _backup_name(path: str) -> str:
+    """Il primo nome libero fra <path>.rovinato, <path>.rovinato-2..., o
+    quello di una copia uguale gia' fatta a un avvio precedente."""
+    n = 1
+    while True:
+        candidate = f"{path}.rovinato" + (f"-{n}" if n > 1 else "")
+        if not os.path.exists(candidate):
+            return candidate
+        try:
+            with open(path, "rb") as a, open(candidate, "rb") as b:
+                if a.read() == b.read():
+                    return candidate
+        except OSError:
+            pass
+        n += 1
+
+
+def keep_damaged_copy(path: str) -> None:
+    """Il file di configurazione path e' rovinato, del tutto o in parte: ne
+    tiene una copia accanto, perche' il prossimo salvataggio lo riscrive."""
+    copy = _backup_name(path)
+    try:
+        if not os.path.exists(copy):
+            shutil.copyfile(path, copy)
+    except OSError:
+        copy = ""
+    logging.getLogger("soundtext").warning("File di configurazione rovinato: %s (copia: %s)", path, copy or "no")
+    config_problems.append((path, copy))
+
+
+def read_json_dict(path: str) -> dict:
+    """Il contenuto di un file di configurazione, {} se non c'e' o non si
+    legge: un file rovinato non deve impedire l'avvio (vedi keep_damaged_copy)."""
+    try:
+        with open(path, "r", encoding="utf-8-sig") as f:
+            data = json.load(f)
+        if isinstance(data, dict):
+            return data
+    except FileNotFoundError:
+        return {}
+    except OSError:
+        _unreadable.add(path)
+        config_problems.append((path, ""))
+        return {}
+    except (ValueError, RecursionError):        # JSON non valido, o byte che non sono UTF-8
+        pass
+    keep_damaged_copy(path)
+    return {}
+
 
 def _load() -> dict:
     global _cache
     if _cache is not None:
         return _cache
-    data = {}
-    if os.path.exists(SETTINGS_FILE):
-        try:
-            with open(SETTINGS_FILE, "r", encoding="utf-8") as f:
-                data = json.load(f)
-        except (json.JSONDecodeError, OSError):
-            data = {}
+    data = read_json_dict(SETTINGS_FILE)
+    wrong = [key for key, kind in _CONTAINERS.items() if key in data and not isinstance(data[key], kind)]
+    if wrong:
+        keep_damaged_copy(SETTINGS_FILE)
+        for key in wrong:
+            del data[key]
     _cache = data
     return data
 
@@ -56,6 +120,10 @@ def write_json_atomic(path: str, data) -> None:
             json.dump(data, f, indent=2, ensure_ascii=False)
             f.flush()
             os.fsync(f.fileno())
+        if path in _unreadable:                 # non si e' potuto leggere: non si butta via
+            if os.path.exists(path):
+                os.replace(path, _backup_name(path))
+            _unreadable.discard(path)
         os.replace(tmp, path)
     finally:
         if os.path.exists(tmp):

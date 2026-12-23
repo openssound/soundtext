@@ -302,6 +302,13 @@ file and puts it in place of the project only at the end, so an
 interruption halfway through (full disk, power cut) does not leave a
 truncated `.st` file.
 
+**Recordings.** While you record into an audio track, SoundText copies the take
+to disk every second. If it freezes, or the computer switches off, before
+**Keep the take**, at the next start it offers to recover it: **Recover** puts it
+back in its track, at the point you were recording from. At most the last second
+or so is lost. A loop or punch-in recording comes back as one whole clip. If you
+keep or discard the take, the copy is removed automatically.
+
 ### 1.8 Interface language
 
 SoundText speaks **Italian, English, French and Spanish**. The language is
@@ -707,7 +714,11 @@ transposition and in chord freezing. They are not kept in pattern bodies
 (saved as a sequence of tokens) nor by the operations that rewrite the
 whole track text (Reorganize with patterns, Expand patterns). In the `.st`
 file an empty line closes a block: empty lines inside a track text are
-removed when saving (they used to truncate the rest of the track).
+removed when saving (they used to truncate the rest of the track). If
+SoundText skips any lines when opening a file (for example the notes after
+an empty line), it lists them, and Save asks for confirmation before
+overwriting that file. A file in which it recognizes nothing of a song
+opens as an untitled project.
 
 ### 4.4 Repetition groups
 
@@ -4158,8 +4169,10 @@ reveals it).
 Takes and imported files (of which SoundText makes a copy at 48 kHz, the
 same rate as playback: the original is never touched) go into the
 **`<ProjectName>_audio/`** folder, next to the `.st` file. If the project
-has not been saved yet they go into a temporary folder and are moved into
-the project folder at the first save. **Save as** copies the audio files
+has not been saved yet they go into SoundText's recovery folder, which a
+computer restart does not empty, and the first save copies them into the
+project folder. Those of a project that was never saved and can no longer be
+recovered are removed automatically after 30 days. **Save as** copies the audio files
 into the new project's folder. To move a project to another computer, copy
 the `.st` file and its `_audio` folder together.
 
@@ -5083,6 +5096,9 @@ virtualenv by itself and updates it when `requirements.txt` changes.
   playable with any other player.
 - Custom instruments are saved in `~/.config/soundtext/instruments.json`
   and are therefore shared by all the user's projects on that machine.
+- If `settings.json` or `instruments.json` is damaged, SoundText still
+  starts with the default values, says so at startup and keeps a copy of the
+  file next to the original, with `.rovinato` at the end of its name.
 
 ## 31. Installation on Windows
 
@@ -5093,7 +5109,8 @@ From the [Releases](https://github.com/openssound/soundtext/releases/latest) dow
   among the programs, with Start menu entries and an uninstaller. On the
   last page a checkbox runs `setup-windows.bat`, which checks the Microsoft
   Visual C++ Redistributable (needed by Qt) and offers to install it with
-  winget if it is missing.
+  winget if it is missing. The uninstaller removes the program and keeps
+  your files (songs, MIDI, SoundFonts, profiles).
 - **Portable**: `SoundText-windows-<version>.zip`. Extract it, run
   `setup-windows.bat` and then `SoundText.exe`.
 

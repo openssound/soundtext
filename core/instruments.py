@@ -10,9 +10,8 @@ Windows, ~/Library/Application Support/SoundText/ su macOS) e uniti a
 quelli predefiniti.
 """
 
-import json
 import os
-from dataclasses import asdict
+from dataclasses import asdict, fields
 from typing import Optional, Dict, List
 from .i18n import tr
 
@@ -27,7 +26,7 @@ from st_language.instruments import (  # noqa: F401
 )
 
 
-from .settings import CONFIG_DIR, write_json_atomic  # cartella di configurazione (vedi li' SOUNDTEXT_CONFIG_DIR)
+from .settings import CONFIG_DIR, keep_damaged_copy, read_json_dict, write_json_atomic  # cartella di configurazione (vedi li' SOUNDTEXT_CONFIG_DIR)
 CUSTOM_INSTRUMENTS_FILE = os.path.join(CONFIG_DIR, "instruments.json")
 
 _custom_cache: Optional[Dict[str, InstrumentProfile]] = None
@@ -37,15 +36,21 @@ def _load_custom_instruments() -> Dict[str, InstrumentProfile]:
     global _custom_cache
     if _custom_cache is not None:
         return _custom_cache
-    result = {}
-    if os.path.exists(CUSTOM_INSTRUMENTS_FILE):
+    result, damaged = {}, False
+    known = {f.name for f in fields(InstrumentProfile)}
+    for name, d in read_json_dict(CUSTOM_INSTRUMENTS_FILE).items():
+        # uno strumento che non si legge non fa perdere gli altri; un campo
+        # sconosciuto (scritto da una versione piu' nuova) si ignora
         try:
-            with open(CUSTOM_INSTRUMENTS_FILE, "r", encoding="utf-8") as f:
-                data = json.load(f)
-            for name, d in data.items():
-                result[name] = InstrumentProfile(**d)
-        except (json.JSONDecodeError, TypeError, OSError):
-            result = {}
+            result[name] = InstrumentProfile(**{key: value for key, value in d.items() if key in known})
+            if not isinstance(result[name].gm_program, int):
+                raise TypeError("gm_program")
+            damaged = damaged or not known.issuperset(d)
+        except (AttributeError, TypeError):
+            result.pop(name, None)
+            damaged = True
+    if damaged:
+        keep_damaged_copy(CUSTOM_INSTRUMENTS_FILE)
     _custom_cache = result
     return result
 

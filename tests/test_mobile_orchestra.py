@@ -422,3 +422,33 @@ def test_the_base_file_lists_valid_programs_and_kits_and_a_gain_per_program():
     assert 128 not in spec["batterie"] and 0 in spec["batterie"] and spec["limite_mb"] <= 20
     assert all(abs(v) <= 12 for v in spec["guadagni_db"].values())
     assert {f"0/{p}" for p in spec["programmi"]} <= set(spec["guadagni_db"])
+
+
+def test_an_offset_skips_the_slow_start_of_a_sample(tmp_path):
+    """Il clarinetto di VSCO parte piano: scarica_strumenti.py scrive offset= nelle sue regioni (VSCO_ATTACCHI), e nel
+    pacchetto del telefono la nota deve arrivare a tempo come sul computer."""
+    import scarica_strumenti
+    tool = _tool()
+    rate, samples = 44100, scarica_strumenti.VSCO_ATTACCHI["ClarinetSus.sfz"]
+    model, starts, _opcodes = samples
+    name, offset = max(starts.items(), key=lambda kv: kv[1])
+    file = model.format(name)
+    path = tmp_path / file.replace("\\", "/")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    t = np.arange(3 * rate) / rate
+    level = np.where(np.arange(len(t)) < offset, 0.05, 0.5)               # un filo di suono, poi la nota
+    with wave.open(str(path), "wb") as w:
+        w.setparams((1, 2, rate, 0, "NONE", ""))
+        w.writeframes((level * np.sin(2 * np.pi * 440 * t) * 32767).astype("<i2").tobytes())
+    sfz = tmp_path / "ClarinetSus.sfz"
+    sfz.write_text(f"<global>\n<region>\nsample={file}\nkey=69\n", encoding="utf-8")
+
+    def delay_ms():
+        region = tool.pick_layers(tool.parse_sfz(sfz.read_text(encoding="utf-8")), 100)[0]
+        audio = tool.decode(path)
+        pcm, _a, _b = tool.prepare(audio, "tenuto", int(region["offset"] * tool.RATE / rate))
+        return 1000 * int(np.argmax(np.abs(pcm) > 0.25)) / tool.RATE
+
+    assert delay_ms() > 50
+    scarica_strumenti.ritocca_vsco(tmp_path)
+    assert delay_ms() < 5
