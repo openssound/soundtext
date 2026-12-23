@@ -111,7 +111,10 @@ def test_process_killed_while_recording_leaves_the_take():
         assert s._next == 2
         os._exit(9)                                # come un blocco: niente chiusura dei file
     """) % (ROOT, os.path.join(ROOT, "tests"), autosave.RECOVERY_DIR)
-    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=90)
+    # con pytest -n (come su GitHub) il figlio erediterebbe PYTEST_XDIST_WORKER, e _config_isolation gli darebbe
+    # un'altra cartella quando core e' gia' importato: deve usare quella di questo processo
+    env = {name: value for name, value in os.environ.items() if name != "PYTEST_XDIST_WORKER"}
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=90, env=env)
     assert out.returncode == 9, out.stderr
     [take] = find_lost_takes()
     assert take.seconds == pytest.approx(2.5) and take.track_name == "Voce"
