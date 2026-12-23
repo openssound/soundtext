@@ -73,3 +73,18 @@ def test_the_band_closes_together_in_tempo():
     assert snap_ending("4: 8c*2", "bass") == "4: 8c*2"                                          # una nota a cavallo: non si tocca
     song = q.quick_song({"genre": "polka", "mood": "allegra", "bars": 52, "seed": 1})
     assert song["choices"]["ending"] == "cadenza" and "tempo=" not in song["text"]
+
+
+def test_the_figures_turn_back_at_the_edge_of_the_register_instead_of_repeating_the_last_note():
+    from types import SimpleNamespace
+    from core.melody_polka import _Line, _cell
+    scale = [2, 4, 6, 7, 9, 11, 1]                                         # re maggiore, il registro stretto del ritornello
+    chord = SimpleNamespace(root_pc=7, third=4, fifth=7, seventh=None, start_beat=0.0, duration_beats=8.0)
+    line = _Line(SimpleNamespace(chord_at=lambda t: chord), scale, 70, 81)
+    line._chord_pcs = lambda _c: [7, 11, 2]
+    for kind in ("arp", "arp16", "volata", "volta", "papa", "lunga", "canto"):
+        for direction in (1, -1):
+            for prev in range(70, 82):
+                pitches = [p for _d, p in _cell(kind, line, 0.0, prev, 76, direction)]
+                assert all(a != b for a, b in zip(pitches, pitches[1:])), (kind, direction, prev, pitches)
+                assert all(70 <= p <= 81 for p in pitches)
