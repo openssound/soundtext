@@ -15,6 +15,11 @@ const StFormat = (() => {
     return { text: crlf ? body.replace(/\r\n/g, "\n") : body, eol: crlf ? "\r\n" : "\n", bom };
   }
 
+  // Un file Latin-1 o UTF-16 avrebbe gli accenti sostituiti da «�» senza dirlo: chi apre un file lo controlla prima
+  function isUtf8(bytes) {
+    try { new TextDecoder("utf-8", { fatal: true }).decode(bytes); return true; } catch (e) { return false; }
+  }
+
   function toBytes(song) {
     const body = song.eol === "\r\n" ? song.text.replace(/\n/g, "\r\n") : song.text;
     return new TextEncoder().encode((song.bom ? "﻿" : "") + body);
@@ -29,7 +34,7 @@ const StFormat = (() => {
     return (name.replace(/[\\/:*?"<>|]+/g, "-").trim() || "Brano") + ".st";
   }
 
-  return { fromBytes, toBytes, nameFromFile, fileName };
+  return { fromBytes, isUtf8, toBytes, nameFromFile, fileName };
 })();
 
 const Songs = (() => {

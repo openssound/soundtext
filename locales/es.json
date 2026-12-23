@@ -3788,5 +3788,6 @@
   "C'è una versione nuova del pacchetto che hai sul telefono: {size} MB. Prende il suo posto.": "Hay una versión nueva del paquete que tienes en el teléfono: {size} MB. Ocupa su lugar.",
   "Aggiorna «{title}» ({size} MB)": "Actualizar «{title}» ({size} MB)",
   "«{title}» aggiornato. Lo senti dal prossimo Play.": "«{title}» actualizado. Lo oirás desde el próximo Play.",
-  "saltata: il tempo {bpm} BPM non è possibile, va da {low} a {high}": "omitida: el tempo {bpm} BPM no es posible, va de {low} a {high}"
+  "saltata: il tempo {bpm} BPM non è possibile, va da {low} a {high}": "omitida: el tempo {bpm} BPM no es posible, va de {low} a {high}",
+  "Il file «{name}» non è salvato in UTF-8, la codifica dei brani di SoundText. Aprilo con un editor di testo (per esempio il Blocco note), scegli «Salva con nome» con codifica UTF-8, poi aprilo di nuovo qui. Il file non è stato modificato.": "El archivo «{name}» no está guardado en UTF-8, la codificación de las canciones de SoundText. Ábrelo con un editor de texto (por ejemplo el Bloc de notas), elige «Guardar como» con codificación UTF-8 y vuelve a abrirlo aquí. El archivo no se ha modificado."
 }

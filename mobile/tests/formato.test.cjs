@@ -47,3 +47,10 @@ test("nomi di file", () => {
   assert.strictEqual(StFormat.nameFromFile("Il mio brano.st"), "Il mio brano");
   assert.strictEqual(StFormat.fileName("Blues: in A/B"), "Blues- in A-B.st");
 });
+
+test("un file che non e' in UTF-8 si riconosce", () => {
+  assert.ok(StFormat.isUtf8(Buffer.from("﻿Titolo: Perché\r\n")));
+  assert.ok(StFormat.isUtf8(Buffer.from("")));
+  assert.ok(!StFormat.isUtf8(Buffer.from("Titolo: Perché", "latin1")));
+  assert.ok(!StFormat.isUtf8(Buffer.from([0xff, 0xfe, 0x54, 0x00])));       // UTF-16
+});

@@ -114,6 +114,8 @@ async function importSongs(files) {
     return;
   }
   if (!items.length) { backupSay(t("Non ho trovato brani .st da importare."), true); return; }
+  const unreadable = items.find((it) => !StFormat.isUtf8(it.bytes));
+  if (unreadable) { backupSay(notUtf8Message(unreadable.name), true); return; }
   const existing = new Map((await Songs.list()).map((s) => [s.name, s]));
   const clashes = items.filter((it) => existing.has(it.name));
   let replace = false;

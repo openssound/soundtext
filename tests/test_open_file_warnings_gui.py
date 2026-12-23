@@ -191,3 +191,14 @@ def test_very_slow_tempo_inside_a_track_can_be_exported(tmp_path):
     project = parse_project_text("Tempo: 90 BPM\n\nPiano:\n  4: c d e f | tempo=1 g a b c |\n")
     export_project_to_midi(project, str(tmp_path / "x.mid"))
     assert (tmp_path / "x.mid").stat().st_size > 0
+
+
+@pytest.mark.parametrize("encoding", ["latin-1", "utf-16"])
+def test_file_not_in_utf8_is_explained(tmp_path, shown, encoding):
+    path = tmp_path / "vecchio.st"
+    data = "Titolo: Perché\nTempo: 90 BPM\n\nPiano:\n  4: c d e f |\n".encode(encoding)
+    path.write_bytes(data)
+    w = MainWindow()
+    assert not w.open_path(str(path), ask_to_save=False)
+    assert len(shown) == 1 and "«vecchio.st»" in shown[0] and "UTF-8" in shown[0] and "codec" not in shown[0]
+    assert w.current_path is None and path.read_bytes() == data

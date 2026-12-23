@@ -1001,8 +1001,14 @@ def project_to_text(project: Project, base_dir: Optional[str] = None) -> str:
 
 def load_project_file(path: str) -> Project:
     # utf-8-sig: il Blocco note di Windows puo' mettere un segno (BOM) in testa, che nascondeva la prima riga
-    with open(path, "r", encoding="utf-8-sig") as f:
-        text = f.read()
+    try:
+        with open(path, "r", encoding="utf-8-sig") as f:
+            text = f.read()
+    except UnicodeDecodeError as e:         # un file Latin-1 o UTF-16, di un altro editor
+        raise ValueError(tr(
+            "Il file «{name}» non è salvato in UTF-8, la codifica dei brani di SoundText. Aprilo con un editor di testo "
+            "(per esempio il Blocco note), scegli «Salva con nome» con codifica UTF-8, poi aprilo di nuovo qui. "
+            "Il file non è stato modificato.", name=os.path.basename(path))) from e
     name = os.path.splitext(os.path.basename(path))[0]
     return parse_project_text(text, project_name=name, base_dir=os.path.dirname(os.path.abspath(path)))
 
