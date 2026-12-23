@@ -311,6 +311,14 @@ archivo temporal y lo pone en lugar del proyecto solo al final, así una
 interrupción a medias (disco lleno, corte de luz) no deja un archivo `.st`
 truncado.
 
+**Grabaciones.** Mientras grabas en una pista de audio, SoundText copia la toma en
+el disco cada segundo. Si se bloquea, o se apaga el ordenador, antes de
+**Conservar la toma**, en el próximo arranque propone recuperarla:
+**Recuperar** la devuelve a su pista, en el punto desde el que grababas. Se
+pierde como mucho el último segundo, más o menos. Una grabación en bucle o en
+punch-in vuelve como un solo clip entero. Si conservas o descartas la toma, la
+copia se elimina sola.
+
 ### 1.8 Idioma de la interfaz
 
 SoundText habla **italiano, inglés, francés y español**. El idioma se elige

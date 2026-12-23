@@ -780,16 +780,19 @@ class MixerMixin:
         if self.playback.is_playing():
             self.stop()
         self.arrangement_view._stop_preview()
+        self.autosave.save_now()          # se SoundText si bloccasse registrando, la traccia c'e' gia' nella copia
         dlg = self._make_record_dialog(track, options, target_audio_dir(self.current_path))
         if dlg.exec() != QDialog.Accepted or dlg.result_clip() is None:
             return
         mode = dlg.result_mode() if hasattr(dlg, "result_mode") else "normal"
         self._add_recorded_clip(track, dlg.result_clip(), dlg.input_profile(), dlg.input_channels_spec(), mode)
+        self.autosave.save_now()
 
     def _make_record_dialog(self, track, options, target_dir):
         from .audio_record_dialog import AudioRecordDialog
         region = (self.loop.a, self.loop.b) if self.loop.complete() else None
-        return AudioRecordDialog(self, self.project, track, options, target_dir, loop_region=region)
+        return AudioRecordDialog(self, self.project, track, options, target_dir, loop_region=region,
+                                 project_path=self.current_path)
 
     def _ask_overlap_choice(self, track_name: str, count: int) -> str:
         """Cosa fare di una ripresa che si sovrappone a delle clip: "take"

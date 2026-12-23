@@ -23,6 +23,8 @@ from core.audio_recording import (
     loop_clip, loop_pass_count, punch_clip, recorded_clip, save_take, take_preview,
 )
 
+from core.take_recovery import TakeSaver
+
 from .theme import dim, good_text, warn_text
 from .worker import Worker
 from core.i18n import tr
@@ -88,7 +90,7 @@ class AudioRecordDialog(QDialog):
 
     def __init__(self, parent, project, track, start_options, target_dir, stream_factory=None,
                  monitor_factory=None, backing_builder=None, run_in_thread=True, devices=None,
-                 player_factory=None, loop_region=None):
+                 player_factory=None, loop_region=None, project_path=None):
         super().__init__(parent)
         self.project = project
         self.track = track
@@ -103,6 +105,8 @@ class AudioRecordDialog(QDialog):
         self._devices = list_input_devices() if devices is None else devices
         self._monitor = None
         self._recorder = None
+        self._saver = None            # la copia su disco della ripresa, finche' non si tiene o si scarta
+        self._project_path = project_path
         self._player = None
         self._player_factory = player_factory
         self._backing = None
@@ -468,6 +472,7 @@ class AudioRecordDialog(QDialog):
             if reply != QMessageBox.Yes:
                 return
             self._take = None
+        self._discard_copy()
         settings.set_audio_input_device(dev.label)
         settings.set_input_latency_ms(dev.label, self.latency_spin.value())
         settings.set_record_count_in_bars(self.count_in_spin.value())
@@ -526,6 +531,12 @@ class AudioRecordDialog(QDialog):
             self._restart_monitor()
             return
         self._recorder = recorder
+        self._saver = TakeSaver(recorder, {
+            "track_name": self.track.name, "project_name": self.project.name, "original_path": self._project_path,
+            "start_beat": self._start_beat, "count_in_seconds": backing.count_in_seconds,
+            "latency_ms": self.latency_spin.value(), "input_profile": self.input_profile(),
+            "input_channels": self.input_channels_spec()})
+        self._saver.start()
         self._punch_stop_at = None
         if getattr(self, "_recording_mode", "normal") == "punch":
             # il punch-in si ferma da solo poco dopo B: oltre non serve niente
@@ -543,6 +554,8 @@ class AudioRecordDialog(QDialog):
     def stop_recording(self):
         if self._recorder is None:
             return
+        if self._saver is not None:
+            self._saver.finish()
         take = self._recorder.stop()
         self._recorder = None
         played = take.seconds - self._backing.count_in_seconds
@@ -559,8 +572,16 @@ class AudioRecordDialog(QDialog):
                 self._set_status(tr("Ripresa di {0} — {peak}: SATURA, abbassa il gain sulla scheda e riprova", self._mmss(played), peak=peak), error=True)
             else:
                 self._set_status(tr("Ripresa di {0} — {peak}", self._mmss(played), peak=peak))
+        if self._take is None:
+            self._discard_copy()
         self._update_buttons()
         self._restart_monitor()
+
+    def _discard_copy(self):
+        """Ripresa tenuta, scartata o vuota: la copia su disco non serve piu'."""
+        if self._saver is not None:
+            self._saver.discard()
+            self._saver = None
 
     # ------------------------------------------------------------ riascolto
 
@@ -727,6 +748,7 @@ class AudioRecordDialog(QDialog):
         if self._recorder is not None:
             self._recorder.stop()
             self._recorder = None
+        self._discard_copy()
         if self._calibration is not None:
             self._calibration[0].stop()
             self._calibration = None

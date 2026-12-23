@@ -302,6 +302,13 @@ file and puts it in place of the project only at the end, so an
 interruption halfway through (full disk, power cut) does not leave a
 truncated `.st` file.
 
+**Recordings.** While you record into an audio track, SoundText copies the take
+to disk every second. If it freezes, or the computer switches off, before
+**Keep the take**, at the next start it offers to recover it: **Recover** puts it
+back in its track, at the point you were recording from. At most the last second
+or so is lost. A loop or punch-in recording comes back as one whole clip. If you
+keep or discard the take, the copy is removed automatically.
+
 ### 1.8 Interface language
 
 SoundText speaks **Italian, English, French and Spanish**. The language is

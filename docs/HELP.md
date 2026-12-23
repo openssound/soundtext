@@ -312,6 +312,13 @@ un file temporaneo e lo mette al posto del progetto solo alla fine, così
 un'interruzione a metà (disco pieno, corrente che manca) non lascia un
 file `.st` troncato.
 
+**Registrazioni.** Mentre registri in una traccia audio, SoundText copia la
+ripresa su disco ogni secondo. Se si blocca, o si spegne il computer, prima di
+**Tieni la ripresa**, al prossimo avvio propone di recuperarla: **Recupera** la
+rimette nella sua traccia, al punto da cui registravi. Si perde al massimo
+l'ultimo secondo o poco più. Una registrazione in loop o in punch-in torna come
+una clip sola, intera. Se tieni o scarti la ripresa, la copia si toglie da sola.
+
 ### 1.8 Lingua dell'interfaccia
 
 SoundText parla **italiano, inglese, francese e spagnolo**. La lingua si

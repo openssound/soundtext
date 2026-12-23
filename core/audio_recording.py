@@ -472,6 +472,19 @@ class DuplexRecorder:
             peak, self._peak_since_read = self._peak_since_read, 0.0
         return peak
 
+    @property
+    def alignment_seconds(self) -> float:
+        """Ritardo dell'ingresso rispetto all'uscita (vedi modulo)."""
+        if self._first_dac is not None and self._first_adc is not None:
+            return max(0.0, self._first_dac - self._first_adc)
+        return max(0.0, self._latency_estimate)
+
+    def chunks_from(self, first: int) -> List[np.ndarray]:
+        """I blocchi registrati dal numero 'first' in poi (core.take_recovery
+        li copia su disco mentre si registra)."""
+        with self._lock:
+            return self._chunks[first:]
+
     # ----------------------------------------------------------- callback
 
     def _output_block(self, outdata, frames: int, time_info):
@@ -604,11 +617,7 @@ class DuplexRecorder:
             chunks, self._chunks = self._chunks, []
         samples = (np.concatenate(chunks, axis=0) if chunks
                    else np.zeros((0, len(self.channels)), dtype=np.float32))
-        if self._first_dac is not None and self._first_adc is not None:
-            alignment = self._first_dac - self._first_adc
-        else:
-            alignment = self._latency_estimate
-        return Take(samples, self.rate, max(0.0, alignment), self._peak)
+        return Take(samples, self.rate, self.alignment_seconds, self._peak)
 
 
 def _input_rate_supported(sd, device: Optional[int], channels: int, rate: int) -> bool:

@@ -318,6 +318,14 @@ d'abord un fichier temporaire et ne le met à la place du projet qu'à la
 fin, ainsi une interruption en cours de route (disque plein, coupure de
 courant) ne laisse pas un fichier `.st` tronqué.
 
+**Enregistrements.** Pendant que vous enregistrez dans une piste audio, SoundText
+copie la prise sur le disque chaque seconde. S'il se bloque, ou si l'ordinateur
+s'éteint, avant **Garder la prise**, au prochain démarrage il propose de la
+récupérer : **Récupérer** la remet dans sa piste, au point d'où vous
+enregistriez. On perd au plus la dernière seconde environ. Un enregistrement en
+boucle ou en punch-in revient sous forme d'un seul clip entier. Si vous gardez
+ou écartez la prise, la copie est supprimée automatiquement.
+
 ### 1.8 Langue de l'interface
 
 SoundText parle **italien, anglais, français et espagnol**. La langue se
