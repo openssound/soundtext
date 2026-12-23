@@ -1283,6 +1283,8 @@ it too. A song with a decimal tempo is saved with `ST: 2.9` at the top:
 SoundText 1.8.0 and earlier would not read that `Tempo:` line (and warn when
 opening it). With whole tempos only the file stays `ST: 2.8`, readable by
 all of them.
+A tempo goes from 4 to 999 BPM: a `Tempo:` line outside these values
+(for example `Tempo: 0 BPM`) is skipped, and SoundText says so when opening.
 
 **Progress bar, highlighting and Tempo/Time sig. fields during playback**:
 the exported MIDI file, the progress bar, the highlighting of the token

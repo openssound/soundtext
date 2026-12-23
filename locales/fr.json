@@ -3787,5 +3787,6 @@
   "Questi file di configurazione sono rovinati o non si leggono del tutto. SoundText usa i valori predefiniti per quello che manca:": "Ces fichiers de configuration sont endommagés ou ne peuvent pas être lus entièrement. SoundText utilise les valeurs par défaut pour ce qui manque :",
   "C'è una versione nuova del pacchetto che hai sul telefono: {size} MB. Prende il suo posto.": "Il y a une nouvelle version du pack qui est sur le téléphone : {size} Mo. Elle prend sa place.",
   "Aggiorna «{title}» ({size} MB)": "Mettre à jour « {title} » ({size} Mo)",
-  "«{title}» aggiornato. Lo senti dal prossimo Play.": "« {title} » mis à jour. Vous l'entendrez dès la prochaine lecture."
+  "«{title}» aggiornato. Lo senti dal prossimo Play.": "« {title} » mis à jour. Vous l'entendrez dès la prochaine lecture.",
+  "saltata: il tempo {bpm} BPM non è possibile, va da {low} a {high}": "ignorée : le tempo {bpm} BPM n'est pas possible, il va de {low} à {high}"
 }

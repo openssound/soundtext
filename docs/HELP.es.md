@@ -1328,6 +1328,9 @@ la barra lo acepta. Una canción con un tempo decimal se guarda con
 `ST: 2.9` arriba: SoundText 1.8.0 y anteriores no leerían esa línea
 `Tempo:` (y lo avisan al abrirla). Con solo tempos enteros el archivo sigue
 siendo `ST: 2.8`, legible por todas.
+Un tempo va de 4 a 999 BPM: una línea
+`Tempo:` fuera de estos valores (por ejemplo `Tempo: 0 BPM`) se omite, y
+SoundText lo avisa al abrir.
 
 **Barra de progreso, resaltado y campos Tempo/Compás durante la
 reproducción**: el archivo MIDI exportado, la barra de progreso, el

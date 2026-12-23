@@ -163,3 +163,31 @@ def test_recovered_copy_still_asks_before_overwriting(tmp_path, shown):
     w._dirty = False
     assert w.autosave.recover(Candidate())
     assert w.current_path == str(path) and w._file_has_skipped_lines
+
+
+@pytest.mark.parametrize("header, tempo", [("Tempo: 0 BPM", 120), ("Tempo: 3 BPM", 120), ("Tempo: 1000 BPM", 120),
+                                           ("Tempo: 90 BPM\nTempo: 1: 100, 2: 0", 90)])
+def test_impossible_tempo_is_skipped_and_told(tmp_path, monkeypatch, shown, header, tempo):
+    from core.midi_export import export_project_to_midi
+    w, path = _open(tmp_path, f"{header}\n\nPiano:\n  4: c d e f | g a b c |\n")
+    assert w.project.tempo_bpm == tempo and not w.project.tempo_changes
+    line = header.count("\n") + 1
+    assert [n for n, _text in w.project.skipped_lines] == [line]
+    assert len(shown) == 1 and f"Riga {line}: " in shown[0] and "BPM non è possibile, va da 4 a 999" in shown[0]
+    export_project_to_midi(w.project, str(tmp_path / "x.mid"))
+    asked = []
+    monkeypatch.setattr(w, "_ask_overwrite_skipped", lambda: asked.append(1) or "")
+    w.save_project()                                    # la riga saltata non si perde senza chiedere
+    assert asked and header in path.read_text(encoding="utf-8")
+
+
+def test_possible_tempos_open_without_messages(tmp_path, shown):
+    for header in ("Tempo: 4 BPM", "Tempo: 101.4 BPM", "Tempo: 999 BPM", "Tempo: 1: 60, 2: 999"):
+        assert not parse_project_text(f"{header}\n\nPiano:\n  4: c d e f |\n").file_warnings, header
+
+
+def test_very_slow_tempo_inside_a_track_can_be_exported(tmp_path):
+    from core.midi_export import export_project_to_midi
+    project = parse_project_text("Tempo: 90 BPM\n\nPiano:\n  4: c d e f | tempo=1 g a b c |\n")
+    export_project_to_midi(project, str(tmp_path / "x.mid"))
+    assert (tmp_path / "x.mid").stat().st_size > 0

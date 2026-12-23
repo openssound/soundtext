@@ -22,6 +22,7 @@ from typing import Optional, List
 from .model import Project, Clip, AudioClip, AudioTake, AUDIO_INSTRUMENT_NAME, Effect, FADE_SHAPES, CLIP_CHANNELS
 from .arrangement import flatten_clips_to_text
 from .notation import upgrade_midi_refs
+from .i18n import tr
 from .effects import DEFAULT_REVERB_ROOM, EFFECT_KINDS, REVERB_ROOMS, choice_key, clamp_params
 from .instruments import (
     list_instrument_names, is_custom_instrument,
@@ -298,9 +299,9 @@ def _parse_audio_clip_body(name: str, start_beat: float, body: str,
     bpm = RE_AUDIO_BPM.search(rest)
     if bpm:
         clip.source_bpm = float(bpm.group(1))
-    tr = RE_AUDIO_TRANSPOSE.search(rest)
-    if tr:
-        clip.transpose = max(-24.0, min(24.0, float(tr.group(1))))
+    transpose = RE_AUDIO_TRANSPOSE.search(rest)
+    if transpose:
+        clip.transpose = max(-24.0, min(24.0, float(transpose.group(1))))
     clip.reverse = RE_AUDIO_REVERSE.search(rest) is not None
     clip.invert = RE_AUDIO_INVERT.search(rest) is not None
     ch = RE_AUDIO_CHANNEL.search(rest)
@@ -444,6 +445,26 @@ def parse_project_text(text: str, project_name: str = "Progetto", base_dir: Opti
     """base_dir e' la cartella del file .st: i percorsi (relativi) dei file
     delle clip audio vengono risolti rispetto a essa."""
     return _SongReader(text, project_name, base_dir).read()
+
+
+# I tempi che un brano puo' avere: sotto i 3,6 BPM un file MIDI non sa scriverli (0 fermerebbe i calcoli dei
+# secondi), 999 e' il massimo di tempo= nelle tracce.
+MIN_SONG_BPM, MAX_SONG_BPM = 4, 999
+
+
+def _tempo_problem(rx, m) -> str:
+    """Perche' una riga Tempo: non si puo' usare, "" se va bene."""
+    if rx is RE_TEMPO:
+        values = [parse_bpm(m.group(1))]
+    elif rx is RE_TEMPO_LIST_HDR:
+        values = [bpm for _bar, bpm in _parse_bar_value_list(m.group(1), is_metrica=False)]
+    else:
+        return ""
+    wrong = [bpm for bpm in values if not MIN_SONG_BPM <= bpm <= MAX_SONG_BPM]
+    if not wrong:
+        return ""
+    return tr("saltata: il tempo {bpm} BPM non è possibile, va da {low} a {high}", bpm=f"{wrong[0]:g}",
+              low=MIN_SONG_BPM, high=MAX_SONG_BPM)
 
 
 def _set_tempo_list(project: Project, m) -> None:
@@ -613,6 +634,11 @@ class _SongReader:
             if m:
                 self._close_block()
                 self.recognized = True
+                problem = _tempo_problem(rx, m)
+                if problem:                     # il brano tiene il tempo che ha (120 se non ce n'e' un altro)
+                    self._skip_line(line, line_number)
+                    self.project.file_warnings.append((line_number - self.added_lines, problem))
+                    return
                 apply(self.project, m)
                 return
         for rx, mode, named in _BLOCK_HEADERS:

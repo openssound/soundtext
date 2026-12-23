@@ -1317,6 +1317,9 @@ barra lo accetta (101,4). Un brano con un tempo decimale si salva con
 `ST: 2.9` in cima: SoundText 1.8.0 e precedenti non leggerebbero quella
 riga `Tempo:` (e lo segnalano all'apertura). Con i soli tempi interi il
 file resta `ST: 2.8`, leggibile da tutte.
+Un tempo va da 4 a 999
+BPM: una riga `Tempo:` fuori da questi valori (per esempio `Tempo: 0 BPM`) si
+salta, e all'apertura SoundText lo dice.
 
 **Barra di avanzamento, evidenziazione e campi Tempo/Metrica durante la
 riproduzione**: il file MIDI esportato, la barra di avanzamento,

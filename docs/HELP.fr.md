@@ -1356,6 +1356,8 @@ la barre l'accepte aussi. Un morceau avec un tempo décimal est enregistré
 avec `ST: 2.9` en tête : SoundText 1.8.0 et antérieurs ne liraient pas
 cette ligne `Tempo:` (et le signalent à l'ouverture). Avec des tempos
 entiers seulement, le fichier reste `ST: 2.8`, lisible par toutes.
+Un tempo va de 4 à 999 BPM : une ligne `Tempo:` hors de ces valeurs (par
+exemple `Tempo: 0 BPM`) est ignorée, et SoundText le signale à l'ouverture.
 
 **Barre d'avancement, surlignage et champs Tempo/Métrique pendant la
 lecture** : le fichier MIDI exporté, la barre d'avancement, le surlignage
