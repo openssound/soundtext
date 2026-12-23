@@ -3742,7 +3742,7 @@ là où il n'existe pas (par exemple Linux sur ARM) il se compile sur
 l'ordinateur : s'il manque git, cmake ou le compilateur, la fenêtre demande
 s'il faut les installer, et si vous répondez oui elle les installe avant de
 compiler (apt sous Linux, winget sous Windows, les outils de Xcode sous
-macOS). Sous Linux, 7-Zip, sfizz et Surge XT
+macOS). Sous Linux, 7-Zip et Surge XT
 s'installent avec apt : une fenêtre du système demande le mot de passe
 administrateur, une seule fois (si le système n'a pas pkexec, cet élément
 s'installe depuis le terminal avec `./scarica_strumenti.sh host`).

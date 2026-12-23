@@ -49,9 +49,9 @@ def repository(s) -> dict:
         for _nome, _desc, repo, release, modelli in tabella:
             voce = out.setdefault(repo, [release, set()])
             voce[1].update(modelli.values())
-    # Surge XT e sfizz: i modelli sono scritti dentro host_windows_macos
+    # Surge XT e sfizz: i modelli sono scritti dentro host_windows_macos (il .deb di Linux e' SURGE_DEB)
     out.setdefault(s.SURGE_REPO, ["latest", set()])[1].update(
-        [r"surge-xt-win64-[\d.]+-pluginsonly\.zip", r"surge-xt-macos-[\d.]+-pluginsonly\.zip",
+        [s.SURGE_DEB, r"surge-xt-win64-[\d.]+-pluginsonly\.zip", r"surge-xt-macos-[\d.]+-pluginsonly\.zip",
          r"surge-xt-portable-content-[\d.]+\.tar\.gz"])
     out.setdefault(s.SFIZZ_UI_REPO, ["latest", set()])[1].update([r"sfizz-[\d.]+-win64\.exe", r"sfizz-[\d.]+-macos\.pkg"])
     return out

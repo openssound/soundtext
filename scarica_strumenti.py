@@ -139,9 +139,8 @@ NAM_PLUGIN_DIR = "neural_amp_modeler.lv2"
 
 # Sorgenti della voce "host" (modificabili da SoundText: Opzioni -> Sorgenti
 # dei download, vedi core.downloads.apply_source_overrides)
-SURGE_NIGHTLY_REPO = "surge-synthesizer/surge"          # Linux: il .deb Nightly
-SURGE_REPO = "surge-synthesizer/releases-xt"            # Windows e macOS
-SFIZZ_DEB_BASE = "https://download.opensuse.org/repositories/home:/sfztools:/sfizz/xUbuntu_24.04/amd64"
+SURGE_REPO = "surge-synthesizer/releases-xt"
+SURGE_DEB = r"surge-xt-linux-x64-[\d.]+\.deb"           # Linux, installato con apt
 SFIZZ_UI_REPO = "sfztools/sfizz-ui"                     # installer di sfizz per Windows e macOS
 
 
@@ -365,7 +364,7 @@ def comando_script() -> str:
 def voci_elenco() -> list:
     """(nome, descrizione) di tutto cio' che si puo' scaricare, nell'ordine
     dell'elenco: lo stesso ordine numera le voci del menu interattivo."""
-    host = {"linux": tr("7zip + sfizz + Surge XT Nightly (apt, chiede la password) + i plugin VST3 della voce vst3"),
+    host = {"linux": tr("7zip + Surge XT (apt, chiede la password) + i plugin VST3 della voce vst3"),
             "windows": tr("7-Zip (winget), Surge XT con i suoi dati (~300 MB) per l'utente, installer di sfizz, "
                           "i plugin VST3 della voce vst3"),
             "macos": tr("7-Zip (Homebrew), Surge XT con i suoi dati (~440 MB) per l'utente, installer di sfizz, "
@@ -1077,6 +1076,7 @@ PIN_PLUGIN = {
         "ob-xf-macOS-v1.0.3.dmg": "e6f52f453c476dfafbd3225b80c5c3ec341ec20be5748c6f70c01cef14e7e7a8",
     }},
     "surge-synthesizer/releases-xt": {"tag": "1.3.4", "sha256": {
+        "surge-xt-linux-x64-1.3.4.deb": "a6e55064487f624147d515b9ae5fc79a568b69746675b2083abde628ca7bb151",
         "surge-xt-macos-1.3.4-pluginsonly.zip": "37d8d809693adc86587b7bc75a2384fc4e905f259aa9b9a21777749d36fbf8aa",
         "surge-xt-portable-content-1.3.4.tar.gz": "7ed24822eab69f73101d8558222979b1bceb4882a780292bb7087309b7b101bd",
         "surge-xt-win64-1.3.4-pluginsonly.zip": "564e162c560af07ad4ed47fe1bfcd827cf97a575de30d06c48249aad2e7c35e6",
@@ -1117,6 +1117,8 @@ def asset_github(repo: str, release: str, modello: str) -> str:
                 url.sha256 = fissato["sha256"][asset["name"]]
                 if not url.sha256:                      # release vecchia senza «digest»: da fissare con --calcola
                     print("   " + tr("attenzione: lo SHA-256 di {} non e' ancora fissato", asset["name"]))
+            elif (asset.get("digest") or "").startswith("sha256:"):
+                url.sha256 = asset["digest"][7:]        # un repository scelto dall'utente: almeno l'impronta che da' GitHub
             return url
     raise Errore(tr("nessun file {} nella release {} di {}", modello, release, repo))
 
@@ -1172,22 +1174,21 @@ def amministratore_linux() -> list:
 
 
 def host_linux():
+    """7-Zip e Surge XT con apt. I .deb si installano da amministratore: solo con uno SHA-256 da controllare. sfizz non
+    c'e' piu': i suoi pacchetti per Linux (openSUSE Build Service) sono stati tolti, e SoundText ha il motore interno."""
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
         # leggibile dall'utente _apt, altrimenti apt avvisa che scarica fuori dalla sandbox
         tmp.chmod(0o755)
         pacchetti = ["7zip"]
         if subprocess.run(["dpkg", "-s", "surge-xt"], capture_output=True).returncode != 0:
-            print("== " + tr("Scarico Surge XT (sintetizzatore VST3/LV2, Nightly dal GitHub ufficiale)"))
-            url = asset_github(SURGE_NIGHTLY_REPO, "Nightly", r"surge-xt-linux-x64-NIGHTLY-.*\.deb")
+            print("== " + tr("Scarico Surge XT (sintetizzatore VST3/LV2, dal GitHub ufficiale)"))
+            url = asset_github(SURGE_REPO, "latest", SURGE_DEB)
+            if not getattr(url, "sha256", ""):
+                raise Errore(tr("il file {} non e' fra quelli verificati: non lo scarico (aggiorna i riferimenti)",
+                                os.path.basename(url)))
             scarica_file(url, tmp / "surge-xt.deb")
             pacchetti.append(tmp / "surge-xt.deb")
-        if subprocess.run(["dpkg", "-s", "sfizz"], capture_output=True).returncode != 0:
-            print("== " + tr("Scarico sfizz (player SFZ per Ubuntu 24.04)"))
-            base = SFIZZ_DEB_BASE.rstrip("/")
-            scarica_file(f"{base}/libsfizz1_1.2.3-0_amd64.deb", tmp / "libsfizz1.deb")
-            scarica_file(f"{base}/sfizz_1.2.3-0_amd64.deb", tmp / "sfizz.deb")
-            pacchetti += [tmp / "libsfizz1.deb", tmp / "sfizz.deb"]
         admin = amministratore_linux()
         if not admin:
             raise Errore(tr("serve la password di amministratore: dal terminale, nella cartella di SoundText, "

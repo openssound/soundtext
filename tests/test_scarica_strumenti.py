@@ -101,6 +101,21 @@ def test_an_unpinned_repository_still_resolves_without_a_sha256(monkeypatch):
     assert str(url) == "https://x/a.zip" and url.sha256 == ""
 
 
+def test_an_unpinned_repository_uses_the_sha256_given_by_github(monkeypatch):
+    import io
+    import json
+    asset = {"name": "a.deb", "browser_download_url": "https://x/a.deb", "digest": "sha256:" + "cd" * 32}
+    monkeypatch.setattr(ss.urllib.request, "urlopen", lambda req, timeout=0: io.BytesIO(json.dumps({"assets": [asset]}).encode()))
+    assert ss.asset_github("altro/non-fissato", "latest", r"a\.deb").sha256 == "cd" * 32
+
+
+def test_every_linux_deb_has_a_sha256():
+    """I .deb di apt si installano da amministratore: nessuno senza impronta, nemmeno quelli che si aprono e basta."""
+    debs = {n: sha for voce in ss.PIN_PLUGIN.values() for n, sha in voce["sha256"].items() if n.endswith(".deb")}
+    assert any(ss.re.fullmatch(ss.SURGE_DEB, n) for n in ss.PIN_PLUGIN[ss.SURGE_REPO]["sha256"])
+    assert debs and all(len(sha) == 64 for sha in debs.values()), debs
+
+
 def test_a_download_with_the_wrong_sha256_is_deleted_and_not_installed(monkeypatch, tmp_path):
     import hashlib
     corpo = b"contenuto del plugin"
