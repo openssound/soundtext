@@ -256,7 +256,9 @@ def test_linux_host_installs_everything_with_one_password(script, tmp_path, monk
     from pathlib import PureWindowsPath
     commands = []
     monkeypatch.setattr(script, "_esegui", lambda cmd, **kw: commands.append([str(c) for c in cmd]))
-    monkeypatch.setattr(script, "asset_github", lambda *a: "https://example.invalid/surge.deb")
+    url = script.UrlVerificato("https://example.invalid/surge.deb")
+    url.sha256 = "ab" * 32
+    monkeypatch.setattr(script, "asset_github", lambda *a: url)
     monkeypatch.setattr(script, "scarica_file", lambda url, dest: dest.write_bytes(b"deb"))
     monkeypatch.setattr(script.subprocess, "run", lambda *a, **k: types.SimpleNamespace(returncode=1))
     monkeypatch.setattr(script.sys, "stdin", None)                       # lanciato dalla finestra
@@ -267,7 +269,13 @@ def test_linux_host_installs_everything_with_one_password(script, tmp_path, monk
     assert cmd[:3] == ["pkexec", "sh", "-c"] and "apt-get install -y" in cmd[3]
     # i .deb stanno nella cartella temporanea: sulla CI Windows i percorsi hanno "\\"
     assert cmd[5] == "7zip" and [PureWindowsPath(c).name for c in cmd[6:]] == [
-        "surge-xt.deb", "libsfizz1.deb", "sfizz.deb"]
+        "surge-xt.deb"]
+    # senza uno SHA-256 da controllare non si installa niente da amministratore
+    monkeypatch.setattr(script, "asset_github", lambda *a: "https://example.invalid/surge.deb")
+    with pytest.raises(script.Errore, match="surge.deb"):
+        script.host_linux()
+    assert len(commands) == 1
+    monkeypatch.setattr(script, "asset_github", lambda *a: url)
     monkeypatch.setattr(script.shutil, "which", lambda name: None)
     with pytest.raises(script.Errore):                                   # niente pkexec, niente terminale
         script.host_linux()

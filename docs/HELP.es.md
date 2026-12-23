@@ -3664,7 +3664,7 @@ interno llega ya compilado (pocos MB) para Linux x86_64, Windows y macOS;
 solo donde no existe (por ejemplo Linux en ARM) se compila en el ordenador:
 si faltan git, cmake o el compilador, la ventana pregunta si instalarlos, y
 si respondes que sí los instala antes de compilar (apt en Linux, winget en
-Windows, las herramientas de Xcode en macOS). En Linux 7-Zip, sfizz y Surge XT se
+Windows, las herramientas de Xcode en macOS). En Linux 7-Zip y Surge XT se
 instalan con apt: una ventana del sistema pide la contraseña de
 administrador, una sola vez (si el sistema no tiene pkexec, ese elemento
 se instala desde el terminal con `./scarica_strumenti.sh host`).

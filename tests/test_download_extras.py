@@ -344,7 +344,7 @@ def test_group_checkbox_checks_every_instrument(script):
 def test_sources_cover_every_kind_of_item():
     keys = {s.key for s in downloads.sources()}
     assert {"sfz:piano", "sfz:fashionbass", "sf:sf-musescore", "profili-nam", "casse-ir", "nam-plugin",
-            "vst3:Dexed", "vst3:AIDA-X", "lv2:Geonkick", "lv2:Ratatouille", "clap:Ratatouille", "surge", "sfizz-deb",
+            "vst3:Dexed", "vst3:AIDA-X", "lv2:Geonkick", "lv2:Ratatouille", "clap:Ratatouille", "surge", "sfizz-ui",
             "libreria"} <= keys
 
 

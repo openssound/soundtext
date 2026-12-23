@@ -192,7 +192,7 @@ def catalog() -> List[Item]:
         items.append(Item("clap-con-vst3", CATEGORY_PLUGINS, tr("CLAP dei plugin che hanno anche il VST3"),
                           tr("i file .clap che si trovano negli archivi dei plugin VST3 gratuiti (se ce ne sono)"),
                           None))
-        items.append(Item("host", CATEGORY_PLUGINS, tr("7-Zip, sfizz e Surge XT"),
+        items.append(Item("host", CATEGORY_PLUGINS, tr("7-Zip e Surge XT") if script.SISTEMA == "linux" else tr("7-Zip, sfizz e Surge XT"),
                           tr("i programmi per estrarre e suonare gli strumenti"), None))
         lv2 = ", ".join(n for n, _d, _r, _rel, modelli in script.PLUGIN_LV2 if script.chiave_sistema() in modelli)
         items.append(Item("lv2", CATEGORY_PLUGINS, tr("Plugin LV2 gratuiti"),
@@ -312,11 +312,8 @@ def sources() -> List[Source]:
                 for name, _d, repo, _rel, _m in script.PLUGIN_LV2]
         out += [Source(f"clap:{name}", plugins, f"CLAP: {name}", GITHUB + repo, "github")
                 for name, _d, repo, _rel, _m in script.PLUGIN_CLAP]
-        out += [Source("surge", plugins, tr("Surge XT (Windows e macOS)"), GITHUB + script.SURGE_REPO, "github"),
-                Source("surge-linux", plugins, tr("Surge XT Nightly (Linux)"), GITHUB + script.SURGE_NIGHTLY_REPO,
-                       "github"),
+        out += [Source("surge", plugins, "Surge XT", GITHUB + script.SURGE_REPO, "github"),
                 Source("sfizz-ui", plugins, tr("sfizz (Windows e macOS)"), GITHUB + script.SFIZZ_UI_REPO, "github"),
-                Source("sfizz-deb", plugins, tr("sfizz (Linux, pacchetti .deb)"), script.SFIZZ_DEB_BASE),
                 Source("libreria", category_label(CATEGORY_ENGINES), tr("Motore SFZ interno (libreria sfizz)"),
                        script.SFIZIOSO_URL),
                 Source("libreria-pronta", category_label(CATEGORY_ENGINES),
@@ -360,12 +357,9 @@ def apply_source_overrides(script, overrides: Dict[str, str]):
     for prefix, plugins in (("vst3", script.PLUGIN_VST3), ("lv2", script.PLUGIN_LV2), ("clap", script.PLUGIN_CLAP)):
         plugins[:] = [(n, d, _repo(overrides[f"{prefix}:{n}"]) if f"{prefix}:{n}" in overrides else r, rel, m)
                       for n, d, r, rel, m in plugins]
-    for key, attribute in (("surge", "SURGE_REPO"), ("surge-linux", "SURGE_NIGHTLY_REPO"),
-                           ("sfizz-ui", "SFIZZ_UI_REPO")):
+    for key, attribute in (("surge", "SURGE_REPO"), ("sfizz-ui", "SFIZZ_UI_REPO")):
         if key in overrides:
             setattr(script, attribute, _repo(overrides[key]))
-    if "sfizz-deb" in overrides:
-        script.SFIZZ_DEB_BASE = overrides["sfizz-deb"]
     if "libreria" in overrides:
         script.SFIZIOSO_URL = overrides["libreria"]
     if "libreria-pronta" in overrides:

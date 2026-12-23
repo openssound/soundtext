@@ -3503,7 +3503,7 @@ MB) for Linux x86_64, Windows and macOS; only where there is none (for
 example Linux on ARM) is it compiled on your computer: if git, cmake or the
 compiler are missing, the window asks whether to install them, and if you
 say yes it installs them before compiling (apt on Linux, winget on Windows,
-the Xcode tools on macOS). On Linux 7-Zip, sfizz and Surge XT are installed with apt: a system
+the Xcode tools on macOS). On Linux 7-Zip and Surge XT are installed with apt: a system
 window asks for the administrator password, once (if the system has no
 pkexec, install that item from the terminal with
 `./scarica_strumenti.sh host`).

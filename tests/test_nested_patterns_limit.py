@@ -10,6 +10,8 @@ import _config_isolation  # noqa: F401  (isola la configurazione: prima di impor
 import os
 import subprocess
 import sys
+import textwrap
+import time
 
 import pytest
 
@@ -27,12 +29,16 @@ def nested(levels, calls=4, header="ST: 2.12\n"):
     return text + f"Piano:\n  %P{levels}\n"
 
 
-def _run(code, *args, timeout=60):
-    """In un processo a parte: se il limite non funzionasse, il test fallirebbe invece di non finire mai."""
+def _env():
     env = {**os.environ, "PYTHONPATH": os.pathsep.join([ROOT, os.path.join(ROOT, "tests")]), "PYTHONIOENCODING": "utf-8",
            "QT_QPA_PLATFORM": "offscreen"}
     env.pop("PYTEST_XDIST_WORKER", None)
-    out = subprocess.run([sys.executable, "-c", code, *args], env=env, capture_output=True, encoding="utf-8", timeout=timeout)
+    return env
+
+
+def _run(code, *args, timeout=60):
+    """In un processo a parte: se il limite non funzionasse, il test fallirebbe invece di non finire mai."""
+    out = subprocess.run([sys.executable, "-c", code, *args], env=_env(), capture_output=True, encoding="utf-8", timeout=timeout)
     assert out.returncode == 0, out.stderr
     return out.stdout
 
@@ -49,16 +55,43 @@ def test_deep_nesting_is_refused_with_a_message(tmp_path, header):
 
 
 def test_window_opens_a_song_with_too_many_notes(tmp_path):
+    """Si aspetta che la finestra arrivi in fondo ("FINE"), non che il processo si chiuda: su Windows la chiusura brusca
+    di un processo con Qt Multimedia puo' restare appesa, e qui non interessa. Se non arriva in fondo, il test mostra
+    dove si e' fermata."""
     path = tmp_path / "x.st"
     path.write_text(nested(14), encoding="utf-8")
-    out = _run("import sys\nimport _config_isolation\nfrom PySide6.QtWidgets import QApplication, QMessageBox\n"
-               "app = QApplication([])\nQMessageBox.exec = lambda self: 0\n"
-               "for n in ('critical', 'warning', 'information'):\n    setattr(QMessageBox, n, staticmethod(lambda *a, **k: print('MSG', a[2])))\n"
-               "from gui.main_window import MainWindow\nw = MainWindow()\n"
-               "print('APERTO', w.open_path(sys.argv[1], ask_to_save=False), len(w.project.patterns))\n"
-               "for _ in range(20):\n    app.processEvents()\n"
-               "w.show()\napp.processEvents()\nw.autosave.close()\nprint('FINE', flush=True)\nimport os\nos._exit(0)\n", str(path))
-    assert "APERTO True 15" in out and "FINE" in out
+    code = """
+        import faulthandler, sys
+        faulthandler.dump_traceback_later(50)
+        import _config_isolation
+        from PySide6.QtWidgets import QApplication, QMessageBox
+        app = QApplication([])
+        QMessageBox.exec = lambda self: 0
+        for name in ("critical", "warning", "information"):
+            setattr(QMessageBox, name, staticmethod(lambda *a, **k: print("MSG", a[2], flush=True)))
+        from gui.main_window import MainWindow
+        w = MainWindow()
+        print("CREATA", flush=True)
+        print("APERTO", w.open_path(sys.argv[1], ask_to_save=False), len(w.project.patterns), flush=True)
+        for _ in range(20):
+            app.processEvents()
+        w.show()
+        app.processEvents()
+        w.autosave.close()
+        print("FINE", flush=True)
+    """
+    log = tmp_path / "log.txt"
+    with open(log, "wb") as f:
+        child = subprocess.Popen([sys.executable, "-c", textwrap.dedent(code), str(path)], env=_env(), stdout=f, stderr=f)
+        try:
+            end = time.monotonic() + 60
+            while time.monotonic() < end and child.poll() is None and b"FINE" not in log.read_bytes():
+                time.sleep(0.1)
+        finally:
+            child.kill()
+            child.wait(30)
+    out = log.read_text(encoding="utf-8", errors="replace")
+    assert "APERTO True 15" in out and "FINE" in out, out
 
 
 @pytest.mark.parametrize("text", ["1000(1000(1000(c)))", "99999999(c)", "{ 4: c ; 99999999(d) }", "99999999%A", "99999999%A.retro"])

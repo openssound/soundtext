@@ -3587,7 +3587,7 @@ Linux x86_64, Windows e macOS; solo dove non c'è (per esempio Linux su ARM)
 si compila sul computer: se mancano git, cmake o il compilatore la finestra
 chiede se installarli, e se rispondi sì li installa prima di compilare (apt
 su Linux, winget su Windows, gli strumenti di Xcode su macOS). Su Linux
-7-Zip, sfizz e Surge XT si installano con apt: la password di
+7-Zip e Surge XT si installano con apt: la password di
 amministratore la chiede una finestra del sistema, una volta sola (se il
 sistema non ha pkexec, la voce si installa dal terminale con
 `./scarica_strumenti.sh host`).
