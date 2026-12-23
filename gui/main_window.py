@@ -63,6 +63,7 @@ class MainWindow(AccessibilityMixin, MixerMixin, ProjectMixin, PlaybackMixin, QM
         self.current_path = None
         self._file_has_skipped_lines = False    # vedi _show_file_warnings
         self.current_track_name = None
+        self._reorganize_workers = set()        # vedi _run_reorganize
         # Modifiche non ancora salvate (vedi _mark_dirty/closeEvent in
         # gui.main_window_project): azzerato da _replace_project (nuovo/apri/
         # importa - il progetto appena caricato e' per definizione "a

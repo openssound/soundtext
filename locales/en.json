@@ -3771,5 +3771,6 @@
   "Righe che andrebbero perse": "Lines that would be lost",
   "Sovrascrivi": "Overwrite",
   "saltata: {content}": "skipped: {content}",
-  "… e altre {n}.": "… and {n} more."
+  "… e altre {n}.": "… and {n} more.",
+  "Riorganizzazione annullata: il progetto non è cambiato.": "Reorganization cancelled: the project has not changed."
 }

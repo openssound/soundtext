@@ -1,5 +1,7 @@
+import copy
 import os
 import re
+import threading
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication, QDialog, QFileDialog, QMessageBox, QProgressDialog
@@ -30,7 +32,7 @@ from .midi_library_dialog import MidiLibraryDialog
 from .pattern_editor_dialog import PatternEditorDialog
 from .help_dialog import HelpDialog
 from .about_dialog import AboutDialog
-from .worker import Worker
+from .worker import Worker, WorkerCancelled
 from core.i18n import tr
 from .file_dialogs import file_dialog_options
 
@@ -1082,36 +1084,68 @@ class ProjectMixin:
     def _run_reorganize(self, func, on_finished, title):
         """Esegue una funzione di riorganizzazione (core.reorganize) in un
         thread separato, mostrando una QProgressDialog con percentuale reale
-        alimentata dal progress_callback della funzione core."""
+        alimentata dal progress_callback della funzione core. Il lavoro si fa
+        su una copia, che si riporta nel progetto solo alla fine: con Annulla
+        il progetto resta com'era."""
+        from core.reorganize import apply_reorganized
+        project, work = self.project, copy.deepcopy(self.project)
         progress_dlg = QProgressDialog(title, tr("Annulla"), 0, 100, self)
         progress_dlg.setWindowTitle(tr("Riorganizzazione in corso"))
         progress_dlg.setWindowModality(Qt.WindowModal)
         progress_dlg.setMinimumDuration(0)
         progress_dlg.setAutoClose(False)
         progress_dlg.setValue(0)
+        stop = threading.Event()        # Annulla: la legge il thread al passo successivo
+        shown = [0]
 
-        worker = Worker(func, self.project)
-        self._reorganize_worker = worker  # mantiene un riferimento forte finche' il thread e' attivo
+        def report(frac):
+            # Nel thread del lavoro. Un segnale solo quando la percentuale
+            # cambia: setValue di una finestra modale fa girare gli eventi, e
+            # tanti segnali in coda si annidano.
+            if stop.is_set():
+                raise WorkerCancelled()
+            percent = min(100, int(frac * 100))
+            if percent != shown[0]:
+                shown[0] = percent
+                worker.progress.emit(percent)
 
-        def handle_progress(frac):
-            progress_dlg.setValue(min(100, int(frac * 100)))
+        worker = Worker(func, work, progress_callback=report, pass_progress=False)
+        self._reorganize_workers.add(worker)    # un riferimento finche' il thread e' attivo
+
+        def close_dialog():
+            progress_dlg.canceled.disconnect(cancel)    # anche close() emette canceled
+            progress_dlg.close()
+            progress_dlg.deleteLater()
+
+        def cancel():
+            stop.set()
+            close_dialog()
+            self.statusBar().showMessage(tr("Riorganizzazione annullata: il progetto non è cambiato."), 5000)
+
+        def handle_progress(percent):
+            if not stop.is_set():
+                progress_dlg.setValue(int(percent))
 
         def handle_ok(result):
-            worker.wait()
-            progress_dlg.close()
+            if stop.is_set():
+                return              # annullata quando il lavoro era gia' finito
+            close_dialog()
+            if self.project is not project:
+                return              # intanto si e' aperto un altro brano
+            apply_reorganized(project, work)
             on_finished(result)
-            self._reorganize_worker = None
 
         def handle_error(msg):
-            worker.wait()
-            progress_dlg.close()
+            if stop.is_set():
+                return
+            close_dialog()
             QMessageBox.critical(self, tr("Errore durante la riorganizzazione"), msg)
-            self._reorganize_worker = None
 
         worker.progress.connect(handle_progress)
         worker.finished_ok.connect(handle_ok)
         worker.finished_error.connect(handle_error)
-        progress_dlg.canceled.connect(worker.terminate)
+        worker.finished.connect(lambda: self._reorganize_workers.discard(worker))
+        progress_dlg.canceled.connect(cancel)
 
         worker.start()
 
@@ -1179,6 +1213,8 @@ class ProjectMixin:
         # Chiusura normale: la copia di recupero non serve piu' (sia che le
         # modifiche siano state salvate sia che si sia scelto di scartarle).
         self.autosave.close()
+        for worker in list(self._reorganize_workers):       # annullata, ma il thread sta ancora finendo un passo
+            worker.wait(3000)
         super().closeEvent(event)
 
     def manage_disk_cache(self):

@@ -12,10 +12,13 @@ Entrambe le funzioni accettano un progress_callback(fraction: float) opzionale
 (fraction in [0.0, 1.0]) per alimentare una barra di progresso in GUI, e
 l'estrazione ha un limite di tempo (timeout_seconds) e di ampiezza della
 finestra di ricerca (max_window_cap) per garantire tempi di esecuzione
-sempre limitati anche su tracce molto lunghe.
+sempre limitati anche su tracce molto lunghe. Un'eccezione sollevata dal
+progress_callback interrompe il lavoro: chi vuole poterlo annullare lavora su
+una copia del progetto e riporta il risultato con apply_reorganized.
 """
 
 import time
+from functools import partial
 from typing import Dict, List, Optional, Tuple, Callable
 
 from st_language import expand_to_text
@@ -82,13 +85,15 @@ def _is_pitch_state_command(tok: str) -> bool:
 
 
 def _find_best_repeated_block(tokens: List[str], min_window: int, min_repeats: int,
-                                max_window_cap: int, deadline: Optional[float]
+                                max_window_cap: int, deadline: Optional[float],
+                                check: Optional[Callable[[], None]] = None
                                 ) -> Optional[Tuple[int, List[int]]]:
     """Cerca il blocco di token ripetuto (anche non consecutivo, non
     sovrapposto) che massimizza il risparmio in numero di token, limitando
     la finestra a max_window_cap ed interrompendosi comunque a 'deadline'
     (time.time() monotono) se la ricerca sta impiegando troppo tempo.
-    Ritorna (lunghezza_blocco, posizioni_iniziali) oppure None.
+    Ritorna (lunghezza_blocco, posizioni_iniziali) oppure None. check, se
+    c'e', si chiama a ogni finestra: con un'eccezione ferma la ricerca.
 
     I blocchi candidati che contengono un riferimento a un altro pattern
     (%Nome) vengono scartati: un pattern estratto non deve mai contenere
@@ -107,6 +112,8 @@ def _find_best_repeated_block(tokens: List[str], min_window: int, min_repeats: i
     for window in range(max_window, min_window - 1, -1):
         if deadline is not None and time.time() > deadline:
             break
+        if check:
+            check()
         seen: Dict[tuple, List[int]] = {}
         for start in range(0, n - window + 1):
             if start + window > state_limit:
@@ -168,7 +175,8 @@ def extract_patterns_from_tokens(tokens: List[str], existing_pattern_names,
             progress_callback(i / max_extractions)
         if deadline is not None and time.time() > deadline:
             break
-        found = _find_best_repeated_block(tokens, min_window, min_repeats, max_window_cap, deadline)
+        check = partial(progress_callback, i / max_extractions) if progress_callback else None
+        found = _find_best_repeated_block(tokens, min_window, min_repeats, max_window_cap, deadline, check)
         if not found:
             break
         window, positions = found
@@ -297,3 +305,15 @@ def expand_patterns_for_project(project: Project, midi_dir: Optional[str] = None
     if progress_callback:
         progress_callback(1.0)
     return summary
+
+
+def apply_reorganized(project: Project, result: Project) -> None:
+    """Riporta in project quello che una riorganizzazione ha cambiato nella
+    sua copia result: i testi di tracce e box e i pattern. Gli oggetti di
+    project restano gli stessi (l'interfaccia ne tiene i riferimenti)."""
+    for track, done in zip(project.tracks, result.tracks):
+        track.text = done.text
+        for clip, done_clip in zip(track.clips, done.clips):
+            clip.text = done_clip.text
+    project.patterns.clear()
+    project.patterns.update(result.patterns)
