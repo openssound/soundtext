@@ -17,6 +17,7 @@ from typing import Dict, List, Optional, Tuple
 from st_language import events_to_text, parse_track_text
 from st_language.transform import is_transform_reference
 
+from ._st import check_expanded_length
 from .model import Clip
 from .notation import (Pattern, compute_token_spans, context_prefix_before, RE_REST,
                        BAR_CHECK, all_token_spans, is_lyric, tokenize, expand_patterns,
@@ -215,7 +216,12 @@ def expand_pattern_refs_text(text: str, patterns: Dict[str, Pattern], default_oc
     cosa c'e' dentro i pattern di un box (vedi gui.box_edit_dialog). Il
     resto del testo (impaginazione, commenti) resta com'e'. Solo da
     guardare: un pattern si legge in ottave assolute e senza tonalita', il
-    testo espanso dentro un tratto rel:/key= suonerebbe diverso."""
+    testo espanso dentro un tratto rel:/key= suonerebbe diverso. Se verrebbe
+    enorme (vedi core._st) resta com'e'."""
+    try:
+        check_expanded_length(tokenize(text), patterns)
+    except NotationError:
+        return text
 
     def expand(tok: str, depth: int) -> str:
         if is_transform_reference(tok):     # le funzioni si scrivono con le note che producono

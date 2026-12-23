@@ -23,6 +23,7 @@ from typing import Dict, List, Optional, Tuple, Callable
 
 from st_language import expand_to_text
 
+from ._st import check_expanded_length
 from .arrangement import flatten_clips_to_text
 from .i18n import tr
 from .notation import (tokenize, NotationError, Pattern, RE_ARP, RE_GRID, RE_VELOCITY, find_references,
@@ -246,6 +247,7 @@ def _expanded(text: str, project: Project, instrument, midi_dir: Optional[str], 
     controlla con lo strumento della traccia e la tonalita' di ogni battuta."""
     from .transform_preview import sounding
     meter = project.meter()
+    check_expanded_length(tokenize(text), project.patterns, midi_dir)
     result = expand_to_text(text, project.patterns, instrument.default_octave, midi_dir,
                             key=meter.key_at(origin_beat))
     if sounding(text, project.patterns, instrument, meter, origin_beat, midi_dir) \
