@@ -176,3 +176,15 @@ def test_the_components_file_lists_python_and_the_packages(tmp_path):
     assert re.search(r"^Python 3\.\d+", text, re.M) and re.search(r"^st-language \d", text, re.M)
     assert "FluidSynth 2.4.7" in text and "LICENSE.txt dell'interprete" in text
     assert not re.search(r"^pyinstaller ", text, re.M | re.I)    # strumento di build, non incluso
+
+
+def test_windows_uninstaller_keeps_the_user_files():
+    text = _read("installer-windows.iss")
+    section = text.split("[UninstallDelete]", 1)[1]
+    entries = re.findall(r'^Type: (\w+); Name: "([^"]+)"', section, re.M)
+    assert entries and len(entries) == len(re.findall(r"^Type:", section, re.M))
+    # con tutto il contenuto si cancellano solo le librerie del programma, mai {app} o le cartelle dell'utente
+    assert {name for kind, name in entries if kind != "dirifempty"} == {"{app}\\_internal", "{app}\\verovio-data"}
+    assert entries[-1] == ("dirifempty", "{app}")
+    # il registro della versione precedente diceva di cancellare {app}: non deve sopravvivere all'aggiornamento
+    assert re.search(r"^UninstallLogMode=overwrite$", text, re.M)

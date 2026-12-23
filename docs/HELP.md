@@ -5226,7 +5226,8 @@ Dalle [Release](https://github.com/openssound/soundtext/releases/latest) scarica
   programmi, con le voci nel menu Start e il disinstallatore. Nell'ultima
   pagina una casella lancia `setup-windows.bat`, che controlla il Microsoft
   Visual C++ Redistributable (serve a Qt) e propone di installarlo con
-  winget se manca.
+  winget se manca. Il disinstallatore toglie il programma e lascia i tuoi
+  file (brani, MIDI, SoundFont, profili).
 - **Portable**: `SoundText-windows-<versione>.zip`. Estrailo, lancia
   `setup-windows.bat` e poi `SoundText.exe`.
 

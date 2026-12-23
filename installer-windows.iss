@@ -34,6 +34,10 @@ SolidCompression=yes
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 WizardStyle=modern
+; Aggiornando, il registro di disinstallazione si riscrive invece di
+; aggiungersi a quello di prima: fino alla 1.27.3 diceva di cancellare tutta
+; la cartella dell'app, coi brani dell'utente, e quell'ordine resterebbe.
+UninstallLogMode=overwrite
 ; la licenza (GPL-3.0) mostrata durante l'installazione
 LicenseFile=LICENSE
 
@@ -81,5 +85,23 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExeName}"; Tasks: deskto
 Filename: "{cmd}"; Parameters: "/k setup-windows.bat"; WorkingDir: "{app}"; Description: "{cm:RunCompleteSetup}"; Flags: nowait postinstall skipifsilent
 Filename: "{app}\{#AppExeName}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent
 
+; Mai tutta {app}: se la cartella e' scrivibile, songs, midi, soundfonts e
+; profili_nam contengono i file dell'utente (core.version.pick_writable_dir), e
+; la cartella potrebbe contenere altro. I file installati li toglie gia' Inno
+; Setup; qui solo le librerie di PyInstaller e Verovio (anche quelle rimaste da
+; una versione precedente) e le cartelle rimaste vuote.
 [UninstallDelete]
-Type: filesandordirs; Name: "{app}"
+Type: filesandordirs; Name: "{app}\_internal"
+Type: filesandordirs; Name: "{app}\verovio-data"
+Type: dirifempty; Name: "{app}\assets"
+Type: dirifempty; Name: "{app}\docs"
+Type: dirifempty; Name: "{app}\examples"
+Type: dirifempty; Name: "{app}\lib"
+Type: dirifempty; Name: "{app}\licenses"
+Type: dirifempty; Name: "{app}\locales"
+Type: dirifempty; Name: "{app}\midi"
+Type: dirifempty; Name: "{app}\profili_nam\casse"
+Type: dirifempty; Name: "{app}\profili_nam"
+Type: dirifempty; Name: "{app}\songs"
+Type: dirifempty; Name: "{app}\soundfonts"
+Type: dirifempty; Name: "{app}"
