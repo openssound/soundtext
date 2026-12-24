@@ -23,7 +23,8 @@ def test_the_second_voice_is_never_a_semitone_from_the_band(genre, mood):
 
 
 @pytest.mark.parametrize("genre", ["afro68", "soul", "newwave", "ballata", "ballata68", "chacha", "marcia", "orchestrale",
-                                   "jazz", "grunge", "disco", "samba", "pop", "country", "valzer", "reggae", "fusion"])
+                                   "jazz", "grunge", "disco", "samba", "pop", "country", "valzer", "reggae", "fusion",
+                                   "hiphop", "lofi", "elettronica"])
 def test_a_returning_theme_starts_the_same_and_then_changes(genre):
     song = quick_song({"genre": genre, "seed": 11, "duration": 120})
     project = parse_project_text(song["text"], "Brano")
@@ -36,6 +37,8 @@ def test_a_returning_theme_starts_the_same_and_then_changes(genre):
             continue
         a = s["start_bar"] * bar
         body = [(round((t - a) * 4) / 4, p % 12) for t, _d, p in notes if a - 1e-6 <= t < a + s["bars"] * bar - 1e-6]
+        if not body:                                                    # la strofa dell'hip hop: il posto della voce
+            continue
         first = seen.setdefault((s["name"], s["bars"]), body)
         if first is not body and genre == "jazz" and again:              # AABA: la seconda A di fila ribadisce il tema
             assert body == first
@@ -118,3 +121,18 @@ def test_no_list_of_the_data_is_overwritten_in_quicksong():
         elif isinstance(node, ast.Assign):
             assert not taken & {t.id for t in node.targets if isinstance(t, ast.Name)}
     assert quicksong._STEADY_BASS_GENRES is data._STEADY_BASS_GENRES
+
+
+@pytest.mark.parametrize("genre,part", [("pianosolo", "melody"), ("chitarrasola", "comp")])
+def test_the_solo_instrument_changes_something_when_a_section_returns(genre, part):
+    song = quick_song({"genre": genre, "seed": 11, "duration": 120})
+    project = parse_project_text(song["text"], "Brano")
+    for track in project.tracks:
+        notes, seen, changed = harmony_check._sounding(project, track), {}, []
+        for s in [s for s in song["sections"] if s["role"] in ("verse", "chorus")]:
+            a = 4 * s["start_bar"]
+            body = [(round((t - a) * 4) / 4, p % 12) for t, _d, p in notes if a - 1e-6 <= t < a + 4 * s["bars"] - 1e-6]
+            if s["name"] in seen:
+                changed.append(body != seen[s["name"]])
+            seen.setdefault(s["name"], body)
+        assert changed and any(changed), track.name

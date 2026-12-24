@@ -1224,14 +1224,15 @@ _STAGED_GENRES = {"marcia": "4/4", "orchestrale": "4/4", "elettronica": "4/4", "
 _DANCE_GENRES = ("mazurka", "tarantella")
 _THREE_BEAT_GENRES = (*_DANCE_GENRES, "afro68", "ballata68", "minuetto", "valzer")
 _LAP_GENRES = ("swing", "bigband", "bossa", "minuetto", "jazz", "valzer", "pianosolo", "preludio", "corale")   # il gruppo cambia qualcosa a ogni ritorno della sezione
-_GROWING_GENRES = ("rock", "balcanico78", "psichedelico", "rocknroll", "metal", "ska", "punk", "disco", "funk", "ballata68", "samba", "country", "pop", "ballata", "soul", "newwave", "afro68", "chacha", "grunge", "reggae", "fusion")
+_GROWING_GENRES = ("rock", "balcanico78", "psichedelico", "rocknroll", "metal", "ska", "punk", "disco", "funk", "ballata68", "samba", "country", "pop", "ballata", "soul", "newwave", "afro68", "chacha", "grunge", "reggae", "fusion", "hiphop")
 _DODGING_BASS_GENRES = ("rock", "polka", "tarantella")     # il passo del basso scansa il tritono col tema (nel metal e nella fusion e' voluto)
 _VARIED_GENRES = ("swing", "bigband", "bossa", "funk", "mazurka", "soul", "newwave", "afro68",
                   "ballata", "ballata68", "chacha", "marcia", "orchestrale", "jazz")                      # il tema che torna e' variato da core.riprese
-_VARIED_CHORUS_GENRES = ("grunge", "disco", "samba", "pop", "valzer", "country", "reggae", "fusion")   # come sopra nei ritornelli; la seconda strofa la varia gia' il loro modulo
+_VARIED_CHORUS_GENRES = ("grunge", "disco", "samba", "pop", "valzer", "country", "reggae", "fusion", "hiphop", "lofi", "elettronica", "pianosolo")   # come sopra nei ritornelli; la seconda strofa la varia gia' il loro modulo
 _NEW_CHORUS_GENRES = ("rocknroll", "metal", "ska", "punk", "rock", "balcanico78", "psichedelico", "tarantella", "bossa", "funk", "mazurka", "bigband", "swing", "soul", "newwave", "afro68",
                       "ballata", "ballata68", "chacha", "marcia", "orchestrale",
-                      "jazz", "grunge", "disco", "samba", "pop", "country", "valzer", "reggae", "fusion")
+                      "jazz", "grunge", "disco", "samba", "pop", "country", "valzer", "reggae", "fusion",
+                      "hiphop", "lofi", "elettronica", "pianosolo")
 _LATE_BREAK_GENRES = ("marcia", "elettronica", "lofi", *_THREE_BEAT_GENRES)   # lo stacco e' gia' nella forma
 
 
