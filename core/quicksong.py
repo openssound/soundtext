@@ -1225,7 +1225,7 @@ _DANCE_GENRES = ("mazurka", "tarantella")
 _THREE_BEAT_GENRES = (*_DANCE_GENRES, "afro68", "ballata68", "minuetto", "valzer")
 _LAP_GENRES = ("swing", "bigband", "bossa", "minuetto", "jazz", "valzer", "pianosolo", "preludio", "corale")   # il gruppo cambia qualcosa a ogni ritorno della sezione
 _GROWING_GENRES = ("rock", "balcanico78", "psichedelico", "rocknroll", "metal", "ska", "punk", "disco", "funk", "ballata68", "samba", "country", "pop", "ballata", "soul", "newwave", "afro68", "chacha", "grunge", "reggae", "fusion")
-_STEADY_BASS_GENRES = ("rock", "polka", "tarantella")     # il passo del basso scansa il tritono col tema (nel metal e nella fusion e' voluto)
+_DODGING_BASS_GENRES = ("rock", "polka", "tarantella")     # il passo del basso scansa il tritono col tema (nel metal e nella fusion e' voluto)
 _VARIED_GENRES = ("swing", "bigband", "bossa", "funk", "mazurka", "soul", "newwave", "afro68",
                   "ballata", "ballata68", "chacha", "marcia", "orchestrale", "jazz")                      # il tema che torna e' variato da core.riprese
 _VARIED_CHORUS_GENRES = ("grunge", "disco", "samba", "pop", "valzer", "country", "reggae", "fusion")   # come sopra nei ritornelli; la seconda strofa la varia gia' il loro modulo
@@ -1403,7 +1403,7 @@ def _section_bodies(c, options, form, key, bars, role, beats_per_bar, bar_beats,
     temp_bass = E.add_track(base, chords_track, _tonic_progression(progression, skey))["text"] if tonic_bass else temp
     project = parse_project_text(temp, "Brano")
     project_color = parse_project_text(temp_color, "Brano") if colored != progression else project       # la melodia: gli accordi suonati
-    bodies = {"_harmony": E._chords_of(project_color, chords_track, None)[0]} if c["genre"] in _STEADY_BASS_GENRES else {}
+    bodies = {"_harmony": E._chords_of(project_color, chords_track, None)[0]} if c["genre"] in _DODGING_BASS_GENRES else {}
     if c["genre"] == "metal" and abs(bar_beats - 4.0) < 1e-6 and beats_per_bar == 4:
         bodies["_chords"] = E._chords_of(project, chords_track, None)[0]
         bodies["_scale"] = _melody_scale(c["genre"], *parse_key_now(skey))
@@ -2093,7 +2093,7 @@ def quick_song(options: Optional[dict] = None) -> dict:
                 if bodies.get(part):
                     bodies[part] = basie_ending(bodies[part], bars * bar_beats, bar_beats, tonic, mode,
                                                 plinks=c["instruments"].get(part) == "Piano")
-        if c["genre"] in _STEADY_BASS_GENRES and role != "break" and bodies.get("bass") and bodies.get("_harmony") and not (c["parts"].get("bass") or {}).get("style"):
+        if c["genre"] in _DODGING_BASS_GENRES and role != "break" and bodies.get("bass") and bodies.get("_harmony") and not (c["parts"].get("bass") or {}).get("style"):
             from .ska import steady_bass
             bodies["bass"] = steady_bass(bodies["bass"], bodies.get("melody"), bodies["_harmony"], total=bars * bar_beats)
         if c["genre"] in ("psichedelico", "rock") and role != "break" and bodies.get("melody"):
