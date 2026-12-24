@@ -1175,12 +1175,19 @@ def _section_drums(c, active, bars, beats_per_bar, role, form, idx, last, sectio
             bodies["drums"] = _final_hits(bodies["drums"])
 
 
+_FAST_JAZZ = 140              # bpm: da qui il tema del jazz e' bebop come gli assoli; nelle atmosfere distese piu' in la'
+
+
 def _standard_role(c, role: str) -> str:
     """Il ruolo per core.melody_jazz: la sezione, il giro dell'assolo e se il tema e' disteso (dall'atmosfera)."""
     name = _STANDARD_MELODY_ROLE.get(role, "theme")
     if name == "solo" and c.get("_turn", 0) % 2:
         name = "solo2"
-    return name + ("/lyric" if c["mood"] in _LYRIC_MOODS else "")
+    lyric = c["mood"] in _LYRIC_MOODS
+    if c["genre"] != "jazz" or c["meter"] != "4/4":                          # lo swing resta la musica da ballo
+        return name + ("/lyric" if lyric else "")
+    fast = c["bpm"] >= (_FAST_JAZZ + 30 if lyric else _FAST_JAZZ)
+    return name + "/bop" + ("/fast" if fast else "/lyric" if lyric else "")
 
 
 def _polka_role(c, role: str) -> str:
@@ -1301,7 +1308,7 @@ def _melody_part(c, options, form, role, bars, lvl, skey, project_color, chords_
                             "scale_kind": c.get("scale") or _GENRE_SCALE.get(c["genre"], ""),
                             "character": _GENRE_CHARACTER.get(c["genre"], ""),
                             **({"reprise": c["_turn"]} if (c["genre"] in _VARIED_GENRES or c["genre"] in _VARIED_CHORUS_GENRES and (role == "chorus" and c["genre"] != "country" or c.get("_turn", 0) > 1)) and c.get("_turn")
-                               and not (c["genre"] == "marcia" and role == "bridge" or c["genre"] == "jazz" and (c.get("_again") or role == "end")) else {}),      # il Trio torna grandioso, ma e' lo stesso canto
+                               and not (c["genre"] == "marcia" and role == "bridge" or c["genre"] == "jazz" and (c.get("_again") or role in ("end", "solo"))) else {}),      # il Trio torna grandioso, ma e' lo stesso canto
                             # la big band: le sezioni del tema (il riff, il ponte, l'ultima A) le scrive core.melody_bigband
                             "role": _CHART_MELODY_ROLE.get(role, "") if c["genre"] in _CHART_GENRES
                             else f"{role}/{_fusion_kind(c)}" if c["genre"] == "fusion"
