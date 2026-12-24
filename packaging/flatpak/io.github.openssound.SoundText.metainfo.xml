@@ -58,6 +58,16 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.27.6" date="2026-12-24">
+      <description>
+        <p>Triplets in blues and jazz melodies, a softer rhythm guitar, and sampled winds that play in time.</p>
+        <ul>
+          <li>Blues and jazz songs in 60 seconds now have real triplets in the melody, and the score shows them as triplets</li>
+          <li>In jazz and swing the accompanying guitar stays below the melody</li>
+          <li>Sampled flute, piccolo, oboe, bassoon, horn, trombones and tuba no longer start late; download the orchestral sounds again to get the correction</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.27.5" date="2026-12-24">
       <description>
         <p>Songs in 60 seconds sound more like their genre and repeat themselves less.</p>
