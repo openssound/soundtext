@@ -297,8 +297,9 @@ def test_the_last_chorus_takes_the_theme_up_an_octave_through_a_pattern(q):
     song = q.quick_song({"genre": "pop", "mood": "allegra", "duration": 120, "seed": 1, "variety": 0,
                          "parts": {"melody": {"instrument": "Electric_Piano_1"}}})
     assert "Pattern %MelodiaRitornello:" in song["text"]
-    calls = re.findall(r"^  (%MelodiaRitornello(?:\.octave\(1\))?)$", song["text"], re.M)
-    assert calls == ["%MelodiaRitornello"] * (len(calls) - 1) + ["%MelodiaRitornello.octave(1)"] and len(calls) >= 3
+    calls = re.findall(r"^  (%MelodiaRitornello[B-H]?(?:\.octave\(1\))?)$", song["text"], re.M)
+    names = ["%MelodiaRitornello" + x for x in ("", *"BCDEFGH")]         # ogni ritorno ha il suo pattern: il tema torna variato
+    assert calls == names[:len(calls) - 1] + [names[len(calls) - 1] + ".octave(1)"] and len(calls) >= 3
     project = parse_project_text(song["text"], "x")
     track = project.get_track(song["choices"]["instruments"]["melody"])
     notes = [max(resolve_event_notes(e, track.instrument)[0], default=0) for e in
@@ -366,7 +367,7 @@ def test_the_second_voice_in_thirds_only_plays_when_asked_with_an_instrument_of_
     assert "harm" in song["parts"]
     harm = song["choices"]["instruments"]["harm"]
     # la voce sugli accordi (pattern «...Voce»); la voce per gradi (.thirds) resta solo se la melodia non sta sulla griglia
-    boxes = _re.findall(r'Box ' + harm + r' "([^"]*)" \|\d+:\n  (%MelodiaRitornello(?:Voce|\.thirds))', song["text"])
+    boxes = _re.findall(r'Box ' + harm + r' "([^"]*)" \|\d+:\n  (%MelodiaRitornello[B-H]?(?:Voce|\.thirds))', song["text"])
     assert len(boxes) == 1 and boxes[0][0] == "Ritornello"
     assert "harm" not in q.quick_song({**base, "second_voice": True, "development": False})["parts"]
     assert "harm" not in q.quick_song({**base, "second_voice": True, "duration": 45})["parts"]      # un solo ritornello
