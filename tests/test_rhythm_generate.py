@@ -8,6 +8,7 @@ Esecuzione:
 
 import _config_isolation  # noqa: F401  (isola la configurazione: prima di importare core)
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -1051,3 +1052,35 @@ def test_light_intensity_keeps_an_offbeat_pattern_on_the_offbeat_and_the_skank_i
     assert all(tok.startswith("[") for tok in chops(light) + chops(normal))    # tutti corti: un ottavo
     bass = generate_bass_from_chords(chords, "reggae", 2, intensity="light")
     assert bass.split()[1] == "2r" and len([t for t in bass.split() if "*" in t]) == 4     # due note per battuta, dopo il primo tempo
+
+
+def _pitches(text):
+    letters = {"c": 0, "d": 2, "e": 4, "f": 5, "g": 7, "a": 9, "b": 11}
+    return [letters[n] + (1 if sharp else 0) + 12 * (int(o) + 1) for n, sharp, o in re.findall(r"([a-g])(#?)\*(\d)", text)]
+
+
+@pytest.mark.parametrize("root,third", [(0, 4), (9, 3), (5, 4), (7, 4), (11, 3)])
+def test_arpeggio_climbs_on_every_chord(root, third):
+    # su La minore e Fa la terza e la quinta stavano sotto la fondamentale: la*5 do*5 mi*5 la*6
+    text = generate_melodic_line([ChordSpan(0.0, 4.0, root, True, third)], "call_response", octave=5, range_low=60,
+                                 range_high=96, polyphonic=False)
+    low, *rest = _pitches(text)
+    assert [n - low for n in rest] == [third, 7, 12]
+
+
+@pytest.mark.parametrize("seed", range(6))
+def test_scale_run_moves_by_step(seed):
+    spans = [ChordSpan(4.0 * i, 4.0, r, True, t) for i, (r, t) in enumerate([(0, 4), (9, 3), (5, 4), (7, 4)])]
+    text = generate_melodic_line(spans, "scale_run", octave=5, range_low=60, range_high=96, polyphonic=False,
+                                 min_total_beats=64, variability=0.35, seed=seed, key="C")
+    notes = _pitches(text)
+    leaps = sum(abs(b - a) >= 5 for a, b in zip(notes, notes[1:]))
+    assert leaps / (len(notes) - 1) < 0.3
+    assert max(notes) - min(notes) <= 24
+
+
+def test_lines_stay_inside_a_narrow_range():
+    spans = [ChordSpan(4.0 * i, 4.0, r, True, 4) for i, r in enumerate(range(12))]
+    for style in ("riff_short", "call_response", "guide_tones", "scale_run", "blues_lick", "arpeggio_updown"):
+        notes = _pitches(generate_melodic_line(spans, style, octave=4, range_low=55, range_high=74, polyphonic=False))
+        assert min(notes) >= 55 and max(notes) <= 74, style

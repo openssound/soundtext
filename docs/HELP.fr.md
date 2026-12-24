@@ -2657,7 +2657,8 @@ côté des instruments personnalisés), donc ils valent pour tous les projets.
 
 Dans **Générer riff/mélodie** (instruments monophoniques : trompette, sax,
 flûte, voix, synth lead...), en plus des riffs qui répètent un motif sur les
-notes de l'accord, il y a quatre styles qui écrivent une **vraie mélodie** :
+notes de l'accord (le **Passage en gamme** avance sur les notes de la gamme),
+il y a quatre styles qui écrivent une **vraie mélodie** :
 - **Mélodie en phrases (A A' B A)** : thème, thème repris avec une autre
   fin, une phrase de contraste et la reprise du thème ;
 - **Mélodie question-réponse (A A')** : la première phrase reste

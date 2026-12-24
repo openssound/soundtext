@@ -2563,7 +2563,8 @@ personalizzati), quindi valgono per tutti i progetti.
 
 In **Genera riff/melodia** (strumenti monofonici: tromba, sax, flauto,
 voce, synth lead...), oltre ai riff che ripetono un disegno sulle note
-dell'accordo, ci sono quattro stili che scrivono una **vera melodia**:
+dell'accordo (il **Passaggio scalare** cammina sulle note della
+scala), ci sono quattro stili che scrivono una **vera melodia**:
 - **Melodia a frasi (A A' B A)**: tema, tema ripreso con un altro finale,
   una frase di contrasto e la ripresa del tema;
 - **Melodia domanda e risposta (A A')**: la prima frase resta «aperta»,
