@@ -1221,11 +1221,13 @@ _STAGED_GENRES = {"marcia": "4/4", "orchestrale": "4/4", "elettronica": "4/4", "
 _DANCE_GENRES = ("mazurka", "tarantella")
 _THREE_BEAT_GENRES = (*_DANCE_GENRES, "afro68", "ballata68", "minuetto", "valzer")
 _LAP_GENRES = ("swing", "bigband", "bossa", "minuetto", "jazz", "valzer", "pianosolo", "preludio", "corale")   # il gruppo cambia qualcosa a ogni ritorno della sezione
-_GROWING_GENRES = ("rock", "balcanico78", "psichedelico", "rocknroll", "metal", "ska", "punk", "disco", "funk", "ballata68", "samba", "country", "pop", "ballata", "soul", "newwave", "afro68", "chacha")
+_GROWING_GENRES = ("rock", "balcanico78", "psichedelico", "rocknroll", "metal", "ska", "punk", "disco", "funk", "ballata68", "samba", "country", "pop", "ballata", "soul", "newwave", "afro68", "chacha", "grunge")
 _VARIED_GENRES = ("swing", "bigband", "bossa", "funk", "mazurka", "soul", "newwave", "afro68",
-                  "ballata", "ballata68", "chacha", "marcia", "orchestrale")                      # il tema che torna e' variato da core.riprese
+                  "ballata", "ballata68", "chacha", "marcia", "orchestrale", "jazz")                      # il tema che torna e' variato da core.riprese
+_VARIED_CHORUS_GENRES = ("grunge", "disco", "samba", "pop", "valzer", "country")   # come sopra nei ritornelli; la seconda strofa la varia gia' il loro modulo
 _NEW_CHORUS_GENRES = ("rocknroll", "metal", "ska", "punk", "rock", "balcanico78", "psichedelico", "tarantella", "bossa", "funk", "mazurka", "bigband", "swing", "soul", "newwave", "afro68",
-                      "ballata", "ballata68", "chacha", "marcia", "orchestrale")
+                      "ballata", "ballata68", "chacha", "marcia", "orchestrale",
+                      "jazz", "grunge", "disco", "samba", "pop", "country", "valzer")
 _LATE_BREAK_GENRES = ("marcia", "elettronica", "lofi", *_THREE_BEAT_GENRES)   # lo stacco e' gia' nella forma
 
 
@@ -1293,8 +1295,8 @@ def _melody_part(c, options, form, role, bars, lvl, skey, project_color, chords_
                             **({"seed": _ska_seed(c)} if c["genre"] in _SAME_THEME_GENRES else {"seed": _ska_seed(c)} if c["genre"] in ("minuetto", "valzer", "pianosolo", "corale", "rocknroll", "metal", "punk") else {}),
                             "scale_kind": c.get("scale") or _GENRE_SCALE.get(c["genre"], ""),
                             "character": _GENRE_CHARACTER.get(c["genre"], ""),
-                            **({"reprise": c["_turn"]} if c["genre"] in _VARIED_GENRES and c.get("_turn")
-                               and not (c["genre"] == "marcia" and role == "bridge") else {}),      # il Trio torna grandioso, ma e' lo stesso canto
+                            **({"reprise": c["_turn"]} if (c["genre"] in _VARIED_GENRES or c["genre"] in _VARIED_CHORUS_GENRES and (role == "chorus" and c["genre"] != "country" or c.get("_turn", 0) > 1)) and c.get("_turn")
+                               and not (c["genre"] == "marcia" and role == "bridge" or c["genre"] == "jazz" and c.get("_again")) else {}),      # il Trio torna grandioso, ma e' lo stesso canto
                             # la big band: le sezioni del tema (il riff, il ponte, l'ultima A) le scrive core.melody_bigband
                             "role": _CHART_MELODY_ROLE.get(role, "") if c["genre"] in _CHART_GENRES
                             else f"{role}/{_fusion_kind(c)}" if c["genre"] == "fusion"
@@ -1903,6 +1905,7 @@ def quick_song(options: Optional[dict] = None) -> dict:
             sum(1 for s in out_sections if s["role"] == role) if c["genre"] in _GROWING_GENRES and role in ("verse", "chorus") else
             sum(1 for s in out_sections if s["name"] == sname) if c["genre"] in _LAP_GENRES and role not in ("break", "fade") else
             int(len(chorus_ids) > 1 and idx == chorus_ids[-1]) if c["genre"] == "chitarrasola" and role == "chorus" else 0)
+        c["_again"] = idx > 0 and sections[idx - 1][0] == sname      # il jazz: la seconda A di fila ribadisce il tema
         c["_lap"] = idx if form == "loop" else 0             # in un loop solo la batteria cambia da un giro all'altro
         # il blues: l'ultimo giro si ferma all'undicesima battuta (non se sfuma)
         c["_stop"] = c["genre"] == "blues" and closing and c["ending"] != "sfumato" and bars == 12
@@ -2019,7 +2022,7 @@ def quick_song(options: Optional[dict] = None) -> dict:
                     bodies[part] = _fold_into_range(text, c["instruments"]["bass"]) if part == "bass" else text
                 else:
                     bodies.pop(part, None)
-            if c["genre"] in ("swing", "bigband", "bossa"):      # nessuno a un semitono dal tema, niente tritoni fermi col basso
+            if c["genre"] in ("swing", "bigband", "bossa", "jazz", "samba"):      # nessuno a un semitono dal tema, niente tritoni fermi col basso
                 from .riprese import clear_text, sounding
                 from .ska import steady_bass
                 reeds = sounding({p: bodies[p] for p in ("harm", "bari") if p in active and bodies.get(p)}, c["instruments"]) if c["genre"] in _CHART_GENRES else []

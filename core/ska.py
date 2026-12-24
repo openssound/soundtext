@@ -150,10 +150,10 @@ def _harmonized(notes, chords, high: int, scale):
 def steady_bass(body: str, melody_body: Optional[str], chords, section=()) -> str:
     """Il basso che cammina senza tritoni sotto il canto: il passo cromatico che ne farebbe uno prende la nota dell'accordo piu' vicina.
     'section': le note delle altre voci del tema (la sezione dei sassofoni), da scansare finche' si puo'; il tema viene prima."""
-    from .bigband import _chord_at, _melody_notes, _write
+    from .bigband import _chord_at, _melody_notes, _on_grid, _write
     from .melody_generate import _chord_pcs
     low, sung = _melody_notes(body), _melody_notes(melody_body or "")
-    if not low or not sung:
+    if not low or not sung or not _on_grid(low, 0.25):
         return body
     out, changed = [], False
     for k, (t, d, p, v) in enumerate(low):
@@ -170,7 +170,7 @@ def steady_bass(body: str, melody_body: Optional[str], chords, section=()) -> st
                 p, changed = best, True
         out.append((t, d, [p], v))
     total = max(t + d for t, d, _p, _v in low)
-    return _write(out, max(total, 4.0 * round(total / 4.0)), 8) if changed else body
+    return _write(out, max(total, 4.0 * round(total / 4.0)), 8 if _on_grid(low, 0.5) else 16) if changed else body
 
 
 def _answers(notes, chords, total: float, bar_beats: float, figure, scale, every: int = 1):
