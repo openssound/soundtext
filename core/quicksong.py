@@ -1230,6 +1230,7 @@ _PLAIN_CHORD_GENRES = ("polka", "metal", "punk", *(g for g in _SAME_THEME_GENRES
 _STAGED_GENRES = {"marcia": "4/4", "orchestrale": "4/4", "elettronica": "4/4", "lofi": "4/4", "mazurka": "3/4", "tarantella": "6/8", "afro68": "6/8"}
 _DANCE_GENRES = ("mazurka", "tarantella")
 _THREE_BEAT_GENRES = (*_DANCE_GENRES, "afro68", "ballata68", "minuetto", "valzer")
+_TRIPLET_GENRES = ("blues", "jazz")          # le melodie con le terzine (core.terzine)
 _LAP_GENRES = ("swing", "bigband", "bossa", "minuetto", "jazz", "valzer", "pianosolo", "preludio", "corale")   # il gruppo cambia qualcosa a ogni ritorno della sezione
 _GROWING_GENRES = ("rock", "balcanico78", "psichedelico", "rocknroll", "metal", "ska", "punk", "disco", "funk", "ballata68", "samba", "country", "pop", "ballata", "soul", "newwave", "afro68", "chacha", "grunge", "reggae", "fusion", "hiphop")
 _DODGING_BASS_GENRES = ("rock", "polka", "tarantella")     # il passo del basso scansa il tritono col tema (nel metal e nella fusion e' voluto)
@@ -1564,6 +1565,17 @@ def _write_part(c, active, auto_voice, bar_beats, bars, beats_per_bar, boxes, bp
         body = humanize_drums(body, c["styles"]["drums"], human)
     elif part in ("bass", "comp"):
         body = humanize_part(body, part, c["genre"], human)
+    if part == "melody" and c["genre"] in _TRIPLET_GENRES and c["meter"] == "4/4":        # dopo le barre e i pattern, che vogliono una griglia sola
+        from .instruments import get_instrument
+        from .rhythm_generate import parse_key
+        from .terzine import with_triplets
+        voice = get_instrument(c["instruments"]["melody"])
+        how = dict(scale=sorted(_melody_scale(c["genre"], *parse_key(skey)[:2])), seed=c["seeds"]["melody"], swing=swing, bpm=bpm,
+                   kind="solo" if role.startswith("solo") else "theme", blue=c["genre"] == "blues",
+                   low=voice.range_low, high=min(voice.range_high, _COMFORT_HIGH.get(c["instruments"]["melody"]) or 127))
+        body = with_triplets(body, **how)
+        if compact_on and role != "fade":
+            patterns.update({n: with_triplets(b, **how) for n, b in made_text["patterns"].items()})
     if role == "fade":
         body = _fade_velocity(body, bars * beats_per_bar)
     if develop and part == "melody" and role == "chorus" and not (c["genre"] in ("polka", "chitarrasola") and c.get("_turn")):
