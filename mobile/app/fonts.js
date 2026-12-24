@@ -224,6 +224,9 @@ function renderPackHint() {
   const plan = soundPlan();
   let pack = plan.recommend && PACKS.find((p) => p.id === plan.recommend.id);
   const baseP = PACKS.find((p) => p.underlay);
+  // prima di tutto un pacchetto che il brano usa ed e' stato rifatto: chi ha quello vecchio lo aggiorna da qui
+  const stale = packToUpdate(plan);
+  if (stale) pack = stale;
   // niente di consigliato per il brano: la base migliore, se manca (vale per tutti i brani)
   if (!pack && baseP && baseP.info && !baseFont() && !allInOneInstalled() && !fonts.list.some(isBaseFont)) pack = baseP;
   box.hidden = true;
@@ -233,14 +236,17 @@ function renderPackHint() {
   if (fonts.autoDownload && onWifi()) { downloadPack(pack, { auto: true }).catch(showError); return; }
   const size = fontMegabytes(pack.info.bytes);
   if (quickGet) {
-    quickGet.textContent = t("Scarica «{title}» ({size} MB) per questo brano", { title: pack.title(), size });
+    quickGet.textContent = stale ? t("Aggiorna «{title}» ({size} MB)", { title: pack.title(), size })
+      : t("Scarica «{title}» ({size} MB) per questo brano", { title: pack.title(), size });
     quickGet.onclick = () => { quickGet.hidden = true; downloadPack(pack).catch(showError); };
     quickGet.hidden = pack.underlay || $("quickResult").hidden;      // per la base basta l'avviso in alto: nel dialogo solo i pacchetti del brano
   }
-  $("packHintText").textContent = pack.underlay
+  $("packHintText").textContent = stale
+    ? t("C'è una versione nuova del pacchetto che hai sul telefono: {size} MB. Prende il suo posto.", { size })
+    : pack.underlay
     ? t("Tutti i brani suonano meglio con «{title}» ({size} MB).", { title: pack.title(), size })
     : t("Questo brano suona meglio con «{title}» ({size} MB).", { title: pack.title(), size });
-  $("packHintGet").textContent = t("Scarica");
+  $("packHintGet").textContent = stale ? t("Aggiorna «{title}» ({size} MB)", { title: pack.title(), size }) : t("Scarica");
   $("packHintGet").onclick = () => { box.hidden = true; downloadPack(pack).catch(showError); };
   $("packHintClose").onclick = () => { packHintDismissed.add(pack.id); box.hidden = true; };
   box.hidden = false;
@@ -471,6 +477,14 @@ function packOutdated(p, list = fonts.list) {
   return !!(mine && p.info && mine.size !== p.info.bytes);
 }
 
+// Il pacchetto da aggiornare fra quelli che suonano nel brano aperto (il predefinito, quelli delle tracce, la base), o null
+function packToUpdate(plan) {
+  const used = new Set([fonts.defaultId || plan.defaultId, ...Object.values(docFonts()).map((f) => f.id)]);
+  const base = baseFont();
+  if (base) used.add(base.id);
+  return PACKS.find((p) => packOutdated(p, fonts.list.filter((f) => used.has(f.id))) && !packHintDismissed.has(p.id)) || null;
+}
+
 function renderPack() {
   for (const p of PACKS) {
     if (!p.boxEl) continue;                          // i riquadri si costruiscono in setupFonts
@@ -552,6 +566,7 @@ async function downloadPack(p, opts = {}) {
     }
   } catch (e) {
     console.error(e);
+    if (opts.auto) packHintDismissed.add(p.id);      // da solo si prova una volta: il riquadro del pacchetto resta
     fontSay(t("Non riesco a scaricare il pacchetto: {message}", { message: e.message || String(e) }), true);
   }
   packBusy = false;

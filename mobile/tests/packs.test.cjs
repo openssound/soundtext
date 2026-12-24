@@ -60,3 +60,23 @@ test("un pacchetto installato si propone di nuovo solo se quello pubblicato e' c
   assert.strictEqual(packOutdated(p, [{ name: p.file, size: 100 }]), true);
   assert.strictEqual(packOutdated({ ...p, info: null }, [{ name: p.file, size: 100 }]), false);       // senza rete
 });
+
+test("il pacchetto vecchio che il brano usa si propone di aggiornarlo, gli altri no", () => {
+  const src = read("app/fonts.js");
+  const take = (name) => src.match(new RegExp(`function ${name}[\\s\\S]*?\\n}\\n`))[0];
+  const run = ({ list, defaultId = "", plan = "", tracks = {}, base = null, dismissed = [] }) => vm.runInNewContext(`
+    const PACKS = [{ id: "acustico", file: "a.sf3", info: { bytes: 200 } }, { id: "orchestra", file: "o.sf3", info: { bytes: 300 } }, { id: "base", file: "b.sf3", underlay: true, info: { bytes: 400 } }];
+    const packHintDismissed = new Set(dismissed), fonts = { list, defaultId };
+    const baseFont = () => base, docFonts = () => tracks;
+    ${take("packOutdated")} ${take("packToUpdate")}
+    (packToUpdate({ defaultId: plan }) || {}).id`, { list, defaultId, plan, tracks, base, dismissed });
+  const old = { id: "1", name: "a.sf3", size: 100 }, fresh = { id: "1", name: "a.sf3", size: 200 }, other = { id: "2", name: "o.sf3", size: 100 };
+  const oldBase = { id: "3", name: "b.sf3", size: 100 };
+  assert.strictEqual(run({ list: [old], plan: "1" }), "acustico");                    // scelto dal brano
+  assert.strictEqual(run({ list: [old], defaultId: "1" }), "acustico");               // scelto dall'utente
+  assert.strictEqual(run({ list: [fresh], plan: "1" }), undefined);                   // gia' nuovo
+  assert.strictEqual(run({ list: [fresh, other], plan: "1" }), undefined);            // vecchio, ma il brano non lo usa
+  assert.strictEqual(run({ list: [fresh, other], plan: "1", tracks: { Clarinet: other } }), "orchestra");
+  assert.strictEqual(run({ list: [old], plan: "1", dismissed: ["acustico"] }), undefined);
+  assert.strictEqual(run({ list: [oldBase], base: oldBase }), "base");
+});
