@@ -51,6 +51,7 @@ async function exportMidi() {
 // L'audio fuori tempo: {left, right, marks, block, rate} (vedi export-worker.js).
 // 'rate' e 'speed' (facoltativi): la frequenza (quella dell'esportazione) e la velocita' del lettore (1 = come scritto).
 async function renderOffline(midi, { fromBeat, toBeat, seconds, tail, rate = EXPORT_RATE, speed = 1 }, progress) {
+  await ensureBaseSounds();
   const sf = await (await fetch(SOUNDFONT_URL)).arrayBuffer();
   // i SoundFont dell'utente: il predefinito e quelli delle tracce, ognuno col suo banco (come nel lettore)
   const extra = [];

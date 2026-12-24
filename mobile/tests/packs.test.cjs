@@ -80,3 +80,33 @@ test("il pacchetto vecchio che il brano usa si propone di aggiornarlo, gli altri
   assert.strictEqual(run({ list: [old], plan: "1", dismissed: ["acustico"] }), undefined);
   assert.strictEqual(run({ list: [oldBase], base: oldBase }), "base");
 });
+
+// ensureBaseSounds con un telefono finto: quante volte scarica la base
+async function firstPlay({ list = [], saveData = false, removed = false, info = { bytes: 5 }, busy = false, fails = false, plays = 1 }) {
+  const src = read("app/fonts.js");
+  const take = (name) => src.match(new RegExp(`(async )?function ${name}[\\s\\S]*?\\n}\\n`))[0];
+  const box = { list, info, fails, plays, busy, Promise, navigator: { connection: { saveData } }, localStorage: { getItem: () => (removed ? "si" : null) } };
+  return vm.runInNewContext(`(async () => {
+    const PACKS = [{ id: "base", underlay: true, title: () => "Base", info }], packHintDismissed = new Set(), FONT_NOBASE_KEY = "k";
+    const fonts = { list, packInfo: Promise.resolve() }, isBaseFont = (f) => f.name === "soundtext-base.sf3";
+    const allInOneInstalled = () => list.some((f) => f.name === "soundtext-completo.sf3");
+    let depth = 0, downloads = 0, packBusy = busy ? Promise.resolve().then(() => { list.push({ name: "soundtext-base.sf3" }); }) : null;
+    const showSoundsLoading = () => { depth++; }, hideSoundsLoading = () => { depth--; };
+    const downloadPack = async (p) => { downloads++; if (fails) packHintDismissed.add(p.id); else list.push({ name: "soundtext-base.sf3" }); };
+    ${take("baseWanted")} ${take("ensureBaseSounds")}
+    for (let i = 0; i < plays; i++) await ensureBaseSounds();
+    return [downloads, depth];
+  })()`, box);
+}
+
+test("al primo Play si scarica la base di suoni, una volta sola", async () => {
+  const count = async (o) => { const [n, depth] = await firstPlay(o); assert.strictEqual(depth, 0); return n; };
+  assert.strictEqual(await count({ plays: 3 }), 1);
+  assert.strictEqual(await count({ fails: true, plays: 3 }), 1);                       // non riuscito: suona la riserva, senza riprovare a ogni Play
+  assert.strictEqual(await count({ busy: true }), 0);                                  // la sta gia' scaricando
+  assert.strictEqual(await count({ list: [{ name: "soundtext-base.sf3" }] }), 0);
+  assert.strictEqual(await count({ list: [{ name: "soundtext-completo.sf3" }] }), 0);
+  assert.strictEqual(await count({ saveData: true }), 0);
+  assert.strictEqual(await count({ removed: true }), 0);                               // eliminata dall'utente
+  assert.strictEqual(await count({ info: null }), 0);                                  // senza rete
+});

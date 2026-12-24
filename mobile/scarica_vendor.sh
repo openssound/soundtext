@@ -118,6 +118,6 @@ pacchetto orchestra mobile-orchestra-4 67e401e745a68662902da0dffa588a4b8c036c9ff
 pacchetto acustico mobile-acustico-2 7b785351762bf8f440c59f0a7445ead6d9a8731577e7b7fff7aacc2883c509ce
 pacchetto elettrico mobile-elettrico-1 12d4be093e45a7536f9ec7490fa83eeaeba2a67acfaf4edcb9426acdf7babcd7
 pacchetto elettronico mobile-elettronico-2 e383752b61c4531898a7d511c77b706c98457b63833a16596fad6cea8df54b1a
-pacchetto base mobile-base-1 4b5ad20b4665809d0569192536efab4150fd2d3d08d6f4d701b1e4426b27199f
+pacchetto base mobile-base-2 2c6abeaba54b7b7a2c937978fe6ea7b60d6bbdb1f832e55e7d898b8173630c41
 
 echo "vendor/ pronta: $(du -sh $V | cut -f1)"

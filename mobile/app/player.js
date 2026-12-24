@@ -66,6 +66,7 @@ async function initAudio() {
   applyEffects();                               // sintetizzatore -> catena master -> uscita
   const worklet_ms = ms(t0);
 
+  await ensureBaseSounds();                     // il suono di partenza dell'app: al primo Play si scarica
   const t1 = performance.now();
   const sfCached = await cached(SOUNDFONT_URL);
   const resp = await fetch(SOUNDFONT_URL);
