@@ -189,7 +189,10 @@ def region_info(r: dict) -> dict | None:
         lo = hi = center = note_number(r["key"])
     else:
         lo, hi = note_number(r.get("lokey", "0")), note_number(r.get("hikey", "127"))
-        center = note_number(r["pitch_keycenter"]) if "pitch_keycenter" in r else lo
+        # senza pitch_keycenter l'SFZ dice 60 (il do centrale): nello Shinyguitar il gruppo del do4 (tasti 59-61) non lo scrive,
+        # e con la nota piu' bassa (59) il campione suonava un semitono sopra. Se il 60 non e' fra i tasti della regione resta
+        # la piu' bassa, come prima
+        center = note_number(r["pitch_keycenter"]) if "pitch_keycenter" in r else 60 if lo <= 60 <= hi else lo
     if "pitch_keycenter" in r:
         center = note_number(r["pitch_keycenter"])
     return {"sample": r["sample"].replace("\\", "/"), "lo": lo, "hi": hi, "center": center,
