@@ -1297,7 +1297,7 @@ def _melody_part(c, options, form, role, bars, lvl, skey, project_color, chords_
                             "scale_kind": c.get("scale") or _GENRE_SCALE.get(c["genre"], ""),
                             "character": _GENRE_CHARACTER.get(c["genre"], ""),
                             **({"reprise": c["_turn"]} if (c["genre"] in _VARIED_GENRES or c["genre"] in _VARIED_CHORUS_GENRES and (role == "chorus" and c["genre"] != "country" or c.get("_turn", 0) > 1)) and c.get("_turn")
-                               and not (c["genre"] == "marcia" and role == "bridge" or c["genre"] == "jazz" and c.get("_again")) else {}),      # il Trio torna grandioso, ma e' lo stesso canto
+                               and not (c["genre"] == "marcia" and role == "bridge" or c["genre"] == "jazz" and (c.get("_again") or role == "end")) else {}),      # il Trio torna grandioso, ma e' lo stesso canto
                             # la big band: le sezioni del tema (il riff, il ponte, l'ultima A) le scrive core.melody_bigband
                             "role": _CHART_MELODY_ROLE.get(role, "") if c["genre"] in _CHART_GENRES
                             else f"{role}/{_fusion_kind(c)}" if c["genre"] == "fusion"
