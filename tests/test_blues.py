@@ -8,6 +8,7 @@ from core import quicksong as q
 from core.arrange import _parse as _read
 from core.blues import blues_notes
 from core.melody_generate import _Harmony
+from core.notation import parse_track_text
 from core.rhythm_generate import ChordSpan
 
 TWELVE = (0, 0, 0, 0, 5, 5, 0, 0, 7, 5, 0, 7)
@@ -87,7 +88,8 @@ def test_the_band_answers_and_stops_together(mood):
         assert not _sounding(last, 41, 43), part                                # la voce da sola
         assert [i.start for i in _sounding(last, 43, 48)] == [43.5, 44], part   # il semitono sopra e la tonica
     voice = _boxes(song, "melody")[-1]
-    assert _sounding(voice, 40, 43) and _sounding(voice, 44, 45)
+    sung = [float(e.start) for e in parse_track_text(voice, {}) if e.kind != "rest"]            # la voce ha anche le terzine
+    assert any(40 <= t < 43 for t in sung) and any(44 <= t < 45 for t in sung)
 
 
 def test_it_is_reproducible_and_fades_without_the_stop():
