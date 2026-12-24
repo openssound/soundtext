@@ -126,5 +126,5 @@ modules:
       # aggiornati a ogni release
       - type: git
         url: https://github.com/openssound/soundtext.git
-        tag: v1.27.5
-        commit: ab265e0220dfc090a8ceff3cea4c739af91861f1
+        tag: v1.27.7
+        commit: 295818635d65ff545951426f13a3f51ef0a94a93
