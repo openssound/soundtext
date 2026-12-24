@@ -126,11 +126,14 @@ def metal_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_be
         root = root_near(t0, root if in_phrase else center - 2)
         final = bar == bars - 1
         if final or (in_phrase == 3 and phrase % 2 == 1):
-            tonic_note = min((m for m in range(low, high + 1) if m % 12 == tonic), key=lambda m: (abs(m - center), m))
+            last = notes[-1][2] if notes else center + 5     # la chiusa parte vicino a dove il tema e' arrivato, non una nona sotto
+            near = lambda pc: min((m for m in range(low, high + 1) if m % 12 == pc % 12),
+                                  key=lambda m: (abs(m + 4 - last) + abs(m - center) / 2.0, m))
+            tonic_note = near(tonic)
             span = harmony.chord_at(t0)
             from .melody_generate import _chord_pcs
             if tonic % 12 not in {pc % 12 for pc in _chord_pcs(span)}:
-                tonic_note = player.pitch(t0, root, 0, True)
+                tonic_note = near(span.root_pc)
             figure = [(t0, min(3.0 if not (final and role == "end") else 4.0, total - t0), tonic_note)]
             if not (final and role == "end"):
                 up, between = (next((m for m in range(tonic_note + a, tonic_note + b) if ok(m)), tonic_note) for a, b, ok in (

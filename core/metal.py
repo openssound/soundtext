@@ -10,6 +10,7 @@ della batteria il modo di accompagnarli. Un riff e' una battuta di sedici sedice
 """
 
 import random
+import re
 from typing import Dict, List, Optional, Tuple
 
 # (il riff, la coda dell'ultima battuta di ogni frase di quattro)
@@ -193,6 +194,67 @@ def bass(chords, bars: int, riff, scale: List[int], closing: bool = False, soft:
         velocity = (90 if sign == "x" else 104) - (10 if soft else 0)
         cells[16 * bar + slot] = (dur, _token(root), velocity)
     return _write(cells, bars)
+
+
+def fit_theme(theme: str, riff: str, scale) -> str:
+    """Il tema della strofa (una griglia sola) che va d'accordo col riff: gli accordi accentati hanno le loro note, e il tema, scritto
+    sul giro, cantava un semitono accanto. La nota che urta da subito va sulla piu' vicina che non urta; quella tenuta finisce dove
+    l'accordo arriva. Le note stoppate (il pedale) non contano: la seconda bemolle contro la corda bassa e' il colore del genere."""
+    from .bigband import _events
+    from .rhythm_generate import pitch_to_midi
+    grid = re.match(r"\s*(8|16):", theme)
+    if not grid or "|" in theme or "%" in theme:
+        return theme
+    unit = 4.0 / int(grid.group(1))
+    hits = [(float(e.start), float(e.duration), [pitch_to_midi(n["letter"], n["octave"]) for n in e.items])
+            for e in _events(riff) or [] if e.kind == "block" and all(n["kind"] == "note" for n in e.items)]
+    home = {pc % 12 for pc in scale}
+    tokens, out, at, last = theme.split(), [], 0.0, None
+
+    def rub(pitch: int, start: float, end: float) -> Optional[float]:
+        """Da che beat la nota urta un accordo; None se non urta."""
+        for t, d, notes in hits:
+            if min(end, t + d) - max(start, t) > 0.2 and any((pitch - n) % 12 in (1, 11) for n in notes):
+                return max(start, t)
+        return None
+
+    for k, token in enumerate(tokens):
+        size = _units(token)
+        if size is None:
+            return theme
+        plain = re.fullmatch(r"(\d*)([a-g][#b]?)\*(\d)", token)
+        if plain and size * unit >= 0.5 - 1e-6:              # le volate a sedicesimi passano: conta il loro disegno
+            pitch, end = pitch_to_midi(plain.group(2), int(plain.group(3))), at + size * unit
+            where = rub(pitch, at, end)
+            if where is not None and where - at >= 0.5 - 1e-6 and size * unit >= 1.0 - 1e-6:
+                keep = int((where - at) / unit + 1e-6)
+                token = f"{keep if keep > 1 else ''}{_token(pitch)} {size - keep if size - keep > 1 else ''}r"
+            elif where is not None:
+                after = next((pitch_to_midi(m.group(2), int(m.group(3))) for m in (re.fullmatch(r"(\d*)([a-g][#b]?)\*(\d)", x)
+                                                                                 for x in tokens[k + 1:k + 3]) if m), None)
+                free = [p for p in range(pitch - 4, pitch + 5) if rub(p, at, end) is None and (p % 12 in home or any(
+                    (p - n) % 12 == 0 for t, d, notes in hits if t < end and t + d > at for n in notes))]
+                if free:
+                    pitch = min(free, key=lambda p: (abs(p - pitch) + (p in (last, after)), p))
+                    token = plain.group(1) + _token(pitch)
+            last = pitch
+        rest = re.fullmatch(r"(\d*)r", token)
+        if rest and out and (before := re.fullmatch(r"(.* )?(\d*)r", out[-1])):         # la pausa della nota accorciata e quella dopo: una sola
+            token = f"{before.group(1) or ''}{int(before.group(2) or 1) + int(rest.group(1) or 1)}r"
+            out.pop()
+        out.append(token)
+        at += size * unit
+    return " ".join(out)
+
+
+def _units(token: str) -> Optional[int]:
+    """Quante unita' della griglia dura un token del tema; None se non si sa."""
+    if re.fullmatch(r"\d+@|\d+:", token) or re.search(r"'[gG]$", token) or "=" in token:
+        return 0
+    if token[0] in "[({" or re.match(r"\d+[\[({]", token):
+        return None
+    points = token.split(">")
+    return max(1, sum(int(re.match(r"\d*", p).group() or (i == len(points) - 1)) for i, p in enumerate(points)))
 
 
 def drums(bars: int, riff, groove: str, seed: int, closing: bool = False, soft: bool = False, fill_last: bool = True) -> str:

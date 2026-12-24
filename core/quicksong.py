@@ -1230,7 +1230,10 @@ _PLAIN_CHORD_GENRES = ("polka", "metal", "punk", *(g for g in _SAME_THEME_GENRES
 _STAGED_GENRES = {"marcia": "4/4", "orchestrale": "4/4", "elettronica": "4/4", "lofi": "4/4", "mazurka": "3/4", "tarantella": "6/8", "afro68": "6/8"}
 _DANCE_GENRES = ("mazurka", "tarantella")
 _THREE_BEAT_GENRES = (*_DANCE_GENRES, "afro68", "ballata68", "minuetto", "valzer")
-_TRIPLET_GENRES = ("blues", "jazz")          # le melodie con le terzine (core.terzine)
+# le melodie con le terzine (core.terzine) e quante ne vuole il genere: lo swing e i suoi parenti, i lenti, il liscio e la marcia. Non i
+# generi gia' ternari, quelli a ottavi dritti (rock, punk, disco...) e quelli latini, che hanno la loro clave
+_TRIPLET_GENRES = {"blues": 1.0, "jazz": 1.0, "swing": 1.2, "bigband": 1.2, "rocknroll": 1.0, "ballata": 2.2, "soul": 1.4, "lofi": 1.2,
+                   "mazurka": 1.2, "valzer": 1.8, "polka": 0.8, "marcia": 0.8}
 _LAP_GENRES = ("swing", "bigband", "bossa", "minuetto", "jazz", "valzer", "pianosolo", "preludio", "corale")   # il gruppo cambia qualcosa a ogni ritorno della sezione
 _GROWING_GENRES = ("rock", "balcanico78", "psichedelico", "rocknroll", "metal", "ska", "punk", "disco", "funk", "ballata68", "samba", "country", "pop", "ballata", "soul", "newwave", "afro68", "chacha", "grunge", "reggae", "fusion", "hiphop")
 _DODGING_BASS_GENRES = ("rock", "polka", "tarantella")     # il passo del basso scansa il tritono col tema (nel metal e nella fusion e' voluto)
@@ -1511,7 +1514,8 @@ def _section_bodies(c, options, form, key, bars, role, beats_per_bar, bar_beats,
             voice = _second_voice(body, E._chords_of(project_color, chords_track, None)[0],
                                   _melody_scale(c["genre"], tonic_pc, mode_now), voice_kind,
                                   max(harm_instrument.range_low, E.REAL_LOW.get(c["instruments"]["harm"], 0)),
-                                  harm_instrument.range_high, bars * bar_beats, held_on_chord=c["genre"] == "polka")
+                                  harm_instrument.range_high, bars * bar_beats, held_on_chord=c["genre"] == "polka",
+                                  apart=c["genre"] == "metal")
             if voice:
                 bodies["_voice"] = voice
         if part in ("bass", "melody") and role != "break":
@@ -1565,13 +1569,20 @@ def _write_part(c, active, auto_voice, bar_beats, bars, beats_per_bar, boxes, bp
         body = humanize_drums(body, c["styles"]["drums"], human)
     elif part in ("bass", "comp"):
         body = humanize_part(body, part, c["genre"], human)
-    if part == "melody" and c["genre"] in _TRIPLET_GENRES and c["meter"] == "4/4":        # dopo le barre e i pattern, che vogliono una griglia sola
+    if part == "melody" and c["genre"] in _TRIPLET_GENRES and c["meter"] in ("4/4", "3/4") \
+            and not any(bodies.get(v) for v in ("harm", "bari", "_voice")) and not (       # la seconda voce canta le note del tema: due contro tre stonerebbe
+                "harm" in active and (role == "chorus" or c["genre"] in _CHART_GENRES and role in _CHART_MELODY_ROLE    # e se entra solo ai ritorni,
+                                      or c["genre"] in ("marcia", "mazurka", "polka") and role in ("bridge", "end")
+                                      or c["genre"] == "mazurka" and role == "verse")):      # il tema e' lo stesso da subito
+        # dopo le barre e i pattern, che vogliono una griglia sola
         from .instruments import get_instrument
         from .rhythm_generate import parse_key
         from .terzine import with_triplets
         voice = get_instrument(c["instruments"]["melody"])
-        how = dict(scale=sorted(_melody_scale(c["genre"], *parse_key(skey)[:2])), seed=c["seeds"]["melody"], swing=swing, bpm=bpm,
-                   kind="solo" if role.startswith("solo") else "theme", blue=c["genre"] == "blues",
+        how = dict(scale=sorted(_melody_scale(c["genre"], *parse_key(skey)[:2])), tonic=parse_key(skey)[0], seed=c["seeds"]["melody"], swing=swing, bpm=bpm,
+                   kind="solo" if role.startswith("solo") else "theme", blue=c["genre"] == "blues", beats=int(beats_per_bar),
+                   often=_TRIPLET_GENRES[c["genre"]], turns=bool(swing) or c["genre"] in ("blues", "jazz"),
+                   quarters=c["genre"] in ("ballata", "lofi", "valzer", "soul"),
                    low=voice.range_low, high=min(voice.range_high, _COMFORT_HIGH.get(c["instruments"]["melody"]) or 127))
         body = with_triplets(body, **how)
         if compact_on and role != "fade":
@@ -2095,6 +2106,9 @@ def quick_song(options: Optional[dict] = None) -> dict:
             if role in ("chorus", "end") and made.get("comp"):    # nel ritornello la ritmica lascia libero il tema; i riff restano aspri
                 from .riprese import clear_text
                 made["comp"] = clear_text(made["comp"], bodies.get("melody"), c["instruments"]["comp"], bars * bar_beats)
+            elif bodies.get("melody") and made.get("comp"):       # nella strofa e nell'assolo e' il tema che ascolta il riff
+                from .metal import fit_theme
+                bodies["melody"] = fit_theme(bodies["melody"], made["comp"], bodies["_scale"])
             bodies.update({part: text for part, text in made.items() if bodies.get(part)})
         if c["genre"] in _CHART_GENRES and bodies.get("comp") and bodies.get("_chords") and c["instruments"].get("comp") == "Jazz_Guitar" \
                 and not (c["parts"].get("comp") or {}).get("style") and role != "intro":
@@ -2184,10 +2198,10 @@ def _float(value, default: float) -> float:
 
 
 def _second_voice(body: str, chords, scale: set, kind: str, low: int, high: int, total: float,
-                  held_on_chord: bool = False) -> Optional[str]:
+                  held_on_chord: bool = False, apart: bool = False) -> Optional[str]:
     """La seconda voce sotto la melodia, costruita sugli accordi: per ogni nota la nota dell'accordo una terza (o una sesta) sotto;
     se l'accordo non ce l'ha, la nota della scala a quella distanza che non sta a un semitono da una nota dell'accordo; altrimenti la
-    nota dell'accordo piu' vicina sotto. Con 'held_on_chord' le note di un beat o piu' stanno sempre sull'accordo. Gli abbellimenti non si raddoppiano, un bend si armonizza sulla nota d'arrivo. Il testo e'
+    nota dell'accordo piu' vicina sotto. Con 'held_on_chord' le note di un beat o piu' stanno sempre sull'accordo; con 'apart' mai a una seconda dal tema. Gli abbellimenti non si raddoppiano, un bend si armonizza sulla nota d'arrivo. Il testo e'
     sulla griglia dei sedicesimi; None se la melodia non ci sta (terzine): allora resta la voce per gradi della scala."""
     from core.notation import parse_track_text
     from .melody_generate import _chord_pcs
@@ -2215,7 +2229,7 @@ def _second_voice(body: str, chords, scale: set, kind: str, low: int, high: int,
             p = m - d
             if p % 12 in scale and not any((p - c) % 12 in (1, 11) for c in chord):
                 return p
-        near = [m - d for d in range(2, 10) if (m - d) % 12 in chord]
+        near = [m - d for d in range(3 if apart else 2, 10) if (m - d) % 12 in chord]
         return min(near, key=lambda p: abs((m - p) - center)) if near else None
 
     tokens, cursor = [], 0.0
