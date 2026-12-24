@@ -1,4 +1,4 @@
-"""La seconda voce non urta il gruppo, e in etnico, soul e new wave il tema che torna non e' una copia."""
+"""La seconda voce non urta il gruppo, la ritmica della big band ascolta i sassofoni, e il tema che torna non e' una copia."""
 import _config_isolation  # noqa: F401  (isola la configurazione: prima di importare core)
 import pytest
 from core import harmony_check
@@ -22,12 +22,12 @@ def test_the_second_voice_is_never_a_semitone_from_the_band(genre, mood):
         assert [str(c) for c in clashes if c.kind == "minor_second"] == []
 
 
-@pytest.mark.parametrize("genre", ["afro68", "soul", "newwave"])
+@pytest.mark.parametrize("genre", ["afro68", "soul", "newwave", "ballata", "ballata68", "chacha", "marcia", "orchestrale"])
 def test_a_returning_theme_starts_the_same_and_then_changes(genre):
     song = quick_song({"genre": genre, "seed": 11, "duration": 120})
     project = parse_project_text(song["text"], "Brano")
     track = next(t for t in project.tracks if t.name == part_track(song["choices"], "melody"))
-    notes, bar = harmony_check._sounding(project, track), 3 if genre == "afro68" else 4
+    notes, bar = harmony_check._sounding(project, track), 3 if genre in ("afro68", "ballata68") else 4
     seen = {}
     for s in song["sections"]:
         if s["role"] not in ("verse", "chorus"):
@@ -53,3 +53,20 @@ def test_run_up_only_when_the_section_returns():
     first, second = (run_up(bass, chords, (0, 2, 4, 5, 7, 9, 11), turn, 32.0) for turn in (1, 2))
     assert first != bass and second != bass and first != second
     assert len(first) == len(bass)
+
+
+@pytest.mark.parametrize("mood", ["allegra", "romantica", "nostalgica"])
+def test_the_big_band_rhythm_section_listens_to_the_saxes(mood):
+    song = quick_song({"genre": "bigband", "mood": mood, "seed": 11, "duration": 90})
+    project = parse_project_text(song["text"], "Brano")
+    reeds = [part_track(song["choices"], p) for p in ("harm", "bari") if p in song["choices"]["instruments"]]
+    clashes = harmony_check.check_project(project, melody_tracks=reeds)
+    assert [str(c) for c in clashes if c.kind == "minor_second"] == []
+    assert len(clashes) <= 4
+
+
+def test_steady_bass_prefers_the_melody_to_the_section():
+    from core.ska import steady_bass
+    line = "4: 2c*4"
+    assert steady_bass(line, "4: 4g*4", C) == line
+    assert steady_bass(line, "4: 4g*4", C, [(0.0, 4.0, 66, 80)]) != line

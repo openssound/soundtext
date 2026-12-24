@@ -83,14 +83,29 @@ def varied(notes: list, harmony, scale_pcs, turn: int, total: float, phrase: flo
     return out
 
 
-def clear_text(text: str, melody: Optional[str], instrument_name: str, total: float) -> str:
+def sounding(texts: dict, instruments: dict) -> list:
+    """Le note [(inizio, durata, MIDI, velocity)] che suonano davvero le parti 'texts' {parte: testo}, accordi compresi."""
+    from st_language.midi import resolve_event_notes
+    from .bigband import _events
+    from .instruments import get_instrument
+    out = []
+    for part, text in texts.items():
+        instrument = get_instrument(instruments[part])
+        for e in _events(text) or []:
+            if e.kind != "rest" and e.duration > 0:
+                out.extend((float(e.start), float(e.duration), n, int(e.velocity or 90)) for n in resolve_event_notes(e, instrument)[0])
+    return out
+
+
+def clear_text(text: str, melody: Optional[str], instrument_name: str, total: float, section=()) -> str:
     """Il testo di un accompagnamento senza le note a un semitono dal canto (scendono d'ottava o tacciono) e dentro l'estensione
-    dello strumento; com'era se non c'e' niente da togliere o se il ritmo non sta sui sedicesimi."""
+    dello strumento; com'era se non c'e' niente da togliere o se il ritmo non sta sui sedicesimi.
+    'section': le note di altre voci da scansare come il canto."""
     from st_language.midi import resolve_event_notes
     from .bigband import _events, _melody_notes, _on_grid, _write
     from .instruments import get_instrument
     from .soul import _clear
-    events, sung = _events(text), _melody_notes(melody or "") or []
+    events, sung = _events(text), (_melody_notes(melody or "") or []) + list(section)
     if not events:
         return text
     instrument = get_instrument(instrument_name)

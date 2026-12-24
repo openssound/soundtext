@@ -12,7 +12,6 @@ import random
 from typing import Dict, Optional, Tuple
 
 from .insieme import cell_text, free_part, soften, until_change, writer
-from .marcia import flow
 from .newwave import _at, _pcs, _settle
 from .reggae import sing
 from .rock import _span_at
@@ -48,15 +47,13 @@ def ballad_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_b
                  comfort_high: Optional[int], role: str, seed, lift: int = 0):
     """Le note [(inizio, durata, MIDI, frase-B?)] su 'chords' per 'total' beat, l'armonia usata, gli inizi delle frasi e la
     lunghezza della frase in beat. 'seed': il seme del tema per otto, piu' quante volte la strofa e' gia' passata."""
-    theme, turn = divmod(int(seed), 8)
+    theme = int(seed) // 8                                 # la ripresa la varia core.riprese
     part = role if role in ("verse", "bridge") else "chorus"
     tune = random.Random(f"{theme}/ballata68/{part}").choice({"verse": VERSE, "bridge": BRIDGE}.get(part, CHORUS))
     cells, scale = max(1, int(round(total / CELL))), _seven(scale_pcs, tonic)
     plan = [tune[-1] if k == cells - 1 else tune[k % 4] for k in range(cells)]
     made, harmony, *rest = sing(harmony_cls, chords, scale, tonic, total, range_low, range_high, comfort_high, plan,
                        total - BAR if role == "end" else total, lift, 0, role == "end", cell=CELL, bar=BAR)
-    if turn % 2:
-        made = flow(made, scale, min(range_high, comfort_high or range_high), True)
     return (soften(made, harmony), harmony, *rest)
 
 
