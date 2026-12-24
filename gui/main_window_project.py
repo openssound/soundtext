@@ -1097,15 +1097,18 @@ class ProjectMixin:
         progress_dlg.setValue(0)
         stop = threading.Event()        # Annulla: la legge il thread al passo successivo
         shown = [0]
+        waiting = threading.Event()     # un segnale e' in coda e la finestra non l'ha ancora mostrato
 
         def report(frac):
             # Nel thread del lavoro. Un segnale solo quando la percentuale
-            # cambia: setValue di una finestra modale fa girare gli eventi, e
-            # tanti segnali in coda si annidano.
+            # cambia, e mai due in coda: setValue di una finestra modale fa
+            # girare gli eventi, e tanti segnali si annidano; su un computer
+            # lento la coda cresceva e Annulla doveva aspettarla.
             if stop.is_set():
                 raise WorkerCancelled()
             percent = min(100, int(frac * 100))
-            if percent != shown[0]:
+            if percent != shown[0] and not waiting.is_set():
+                waiting.set()
                 shown[0] = percent
                 worker.progress.emit(percent)
 
@@ -1125,6 +1128,7 @@ class ProjectMixin:
         def handle_progress(percent):
             if not stop.is_set():
                 progress_dlg.setValue(int(percent))
+            waiting.clear()
 
         def handle_ok(result):
             if stop.is_set():

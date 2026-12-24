@@ -1221,11 +1221,14 @@ _STAGED_GENRES = {"marcia": "4/4", "orchestrale": "4/4", "elettronica": "4/4", "
 _DANCE_GENRES = ("mazurka", "tarantella")
 _THREE_BEAT_GENRES = (*_DANCE_GENRES, "afro68", "ballata68", "minuetto", "valzer")
 _LAP_GENRES = ("swing", "bigband", "bossa", "minuetto", "jazz", "valzer", "pianosolo", "preludio", "corale")   # il gruppo cambia qualcosa a ogni ritorno della sezione
-_GROWING_GENRES = ("rock", "balcanico78", "psichedelico", "rocknroll", "metal", "ska", "punk", "disco", "funk", "ballata68", "samba", "country", "pop", "ballata", "soul", "newwave", "afro68", "chacha")
+_GROWING_GENRES = ("rock", "balcanico78", "psichedelico", "rocknroll", "metal", "ska", "punk", "disco", "funk", "ballata68", "samba", "country", "pop", "ballata", "soul", "newwave", "afro68", "chacha", "grunge", "reggae", "fusion")
+_STEADY_BASS_GENRES = ("rock", "polka", "tarantella")     # il passo del basso scansa il tritono col tema (nel metal e nella fusion e' voluto)
 _VARIED_GENRES = ("swing", "bigband", "bossa", "funk", "mazurka", "soul", "newwave", "afro68",
-                  "ballata", "ballata68", "chacha", "marcia", "orchestrale")                      # il tema che torna e' variato da core.riprese
+                  "ballata", "ballata68", "chacha", "marcia", "orchestrale", "jazz")                      # il tema che torna e' variato da core.riprese
+_VARIED_CHORUS_GENRES = ("grunge", "disco", "samba", "pop", "valzer", "country", "reggae", "fusion")   # come sopra nei ritornelli; la seconda strofa la varia gia' il loro modulo
 _NEW_CHORUS_GENRES = ("rocknroll", "metal", "ska", "punk", "rock", "balcanico78", "psichedelico", "tarantella", "bossa", "funk", "mazurka", "bigband", "swing", "soul", "newwave", "afro68",
-                      "ballata", "ballata68", "chacha", "marcia", "orchestrale")
+                      "ballata", "ballata68", "chacha", "marcia", "orchestrale",
+                      "jazz", "grunge", "disco", "samba", "pop", "country", "valzer", "reggae", "fusion")
 _LATE_BREAK_GENRES = ("marcia", "elettronica", "lofi", *_THREE_BEAT_GENRES)   # lo stacco e' gia' nella forma
 
 
@@ -1293,8 +1296,8 @@ def _melody_part(c, options, form, role, bars, lvl, skey, project_color, chords_
                             **({"seed": _ska_seed(c)} if c["genre"] in _SAME_THEME_GENRES else {"seed": _ska_seed(c)} if c["genre"] in ("minuetto", "valzer", "pianosolo", "corale", "rocknroll", "metal", "punk") else {}),
                             "scale_kind": c.get("scale") or _GENRE_SCALE.get(c["genre"], ""),
                             "character": _GENRE_CHARACTER.get(c["genre"], ""),
-                            **({"reprise": c["_turn"]} if c["genre"] in _VARIED_GENRES and c.get("_turn")
-                               and not (c["genre"] == "marcia" and role == "bridge") else {}),      # il Trio torna grandioso, ma e' lo stesso canto
+                            **({"reprise": c["_turn"]} if (c["genre"] in _VARIED_GENRES or c["genre"] in _VARIED_CHORUS_GENRES and (role == "chorus" and c["genre"] != "country" or c.get("_turn", 0) > 1)) and c.get("_turn")
+                               and not (c["genre"] == "marcia" and role == "bridge" or c["genre"] == "jazz" and (c.get("_again") or role == "end")) else {}),      # il Trio torna grandioso, ma e' lo stesso canto
                             # la big band: le sezioni del tema (il riff, il ponte, l'ultima A) le scrive core.melody_bigband
                             "role": _CHART_MELODY_ROLE.get(role, "") if c["genre"] in _CHART_GENRES
                             else f"{role}/{_fusion_kind(c)}" if c["genre"] == "fusion"
@@ -1397,7 +1400,7 @@ def _section_bodies(c, options, form, key, bars, role, beats_per_bar, bar_beats,
     temp_bass = E.add_track(base, chords_track, _tonic_progression(progression, skey))["text"] if tonic_bass else temp
     project = parse_project_text(temp, "Brano")
     project_color = parse_project_text(temp_color, "Brano") if colored != progression else project       # la melodia: gli accordi suonati
-    bodies = {}
+    bodies = {"_harmony": E._chords_of(project_color, chords_track, None)[0]} if c["genre"] in _STEADY_BASS_GENRES else {}
     if c["genre"] == "metal" and abs(bar_beats - 4.0) < 1e-6 and beats_per_bar == 4:
         bodies["_chords"] = E._chords_of(project, chords_track, None)[0]
         bodies["_scale"] = _melody_scale(c["genre"], *parse_key_now(skey))
@@ -1903,6 +1906,7 @@ def quick_song(options: Optional[dict] = None) -> dict:
             sum(1 for s in out_sections if s["role"] == role) if c["genre"] in _GROWING_GENRES and role in ("verse", "chorus") else
             sum(1 for s in out_sections if s["name"] == sname) if c["genre"] in _LAP_GENRES and role not in ("break", "fade") else
             int(len(chorus_ids) > 1 and idx == chorus_ids[-1]) if c["genre"] == "chitarrasola" and role == "chorus" else 0)
+        c["_again"] = idx > 0 and sections[idx - 1][0] == sname      # il jazz: la seconda A di fila ribadisce il tema
         c["_lap"] = idx if form == "loop" else 0             # in un loop solo la batteria cambia da un giro all'altro
         # il blues: l'ultimo giro si ferma all'undicesima battuta (non se sfuma)
         c["_stop"] = c["genre"] == "blues" and closing and c["ending"] != "sfumato" and bars == 12
@@ -1930,7 +1934,7 @@ def quick_song(options: Optional[dict] = None) -> dict:
                            for part, text in made.items() if part in active and text})
         if c["genre"] in ("rocknroll", "blues", "ska") and bodies.get("bass") and bodies.get("_chords") and role != "break" and not (c["parts"].get("bass") or {}).get("style"):
             from .ska import steady_bass                     # il passo del basso che farebbe un tritono tenuto sotto il canto
-            bodies["bass"] = steady_bass(bodies["bass"], bodies.get("melody"), bodies["_chords"])
+            bodies["bass"] = steady_bass(bodies["bass"], bodies.get("melody"), bodies["_chords"], total=bars * bar_beats)
         if c["genre"] == "rocknroll" and role == "verse" and bars == 12 and any(s["role"] == "verse" for s in out_sections):
             from .rocknroll import stop_time                 # dalla seconda strofa: la band batte solo il primo tempo, la voce scoperta
             bodies.update({part: stop_time(bodies[part], drums=part == "drums") for part in ("drums", "bass", "comp", "comp2")
@@ -2019,14 +2023,14 @@ def quick_song(options: Optional[dict] = None) -> dict:
                     bodies[part] = _fold_into_range(text, c["instruments"]["bass"]) if part == "bass" else text
                 else:
                     bodies.pop(part, None)
-            if c["genre"] in ("swing", "bigband", "bossa"):      # nessuno a un semitono dal tema, niente tritoni fermi col basso
+            if c["genre"] in ("swing", "bigband", "bossa", "jazz", "samba"):      # nessuno a un semitono dal tema, niente tritoni fermi col basso
                 from .riprese import clear_text, sounding
                 from .ska import steady_bass
                 reeds = sounding({p: bodies[p] for p in ("harm", "bari") if p in active and bodies.get(p)}, c["instruments"]) if c["genre"] in _CHART_GENRES else []
                 for part in [p for p in ("comp", "comp2", "horn", "pad", "harm") if bodies.get(p) and not (c["parts"].get(p) or {}).get("style")]:
                     bodies[part] = clear_text(bodies[part], bodies.get("melody"), c["instruments"][part], bars * bar_beats, () if part == "harm" else reeds)
                 if bodies.get("bass") and not (c["parts"].get("bass") or {}).get("style"):
-                    bodies["bass"] = steady_bass(bodies["bass"], bodies.get("melody"), bodies["_chords"], reeds)
+                    bodies["bass"] = steady_bass(bodies["bass"], bodies.get("melody"), bodies["_chords"], reeds, bars * bar_beats)
         if c["genre"] == "balcanico78" and bodies.get("_chords") and role != "break":
             from .balcanico import band as brass_band            # la banda balcanica: tutti sul 3+2+2, gli ottoni che rispondono
             made = brass_band(c, bodies, bodies["_chords"], role, sorted(bodies["_scale"]), parse_key_now(skey)[0], bars * bar_beats, lvl, c["_turn"],
@@ -2086,12 +2090,23 @@ def quick_song(options: Optional[dict] = None) -> dict:
                 if bodies.get(part):
                     bodies[part] = basie_ending(bodies[part], bars * bar_beats, bar_beats, tonic, mode,
                                                 plinks=c["instruments"].get(part) == "Piano")
+        if c["genre"] in _STEADY_BASS_GENRES and role != "break" and bodies.get("bass") and bodies.get("_harmony") and not (c["parts"].get("bass") or {}).get("style"):
+            from .ska import steady_bass
+            bodies["bass"] = steady_bass(bodies["bass"], bodies.get("melody"), bodies["_harmony"], total=bars * bar_beats)
+        if c["genre"] in ("psichedelico", "rock") and role != "break" and bodies.get("melody"):
+            from .bigband import _melody_notes                   # l'organo lascia passare il canto, anche nell'ultimo ritornello all'ottava sopra
+            from .riprese import clear_text
+            high = [(t, d, n + 12, v) for t, d, n, v in _melody_notes(bodies["melody"]) or []] if chorus_ids and idx == chorus_ids[-1] else []
+            for part in [p for p in ("comp", "comp2", "pad") if p in active and bodies.get(p) and "Guitar" not in c["instruments"][p]
+                         and not (c["parts"].get(p) or {}).get("style")]:
+                bodies[part] = clear_text(bodies[part], bodies["melody"], c["instruments"][part], bars * bar_beats, high)
         if "harm" in active and c["genre"] not in _CHART_GENRES:
             from .riprese import clear_voice                     # la seconda voce non sta a un semitono da chi suona con lei
             for voice in [v for v in ("_voice", "harm") if bodies.get(v)]:
                 bodies[voice] = clear_voice(
                     bodies[voice], bodies.get("melody"), {p: bodies[p] for p in active if bodies.get(p) and p not in ("drums", "melody", "harm")},
-                    c["instruments"], bodies.get("_chords") or (), bodies.get("_scale") or (), bars * bar_beats,
+                    c["instruments"], bodies.get("_chords") or bodies.get("_harmony") or (),
+                    bodies.get("_scale") or _melody_scale(c["genre"], *parse_key_now(skey)), bars * bar_beats,
                     lifted=bool(chorus_ids) and idx == chorus_ids[-1], blue=c["genre"] in TRITONE_GENRES)
         sec_start = start_bar * beats_per_bar
         for part in active:

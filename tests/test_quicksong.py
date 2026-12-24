@@ -4,6 +4,7 @@ durate da 15 secondi a 4 minuti, forme, organici, finali, modulazione e le parti
 essere valido (nessun avviso di battuta), suonare e durare quanto dice.
 """
 
+import difflib
 import json
 import os
 import re
@@ -297,8 +298,9 @@ def test_the_last_chorus_takes_the_theme_up_an_octave_through_a_pattern(q):
     song = q.quick_song({"genre": "pop", "mood": "allegra", "duration": 120, "seed": 1, "variety": 0,
                          "parts": {"melody": {"instrument": "Electric_Piano_1"}}})
     assert "Pattern %MelodiaRitornello:" in song["text"]
-    calls = re.findall(r"^  (%MelodiaRitornello(?:\.octave\(1\))?)$", song["text"], re.M)
-    assert calls == ["%MelodiaRitornello"] * (len(calls) - 1) + ["%MelodiaRitornello.octave(1)"] and len(calls) >= 3
+    calls = re.findall(r"^  (%MelodiaRitornello[B-H]?(?:\.octave\(1\))?)$", song["text"], re.M)
+    names = ["%MelodiaRitornello" + x for x in ("", *"BCDEFGH")]         # ogni ritorno ha il suo pattern: il tema torna variato
+    assert calls == names[:len(calls) - 1] + [names[len(calls) - 1] + ".octave(1)"] and len(calls) >= 3
     project = parse_project_text(song["text"], "x")
     track = project.get_track(song["choices"]["instruments"]["melody"])
     notes = [max(resolve_event_notes(e, track.instrument)[0], default=0) for e in
@@ -366,7 +368,7 @@ def test_the_second_voice_in_thirds_only_plays_when_asked_with_an_instrument_of_
     assert "harm" in song["parts"]
     harm = song["choices"]["instruments"]["harm"]
     # la voce sugli accordi (pattern «...Voce»); la voce per gradi (.thirds) resta solo se la melodia non sta sulla griglia
-    boxes = _re.findall(r'Box ' + harm + r' "([^"]*)" \|\d+:\n  (%MelodiaRitornello(?:Voce|\.thirds))', song["text"])
+    boxes = _re.findall(r'Box ' + harm + r' "([^"]*)" \|\d+:\n  (%MelodiaRitornello[B-H]?(?:Voce|\.thirds))', song["text"])
     assert len(boxes) == 1 and boxes[0][0] == "Ritornello"
     assert "harm" not in q.quick_song({**base, "second_voice": True, "development": False})["parts"]
     assert "harm" not in q.quick_song({**base, "second_voice": True, "duration": 45})["parts"]      # un solo ritornello
@@ -1314,8 +1316,9 @@ def test_aaba_bridge_has_the_melody_and_every_a_is_the_same_theme(q):
     boxes = _re.findall(r'Box ' + melody + r' "A" \|(\d+):\n((?:  .*\n)+)', song["text"])
     assert len(boxes) >= 3
     first, last = boxes[0][1].split(), boxes[-1][1].split()
-    same = sum(a == b for a, b in zip(first, last))
-    assert same >= 0.8 * len(first)                                         # la ripresa: quasi tutto uguale
+    pitches = [[_re.sub(r"^\d+", "", t) for t in box if _re.fullmatch(r"\d*[a-g]#?\*\d", t)] for box in (first, last)]
+    same = sum(block.size for block in difflib.SequenceMatcher(None, *pitches, autojunk=False).get_matching_blocks())
+    assert same >= 0.8 * len(pitches[0])                                    # la ripresa: quasi tutto uguale, con qualche nota cambiata
     notes = [t for t in first if _re.fullmatch(r"\d*[a-g]#?\*\d", t)]
     assert sum(1 for t in notes if not _re.match(r"\d", t)) >= 8           # ottavi, non solo minime
 
