@@ -2,10 +2,10 @@
 """Riduce un SoundFont SF3 a un sottoinsieme di strumenti: la «base» di SoundText Mobile, ricavata da MuseScore General (MIT).
 
 MuseScore General (38 MB, 310 preset) suona molto meglio di TimGM6mb (6 MB), ma caricarlo tutto costa nell'app piu' di 8 secondi.
-Questo script tiene solo i programmi General MIDI che SoundText usa davvero (e alcuni kit di batteria), senza ricodificare i
+Questo script tiene solo i programmi General MIDI che SoundText usa davvero, tutti quelli dei brani generati (e alcuni kit di batteria), senza ricodificare i
 campioni (restano i byte Ogg Vorbis dell'originale), li risistema in un SF3 nuovo con gli indici rimappati e, se serve, ritocca
-il volume di ogni programma. La base si carica SOTTO i pacchetti e SOPRA TimGM6mb, che resta come riserva per i programmi
-che non contiene (i pianoforti, per esempio: quello buono e' nel pacchetto acustico).
+il volume di ogni programma. La base e' il suono di partenza dell'app e si carica SOTTO i pacchetti; TimGM6mb
+resta come riserva per i programmi che non contiene.
 
     python mobile/tools/riduci_sf3.py --in MuseScore_General.sf3 --out soundtext-base.sf3
     python mobile/tools/riduci_sf3.py --in MuseScore_General.sf3 --out base.sf3 --elenco programmi.json   # un altro elenco

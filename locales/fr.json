@@ -2674,7 +2674,6 @@
  "Tieni tutte le riprese nei tratti (per rifare il comping)": "Garder toutes les prises dans les passages (pour refaire le comping)",
  "Tienile entrambe": "Garder les deux",
  "TimGM6mb": "TimGM6mb",
- "TimGM6mb (incluso)": "TimGM6mb (inclus)",
  "Tipo": "Type",
  "Tipo di arpeggio sconosciuto: '{kind}'. Ammessi: up, down, updown, alberti": "Type d'arpège inconnu : '{kind}'. Admis : up, down, updown, alberti",
  "Tipo di scala non valido: '{scale_type}' (validi: {0})": "Type de gamme non valide : '{scale_type}' (valides : {0})",
@@ -3622,9 +3621,8 @@
  "Suoni: {names}": "Sons : {names}",
  "Base di suoni": "Base de sons",
  "licenza MIT (MuseScore General)": "licence MIT (MuseScore General)",
- "Tutti i brani suonano meglio con «{title}» ({size} MB).": "Tous les morceaux sonnent mieux avec « {title} » ({size} Mo).",
  "«{title}» pronta: suona sotto tutti i pacchetti. La senti dal prossimo Play.": "« {title} » est prête : elle joue sous tous les paquets. Tu l'entendras au prochain Play.",
- "Un suono migliore per quasi tutti gli strumenti, al posto di TimGM6mb: pianoforte, chitarre, bassi, archi, ottoni, sax, flauti, sintetizzatori e più kit di batteria.": "Un meilleur son pour presque tous les instruments, à la place de TimGM6mb : piano, guitares, basses, cordes, cuivres, saxos, flûtes, synthétiseurs et plusieurs kits de batterie.",
+ "Un suono migliore per quasi tutti gli strumenti: pianoforte, chitarre, bassi, archi, ottoni, sax, flauti, sintetizzatori e più kit di batteria.": "Un meilleur son pour presque tous les instruments : piano, guitares, basses, cordes, cuivres, saxos, flûtes, synthétiseurs et plusieurs kits de batterie.",
  "Scarica «{title}» ({size} MB) per questo brano": "Télécharger « {title} » ({size} Mo) pour ce morceau",
  "Tumbao (cha cha, salsa)": "Tumbao (cha-cha, salsa)",
  "Boogie (1-3-5-6-b7)": "Boogie (1-3-5-6-b7)",
@@ -3796,5 +3794,8 @@
   "saltata: il tempo {bpm} BPM non è possibile, va da {low} a {high}": "ignorée : le tempo {bpm} BPM n'est pas possible, il va de {low} à {high}",
   "Il file «{name}» non è salvato in UTF-8, la codifica dei brani di SoundText. Aprilo con un editor di testo (per esempio il Blocco note), scegli «Salva con nome» con codifica UTF-8, poi aprilo di nuovo qui. Il file non è stato modificato.": "Le fichier « {name} » n'est pas enregistré en UTF-8, l'encodage des morceaux de SoundText. Ouvrez-le avec un éditeur de texte (par exemple le Bloc-notes), choisissez « Enregistrer sous » avec l'encodage UTF-8, puis rouvrez-le ici. Le fichier n'a pas été modifié.",
   "Pattern e ripetizioni danno troppe note: il massimo è {limit}, compresi i segni. Togli qualche livello di pattern dentro altri pattern, o abbassa le ripetizioni.": "Les patterns et les répétitions donnent trop de notes : le maximum est {limit}, signes compris. Retirez quelques niveaux de patterns dans d'autres patterns, ou réduisez les répétitions.",
-  "7-Zip e Surge XT": "7-Zip et Surge XT"
+  "7-Zip e Surge XT": "7-Zip et Surge XT",
+  "TimGM6mb (riserva)": "TimGM6mb (secours)",
+  "{size} MB · suona finché manca la «Base di suoni»": "{size} Mo · joue tant que la « Base de sons » manque",
+  "{size} MB · predefinito dell'app, si scarica al primo Play": "{size} Mo · celui par défaut de l'app, téléchargé à la première lecture"
 }

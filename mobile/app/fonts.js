@@ -5,7 +5,7 @@
 // ------------------------------------------------------------ SoundFont dell'utente
 //
 // Un file .sf2 dal telefono si tiene in IndexedDB (soundfonts.js) e si puo' usare come SoundFont
-// predefinito (al posto di TimGM6mb, che resta caricato sotto, come riserva) e, traccia per traccia,
+// predefinito (al posto della «Base di suoni», che resta caricata sotto) e, traccia per traccia,
 // dal mixer. FluidSynth tiene piu' SoundFont insieme: ogni SoundFont oltre al predefinito ha un suo
 // scostamento di banco, e le note di una traccia scelgono il banco giusto con un Bank Select scritto nel
 // MIDI dal motore (engine.midi_bytes con banks). Le percussioni suonano sempre dal predefinito (e se il pacchetto
@@ -16,6 +16,7 @@ const fonts = { list: [], defaultId: "", loaded: new Map(), busy: null, autoSoun
 const FONT_DEFAULT_KEY = "stmobile.soundfont";
 const FONT_AUTO_KEY = "stmobile.autosounds";           // «Scegli da solo il pacchetto adatto al brano» (di partenza: si)
 const FONT_AUTODL_KEY = "stmobile.autodownload";       // «Scarica da solo i pacchetti consigliati» (solo con il Wi-Fi; di partenza: si)
+const FONT_NOBASE_KEY = "stmobile.nobase";             // l'utente ha eliminato la base: non si riscarica da sola
 const FONT_BIG_BYTES = 80 * 1048576;
 
 const fontMegabytes = (bytes) => (bytes / 1048576).toLocaleString(I18n.locale, { maximumFractionDigits: 1 });
@@ -37,6 +38,25 @@ const allInOneInstalled = () => fonts.list.some((f) => f.name === "soundtext-com
 // (con «Tutti gli strumenti» la base non serve: l'orchestra, il rock e il resto stanno gia' li', e due file grandi pesano troppo)
 const baseFont = () => allInOneInstalled() ? null : (fonts.list.find(isBaseFont) || null);
 
+// La base e' il suono di partenza dell'app: se manca si scarica al primo Play. TimGM6mb resta solo come riserva, per quando la
+// base non c'e' (senza rete, col risparmio dati, eliminata dall'utente) e per gli strumenti rari che non contiene.
+function baseWanted() {
+  if (allInOneInstalled() || fonts.list.some(isBaseFont)) return false;
+  if (navigator.connection && navigator.connection.saveData || packHintDismissed.has("base")) return false;      // o il download non e' riuscito
+  try { return localStorage.getItem(FONT_NOBASE_KEY) !== "si"; } catch (e) { return true; }
+}
+
+async function ensureBaseSounds() {
+  if (!baseWanted()) return;
+  const base = PACKS.find((p) => p.underlay);
+  showSoundsLoading(base.title());
+  try {
+    await fonts.packInfo;
+    if (packBusy) await packBusy;                          // la sta gia' scaricando il Wi-Fi
+    else if (base.info) await downloadPack(base, { auto: true });
+  } finally { hideSoundsLoading(); }
+}
+
 const fontByName = (name) => fonts.list.find((f) => f.name === name) || null;
 // il banco di un SoundFont che non e' il predefinito: 1, 2, 3... nell'ordine dell'elenco
 const fontBank = (id) => fonts.list.findIndex((f) => f.id === id) + 1;
@@ -44,7 +64,7 @@ const fontBank = (id) => fonts.list.findIndex((f) => f.id === id) + 1;
 // ------------------------------------------------------------ la scelta automatica dei suoni (docs, sezione 10)
 //
 // Per ogni strumento (programma General MIDI) vale il primo SoundFont che lo contiene: quello scelto a mano per la traccia, il
-// predefinito dell'utente, poi i pacchetti scaricati, poi TimGM6mb. Se l'utente non ha scelto un predefinito, il pacchetto piu'
+// predefinito dell'utente, poi i pacchetti scaricati, poi la base, poi TimGM6mb. Se l'utente non ha scelto un predefinito, il pacchetto piu'
 // adatto al brano diventa il suo predefinito e gli strumenti che quel pacchetto non ha vanno al pacchetto che li ha: si
 // caricano solo i pacchetti che il brano usa davvero.
 
@@ -208,8 +228,8 @@ function renderSoundsInUse() {
     if (!names.includes(label)) names.push(label);
   }
   const underlay = baseFont();
-  const bottom = underlay ? fontLabel(underlay) : t("TimGM6mb (incluso)");
-  if (!names.includes(bottom)) names.push(bottom);
+  const bottom = underlay || (baseWanted() && !state.synth) ? PACKS.find((p) => p.underlay).title() : t("TimGM6mb (riserva)");
+  if (!names.includes(bottom) && !(allInOneInstalled() && names.length)) names.push(bottom);
   line.textContent = t("Suoni: {names}", { names: names.join(" + ") });
   line.title = line.textContent;
   line.hidden = false;
@@ -224,8 +244,11 @@ function renderPackHint() {
   const plan = soundPlan();
   let pack = plan.recommend && PACKS.find((p) => p.id === plan.recommend.id);
   const baseP = PACKS.find((p) => p.underlay);
-  // niente di consigliato per il brano: la base migliore, se manca (vale per tutti i brani)
-  if (!pack && baseP && baseP.info && !baseFont() && !allInOneInstalled() && !fonts.list.some(isBaseFont)) pack = baseP;
+  // prima di tutto un pacchetto che il brano usa ed e' stato rifatto: chi ha quello vecchio lo aggiorna da qui
+  const stale = packToUpdate(plan);
+  if (stale) pack = stale;
+  // la base, se manca: col Wi-Fi si scarica subito, altrimenti ci pensa il primo Play
+  if (!stale && baseWanted() && fonts.autoDownload && onWifi()) pack = baseP;
   box.hidden = true;
   const quickGet = $("quickSoundsGet");                  // lo stesso suggerimento nel dialogo «Un brano in 60 secondi», dove l'avviso in alto non si vede
   if (quickGet) quickGet.hidden = true;
@@ -233,14 +256,15 @@ function renderPackHint() {
   if (fonts.autoDownload && onWifi()) { downloadPack(pack, { auto: true }).catch(showError); return; }
   const size = fontMegabytes(pack.info.bytes);
   if (quickGet) {
-    quickGet.textContent = t("Scarica «{title}» ({size} MB) per questo brano", { title: pack.title(), size });
+    quickGet.textContent = stale ? t("Aggiorna «{title}» ({size} MB)", { title: pack.title(), size })
+      : t("Scarica «{title}» ({size} MB) per questo brano", { title: pack.title(), size });
     quickGet.onclick = () => { quickGet.hidden = true; downloadPack(pack).catch(showError); };
     quickGet.hidden = pack.underlay || $("quickResult").hidden;      // per la base basta l'avviso in alto: nel dialogo solo i pacchetti del brano
   }
-  $("packHintText").textContent = pack.underlay
-    ? t("Tutti i brani suonano meglio con «{title}» ({size} MB).", { title: pack.title(), size })
+  $("packHintText").textContent = stale
+    ? t("C'è una versione nuova del pacchetto che hai sul telefono: {size} MB. Prende il suo posto.", { size })
     : t("Questo brano suona meglio con «{title}» ({size} MB).", { title: pack.title(), size });
-  $("packHintGet").textContent = t("Scarica");
+  $("packHintGet").textContent = stale ? t("Aggiorna «{title}» ({size} MB)", { title: pack.title(), size }) : t("Scarica");
   $("packHintGet").onclick = () => { box.hidden = true; downloadPack(pack).catch(showError); };
   $("packHintClose").onclick = () => { packHintDismissed.add(pack.id); box.hidden = true; };
   box.hidden = false;
@@ -270,13 +294,12 @@ function renderFonts() {
   renderSoundsInUse();
   const ul = $("sfList");
   ul.innerHTML = "";
-  const row = (id, title, detail, extra, noRadio = false) => {
+  const row = (id, title, detail, extra) => {
     const li = document.createElement("li");
     const label = document.createElement("label");
     const radio = document.createElement("input");
     radio.type = "radio"; radio.name = "sfDefault"; radio.checked = fonts.defaultId === id;
     radio.onchange = () => setDefaultFont(id).catch(showError);
-    radio.hidden = noRadio;                          // la base non si sceglie come predefinito: sta sempre sotto
     const text = document.createElement("span");
     text.textContent = title;
     const small = document.createElement("small");
@@ -287,17 +310,30 @@ function renderFonts() {
     if (extra) li.append(extra);
     ul.append(li);
   };
-  row("", t("TimGM6mb (incluso)"), t("{size} MB · predefinito dell'app", { size: fontMegabytes(5969788) }));
+  // il predefinito dell'app e' la base, scaricata o no; TimGM6mb si nomina solo quando suona davvero lui
+  const baseP = PACKS.find((p) => p.underlay), mine = fonts.list.find(isBaseFont);
+  const size = fontMegabytes(mine ? mine.size : baseP.info ? baseP.info.bytes : 22764856);
+  const first = !mine && !baseWanted() && !allInOneInstalled() ? [t("TimGM6mb (riserva)"), t("{size} MB · suona finché manca la «Base di suoni»", { size: fontMegabytes(5969788) })]
+    : [baseP.title(), mine ? t("{size} MB · predefinito dell'app", { size }) : t("{size} MB · predefinito dell'app, si scarica al primo Play", { size })];
+  const drop = mine && document.createElement("button");
+  if (drop) {
+    drop.textContent = t("Elimina");
+    drop.className = "danger";
+    drop.setAttribute("aria-label", t("Elimina il SoundFont {name}", { name: mine.name }));
+    drop.onclick = () => removeFont(mine.id).catch(showError);
+  }
+  row("", first[0], first[1], drop);
   for (const f of fonts.list) {
+    if (isBaseFont(f)) continue;
     const del = document.createElement("button");
     del.textContent = t("Elimina");
     del.className = "danger";
     del.setAttribute("aria-label", t("Elimina il SoundFont {name}", { name: f.name }));
     del.onclick = () => removeFont(f.id).catch(showError);
     row(f.id, f.title && f.title !== f.name ? f.title : f.name, `${f.name} · ${t("{size} MB", { size: fontMegabytes(f.size) })}` +
-        (f.size > FONT_BIG_BYTES ? " · " + t("grande: su un telefono con poca memoria può non caricarsi") : ""), del, isBaseFont(f));
+        (f.size > FONT_BIG_BYTES ? " · " + t("grande: su un telefono con poca memoria può non caricarsi") : ""), del);
   }
-  $("sfHint").hidden = fonts.list.length > 0;
+  $("sfHint").hidden = fonts.list.some((f) => !isBaseFont(f));
   if (typeof renderPack === "function") renderPack();
 }
 
@@ -339,6 +375,7 @@ async function removeFont(id) {
   const font = fonts.list.find((f) => f.id === id);
   if (!font || !confirm(t("Eliminare il SoundFont «{name}» dal telefono?", { name: font.name }))) return;
   await SoundFonts.remove(id);
+  if (isBaseFont(font)) { try { localStorage.setItem(FONT_NOBASE_KEY, "si"); } catch (e) {} }
   const wasDefault = fonts.defaultId === id;
   await loadFontList();
   if (wasDefault) { try { localStorage.setItem(FONT_DEFAULT_KEY, ""); } catch (e) {} }
@@ -373,14 +410,14 @@ function fontSelectFor(track) {
 //
 // Un SoundFont .sf3 (compresso) leggero per famiglia di strumenti, costruito da mobile/tools/costruisci_sf3.py dalle librerie
 // libere (CC0 e CC BY): l'orchestra (archi, legni, ottoni, arpa, timpani), l'elettrico (piani elettrici, chitarre, bassi)... Si
-// scaricano a richiesta, mai al primo avvio, e dopo si usano come ogni altro SoundFont: predefinito sopra TimGM6mb, che resta
+// scaricano a richiesta, mai al primo avvio, e dopo si usano come ogni altro SoundFont: predefinito sopra la base, che resta
 // per gli altri strumenti, o assegnati a una traccia dal mixer. Ogni file sta sullo stesso sito (vendor/soundfont/), con il suo
 // SHA-256 e l'elenco degli strumenti in un .json accanto.
 
 const PACKS = [
   { id: "base", underlay: true, programs: [], replaces: [],
     title: () => t("Base di suoni"),
-    what: () => t("Un suono migliore per quasi tutti gli strumenti, al posto di TimGM6mb: pianoforte, chitarre, bassi, archi, ottoni, sax, flauti, sintetizzatori e più kit di batteria."),
+    what: () => t("Un suono migliore per quasi tutti gli strumenti: pianoforte, chitarre, bassi, archi, ottoni, sax, flauti, sintetizzatori e più kit di batteria."),
     license: () => t("licenza MIT (MuseScore General)") },
   { id: "completo", programs: [0,1,4,5,6,9,11,12,13,14,16,17,18,21,24,25,26,27,28,29,30,32,33,34,35,36,38,39,40,41,42,43,44,45,46,47,48,49,56,57,58,59,60,61,65,66,68,70,71,72,73,80,81,88,89,90,95], replaces: ["soundtext-orchestra.sf2", "soundtext-orchestra.sf3", "soundtext-acustico.sf3", "soundtext-elettrico.sf3", "soundtext-elettronico.sf3"],
     title: () => t("Tutti gli strumenti"),
@@ -404,7 +441,7 @@ const PACKS = [
     license: () => t("suoni generati, senza licenze di terzi") },
 ];
 for (const p of PACKS) { p.file = `soundtext-${p.id}.sf3`; p.url = `vendor/soundfont/${p.file}`; p.infoUrl = `vendor/soundfont/soundtext-${p.id}.json`; p.info = null; }
-let packBusy = false;
+let packBusy = null;                                       // il download in corso (una promessa), o null
 
 // Il pacchetto che ogni genere di «Un brano in 60 secondi» preferisce, quando piu' di uno copre gli strumenti (core/quicksong.py)
 const PACK_FOR_GENRE = {
@@ -471,6 +508,14 @@ function packOutdated(p, list = fonts.list) {
   return !!(mine && p.info && mine.size !== p.info.bytes);
 }
 
+// Il pacchetto da aggiornare fra quelli che suonano nel brano aperto (il predefinito, quelli delle tracce, la base), o null
+function packToUpdate(plan) {
+  const used = new Set([fonts.defaultId || plan.defaultId, ...Object.values(docFonts()).map((f) => f.id)]);
+  const base = baseFont();
+  if (base) used.add(base.id);
+  return PACKS.find((p) => packOutdated(p, fonts.list.filter((f) => used.has(f.id))) && !packHintDismissed.has(p.id)) || null;
+}
+
 function renderPack() {
   for (const p of PACKS) {
     if (!p.boxEl) continue;                          // i riquadri si costruiscono in setupFonts
@@ -493,7 +538,7 @@ function renderPack() {
         : `${p.what()} ${t("{size} MB, {license}. Si scarica una volta sola e resta sul telefono.", { size, license: p.license() })}`;
     p.getEl.textContent = outdated ? t("Aggiorna «{title}» ({size} MB)", { title: p.title(), size })
       : t("Scarica «{title}» ({size} MB)", { title: p.title(), size });
-    p.getEl.disabled = packBusy;
+    p.getEl.disabled = !!packBusy;
   }
 }
 
@@ -501,7 +546,8 @@ async function downloadPack(p, opts = {}) {
   if (packBusy || !p.info) return;
   if (!opts.auto && !confirm(t("Scarico «{title}»: {size} MB. Meglio con il Wi-Fi. Continuo?", { title: p.title(), size: fontMegabytes(p.info.bytes) }))) return;
   const updating = packOutdated(p);
-  packBusy = true;
+  let finished;
+  packBusy = new Promise((resolve) => { finished = resolve; });
   renderPack();
   const bar = p.barEl;
   bar.hidden = false;
@@ -519,7 +565,9 @@ async function downloadPack(p, opts = {}) {
         chunks.push(value);
         got += value.length;
         bar.value = got / p.info.bytes;
-        fontSay(t("Scarico «{title}»… {done} di {size} MB", { title: p.title(), done: fontMegabytes(got), size: fontMegabytes(p.info.bytes) }));
+        const said = t("Scarico «{title}»… {done} di {size} MB", { title: p.title(), done: fontMegabytes(got), size: fontMegabytes(p.info.bytes) });
+        fontSay(said);
+        if (soundsLoading.depth && p.underlay) $("soundsLoadingText").textContent = said;
       }
     } else {
       chunks.push(new Uint8Array(await resp.arrayBuffer()));
@@ -534,6 +582,7 @@ async function downloadPack(p, opts = {}) {
     const legacyWasDefault = replaced.some((f) => fonts.defaultId === f.id);
     await addFont(new File([blob], p.file));
     const added = fonts.list.find((f) => f.name === p.file);
+    if (p.underlay) { try { localStorage.removeItem(FONT_NOBASE_KEY); } catch (e) {} }
     if (p.underlay && state.synth) resetSynth();                // la base va caricata sotto tutto: il sintetizzatore si rifa'
     if (replaced.length && added) {                // il nuovo file prende il posto dei vecchi: si libera lo spazio
       for (const f of replaced) await SoundFonts.remove(f.id);
@@ -552,9 +601,12 @@ async function downloadPack(p, opts = {}) {
     }
   } catch (e) {
     console.error(e);
+    if (opts.auto) packHintDismissed.add(p.id);      // da solo si prova una volta: il riquadro del pacchetto resta
+    renderFonts();
     fontSay(t("Non riesco a scaricare il pacchetto: {message}", { message: e.message || String(e) }), true);
   }
-  packBusy = false;
+  packBusy = null;
+  finished();
   bar.hidden = true;
   renderPack();
   renderMidi().catch(showError);                // i banchi del MIDI seguono il pacchetto adatto al brano
@@ -579,7 +631,8 @@ async function setupFonts() {
     try { localStorage.setItem(FONT_AUTODL_KEY, fonts.autoDownload ? "si" : "no"); } catch (e) {}
     renderPackHint();
   };
-  loadPackInfo().then(renderPackHint);
+  fonts.packInfo = loadPackInfo();
+  fonts.packInfo.then(() => { renderFonts(); renderPackHint(); });
   $("sfFile").onchange = (ev) => {
     const f = ev.target.files[0];
     ev.target.value = "";
