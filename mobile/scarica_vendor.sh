@@ -113,8 +113,8 @@ pacchetto() {  # nome release sha256
     echo "pacchetto $1 non pubblicato: l'app non lo offre"
   fi
 }
-pacchetto completo mobile-completo-2 aaa4d03abe1d2df9c5664ce635d9a6581f74d0edadc8a1249cf0f5ebe425eb62
-pacchetto orchestra mobile-orchestra-4 67e401e745a68662902da0dffa588a4b8c036c9ff446f252f8da4b90f4d28654
+pacchetto completo mobile-completo-3 523627e674a42a95411d274130bda65b27c2f915dc3b93221b3f2c4e45b5ade7
+pacchetto orchestra mobile-orchestra-5 0e7af79f7e3ec0ca59f5825a2402fab5a8ac06a21a8b41edd1bfb3b20a287e2b
 pacchetto acustico mobile-acustico-2 7b785351762bf8f440c59f0a7445ead6d9a8731577e7b7fff7aacc2883c509ce
 pacchetto elettrico mobile-elettrico-1 12d4be093e45a7536f9ec7490fa83eeaeba2a67acfaf4edcb9426acdf7babcd7
 pacchetto elettronico mobile-elettronico-2 e383752b61c4531898a7d511c77b706c98457b63833a16596fad6cea8df54b1a

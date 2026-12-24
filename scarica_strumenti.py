@@ -310,6 +310,9 @@ VSCO_CORREZIONI = {
 # frame da saltare}, [(opcode, valore di VSCO, valore corretto)]). Il
 # clarinetto tenuto arrivava a meta' volume 80-300 ms dopo l'attacco, piu' di
 # una semicroma a 135 BPM: le note veloci suonavano in ritardo e impastate.
+# Lo stesso, meno forte, flauto, ottavino, oboe, fagotto, corno, tromboni e
+# tuba (35-260 ms in media, fino a 390): dei loro campioni sono elencati solo
+# quelli lenti, gli altri partono dall'inizio come le trombe.
 # Ogni campione parte dal punto in cui e' al 60 % del suo volume tenuto, con
 # 20 ms di attacco (niente schiocco) e un rilascio che non copre la nota dopo.
 VSCO_ATTACCHI = {
@@ -321,6 +324,66 @@ VSCO_ATTACCHI = {
         "A#4_v3": 2140, "D2_v3": 14080, "D3_v3": 7440, "D4_v3": 5610, "D5_v3": 3490, "F#5_v3": 4100,
         "F2_v3": 9730, "F3_v3": 5180, "F4_v3": 5490,
     }, [("ampeg_attack", "0.001", "0.02"), ("ampeg_release", "0.7", "0.12")]),
+    "FluteSusVib.sfz": ("LDFlute_susvib_{}.wav", {
+        "A3_v1_1": 3300, "A4_v1_1": 1940, "A5_v1_1": 1850, "C3_v1_1": 11350, "C4_v1_1": 1760,
+        "C4_v1_2": 1940, "C5_v1_1": 3170, "C6_v1_1": 4050, "E3_v1_1": 7260, "E4_v1_1": 2420, "E4_v1_2": 3300,
+        "E5_v1_1": 1360, "E5_v1_2": 2420,
+    }, [("ampeg_attack", "0.001", "0.02"), ("ampeg_release", "0.7", "0.12")]),
+    "FluteSusNV.sfz": ("LDFlute_susNV_{}_1.wav", {
+        "A3_v1": 6640, "A3_v3": 2020, "A4_v1": 5020, "A4_v3": 2600, "A5_v1": 5850, "A5_v3": 2990,
+        "C3_v1": 6070, "C3_v3": 9680, "C4_v1": 4090, "C4_v3": 1630, "C5_v1": 6420, "C5_v2": 2600,
+        "C6_v1": 2330, "E3_v1": 5410, "E3_v3": 6600, "E4_v1": 5060, "E4_v3": 2990, "E5_v1": 8980,
+        "E5_v2": 1850,
+    }, [("ampeg_attack", "0.001", "0.02"), ("ampeg_release", "0.7", "0.12")]),
+    "PiccoloSus.sfz": ("piccolo_{}_sustain1.wav", {
+        "C5": 2460, "C6": 1230, "G4": 2330, "G5": 4050, "G6": 1760,
+    }, [("ampeg_attack", "0.005", "0.02"), ("ampeg_release", "0.5", "0.12")]),
+    "OboeSusVib.sfz": ("Oboe_Vib_{}_Main.wav", {
+        "A#2_v1": 3040, "A#3_v1": 1760, "A#3_v3": 1670, "D3_v1": 1320, "D4_v1": 1670, "D4_v3": 2820,
+        "D5_v1": 5850, "D5_v3": 2110, "F3_v1": 1360, "F4_v1": 2240, "F5_v1": 2110, "F5_v3": 1940,
+    }, [("ampeg_attack", "0.001", "0.02"), ("ampeg_release", "0.7", "0.12")]),
+    "OboeSusNV.sfz": ("Oboe_Sus_{}_Main.wav", {
+        "A#2_v1": 2020, "A#2_v3": 5280, "A#3_v1": 1630, "D3_v1": 1850, "D3_v3": 1980, "D4_v1": 3610,
+        "D4_v3": 2860, "D5_v3": 3480, "F3_v1": 2640, "F3_v3": 2380, "F4_v1": 1850, "F4_v3": 2020,
+        "F5_v1": 4090, "F5_v3": 1760,
+    }, [("ampeg_attack", "0.001", "0.02"), ("ampeg_release", "0.7", "0.12")]),
+    "BassoonSus.sfz": ("PSBassoon_{}_1.wav", {
+        "A#0_v1": 2070, "A#0_v2": 1580, "A#1_v1": 1500, "A1_v1": 2900, "A3_v1": 3650, "A3_v2": 1720,
+        "C#1_v1": 2290, "C#1_v2": 1540, "C2_v1": 1720, "C3_v1": 2820, "C3_v2": 2860, "C4_v1": 7300,
+        "C4_v2": 2330, "D#3_v1": 15360, "D#3_v2": 1980, "D#4_v2": 4490, "F1_v1": 3740, "F1_v2": 1140,
+        "G#3_v1": 3340, "G#3_v2": 3040, "G2_v1": 7220,
+    }, [("ampeg_attack", "0.001", "0.02"), ("ampeg_release", "0.7", "0.12")]),
+    "BassoonVib.sfz": ("PSBassoon_{}.wav", {
+        "A1_v1_1": 1760, "A1_v2_1": 1190, "A3_v1_1": 11790, "A3_v2_1": 4840, "C2_v1_1": 1940,
+        "C2_v2_1": 1140, "C3_v1_1": 10820, "C3_v2_1": 2680, "C3_v2_2": 2730, "C4_v1_1": 10250,
+        "C4_v2_1": 13640, "E3_v1_1": 8620, "E3_v2_1": 5150, "E3_v2_2": 5280, "G1_v1_1": 1890,
+        "G2_v1_1": 3830, "G2_v2_1": 1890, "G3_v1_1": 8050, "G3_v2_1": 3560,
+    }, [("ampeg_attack", "0.001", "0.02"), ("ampeg_release", "0.7", "0.12")]),
+    "FHornSus.sfz": ("MOHorn_sus_{}_1.wav", {
+        "A#1_v1": 2510, "A#1_v2": 4710, "A#1_v3": 3830, "A0_v1": 6120, "A2_v1": 2860, "A2_v2": 1720,
+        "A2_v3": 1630, "C1_v1": 3700, "C1_v2": 2160, "C1_v3": 2730, "C3_v1": 5900, "C3_v2": 3700,
+        "C3_v3": 3340, "C3_v4": 1540, "D#1_v1": 2380, "D#1_v2": 3780, "D#1_v3": 2820, "D2_v1": 7660,
+        "D2_v2": 1940, "D2_v3": 4710, "D2_v4": 4090, "D4_v1": 1580, "F2_v1": 1280, "F2_v2": 1190,
+        "F2_v3": 10600, "F4_v1": 6910, "G1_v1": 2550, "G1_v2": 1230, "G1_v3": 1630,
+    }, [("ampeg_attack", "0.001", "0.02"), ("ampeg_release", "0.7", "0.12")]),
+    "TromboneSus.sfz": ("tenortbn_sus_{}_1.wav", {
+        "A#0_v1": 2420, "A#0_v2": 1360, "A#1_v1": 1670, "C#1_v1": 1450, "C#1_v2": 1720, "C#3_v1": 3040,
+        "C#3_v2": 4270, "C#3_v3": 3700, "C3_v1": 3870, "C3_v2": 5680, "C3_v3": 2950, "D#1_v2": 3120,
+        "D#3_v1": 5240, "D#3_v2": 3170, "D#3_v3": 2550, "D2_v1": 3920, "D2_v2": 8670, "D2_v3": 2950,
+        "F1_v2": 1140, "F1_v3": 1540, "F2_v1": 2020, "F2_v2": 2200, "F2_v3": 2680, "F3_v1": 2510,
+        "F3_v2": 3520, "F3_v3": 2990,
+    }, [("ampeg_attack", "0.001", "0.02"), ("ampeg_release", "0.6", "0.12")]),
+    "TromboneVib.sfz": ("tenortbn_vib_{}.wav", {
+        "A#1_v1_1": 17780, "A#2_v1_1": 20500, "C2_v1_1": 19890, "C3_v1_1": 17200, "D#2_v1_1": 21470,
+        "D#3_v1_1": 20940, "D3_v1_1": 15840, "F1_v1_1": 13420, "F2_v1_1": 13510, "G#1_v1_1": 12630,
+        "G#2_v1_1": 13770, "G#2_v1_2": 19450,
+    }, [("ampeg_attack", "0.001", "0.02"), ("ampeg_release", "0.6", "0.12")]),
+    "TubaSus.sfz": ("Tuba3_sus_{}_rr1_Mid.wav", {
+        "A#0_v2": 2990, "A#0_v3": 3480, "A#1_v1": 2860, "A#1_v2": 3300, "A#1_v3": 5590, "A#2_v1": 2290,
+        "A#2_v2": 2550, "A#2_v3": 9500, "D#1_v1": 1500, "D#1_v2": 4050, "D#1_v3": 4710, "D2_v1": 3960,
+        "D2_v2": 1760, "D2_v3": 5590, "F0_v1": 1540, "F1_v1": 2240, "F1_v2": 3520, "F1_v3": 6730,
+        "F2_v1": 3120, "F2_v2": 2330, "F2_v3": 3920,
+    }, [("ampeg_attack", "0.001", "0.02"), ("ampeg_release", "0.6", "0.12")]),
 }
 
 
