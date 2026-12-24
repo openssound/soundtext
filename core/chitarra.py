@@ -284,6 +284,9 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
         out["melody"] = body
     if not free("comp"):
         return out
+    # nella ripresa il tema ha una seconda nota sotto: l'arpeggio resta sotto anche a quella
+    second = [(t, d, _under(p, _span_at(chords, t + 1e-6), scale)) for t, d, p, _v in sung if d >= 1.0 - 1e-6] \
+        if turn and role in ("verse", "chorus") and not tremolo and free("melody") else []
 
     rng = random.Random(f"{c['seeds']['comp']}/chitarra")
     pool = rng.sample(TEXTURES[kind], len(TEXTURES[kind]))
@@ -323,19 +326,23 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
             t, _d, n, v, tail = bass_events[-1]
             bass_events[-1] = (t, t0 + 4.0 - t, n, v, tail)
         finger_events = []
-        for s, which in fingers:
+        # la ripresa: nella seconda meta' l'arpeggio va anche al contrario
+        back = bool(turn) and role in ("verse", "chorus") and bar >= bars // 2 and bar % 2 == 0
+        for n, (s, which) in enumerate(fingers):
             t = t0 + s / 4.0
             if breath and s > 8:
                 continue                                                    # in fondo alla frase la chitarra respira
-            above = [p for a, d, p, _v in sung if a - 1e-6 <= t < a + d - 1e-6]
+            # al contrario la nota alta viene prima, e suona ancora quando il tema scende: resta sotto anche a quelle note
+            until = t0 + (fingers[n + 1][0] / 4.0 if n + 1 < len(fingers) else 4.0) if back else t + 2e-6
+            above = [p for a, d, p, *_v in (*sung, *second) if a < until - 1e-6 and t < a + d - 1e-6]
             if s % 2 == 0 and not tremolo and kind == "canto" and any(abs(a - t) < 1e-6 for a, *_x in sung) and s % 8 and role == "verse":
                 continue                                                    # dove il tema attacca, il dito non raddoppia
             low = next((b for a, d, b, _o in reversed(line) if a <= t + 1e-6), 45)
             notes = grip(_span_at(chords, t + 1e-6), low, min([65] + [p - 3 for p in above]))
             if notes:
                 fingered = which if isinstance(which, tuple) else (which,)
-                if turn and role in ("verse", "chorus") and bar >= bars // 2 and bar % 2 == 0:
-                    fingered = tuple(2 - i for i in fingered)               # la ripresa: nella seconda meta' l'arpeggio va anche al contrario
+                if back:
+                    fingered = tuple(2 - i for i in fingered)
                 picked = sorted({notes[min(i, len(notes) - 1)] for i in fingered})
                 swell = 4 if s % 8 == 4 else 0 if s % 2 == 0 else -4
                 finger_events.append([t, 0.0, picked, 70 - down + swell + rng.randrange(-2, 3), ""])
