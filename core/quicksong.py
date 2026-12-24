@@ -26,7 +26,7 @@ from .quicksong_data import (  # noqa: F401  (i dati stanno in quicksong_data.py
     GENRES, MOODS, DURATIONS, FORMS, ENSEMBLES, MELODIES, ENERGY_CURVES, ENDINGS, PARTS, _MELODY_STYLE, MOODS_DATA, _MOOD_COLOR,
     _TONE, _NO_TONE_GENRES, _ADD_PART_GENRES, _MOOD_DRUM_GENRES, _ENSEMBLE_PARTS, GENRES_DATA, _SOLO_GENRES, _GENRE_MAIN_MELODY,
     _GENRE_CHORD_COLOR, _SLAP_BASS_STYLES, _LOW_COMP_STYLES, _GENRE_HORN_OCTAVE, _STEADY_BASS_GENRES, _STEADY_COMP_GENRES, _ACOUSTIC_BASSES,
-    _ALWAYS_NORMAL, _PART_ALWAYS_NORMAL, _SECTION_LIFT, _GENRE_PART_VELOCITY, _GENRE_MELODY_OCTAVE, _BASS_ON_KICK,
+    _ALWAYS_NORMAL, _PART_ALWAYS_NORMAL, _SECTION_LIFT, _GENRE_PART_VELOCITY, _GENRE_INSTRUMENT_VELOCITY, _GENRE_MELODY_OCTAVE, _BASS_ON_KICK,
     _REGISTER_STAND_IN, _GENRE_COMP_OCTAVE, _NEW_MOODS, _GENRE_CHARACTER, _GENRE_SCALE, _GENRE_FIGURE, TRITONE_GENRES,
     _GENRE_SYNCOPATION, _GENRE_APPOGGIATURA, BENDABLE, _GENRE_INSTRUMENTS, _HORN_STYLE, _GENRE_HARM, _MAJOR_GENRES, _HARM_FOR,
     _PROG_POOLS, _PROG_POOL_OF, _FUSION_PROGS, _GUITAR_PROGS, _BALKAN_PROGS, _REGGAE_PROGS, _HIPHOP_PROGS, _CONCERT_PROGS, _CLUB_PROGS, _VILLAGE_PROGS, _ROOM_PROGS, _METAL_PROGS, _BASS_ALTS, _DRUM_ALTS, _SWAP_COMP, _INSTRUMENT_ALTS_GENRE, _INSTRUMENT_ALTS, _COMP_ALTS,
@@ -1535,7 +1535,7 @@ def _write_part(c, active, auto_voice, bar_beats, bars, beats_per_bar, boxes, bp
         body = _scale_velocity(body, vfactor)
     hot = _part_velocity(part, c["instruments"].get(part, ""))
     if (c["genre"], part) in _GENRE_PART_VELOCITY:          # una parte che nel genere fa un altro lavoro
-        hot = _GENRE_PART_VELOCITY[(c["genre"], part)]
+        hot = _GENRE_INSTRUMENT_VELOCITY.get((c["genre"], part, c["instruments"].get(part)), _GENRE_PART_VELOCITY[(c["genre"], part)])
     if c["genre"] in _CHART_GENRES and part == "horn" and role == "end":
         hot = max(hot, 0.85)                           # lo shout: gli ottoni a piena voce sopra la sezione (con 0,61 restavano sotto il contralto)
     if hot != 1:                                       # gli strumenti che a pari velocity coprono le altre parti suonano piu' piano

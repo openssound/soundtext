@@ -354,6 +354,11 @@ _GENRE_CHARACTER = {
     "afro68": "village", "minuetto": "minuet", "preludio": "baroque", "pianosolo": "recital", "chitarrasola": "guitar",
     "corale": "hymn",
 }
+# lo stesso, per uno strumento solo: il valore del genere e' tarato sul pianoforte, e la chitarra jazz a quarti (tre note
+# strette per battito) con quello stava 2-3 dB(A) sopra la melodia, il pianoforte 5-10 sotto
+_GENRE_INSTRUMENT_VELOCITY = {
+    ("jazz", "comp", "Jazz_Guitar"): 0.88, ("swing", "comp", "Jazz_Guitar"): 0.88,
+}
 
 _GENRE_SCALE = {"blues": "blues", "rocknroll": "blues", "country": "pentatonic", "pop": "pentatonic", "punk": "pentatonic",
                 "rock": "rock", "metal": "metal", "balcanico78": "phrygian_dominant",
