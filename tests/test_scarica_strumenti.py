@@ -552,7 +552,7 @@ def test_vsco_clarinet_skips_the_slow_start_of_its_samples(tmp_path):
              "<region>\nsample=DCClar_susLong_D4_v1_rr1_sum.wav\nlokey=72\n"
              "<region>\nsample=DCClar_susLong_F#5_v3_rr1_sum.wav\nlokey=88\n"
              "<region>\nsample=altro.wav\nlokey=20\n")
-    for nome in ("ClarinetSus.sfz", "OboeSusVib.sfz"):
+    for nome in ("ClarinetSus.sfz", "TrumpetSusVib.sfz"):
         (tmp_path / nome).write_text(testo)
     ss.ritocca_vsco(tmp_path)
     corretto = (tmp_path / "ClarinetSus.sfz").read_text()
@@ -563,10 +563,29 @@ def test_vsco_clarinet_skips_the_slow_start_of_its_samples(tmp_path):
     assert f"offset={inizi['F#5_v3']}\n" in regioni[1] and "offset" not in regioni[2]
     assert "ampeg_attack=0.02\n" in corretto and "ampeg_release=0.12\n" in corretto
     assert len(ss.campioni_sfz(corretto)) == 3                             # i nomi dei campioni restano leggibili
-    altro = (tmp_path / "OboeSusVib.sfz").read_text()
+    altro = (tmp_path / "TrumpetSusVib.sfz").read_text()
     assert "offset" not in altro and "ampeg_release=0.7\n" in altro
     ss.ritocca_vsco(tmp_path)                                 # rifarlo non cambia niente
     assert (tmp_path / "ClarinetSus.sfz").read_text() == corretto
+
+
+def test_vsco_winds_and_brass_start_on_time(tmp_path):
+    """Flauto, corno e gli altri fiati lenti: ogni campione elencato riceve il suo offset, l'inviluppo cambia davvero."""
+    assert {"FluteSusVib.sfz", "FluteSusNV.sfz", "PiccoloSus.sfz", "OboeSusVib.sfz", "OboeSusNV.sfz", "BassoonSus.sfz",
+            "BassoonVib.sfz", "FHornSus.sfz", "TromboneSus.sfz", "TromboneVib.sfz", "TubaSus.sfz"} <= set(ss.VSCO_ATTACCHI)
+    citati = {percorso.rpartition("/")[2] for elenco in ss.ORCHESTRA_SFZ.values() for percorso in elenco}
+    assert set(ss.VSCO_ATTACCHI) <= citati
+    for nome, (modello, inizi, opcode) in ss.VSCO_ATTACCHI.items():
+        assert modello.count("{}") == 1 and all(500 < f < 44100 for f in inizi.values()), nome
+        file = tmp_path / nome
+        file.write_text("<global>\n" + "".join(f"{o}={v}\n" for o, v, _n in opcode)
+                        + "".join(f"<region>\nsample={modello.format(c)}\nlokey=60\n" for c in inizi))
+    ss.ritocca_vsco(tmp_path)
+    for nome, (modello, inizi, opcode) in ss.VSCO_ATTACCHI.items():
+        testo = (tmp_path / nome).read_text()
+        assert testo.count("offset=") == len(inizi), nome
+        assert all(f"sample={modello.format(c)}\noffset={f}\n" in testo for c, f in inizi.items()), nome
+        assert all(f"{o}={n}\n" in testo for o, _v, n in opcode), nome
 
 
 # ---------------------------------------------------------------------------
