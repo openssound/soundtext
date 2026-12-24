@@ -333,7 +333,10 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
             low = next((b for a, d, b, _o in reversed(line) if a <= t + 1e-6), 45)
             notes = grip(_span_at(chords, t + 1e-6), low, min([65] + [p - 3 for p in above]))
             if notes:
-                picked = [notes[min(i, len(notes) - 1)] for i in (which if isinstance(which, tuple) else (which,))]
+                fingered = which if isinstance(which, tuple) else (which,)
+                if turn and role in ("verse", "chorus") and bar >= bars // 2 and bar % 2 == 0:
+                    fingered = tuple(2 - i for i in fingered)               # la ripresa: nella seconda meta' l'arpeggio va anche al contrario
+                picked = sorted({notes[min(i, len(notes) - 1)] for i in fingered})
                 swell = 4 if s % 8 == 4 else 0 if s % 2 == 0 else -4
                 finger_events.append([t, 0.0, picked, 70 - down + swell + rng.randrange(-2, 3), ""])
         for i, event in enumerate(finger_events):                       # ogni nota suona fino alla prossima del suo strato
