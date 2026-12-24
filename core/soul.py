@@ -304,6 +304,8 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
         events = _bass(chords, total, pick("bass", BASS_SLOW if slow else BASS_FAST), 100 - down, scale)
         if role == "intro" and slow:
             events = [e for e in events if e[0] >= total / 2.0 - 1e-6]
+        from .riprese import run_up                        # quando la sezione torna, il basso corre verso l'accordo dopo
+        events = run_up(events, chords, scale, turn, total, sung)
         out["bass"] = line(events, 16)
     if free("comp"):
         out["comp"] = line(_clear(_comp(chords, total, pick("comp", COMP_SLOW if slow else COMP_FAST), 96 - down, 57), sung), 16, 57)

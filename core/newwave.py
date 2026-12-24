@@ -383,6 +383,8 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
                 full = "ottave" if calm != "ottave" else "spinta"
             events = _bass(chords, total, (PULSES if loud else MELODIC if dark else PULSES)[full if loud else calm], 102 - down, scale,
                            MELODIC_LOW if dark and not loud else 28)
+            from .riprese import run_up                    # quando la sezione torna, il basso corre verso l'accordo dopo
+            events = run_up(events, chords, scale, c.get("_turn", 0), total, sung)
         made["bass"] = (events, 16 if nervous else 8, 28)
     if free("comp") and "Guitar" in c["instruments"]["comp"]:
         rng = random.Random(f"{c['seeds']['comp']}/newwave")
