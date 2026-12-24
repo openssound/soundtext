@@ -58,6 +58,17 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.27.5" date="2026-12-24">
+      <description>
+        <p>Songs in 60 seconds sound more like their genre and repeat themselves less.</p>
+        <ul>
+          <li>Jazz solos, and the themes of fast jazz tunes, now speak bebop; blues and jazz melodies are closer to period recordings</li>
+          <li>In most genres choruses and verses change something each time they return, and the bass, guitar and second voice stay out of the way of the melody</li>
+          <li>Riffs and arpeggios rise above the root and follow the scale</li>
+          <li>Reorganizing patterns shows its progress and stops at once when you cancel</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.27.4" date="2026-12-24">
       <description>
         <p>Your work is safer: recordings, songs and settings survive crashes, restarts and damaged files.</p>
