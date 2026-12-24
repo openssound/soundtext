@@ -23,7 +23,7 @@ def test_the_second_voice_is_never_a_semitone_from_the_band(genre, mood):
 
 
 @pytest.mark.parametrize("genre", ["afro68", "soul", "newwave", "ballata", "ballata68", "chacha", "marcia", "orchestrale",
-                                   "jazz", "grunge", "disco", "samba", "pop", "country", "valzer"])
+                                   "jazz", "grunge", "disco", "samba", "pop", "country", "valzer", "reggae", "fusion"])
 def test_a_returning_theme_starts_the_same_and_then_changes(genre):
     song = quick_song({"genre": genre, "seed": 11, "duration": 120})
     project = parse_project_text(song["text"], "Brano")
@@ -87,3 +87,18 @@ def test_the_jazz_and_samba_bass_make_no_tritone_with_the_theme():
 def test_steady_bass_keeps_the_sixteenths():
     from core.ska import steady_bass
     assert steady_bass("16: 3c*2 c*2 12r", "1: f#*4", C).startswith("16:")
+
+
+@pytest.mark.parametrize("genre,mood", [("rock", "energica"), ("polka", "allegra"), ("tarantella", "allegra"), ("psichedelico", "sognante")])
+def test_bass_and_organ_leave_room_for_the_theme(genre, mood):
+    song = quick_song({"genre": genre, "mood": mood, "seed": 11, "duration": 120})
+    project = parse_project_text(song["text"], "Brano")
+    theme = [part_track(song["choices"], p) for p in ("melody", "harm") if p in song["choices"]["instruments"]]
+    clashes = harmony_check.check_project(project, melody_tracks=theme)
+    assert len(clashes) <= 2, [str(c) for c in clashes]
+    assert not [c for c in clashes if c.kind == "minor_second"]
+
+
+def test_steady_bass_keeps_the_length_of_a_three_beat_section():
+    from core.ska import steady_bass
+    assert steady_bass("4: 2c*2 r 2c*2 r", "4: 4f#*4 2c*4", C, total=6.0).endswith("r")
