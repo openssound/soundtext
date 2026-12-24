@@ -114,3 +114,45 @@ def test_the_song_is_minor_has_a_solo_and_two_lead_guitars(mood):
 def test_the_verse_theme_is_lower_than_the_chorus_and_pounds_the_tonic():
     notes = [n for seed in range(12) for n in metal_notes(_Harmony, _chords(8), MINOR, 0, 32.0, 4.0, 40, 88, 84, "verse", seed)[0]]
     assert sum(b[2] - a[2] in (0, 1, -1) for a, b in zip(notes, notes[1:])) / len(notes) > 0.3
+
+
+def _rubs(theme, riff):
+    """Le note del tema di almeno mezzo beat a un semitono da un accordo del riff che suona insieme."""
+    from core.bigband import _events
+    from core.rhythm_generate import pitch_to_midi
+    hits = [(e.start, e.start + e.duration, [pitch_to_midi(n["letter"], n["octave"]) for n in e.items]) for e in _events(riff) if e.kind == "block"]
+    return [n for n in _pitches(theme) for a, b, notes in hits
+            if n[1] >= 0.5 and min(b, n[0] + n[1]) - max(a, n[0]) > 0.2 and any((n[2] - x) % 12 in (1, 11) for x in notes)]
+
+
+def test_the_verse_theme_agrees_with_the_riff():
+    riff = "16: e*2 e*2 2[e*2 b*2] e*2 e*2 2[a#*2 f*3] e*2 e*2 2[a*2 e*3] e*2 e*2 2[g*2 d*3]"
+    theme = "8: 90@ 2b*4 a#*4 a*4 g*4 f*4 2e*4"
+    fitted = metal.fit_theme(theme, riff, [4, 5, 7, 9, 10, 0, 2])
+    assert _rubs(theme, riff) and not _rubs(fitted, riff)
+    assert fitted.startswith("8: 90@ 2b*4 a#*4 a#*4 g*4")
+    assert [n[0] for n in _pitches(fitted)] == [n[0] for n in _pitches(theme)]
+    # la nota tenuta finisce dove arriva l'accordo che la urta, e le pause si sommano
+    assert metal.fit_theme("8: 4e*4 4r", "16: 4e*2 2[f*2 c*3] 10r", [4, 5, 7]) == "8: 2e*4 6r"
+    # quello che non si legge, e la volata a sedicesimi, restano
+    for same in ("8: %Melodia | 8r", "16: e*4 f*4 g*4 a*4 12r"):
+        assert metal.fit_theme(same, riff, [4, 5, 7, 9]) == same
+
+
+@pytest.mark.parametrize("seed", range(12))
+def test_the_chorus_closes_near_where_the_theme_has_arrived(seed):
+    chords = [ChordSpan(4.0 * k, 4.0, (4, 2, 0, 11)[k % 4], True, (3, 4, 4, 4)[k % 4], None) for k in range(8)]
+    notes = metal_notes(_Harmony, chords, [4, 6, 7, 9, 11, 0, 2], 4, 32.0, 4.0, 40, 88, 84, "chorus", seed)[0]
+    first = next(i for i, n in enumerate(notes) if n[0] >= 28.0)
+    assert abs(notes[first][2] - notes[first - 1][2]) <= 7
+
+
+def test_the_two_lead_guitars_never_hold_a_second():
+    from core.harmony_check import _sounding
+    from core.project_io import parse_project_text
+    for seed in (1006746829, 23768, 47525):
+        song = q.quick_song({"genre": "metal", "mood": "tesa", "seed": seed, "duration": 90})
+        project = parse_project_text(song["text"], "x")
+        theme, voice = ([(float(t), float(t + d), n) for x in project.tracks if x.name == q.part_track(song["choices"], p) for t, d, n in _sounding(project, x)]
+                        for p in ("melody", "harm"))
+        assert voice and not [1 for a, b, n in theme for s, e, m in voice if min(b, e) - max(a, s) >= 0.9 and abs(n - m) in (1, 2)]

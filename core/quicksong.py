@@ -1511,7 +1511,8 @@ def _section_bodies(c, options, form, key, bars, role, beats_per_bar, bar_beats,
             voice = _second_voice(body, E._chords_of(project_color, chords_track, None)[0],
                                   _melody_scale(c["genre"], tonic_pc, mode_now), voice_kind,
                                   max(harm_instrument.range_low, E.REAL_LOW.get(c["instruments"]["harm"], 0)),
-                                  harm_instrument.range_high, bars * bar_beats, held_on_chord=c["genre"] == "polka")
+                                  harm_instrument.range_high, bars * bar_beats, held_on_chord=c["genre"] == "polka",
+                                  apart=c["genre"] == "metal")
             if voice:
                 bodies["_voice"] = voice
         if part in ("bass", "melody") and role != "break":
@@ -2095,6 +2096,9 @@ def quick_song(options: Optional[dict] = None) -> dict:
             if role in ("chorus", "end") and made.get("comp"):    # nel ritornello la ritmica lascia libero il tema; i riff restano aspri
                 from .riprese import clear_text
                 made["comp"] = clear_text(made["comp"], bodies.get("melody"), c["instruments"]["comp"], bars * bar_beats)
+            elif bodies.get("melody") and made.get("comp"):       # nella strofa e nell'assolo e' il tema che ascolta il riff
+                from .metal import fit_theme
+                bodies["melody"] = fit_theme(bodies["melody"], made["comp"], bodies["_scale"])
             bodies.update({part: text for part, text in made.items() if bodies.get(part)})
         if c["genre"] in _CHART_GENRES and bodies.get("comp") and bodies.get("_chords") and c["instruments"].get("comp") == "Jazz_Guitar" \
                 and not (c["parts"].get("comp") or {}).get("style") and role != "intro":
@@ -2184,10 +2188,10 @@ def _float(value, default: float) -> float:
 
 
 def _second_voice(body: str, chords, scale: set, kind: str, low: int, high: int, total: float,
-                  held_on_chord: bool = False) -> Optional[str]:
+                  held_on_chord: bool = False, apart: bool = False) -> Optional[str]:
     """La seconda voce sotto la melodia, costruita sugli accordi: per ogni nota la nota dell'accordo una terza (o una sesta) sotto;
     se l'accordo non ce l'ha, la nota della scala a quella distanza che non sta a un semitono da una nota dell'accordo; altrimenti la
-    nota dell'accordo piu' vicina sotto. Con 'held_on_chord' le note di un beat o piu' stanno sempre sull'accordo. Gli abbellimenti non si raddoppiano, un bend si armonizza sulla nota d'arrivo. Il testo e'
+    nota dell'accordo piu' vicina sotto. Con 'held_on_chord' le note di un beat o piu' stanno sempre sull'accordo; con 'apart' mai a una seconda dal tema. Gli abbellimenti non si raddoppiano, un bend si armonizza sulla nota d'arrivo. Il testo e'
     sulla griglia dei sedicesimi; None se la melodia non ci sta (terzine): allora resta la voce per gradi della scala."""
     from core.notation import parse_track_text
     from .melody_generate import _chord_pcs
@@ -2215,7 +2219,7 @@ def _second_voice(body: str, chords, scale: set, kind: str, low: int, high: int,
             p = m - d
             if p % 12 in scale and not any((p - c) % 12 in (1, 11) for c in chord):
                 return p
-        near = [m - d for d in range(2, 10) if (m - d) % 12 in chord]
+        near = [m - d for d in range(3 if apart else 2, 10) if (m - d) % 12 in chord]
         return min(near, key=lambda p: abs((m - p) - center)) if near else None
 
     tokens, cursor = [], 0.0
