@@ -1,4 +1,4 @@
-"""Le terzine nelle melodie di blues e jazz (core.terzine)."""
+"""Le terzine nelle melodie dei brani rapidi (core.terzine)."""
 
 import re
 
@@ -6,7 +6,7 @@ import pytest
 
 from core.notation import parse_track_text
 from core.rhythm_generate import pitch_to_midi
-from core.terzine import middle, with_triplets
+from core.terzine import flourish, middle, with_triplets
 
 C_MAJOR = (0, 2, 4, 5, 7, 9, 11)
 
@@ -64,8 +64,52 @@ def test_tied_notes_slides_patterns_and_rests_stay_as_written():
             assert with_triplets(text, C_MAJOR, seed, swing="swing=62") == text
 
 
-@pytest.mark.parametrize("genre", ["blues", "jazz"])
-def test_songs_have_even_triplets_and_keep_every_other_note(genre, monkeypatch):
+def test_straight_genres_keep_their_sixteenths():
+    text = "16: c*4 d*4 2c*4 e*4 f*4 2e*4 8r |"
+    assert all(with_triplets(text, C_MAJOR, seed, turns=False) == text for seed in range(20))
+
+
+def test_in_three_four_each_bar_counts_three_beats():
+    text = "8: " + "g*4 e*4 g*4 e*4 g*4 e*4 " * 8                # senza barre: una nota aggiunta per battuta, non di piu'
+    out = with_triplets(text.strip(), C_MAJOR, 3, beats=3, often=9)
+    assert [t for t, d, _n in _events(out) if abs(d - 0.333) < 0.01][::3] == [3.0 * k for k in range(8)]
+
+
+@pytest.mark.parametrize("note, after, expected", [
+    (60, 65, [60, 62, 64]), (67, 62, [67, 65, 64]), (64, 62, [64, 65, 64]), (60, 62, None), (60, 60, None), (60, 72, None), (61, 60, None)])
+def test_a_quarter_walks_to_the_next_note_or_turns(note, after, expected):
+    assert flourish(note, after, C_MAJOR) == expected
+
+
+def test_only_a_quarter_that_moves_on_is_flourished():
+    assert "8T: 90@ c*4 d*4 e*4 8: 2f*4" in _always("8: 90@ 2c*4 2f*4 4r |", quarters=True)
+    for text in ("8: 2c*4 2r 4r |", "8: 3c*4 f*4 4r |", "8: 2c*4~ | 2c*4 6r |"):
+        assert all(with_triplets(text, C_MAJOR, seed, quarters=True) == text for seed in range(30))
+
+
+@pytest.mark.parametrize("genre", ["marcia", "mazurka", "polka"])
+def test_the_theme_stays_straight_where_the_second_voice_sings(genre):
+    from core import quicksong as q
+    from core.harmony_check import _sounding
+    from core.project_io import parse_project_text
+    song = q.quick_song({"genre": genre, "seed": 11, "duration": 90})
+    project = parse_project_text(song["text"], "x")
+    notes = {p: [(float(t), float(d)) for x in project.tracks if x.name == q.part_track(song["choices"], p) for t, d, _n in _sounding(project, x)]
+             for p in ("melody", "harm") if p in song["choices"]["instruments"]}
+    halves = {round(t, 2) for t, _d in notes.get("harm", ())}
+    assert not [t for t, d in notes["melody"] if abs(d - 1 / 3) < 0.01 and round(t // 1 + 0.5, 2) in halves]
+
+
+@pytest.mark.parametrize("genre", ["rock", "punk", "disco", "bossa", "samba", "ballata68", "minuetto"])
+def test_the_other_genres_have_no_triplets(genre):
+    from core import quicksong as q
+    melody = q.quick_song({"genre": genre, "seed": 11, "duration": 30})["text"]
+    assert "8T: " not in melody
+
+
+@pytest.mark.parametrize("genre, least", [("blues", 6), ("jazz", 6), ("swing", 6), ("rocknroll", 6), ("ballata", 2), ("soul", 3), ("valzer", 3),
+                                          ("mazurka", 3), ("polka", 3), ("marcia", 2)])
+def test_songs_have_even_triplets_and_keep_every_other_note(genre, least, monkeypatch):
     from core import quicksong as q
     from core.harmony_check import _sounding
     from core.project_io import parse_project_text
@@ -86,7 +130,7 @@ def test_songs_have_even_triplets_and_keep_every_other_note(genre, monkeypatch):
         assert [n for n in notes if n[0] // 1 not in beats] == [n for n in straight if n[0] // 1 not in beats]
         found += len(beats)
         assert not re.search(r"swing=50 8T:[^|]*$", song["text"], re.M)     # lo swing si riaccende sempre
-    assert found >= 6
+    assert found >= least
 
 
 def test_the_score_does_not_say_straight_for_a_triplet():
