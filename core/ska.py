@@ -147,22 +147,27 @@ def _harmonized(notes, chords, high: int, scale):
     return out
 
 
-def steady_bass(body: str, melody_body: Optional[str], chords) -> str:
-    """Il basso che cammina senza tritoni sotto il canto: il passo cromatico che ne farebbe uno prende la nota dell'accordo piu' vicina."""
+def steady_bass(body: str, melody_body: Optional[str], chords, section=()) -> str:
+    """Il basso che cammina senza tritoni sotto il canto: il passo cromatico che ne farebbe uno prende la nota dell'accordo piu' vicina.
+    'section': le note delle altre voci del tema (la sezione dei sassofoni), da scansare finche' si puo'; il tema viene prima."""
     from .bigband import _chord_at, _melody_notes, _write
     from .melody_generate import _chord_pcs
     low, sung = _melody_notes(body), _melody_notes(melody_body or "")
     if not low or not sung:
         return body
     out, changed = [], False
-    for t, d, p, v in low:
+    for k, (t, d, p, v) in enumerate(low):
         over = {n[2] for n in sung if n[0] < t + d - 1e-6 and t < n[0] + n[1] - 1e-6}
         clash = lambda m: any((s - m) % 12 in (6, 1) for s in over)
-        if clash(p):
+        inner = {n[2] for n in section if n[0] < t + d - 1e-6 and t < n[0] + n[1] - 1e-6}
+        beside = {out[-1][2][0] if out else None, low[k + 1][2] if k + 1 < len(low) else None} if section else set()
+        rough = lambda m: sum((s - m) % 12 in (6, 1) for s in inner) + (m in beside)      # e non si ferma sulla nota accanto
+        if clash(p) or inner and rough(p):
             pcs = {pc % 12 for pc in _chord_pcs(_chord_at(chords, t))}
             pool = [m for m in range(max(28, p - 5), p + 6) if m % 12 in pcs and not clash(m)]
-            if pool:
-                p, changed = min(pool, key=lambda m: (abs(m - p), m)), True
+            best = min(pool, key=lambda m: (rough(m), abs(m - p), m)) if pool else p
+            if pool and (clash(p) or rough(best) < rough(p)):
+                p, changed = best, True
         out.append((t, d, [p], v))
     total = max(t + d for t, d, _p, _v in low)
     return _write(out, max(total, 4.0 * round(total / 4.0)), 8) if changed else body

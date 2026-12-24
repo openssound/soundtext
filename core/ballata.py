@@ -13,7 +13,6 @@ from typing import Dict, Optional, Tuple
 
 from .ballata68 import _hand
 from .insieme import cell_text, free_part, soften, until_change, writer
-from .marcia import flow
 from .newwave import _at, _pcs, _settle
 from .reggae import sing
 from .rock import _span_at
@@ -53,15 +52,13 @@ def slow_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_bea
                comfort_high: Optional[int], role: str, seed, lift: int = 0):
     """Le note [(inizio, durata, MIDI, frase-B?)] su 'chords' per 'total' beat, l'armonia usata, gli inizi delle frasi e la
     lunghezza della frase in beat. 'seed': il seme del tema per otto, piu' quante volte la strofa e' gia' passata."""
-    theme, turn = divmod(int(seed), 8)
+    theme = int(seed) // 8                                 # la ripresa la varia core.riprese
     low = role in ("verse", "bridge")
     tune = random.Random(f"{theme}/ballata/{low}").choice(VERSE if low else CHORUS)
     cells, scale = max(1, int(round(total / CELL))), _seven(scale_pcs, tonic)
     plan = [tune[-1] if k == cells - 1 and role != "bridge" else tune[(k + (2 if role == "bridge" else 0)) % 4] for k in range(cells)]
     made, harmony, *rest = sing(harmony_cls, chords, scale, tonic, total, range_low, range_high, comfort_high, plan,
                                 total - 4.0 if role == "end" else total, lift + (3 if role == "bridge" else 0), 0, role == "end")
-    if turn % 2:
-        made = flow(made, scale, min(range_high, comfort_high or range_high), True)
     return (soften(made, harmony), harmony, *rest)
 
 
