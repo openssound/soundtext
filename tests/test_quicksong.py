@@ -1320,7 +1320,8 @@ def test_aaba_bridge_has_the_melody_and_every_a_is_the_same_theme(q):
     same = sum(block.size for block in difflib.SequenceMatcher(None, *pitches, autojunk=False).get_matching_blocks())
     assert same >= 0.8 * len(pitches[0])                                    # la ripresa: quasi tutto uguale, con qualche nota cambiata
     notes = [t for t in first if _re.fullmatch(r"\d*[a-g]#?\*\d", t)]
-    assert sum(1 for t in notes if not _re.match(r"\d", t)) >= 8           # ottavi, non solo minime
+    eighth = r"2?[a-g]" if "16:" in first else r"[a-g]"                      # il tema bebop puo' essere scritto a semicrome
+    assert sum(1 for t in notes if _re.match(eighth, t)) >= 8               # ottavi, non solo minime
 
 
 def test_the_walking_bass_plays_four_quarters_with_a_chord_tone_on_one():
