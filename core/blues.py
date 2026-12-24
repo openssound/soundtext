@@ -23,28 +23,51 @@ CELL = 8.0                    # beat: due battute
 CYCLE = 48.0                  # beat: il giro
 BARS = 12
 
+# la frase della strofa in minore: sale di slancio, scende per la scala blues e chiude su una nota tenuta
 CALLS = (
-    ((0.5, 0.5, 0), (1.0, 0.5, 3), (1.5, 0.5, 5), (2.0, 1.0, 7), (3.0, 0.5, 5), (3.5, 0.5, 3), (4.0, 0.5, 5), (4.5, 1.5, 3)),
-    ((0.0, 1.5, 7), (1.5, 0.5, 5), (2.0, 0.5, 3), (2.5, 1.0, 5), (3.5, 0.5, 3), (4.0, 2.0, 0)),
-    ((0.0, 0.5, 7), (0.5, 0.5, 7), (1.0, 0.5, 10), (1.5, 1.0, 7), (2.5, 0.5, 5), (3.0, 0.5, 3), (3.5, 0.5, 5), (4.0, 0.5, 3),
-     (4.5, 1.5, 0)),
-    ((1.0, 0.5, 5), (1.5, 1.0, 7), (2.5, 0.5, 5), (3.0, 0.5, 7), (3.5, 0.5, 5), (4.0, 0.5, 3), (4.5, 1.5, 0)),
+    ((0.5, 0.5, 0), (1.0, 1.0, 7), (2.0, 0.5, 5), (2.5, 0.5, 3), (3.0, 0.5, 5), (3.5, 0.5, 3), (4.0, 0.5, 0), (4.5, 0.5, -2), (5.0, 2.5, 0)),
+    ((0.0, 1.5, 7), (1.5, 0.5, 5), (2.0, 0.5, 3), (2.5, 1.0, 5), (3.5, 0.5, 3), (4.0, 3.0, 0)),
+    ((0.0, 0.5, 7), (0.5, 0.5, 7), (1.0, 0.5, 10), (1.5, 1.0, 7), (2.5, 0.5, 5), (3.0, 0.5, 3), (3.5, 1.0, 7), (4.5, 0.5, 3), (5.0, 2.5, 0)),
+    ((1.0, 0.5, 3), (1.5, 1.5, 10), (3.0, 0.5, 7), (3.5, 0.5, 5), (4.0, 1.0, 7), (5.0, 0.5, 3), (5.5, 2.0, 0)),
+)
+# in maggiore: la terza minore che scivola sulla maggiore, la sesta, i salti di quinta e di sesta (misurati sui blues d'epoca:
+# terza maggiore 15 % delle note, sesta 13 %, salti 16 %)
+MAJOR_CALLS = (
+    ((0.5, 0.5, 0), (1.0, 0.5, 4), (1.5, 1.5, 7), (3.0, 0.5, 9), (3.5, 0.5, 7), (4.0, 0.5, 4), (4.5, 0.5, 7), (5.0, 0.5, 4), (5.5, 2.0, 0)),
+    ((0.0, 1.5, 9), (1.5, 0.5, 7), (2.0, 1.0, 0), (3.0, 0.5, 3), (3.5, 0.5, 4), (4.0, 1.0, 7), (5.0, 2.5, 0)),
+    ((0.0, 0.5, 7), (0.5, 0.5, 7), (1.0, 0.5, 7), (1.5, 1.0, 9), (2.5, 0.5, 7), (3.0, 0.5, 9), (3.5, 0.5, 4), (4.0, 0.5, 0), (4.5, 0.5, -3),
+     (5.0, 2.5, 0)),
+    ((1.0, 0.5, 0), (1.5, 1.0, 9), (2.5, 0.5, 7), (3.0, 0.5, 9), (3.5, 0.5, 7), (4.0, 1.0, 4), (5.0, 0.5, 3), (5.5, 2.0, 0)),
 )
 # l'ultimo giro: la voce grida, all'ottava alta
 HIGH_CALLS = (
-    ((0.0, 0.5, 12), (0.5, 0.5, 12), (1.0, 0.5, 10), (1.5, 1.5, 12), (3.0, 0.5, 10), (3.5, 0.5, 7), (4.0, 0.5, 6), (4.5, 0.5, 5), (5.0, 1.0, 7)),
-    ((0.5, 0.5, 10), (1.0, 1.0, 12), (2.0, 0.5, 10), (2.5, 0.5, 7), (3.0, 0.5, 6), (3.5, 0.5, 5), (4.0, 0.5, 6), (4.5, 1.5, 7)),
-    ((0.0, 1.0, 12), (1.0, 0.5, 10), (1.5, 1.0, 12), (2.5, 0.5, 10), (3.0, 0.5, 7), (3.5, 0.5, 5), (4.0, 2.0, 7)),
+    ((0.0, 0.5, 12), (0.5, 0.5, 12), (1.0, 0.5, 10), (1.5, 1.5, 12), (3.0, 0.5, 10), (3.5, 0.5, 7), (4.0, 0.5, 6), (4.5, 0.5, 5), (5.0, 2.0, 7)),
+    ((0.5, 0.5, 5), (1.0, 1.0, 12), (2.0, 0.5, 10), (2.5, 0.5, 7), (3.0, 0.5, 6), (3.5, 0.5, 5), (4.0, 0.5, 6), (4.5, 2.5, 7)),
+    ((0.0, 1.0, 12), (1.0, 0.5, 10), (1.5, 1.0, 12), (2.5, 0.5, 10), (3.0, 0.5, 7), (3.5, 0.5, 5), (4.0, 3.0, 7)),
 )
+MAJOR_HIGH_CALLS = (
+    ((0.0, 0.5, 12), (0.5, 0.5, 12), (1.0, 0.5, 9), (1.5, 1.5, 12), (3.0, 0.5, 9), (3.5, 0.5, 7), (4.0, 0.5, 4), (4.5, 0.5, 3), (5.0, 2.0, 4)),
+    ((0.5, 0.5, 7), (1.0, 1.0, 12), (2.0, 0.5, 9), (2.5, 0.5, 7), (3.0, 0.5, 9), (3.5, 0.5, 7), (4.0, 1.0, 4), (5.0, 2.0, 9)),
+    ((0.0, 1.0, 12), (1.0, 0.5, 10), (1.5, 1.0, 12), (2.5, 0.5, 9), (3.0, 0.5, 7), (3.5, 0.5, 9), (4.0, 0.5, 7), (4.5, 0.5, 3), (5.0, 2.5, 4)),
+)
+# la levata verso la ripetizione della frase, nell'ultimo quarto della risposta
+PICKUPS = (((-1.0, 0.5, -5), (-0.5, 0.5, -2)), ((-0.5, 0.5, -5),), ((-1.0, 0.5, 0), (-0.5, 0.5, 3)))
+MAJOR_PICKUPS = (((-1.0, 0.5, -5), (-0.5, 0.5, -3)), ((-0.5, 0.5, -5),), ((-1.0, 0.5, 0), (-0.5, 0.5, 4)))
 # la risposta del V e del IV (o del VI e del V): sopra la fondamentale dell'accordo, col giro sulla settima sotto
 ANSWERS = (
     ((0.0, 0.5, 0), (0.5, 0.5, 0), (1.0, 0.5, -2), (1.5, 1.0, 0), (2.5, 0.5, -2), (3.0, 0.5, 0)),
     ((0.0, 0.5, 4), (0.5, 0.5, 0), (1.0, 0.5, -2), (1.5, 1.5, 0), (3.0, 0.5, -2)),
     ((0.5, 0.5, 0), (1.0, 0.5, -2), (1.5, 0.5, 0), (2.0, 1.0, 4), (3.0, 0.5, 0), (3.5, 0.5, -2)),
 )
+# in maggiore il giro passa dalla sesta: sul V e' la terza maggiore della tonalita'
+MAJOR_ANSWERS = tuple(tuple((s, d, -3 if k == -2 else k) for s, d, k in figure) for figure in ANSWERS) + ANSWERS[:1]
 LANDINGS = (
     ((0.0, 0.5, 5), (0.5, 0.5, 3), (1.0, 0.5, 0), (1.5, 0.5, -2), (2.0, 1.5, 0)),
     ((0.0, 0.5, 7), (0.5, 0.5, 5), (1.0, 0.5, 3), (1.5, 1.5, 0)),
+)
+MAJOR_LANDINGS = (
+    ((0.0, 0.5, 7), (0.5, 0.5, 4), (1.0, 0.5, 3), (1.5, 0.5, 0), (2.0, 0.5, -3), (2.5, 2.0, 0)),
+    ((0.0, 0.5, 4), (0.5, 0.5, 7), (1.0, 0.5, 9), (1.5, 1.0, 7), (2.5, 0.5, 3), (3.0, 2.0, 0)),
 )
 # l'ultima frase, da sola nello stop, e la tonica che tiene
 LAST_WORDS = (
@@ -75,6 +98,13 @@ SOLO_TOP = (
 SOLO_DOWN = (
     ((0.0, 0.5, 12), (0.5, 0.5, 10), (1.0, 0.5, 7), (1.5, 0.5, 6), (2.0, 0.5, 5), (2.5, 0.5, 3), (3.0, 0.5, 0), (3.5, 0.5, -2), (4.0, 2.0, 0)),
     ((0.0, 0.5, 10), (0.5, 0.5, 7), (1.0, 0.5, 5), (1.5, 1.0, 7), (2.5, 0.5, 5), (3.0, 0.5, 3), (3.5, 2.0, 0)),
+)
+# in maggiore l'assolo tocca anche la terza maggiore e la sesta
+MAJOR_SOLO_LOW = SOLO_LOW[:1] + (
+    ((0.0, 1.0, 7), (1.0, 0.5, 3), (1.5, 0.5, 4), (2.0, 1.0, 0), (3.5, 0.5, -3), (4.0, 0.5, 0), (4.5, 0.5, 3), (5.0, 0.5, 4), (5.5, 1.5, 0)),
+)
+MAJOR_SOLO_DOWN = SOLO_DOWN[:1] + (
+    ((0.0, 0.5, 12), (0.5, 0.5, 9), (1.0, 0.5, 7), (1.5, 1.0, 9), (2.5, 0.5, 7), (3.0, 0.5, 3), (3.5, 0.5, 4), (4.0, 2.0, 0)),
 )
 
 # le risposte della chitarra, dalla terza battuta della frase
@@ -142,23 +172,27 @@ def blues_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_be
         cells = max(1, int(round((end - t0) / CELL)))
         if part == "solo":
             pick = lambda table: rng.choice(table)
-            low, mid = pick(SOLO_LOW), pick(SOLO_MID)
+            low, mid = pick(SOLO_LOW if minor else MAJOR_SOLO_LOW), pick(SOLO_MID)
             other = SOLO_MID[1 - SOLO_MID.index(mid)]
             plan = ([mid, pick(SOLO_RUN), other, pick(SOLO_RUN), pick(SOLO_TOP)] if role == "solo2"
                     else [low, low, mid, pick(SOLO_RUN), pick(SOLO_TOP)])
             plan = plan[-(cells - 1):] if cells - 1 < len(plan) else plan
-            for k, figure in enumerate(plan[:cells - 1] + [pick(SOLO_DOWN)]):
+            for k, figure in enumerate(plan[:cells - 1] + [pick(SOLO_DOWN if minor else MAJOR_SOLO_DOWN)]):
                 notes += singer.write(figure, t0 + k * CELL, home, min(end, t0 + (k + 1) * CELL))
             t0 = end
             continue
-        call = rng.choice(HIGH_CALLS if part == "high" else CALLS)
+        call = rng.choice((HIGH_CALLS if minor else MAJOR_HIGH_CALLS) if part == "high" else CALLS if minor else MAJOR_CALLS)
+        pickups = PICKUPS if minor else MAJOR_PICKUPS
+        pickup = rng.choice(pickups[:2] if part == "high" else pickups)
         answer_at = end - 2 * CELL if cells > 2 else end
         t = t0
         while t < answer_at - 1e-6:                        # la frase, poi due battute per chi risponde
+            if t > t0:
+                notes += singer.write(pickup, t, home + (12 if part == "high" else 0), t)
             notes += singer.write(call, t, home, answer_at)
             t += 2 * CELL
         if cells > 2:
-            answer = rng.choice(ANSWERS)
+            answer = rng.choice(ANSWERS if minor else MAJOR_ANSWERS)
             floor = home if part == "high" else max(range_low, home - 5)
             for bar in (answer_at, answer_at + bar_beats):
                 root = harmony.chord_at(bar).root_pc
@@ -167,7 +201,7 @@ def blues_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_be
                     base -= 12
                 notes += singer.write(answer, bar, base, bar + bar_beats)
             closing = role == "end" and end >= total - 1e-6
-            notes += singer.write(rng.choice(LAST_WORDS if closing else LANDINGS), end - CELL, home, end)
+            notes += singer.write(rng.choice(LAST_WORDS if closing else LANDINGS if minor else MAJOR_LANDINGS), end - CELL, home, end)
         t0 = end
     return notes, harmony, starts, CELL
 

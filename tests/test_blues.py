@@ -38,10 +38,21 @@ def _sounding(body, a, b):
 def test_the_voice_leaves_two_bars_free_after_each_call(role, minor):
     for seed in range(8):
         notes = _notes(role, seed, minor)
-        for a, b in ((8, 16), (24, 32)):
+        for a, b in ((8, 15), (24, 32)):                                        # nell'ultimo quarto c'e' la levata
             assert not [n for n in notes if n[0] < b and n[0] + n[1] > a + 1e-6]
         assert all(50 <= n[2] <= 84 for n in notes)
         assert all(x[0] + x[1] <= y[0] + 1e-6 for x, y in zip(notes, notes[1:]))
+
+
+def test_in_major_the_voice_has_the_major_third_the_sixth_and_the_leaps():
+    """Misurati su sette blues d'epoca: terza maggiore 15 % delle note, sesta 13 %, salti dalla quarta in su 16 %. Prima erano
+    0, 0 e 4 %. In minore restano fuori."""
+    count = lambda minor, k: sum(n[2] % 12 == k for n in sung[minor]) / len(sung[minor])
+    sung = {m: [n for seed in range(16) for role in ("verse", "chorus") for n in _notes(role, seed, m)] for m in (False, True)}
+    assert count(False, 4) >= 0.06 and count(False, 9) >= 0.10
+    steps = [abs(y[2] - x[2]) for x, y in zip(sung[False], sung[False][1:]) if 0 <= y[0] - x[0] < 4]
+    assert 0.07 <= sum(s >= 5 for s in steps) / len(steps) <= 0.25
+    assert count(True, 4) <= 0.05
 
 
 def test_the_answer_stays_on_its_chords():

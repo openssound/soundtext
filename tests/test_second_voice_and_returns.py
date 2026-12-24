@@ -102,3 +102,19 @@ def test_bass_and_organ_leave_room_for_the_theme(genre, mood):
 def test_steady_bass_keeps_the_length_of_a_three_beat_section():
     from core.ska import steady_bass
     assert steady_bass("4: 2c*2 r 2c*2 r", "4: 4f#*4 2c*4", C, total=6.0).endswith("r")
+
+
+def test_no_list_of_the_data_is_overwritten_in_quicksong():
+    """La lista dei bassi che scansano il tema aveva preso il nome di quella dei bassi senza variazioni (cha-cha-cha, punk, grunge,
+    polka) e la copriva: nel cha-cha-cha e nel punk il basso era tornato a variare a caso."""
+    import ast
+    import inspect
+    from core import quicksong
+    from core import quicksong_data as data
+    taken = set()
+    for node in ast.parse(inspect.getsource(quicksong)).body:
+        if isinstance(node, ast.ImportFrom):
+            taken |= {a.asname or a.name for a in node.names}
+        elif isinstance(node, ast.Assign):
+            assert not taken & {t.id for t in node.targets if isinstance(t, ast.Name)}
+    assert quicksong._STEADY_BASS_GENRES is data._STEADY_BASS_GENRES

@@ -63,7 +63,7 @@ class Cells:
 
     def __init__(self, line: _Line, tonic: int, scale_pcs, rootless: bool = False):
         self.line, self.tonic = line, tonic
-        self.rootless = rootless                           # il primo tempo senza fondamentale: terza, quinta e settima
+        self.rootless = rootless                           # il jazz: sul primo tempo anche la nona e la sesta (vedi _downbeat)
         self.home = {pc % 12 for pc in scale_pcs}
         if (tonic + 3) % 12 in self.home and (tonic + 11) % 12 in self.home and (tonic + 10) % 12 not in self.home:
             # in minore la settima naturale: la sensibile la porta la dominante (vedi scale)
@@ -109,6 +109,15 @@ class Cells:
                 if pc in pcs and (pc - 1) % 12 not in tones:
                     held.add(pc)
         return [m for m in scale if m % 12 in held] or scale
+
+    def _downbeat(self, t: float, target: float) -> List[int]:
+        """Il primo tempo del jazz: le note dell'accordo e i colori che non stridono, la settima solo se le altre sono piu' lontane.
+        Negli standard la fondamentale e' un quarto dei primi tempi, le tensioni un quinto, la settima meno di un decimo."""
+        span = self.line.harmony.chord_at(t)
+        pool = sorted(set(self.line.chord_tones(t)) | set(self.colours(t)))
+        clean = [m for m in pool if not self.rubs(m, t)]
+        rest = [m for m in clean if span.seventh is None or (m - span.root_pc) % 12 != span.seventh]
+        return rest if rest and min(abs(m - target) for m in rest) <= 1 else clean
 
     def rubs(self, pitch: int, *times: float) -> bool:
         """La nota sta a un semitono da una nota degli accordi che suonano in 'times' (anche la settima maggiore contro la
@@ -157,8 +166,8 @@ class Cells:
                     # le note tenute sono di colore, quelle di passaggio sul tempo basta che non stridano
                     if abs(s % 4) < 1e-6:                  # sul primo tempo l'accordo; i colori stanno nelle anticipate
                         pool = self.line.chord_tones(at) or scale
-                        if self.rootless:
-                            pool = [m for m in pool if m % 12 != self.line.root(at)] or pool
+                        if self.rootless:                  # il jazz: anche la nona e la sesta, la settima piu' di rado
+                            pool = self._downbeat(at, p) or pool
                     else:
                         pool = self.colours(at) if dur >= 1.0 or abs(s % 2) < 1e-6 else scale
                     p0, p = p, self.near(pool, p, avoid=moved, heard=heard)
