@@ -1232,7 +1232,7 @@ _DANCE_GENRES = ("mazurka", "tarantella")
 _THREE_BEAT_GENRES = (*_DANCE_GENRES, "afro68", "ballata68", "minuetto", "valzer")
 # le melodie con le terzine (core.terzine) e quante ne vuole il genere: lo swing e i suoi parenti, i lenti, il liscio e la marcia. Non i
 # generi gia' ternari, quelli a ottavi dritti (rock, punk, disco...) e quelli latini, che hanno la loro clave
-_TRIPLET_GENRES = {"blues": 1.0, "jazz": 1.0, "swing": 1.2, "bigband": 1.2, "rocknroll": 1.0, "ballata": 1.4, "soul": 1.4, "lofi": 1.2,
+_TRIPLET_GENRES = {"blues": 1.0, "jazz": 1.0, "swing": 1.2, "bigband": 1.2, "rocknroll": 1.0, "ballata": 2.2, "soul": 1.4, "lofi": 1.2,
                    "mazurka": 1.2, "valzer": 1.8, "polka": 0.8, "marcia": 0.8}
 _LAP_GENRES = ("swing", "bigband", "bossa", "minuetto", "jazz", "valzer", "pianosolo", "preludio", "corale")   # il gruppo cambia qualcosa a ogni ritorno della sezione
 _GROWING_GENRES = ("rock", "balcanico78", "psichedelico", "rocknroll", "metal", "ska", "punk", "disco", "funk", "ballata68", "samba", "country", "pop", "ballata", "soul", "newwave", "afro68", "chacha", "grunge", "reggae", "fusion", "hiphop")
@@ -1570,13 +1570,16 @@ def _write_part(c, active, auto_voice, bar_beats, bars, beats_per_bar, boxes, bp
     elif part in ("bass", "comp"):
         body = humanize_part(body, part, c["genre"], human)
     if part == "melody" and c["genre"] in _TRIPLET_GENRES and c["meter"] in ("4/4", "3/4") \
-            and not any(bodies.get(v) for v in ("harm", "bari", "_voice")):      # la seconda voce canta le note del tema: due contro tre stonerebbe
+            and not any(bodies.get(v) for v in ("harm", "bari", "_voice")) and not (       # la seconda voce canta le note del tema: due contro tre stonerebbe
+                "harm" in active and (role == "chorus" or c["genre"] in _CHART_GENRES and role in _CHART_MELODY_ROLE    # e se entra solo ai ritorni,
+                                      or c["genre"] in ("marcia", "mazurka", "polka") and role in ("bridge", "end")
+                                      or c["genre"] == "mazurka" and role == "verse")):      # il tema e' lo stesso da subito
         # dopo le barre e i pattern, che vogliono una griglia sola
         from .instruments import get_instrument
         from .rhythm_generate import parse_key
         from .terzine import with_triplets
         voice = get_instrument(c["instruments"]["melody"])
-        how = dict(scale=sorted(_melody_scale(c["genre"], *parse_key(skey)[:2])), seed=c["seeds"]["melody"], swing=swing, bpm=bpm,
+        how = dict(scale=sorted(_melody_scale(c["genre"], *parse_key(skey)[:2])), tonic=parse_key(skey)[0], seed=c["seeds"]["melody"], swing=swing, bpm=bpm,
                    kind="solo" if role.startswith("solo") else "theme", blue=c["genre"] == "blues", beats=int(beats_per_bar),
                    often=_TRIPLET_GENRES[c["genre"]], turns=bool(swing) or c["genre"] in ("blues", "jazz"),
                    quarters=c["genre"] in ("ballata", "lofi", "valzer", "soul"),

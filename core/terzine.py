@@ -11,8 +11,8 @@ diventano terzine di ottavi:
     o, se la nota dopo e' vicina, gira sul grado di sopra («mi fa mi | re»).
 
 Lo swing sposterebbe anche le note della terzina (0 - 0,42 - 0,75 invece di 0 - 0,33 - 0,67): sulla terzina si sospende.
-Al massimo una coppia per battuta, e la scelta dipende solo dalla battuta e dal seme del brano: una battuta che torna uguale resta
-uguale, scritta per esteso o in un pattern.
+Al massimo una coppia per battuta, e la scelta dipende solo dalla battuta, contata in gradi dalla tonica, e dal seme del brano: una
+battuta che torna uguale, anche in un'altra tonalita', resta uguale, scritta per esteso o in un pattern.
 """
 
 import random
@@ -113,7 +113,7 @@ def _beat(tokens: List[str], at: int, unit: int):
 
 def with_triplets(text: str, scale: Sequence[int], seed, kind: str = "theme", swing: str = "", blue: bool = False, bpm: float = 120,
                   low: int = 0, high: int = 127, beats: int = 4, often: float = 1.0, turns: bool = True,
-                  quarters: bool = False) -> str:
+                  quarters: bool = False, tonic: int = 0) -> str:
     """Il testo della melodia (una griglia «8:» o «16:», barre, richiami di pattern) con le terzine; 'swing': la parola in vigore
     (swing=63), che si sospende e si rimette; 'beats': i movimenti della battuta; 'often': quante terzine vuole il genere. Quello che non si riconosce resta com'e'."""
     lines, grid, unit = [], "", 0
@@ -143,13 +143,13 @@ def with_triplets(text: str, scale: Sequence[int], seed, kind: str = "theme", sw
                         three = notes
                     elif len(notes) == 2 and lengths[0] == lengths[1] and free and bpm <= FASTEST:
                         added = middle(notes[0], notes[1], scale, blue)
-                        dice = random.Random(f"{seed}/terzina/{notes}/{pos // unit}")
+                        dice = random.Random(f"{seed}/terzina/{(notes[0] - tonic) % 12}/{notes[1] - notes[0]}/{pos // unit}")
                         if added is not None and low <= added <= high and dice.random() < CHANCE[kind] * often + (BLUER if blue else 0.0):
                             three, loud, free = [notes[0], added, notes[1]], [loud[0], None, loud[1]], False
                     elif quarters and len(notes) == 1 and free:
                         goal = _next_note(tokens, after)
                         made = flourish(notes[0], goal, scale) if goal is not None else None
-                        dice = random.Random(f"{seed}/fioritura/{notes}/{goal}/{pos // unit}")
+                        dice = random.Random(f"{seed}/fioritura/{(notes[0] - tonic) % 12}/{(goal or 0) - notes[0]}/{pos // unit}")
                         if made and low <= min(made) and max(made) <= high and dice.random() < CHANCE[kind] * often:
                             three, loud, free = made, [loud[0], None, None], False
                 if three:

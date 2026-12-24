@@ -141,3 +141,30 @@ def test_the_score_does_not_say_straight_for_a_triplet():
     assert xml.count("Swing") == 1 and "Straight" not in xml and "<tuplet " in xml
     xml = project_to_musicxml(parse_project_text(head + "swing=62 8: c*4 e*4 swing=50 8: g*4 e*4 swing=62 8: 4c*4\n", "x"))
     assert "Straight" in xml                                   # gli ottavi dritti voluti si vedono ancora
+
+
+@pytest.mark.parametrize("genre", ["bigband", "marcia", "mazurka", "polka"])
+def test_a_theme_keeps_its_rhythm_when_the_second_voice_joins_at_the_return(genre):
+    from core import quicksong as q
+    from core.harmony_check import _sounding
+    from core.project_io import parse_project_text
+    for seed in (2, 5):
+        song = q.quick_song({"genre": genre, "seed": seed, "duration": 120})
+        project, bar = parse_project_text(song["text"], "x"), 3 if genre == "mazurka" else 4
+        notes = [(float(t), float(d)) for x in project.tracks if x.name == q.part_track(song["choices"], "melody") for t, d, _n in _sounding(project, x)]
+        heads = {}
+        for s in song["sections"]:
+            if s["role"] in ("verse", "chorus", "bridge"):
+                a = bar * s["start_bar"]
+                heads.setdefault(s["name"], []).append([round(t - a, 2) for t, d in notes if a <= t < a + bar and abs(d - 1 / 3) < 0.01])
+        assert all(h == passes[0] for passes in heads.values() for h in passes), heads
+
+
+def test_a_theme_in_another_key_has_the_same_triplets():
+    pitches = (67, 64, 65, 62, 64, 60, 62, 59)
+    from core.rhythm_generate import _note_token
+    write = lambda up: "8: " + " ".join(_note_token((p + up) % 12, (p + up) // 12 - 1) for p in pitches) + " |"
+    for seed in range(20):
+        for up in (2, 5):
+            here, there = (with_triplets(write(k), [(pc + k) % 12 for pc in C_MAJOR], seed, tonic=k, often=2) for k in (0, up))
+            assert [(t, d, n + up) for t, d, n in _events(here.replace("|", ""))] == _events(there.replace("|", ""))
