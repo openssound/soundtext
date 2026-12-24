@@ -1934,7 +1934,7 @@ def quick_song(options: Optional[dict] = None) -> dict:
                            for part, text in made.items() if part in active and text})
         if c["genre"] in ("rocknroll", "blues", "ska") and bodies.get("bass") and bodies.get("_chords") and role != "break" and not (c["parts"].get("bass") or {}).get("style"):
             from .ska import steady_bass                     # il passo del basso che farebbe un tritono tenuto sotto il canto
-            bodies["bass"] = steady_bass(bodies["bass"], bodies.get("melody"), bodies["_chords"])
+            bodies["bass"] = steady_bass(bodies["bass"], bodies.get("melody"), bodies["_chords"], total=bars * bar_beats)
         if c["genre"] == "rocknroll" and role == "verse" and bars == 12 and any(s["role"] == "verse" for s in out_sections):
             from .rocknroll import stop_time                 # dalla seconda strofa: la band batte solo il primo tempo, la voce scoperta
             bodies.update({part: stop_time(bodies[part], drums=part == "drums") for part in ("drums", "bass", "comp", "comp2")
