@@ -630,6 +630,9 @@ def resolve(options: Optional[dict] = None) -> dict:
         mode = "minor"                                       # anche il metal acceso e' in minore
     if genre == "newwave" and not key and mode == "major" and _random.Random(f"{seeds['progression']}/notte").random() < 0.67:
         mode = "minor"                                       # la new wave accesa balla in minore due volte su tre
+    if genre == "blues" and not key and mode == "minor" and not options.get("chords") and mood not in ("oscura", "tesa") \
+            and _random.Random(f"{seeds['progression']}/giorno").random() < 0.75:
+        mode = "major"                                       # anche il blues triste e' quasi sempre in maggiore, con la terza minore nella voce
     if genre == "hiphop" and not key and mode == "major" and _random.Random(f"{seeds['progression']}/notte").random() < 0.67:
         mode = "minor"                                       # il campione e' quasi sempre scuro, anche nei brani accesi
     if genre == "elettronica" and not key and mode == "major" and _random.Random(f"{seeds['progression']}/notte").random() < 0.6:
