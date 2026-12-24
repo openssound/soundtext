@@ -2029,7 +2029,7 @@ def quick_song(options: Optional[dict] = None) -> dict:
                 for part in [p for p in ("comp", "comp2", "horn", "pad", "harm") if bodies.get(p) and not (c["parts"].get(p) or {}).get("style")]:
                     bodies[part] = clear_text(bodies[part], bodies.get("melody"), c["instruments"][part], bars * bar_beats, () if part == "harm" else reeds)
                 if bodies.get("bass") and not (c["parts"].get("bass") or {}).get("style"):
-                    bodies["bass"] = steady_bass(bodies["bass"], bodies.get("melody"), bodies["_chords"], reeds)
+                    bodies["bass"] = steady_bass(bodies["bass"], bodies.get("melody"), bodies["_chords"], reeds, bars * bar_beats)
         if c["genre"] == "balcanico78" and bodies.get("_chords") and role != "break":
             from .balcanico import band as brass_band            # la banda balcanica: tutti sul 3+2+2, gli ottoni che rispondono
             made = brass_band(c, bodies, bodies["_chords"], role, sorted(bodies["_scale"]), parse_key_now(skey)[0], bars * bar_beats, lvl, c["_turn"],

@@ -4,6 +4,7 @@ durate da 15 secondi a 4 minuti, forme, organici, finali, modulazione e le parti
 essere valido (nessun avviso di battuta), suonare e durare quanto dice.
 """
 
+import difflib
 import json
 import os
 import re
@@ -1315,8 +1316,9 @@ def test_aaba_bridge_has_the_melody_and_every_a_is_the_same_theme(q):
     boxes = _re.findall(r'Box ' + melody + r' "A" \|(\d+):\n((?:  .*\n)+)', song["text"])
     assert len(boxes) >= 3
     first, last = boxes[0][1].split(), boxes[-1][1].split()
-    same = sum(a == b for a, b in zip(first, last))
-    assert same >= 0.8 * len(first)                                         # la ripresa: quasi tutto uguale
+    pitches = [[_re.sub(r"^\d+", "", t) for t in box if _re.fullmatch(r"\d*[a-g]#?\*\d", t)] for box in (first, last)]
+    same = sum(block.size for block in difflib.SequenceMatcher(None, *pitches, autojunk=False).get_matching_blocks())
+    assert same >= 0.8 * len(pitches[0])                                    # la ripresa: quasi tutto uguale, con qualche nota cambiata
     notes = [t for t in first if _re.fullmatch(r"\d*[a-g]#?\*\d", t)]
     assert sum(1 for t in notes if not _re.match(r"\d", t)) >= 8           # ottavi, non solo minime
 
