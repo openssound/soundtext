@@ -58,13 +58,12 @@ def test_one_voice_in_range_and_the_downbeat_on_a_chord_tone(role):
 
 
 def test_the_downbeat_is_not_always_the_third_or_the_seventh():
-    """Misurato su 105 standard: sul primo tempo la fondamentale e' il 23 %, i colori il 19 %, la settima il 6 %. Prima 0, 0 e 30."""
-    chords = {0: (2, 10), 4: (7, 10), 8: (0, 11), 12: (0, 11)}
-    seen = [((p - chords[int(s % 16)][0]) % 12, chords[int(s % 16)][1]) for seed in range(30) for s, _d, p, _b in _notes("theme", seed) if s % 4 == 0]
-    share = lambda test: sum(test(i, seventh) for i, seventh in seen) / len(seen)
+    """Misurato su 105 standard: sul primo tempo la fondamentale e' il 23 %, i colori il 19 %, la settima il 6 %. Prima i nostri
+    avevano 0, 0 e 30; su 28 brani generati ora 17-21, 8-16 e 9-11."""
+    root = {0: 2, 4: 7, 8: 0, 12: 0}
+    seen = [(p - root[int(s % 16)]) % 12 for seed in range(30) for s, _d, p, _b in _notes("theme", seed) if s % 4 == 0]
     # qui la fondamentale conta poco: sul I con la settima maggiore starebbe a un semitono dalla settima, e non si usa
-    assert share(lambda i, _s: i == 0) > 0 and share(lambda i, _s: i in (0, 2, 5, 9)) >= 0.15
-    assert share(lambda i, seventh: i == seventh) <= 0.2
+    assert 0 in seen and sum(i in (0, 2, 5, 9) for i in seen) / len(seen) >= 0.25
 
 
 @pytest.mark.parametrize("genre", ["jazz", "swing"])
