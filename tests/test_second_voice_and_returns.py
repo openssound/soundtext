@@ -1,0 +1,55 @@
+"""La seconda voce non urta il gruppo, e in etnico, soul e new wave il tema che torna non e' una copia."""
+import _config_isolation  # noqa: F401  (isola la configurazione: prima di importare core)
+import pytest
+from core import harmony_check
+from core.project_io import parse_project_text
+from core.quicksong import part_track, quick_song
+from core.riprese import clear_voice, run_up
+from core.rhythm_generate import ChordSpan
+
+C = [ChordSpan(0.0, 4.0, 0, True, 4)]
+
+
+@pytest.mark.parametrize("genre,mood", [("afro68", "allegra"), ("afro68", "giocosa"), ("bossa", "allegra"), ("bossa", "intima"),
+                                        ("mazurka", "malinconica"), ("mazurka", "festosa"), ("soul", "allegra")])
+def test_the_second_voice_is_never_a_semitone_from_the_band(genre, mood):
+    for seed in (11, 23768):
+        song = quick_song({"genre": genre, "mood": mood, "seed": seed, "duration": 90})
+        if "harm" not in song["parts"]:
+            continue
+        project = parse_project_text(song["text"], "Brano")
+        clashes = harmony_check.check_project(project, melody_tracks=[part_track(song["choices"], "harm")])
+        assert [str(c) for c in clashes if c.kind == "minor_second"] == []
+
+
+@pytest.mark.parametrize("genre", ["afro68", "soul", "newwave"])
+def test_a_returning_theme_starts_the_same_and_then_changes(genre):
+    song = quick_song({"genre": genre, "seed": 11, "duration": 120})
+    project = parse_project_text(song["text"], "Brano")
+    track = next(t for t in project.tracks if t.name == part_track(song["choices"], "melody"))
+    notes, bar = harmony_check._sounding(project, track), 3 if genre == "afro68" else 4
+    seen = {}
+    for s in song["sections"]:
+        if s["role"] not in ("verse", "chorus"):
+            continue
+        a = s["start_bar"] * bar
+        body = [(round(t - a, 2), p % 12) for t, _d, p in notes if a - 1e-6 <= t < a + s["bars"] * bar - 1e-6]
+        first = seen.setdefault((s["name"], s["bars"]), body)
+        if first is not body:
+            assert body != first
+            assert [n for n in body if n[0] < 2 * bar] == [n for n in first if n[0] < 2 * bar]
+
+
+def test_clear_voice_moves_a_note_that_rubs():
+    made = clear_voice("4: 4d*4", "4: 4g*4", {"comp": "4: 4[c#*4 e*4]"}, {"comp": "Piano", "harm": "Trumpet"}, C, range(0, 12, 2), 4.0)
+    assert "d*4" not in made and "r" not in made.split()[1:2]
+    assert clear_voice("4: 4e*4", "4: 4g*4", {"comp": "4: 4[c*4 g*4]"}, {"comp": "Piano", "harm": "Trumpet"}, C, (0, 2, 4, 5, 7, 9, 11), 4.0) == "4: 4e*4"
+
+
+def test_run_up_only_when_the_section_returns():
+    chords = [ChordSpan(4.0 * k, 4.0, (0, 5)[k % 2], True, 4) for k in range(8)]
+    bass = [(0.5 * k, 0.5, [36 if k // 8 % 2 == 0 else 41], 90) for k in range(64)]
+    assert run_up(bass, chords, (0, 2, 4, 5, 7, 9, 11), 0, 32.0) == bass
+    first, second = (run_up(bass, chords, (0, 2, 4, 5, 7, 9, 11), turn, 32.0) for turn in (1, 2))
+    assert first != bass and second != bass and first != second
+    assert len(first) == len(bass)

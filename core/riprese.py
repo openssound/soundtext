@@ -111,3 +111,82 @@ def clear_text(text: str, melody: Optional[str], instrument_name: str, total: fl
         return text
     grid = 8 if _on_grid(made, 0.5) else 16 if _on_grid(made, 0.25) else None
     return _write(made, total, grid) if grid and made else text
+
+
+def run_up(events: list, chords, scale, turn: int, total: float, sung=()) -> list:
+    """Il basso [(inizio, durata, [nota], velocity)] di una sezione che torna: sull'ultimo tempo di una frase di quattro battute due
+    crome per grado portano all'accordo dopo, da sotto o da sopra; a ogni ritorno in un altro punto. 'turn' 0: com'era."""
+    from .bigband import _chord_at
+    from .newwave import _pcs, _scale_on
+    if turn < 1 or not events:
+        return events
+    ends = [t for t in (16.0, 8.0, 24.0, 32.0) if t < total - 1e-6] or [t for t in (4.0,) if t < total - 1e-6]
+    if not ends:
+        return events
+    goal_at = ends[(turn - 1) % len(ends)]
+    arrival = next((e[2][0] for e in sorted(events, key=lambda e: e[0]) if e[0] >= goal_at - 1e-6), None)
+    if arrival is None or not any(goal_at - 1.0 - 1e-6 <= e[0] < goal_at for e in events):
+        return events
+    pcs = _scale_on(_pcs(_chord_at(chords, goal_at - 1.0)), sorted(pc % 12 for pc in scale))
+    lowest = min(e[2][0] for e in events)
+    below = [m for m in range(arrival - 5, arrival) if m % 12 in pcs and m >= lowest - 2 and m >= 28][-2:]
+    above = [m for m in range(arrival + 1, arrival + 6) if m % 12 in pcs][:2][::-1]
+    run = next((r for r in ((below, above) if turn % 2 else (above, below)) if len(r) == 2), None)
+    if run is None:
+        return events
+    for k, note in enumerate(run):                           # niente tritono fra la corsa e il canto
+        t = goal_at - 1.0 + 0.5 * k
+        if any(n[0] < t + 0.5 - 1e-6 and t < n[0] + n[1] - 1e-6 and (n[2] - note) % 12 == 6 for n in sung):
+            return events
+    velocity = next(e[3] for e in events if goal_at - 1.0 - 1e-6 <= e[0] < goal_at)
+    kept = [(t, min(d, goal_at - 1.0 - t) if t < goal_at - 1.0 - 1e-6 else d, n, v) for t, d, n, v in events
+            if not goal_at - 1.0 - 1e-6 <= t < goal_at - 1e-6]
+    return sorted(kept + [(goal_at - 1.0 + 0.5 * k, 0.5, [note], velocity) for k, note in enumerate(run)], key=lambda e: e[0])
+
+
+def clear_voice(voice: str, melody: Optional[str], others: dict, instruments: dict, chords, scale, total: float,
+                lifted: bool = False, blue: bool = False) -> str:
+    """La seconda voce senza semitoni col gruppo (che si scrive dopo di lei) e senza tritoni col basso ('blue': i generi dove il
+    tritono e' di casa li tengono). Una nota che urta va sulla piu' vicina che sta bene, sotto il tema; se non ce n'e', tace.
+    'lifted': l'ultimo ritornello puo' salire d'ottava, e deve stare bene anche li'."""
+    from st_language.midi import resolve_event_notes
+    from .bigband import _chord_at, _events, _melody_notes, _write
+    from .instruments import get_instrument
+    from .newwave import _pcs
+    lines, sung = _melody_notes(voice), _melody_notes(melody or "") or []
+    if not lines or not chords:
+        return voice
+    band, bass = [], []
+    for part, text in others.items():
+        instrument = get_instrument(instruments[part])
+        for e in _events(text) or []:
+            if e.kind == "rest" or e.duration <= 0 or getattr(e, "grace", None):
+                continue
+            try:
+                notes = resolve_event_notes(e, instrument)[0]
+            except Exception:
+                continue
+            (bass if part == "bass" else band).extend((float(e.start), float(e.start + e.duration), n) for n in notes)
+    home = {pc % 12 for pc in scale}
+    lifts = (0, 12) if lifted else (0,)
+
+    def rubs(p: int, t: float, d: float) -> bool:
+        return any(a < t + d - 1e-6 and t < b - 1e-6 and abs(p + up - n) == 1 for up in lifts for a, b, n in band + bass)
+
+    def dark(p: int, t: float) -> bool:
+        return not blue and any(a <= t + 1e-6 < b and (p - n) % 12 == 6 for a, b, n in bass)
+    out, changed = [], False
+    for t, d, p, v in lines:
+        if not rubs(p, t, d) and not dark(p, t):
+            out.append((t, d, [p], v))
+            continue
+        changed = True
+        top = min((n[2] for n in sung if n[0] < t + d - 1e-6 and t < n[0] + n[1] - 1e-6), default=p + 4)
+        pcs = _pcs(_chord_at(chords, t))
+        pool = [q for q in range(max(p - 5, top - 10), top - 2) if (q % 12 in pcs or d <= 0.5 + 1e-6 and q % 12 in home)
+                and not rubs(q, t, d) and not dark(q, t)]
+        lowest = get_instrument(instruments["harm"]).range_low
+        pool = [q for q in pool if q >= lowest]
+        if pool:
+            out.append((t, d, [min(pool, key=lambda q: (abs(q - p), -q))], v))
+    return _write(out, total, 16) if changed and out else voice
