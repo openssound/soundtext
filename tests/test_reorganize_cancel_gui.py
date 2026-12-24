@@ -89,6 +89,26 @@ def test_cancel_with_very_frequent_progress_does_not_freeze(window):
         _until(lambda: not window._reorganize_workers, 5.0)
 
 
+def test_a_slow_window_never_has_more_than_one_progress_in_the_queue(window):
+    calls = [0]
+
+    def busy(project, progress_callback):
+        while True:
+            calls[0] += 1
+            progress_callback((calls[0] % 100) / 100)
+
+    window._run_reorganize(busy, lambda r: pytest.fail("annullata"), "prova")
+    seen = []
+    next(iter(window._reorganize_workers)).progress.connect(seen.append)
+    time.sleep(0.5)                     # la finestra non risponde, il lavoro va avanti
+    assert calls[0] > 100
+    dialog = _dialog(window)
+    dialog.setValue = lambda _v: None   # senza eventi annidati: si conta solo cio' che era in coda
+    _press_cancel(dialog)
+    _until(lambda: not window._reorganize_workers, 5.0)
+    assert len(seen) <= 2
+
+
 def test_cancel_after_the_work_has_ended_discards_the_result(window):
     before = copy.deepcopy(window.project)
 
