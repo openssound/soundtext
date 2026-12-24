@@ -58,6 +58,15 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.27.7" date="2026-12-24">
+      <description>
+        <p>Metal melodies that agree with the riff, and triplets in more genres.</p>
+        <ul>
+          <li>In metal songs in 60 seconds the verse melody follows the notes of the riff, choruses no longer end with a sudden drop, and the two lead guitars close in harmony</li>
+          <li>Melodies in swing, big band, rock'n'roll, ballad, soul, lo-fi, mazurka, waltz, polka and march now have some triplets</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.27.6" date="2026-12-24">
       <description>
         <p>Triplets in blues and jazz melodies, a softer rhythm guitar, and sampled winds that play in time.</p>
