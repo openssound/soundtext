@@ -59,6 +59,30 @@ test("un pacchetto installato si propone di nuovo solo se quello pubblicato e' c
   assert.strictEqual(packOutdated(p, [{ name: p.file, size: 200 }]), false);
   assert.strictEqual(packOutdated(p, [{ name: p.file, size: 100 }]), true);
   assert.strictEqual(packOutdated({ ...p, info: null }, [{ name: p.file, size: 100 }]), false);       // senza rete
+  const q = { file: p.file, info: { bytes: 200, sha256: "nuova" } };                                 // rifatto con la stessa dimensione
+  assert.strictEqual(packOutdated(q, [{ name: p.file, size: 200, sha256: "vecchia" }]), true);
+  assert.strictEqual(packOutdated(q, [{ name: p.file, size: 200, sha256: "nuova" }]), false);
+  assert.strictEqual(packOutdated(q, [{ name: p.file, size: 200 }]), false);                          // impronta non ancora calcolata
+});
+
+test("l'impronta di un pacchetto salvato senza si calcola una volta, solo se la dimensione e' quella pubblicata", async () => {
+  const src = read("app/fonts.js");
+  const body = src.match(/async function hashPacks[\s\S]*?\n}\n/)[0], hex = src.match(/const hex = .*\n/)[0];
+  const outdated = src.match(/function packOutdated[\s\S]*?\n}\n/)[0];
+  const old = new Uint8Array([1, 2, 3]), sha = (b) => require("node:crypto").createHash("sha256").update(b).digest("hex");
+  const reads = [], written = {};
+  const PACKS = ["a", "b", "c", "d"].map((id) => ({ file: `${id}.sf3`, info: { bytes: 3, sha256: sha(new Uint8Array([1, 2, 4])) } }));
+  PACKS[3].info = null;                                                                               // senza rete
+  const list = [{ id: "1", name: "a.sf3", size: 3 }, { id: "2", name: "b.sf3", size: 9 }, { id: "3", name: "c.sf3", size: 3, sha256: "x" },
+    { id: "4", name: "d.sf3", size: 3 }, { id: "5", name: "mio.sf2", size: 3 }];
+  const SoundFonts = { get: async (id) => { reads.push(id); return old.buffer; }, setHash: async (id, h) => { written[id] = h; } };
+  const ctx = vm.createContext({ PACKS, fonts: { list }, SoundFonts, crypto: require("node:crypto").webcrypto, console, Uint8Array });
+  vm.runInContext(`${hex} ${body} ${outdated}`, ctx);
+  await vm.runInContext("hashPacks()", ctx);
+  await vm.runInContext("hashPacks()", ctx);
+  assert.deepStrictEqual(reads, ["1"]);
+  assert.deepStrictEqual(written, { 1: sha(old) });
+  assert.strictEqual(vm.runInContext("packOutdated(PACKS[0])", ctx), true);
 });
 
 test("il pacchetto vecchio che il brano usa si propone di aggiornarlo, gli altri no", () => {
