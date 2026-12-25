@@ -149,6 +149,15 @@ def test_sfz_opcodes_inherit_and_notes_have_names():
     assert (info["lo"], info["hi"], info["center"]) == (61, 64, 62)
 
 
+def test_a_region_without_keycenter_is_tuned_on_middle_c():
+    """Senza pitch_keycenter l'SFZ intende il 60: il gruppo del do4 dello Shinyguitar (tasti 59-61, campione c4) suonava un semitono
+    sopra perche' il campione si accordava sulla nota piu' bassa. Fuori dal 60 resta la nota piu' bassa."""
+    tool = _tool()
+    regions = tool.parse_sfz("<group>\nlokey=59 hikey=61\n<region>\nsample=c4.wav\n<group>\nlokey=62 hikey=64\n<region>\nsample=eb4.wav\n")
+    assert tool.region_info(regions[0])["center"] == 60
+    assert tool.region_info(regions[1])["center"] == 62
+
+
 # ---------------------------------------------------------------------------
 # i pacchetti da file di dati (mobile/tools/pacchetti/*.json)
 # ---------------------------------------------------------------------------

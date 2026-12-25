@@ -95,8 +95,9 @@ const SoundFonts = (() => {
     await run(["data"], "readwrite", (d) => { for (let n = 0; n < chunks; n++) d.delete(`${id}/${n}`); });
   }
 
-  // Aggiunge un file: stesso nome, stesso SoundFont (si sostituisce). SoundFontError se non e' un .sf2.
-  async function add(file) {
+  // Aggiunge un file: stesso nome, stesso SoundFont (si sostituisce). SoundFontError se non e' un .sf2. L'impronta (SHA-256) c'e'
+  // per i pacchetti scaricati, che la controllano gia'; per gli altri la scrive setHash quando serve.
+  async function add(file, sha256 = "") {
     const head = new Uint8Array(await file.slice(0, 65536).arrayBuffer());
     const info = SoundFontInfo.inspect(head);
     const existing = (await list()).find((f) => f.name === file.name);
@@ -113,8 +114,17 @@ const SoundFonts = (() => {
       throw e;
     }
     const meta = { id, name: file.name, title: info.name, size: file.size, chunks, added: existing ? existing.added : Date.now() };
+    if (sha256) meta.sha256 = sha256;
     await run(["meta"], "readwrite", (m) => m.put(meta));       // il SoundFont esiste solo quando ci sono tutti i pezzi
     return meta;
+  }
+
+  // L'impronta di un file salvato senza (non si scrive se nel frattempo il file e' stato tolto o sostituito)
+  async function setHash(id, sha256) {
+    await run(["meta"], "readwrite", (m) => {
+      const req = m.get(id);
+      req.onsuccess = () => { if (req.result && !req.result.sha256) m.put({ ...req.result, sha256 }); };
+    });
   }
 
   async function remove(id) {
@@ -123,7 +133,7 @@ const SoundFonts = (() => {
     if (meta) await removeData(id, meta.chunks || 1);
   }
 
-  return { list, get, add, remove };
+  return { list, get, add, setHash, remove };
 })();
 
 if (typeof module !== "undefined") module.exports = { SoundFontInfo, SoundFontError };

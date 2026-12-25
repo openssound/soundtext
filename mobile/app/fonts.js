@@ -351,10 +351,10 @@ async function setDefaultFont(id) {
   fontSay(id ? t("SoundFont predefinito cambiato: lo senti dal prossimo Play.") : t("Di nuovo il SoundFont incluso."));
 }
 
-async function addFont(file) {
+async function addFont(file, sha256 = "") {
   fontSay(t("Salvo «{name}»…", { name: file.name }));
   try {
-    const meta = await SoundFonts.add(file);
+    const meta = await SoundFonts.add(file, sha256);
     await loadFontList();
     // stesso file ricaricato: se era in uso, si ricarica anche nel sintetizzatore
     if (state.synth && fonts.loaded.has(meta.id)) resetSynth();
@@ -362,12 +362,14 @@ async function addFont(file) {
     renderMixer();
     fontSay(t("«{name}» è tra i tuoi SoundFont ({size} MB). Scegli «{title}» come predefinito o assegnalo a una traccia dal mixer.",
               { name: meta.name, size: fontMegabytes(meta.size), title: meta.title || meta.name }));
+    return meta;
   } catch (e) {
     if (e instanceof SoundFontError) {
       fontSay(t("«{name}» non è un SoundFont .sf2 o .sf3.", { name: file.name }), true);
     } else {
       fontSay(t("Non riesco a salvare «{name}»: {message}", { name: file.name, message: e.message }), true);
     }
+    return null;
   }
 }
 
@@ -499,13 +501,33 @@ async function loadPackInfo() {
       p.info = null;                        // senza rete e mai scaricato: il pacchetto non si offre
     }
   }));
+  await hashPacks();
   renderPack();
 }
 
-// Il pacchetto c'e' ma non e' quello pubblicato ora (un pacchetto rifatto ha un'altra dimensione): si propone di aggiornarlo
+// L'impronta dei pacchetti salvati senza (scaricati da una versione di prima, o aggiunti come file): si calcola una volta sola e
+// resta. Serve solo se la dimensione e' quella pubblicata: se e' un'altra, il pacchetto e' gia' vecchio cosi'
+async function hashPacks() {
+  for (const p of PACKS) {
+    const mine = fonts.list.find((f) => f.name === p.file);
+    if (!mine || mine.sha256 || !p.info || mine.size !== p.info.bytes) continue;
+    try {
+      const data = await SoundFonts.get(mine.id);
+      if (!data) continue;
+      const sha256 = hex(await crypto.subtle.digest("SHA-256", data));
+      await SoundFonts.setHash(mine.id, sha256);
+      mine.sha256 = sha256;
+    } catch (e) {
+      console.warn(e);                      // si riprova al prossimo avvio
+    }
+  }
+}
+
+// Il pacchetto c'e' ma non e' quello pubblicato ora: si propone di aggiornarlo. Un pacchetto rifatto puo' avere la stessa
+// dimensione (un'intonazione corretta), quindi conta anche l'impronta, quando c'e'
 function packOutdated(p, list = fonts.list) {
   const mine = list.find((f) => f.name === p.file);
-  return !!(mine && p.info && mine.size !== p.info.bytes);
+  return !!(mine && p.info && (mine.size !== p.info.bytes || (mine.sha256 && p.info.sha256 && mine.sha256 !== p.info.sha256)));
 }
 
 // Il pacchetto da aggiornare fra quelli che suonano nel brano aperto (il predefinito, quelli delle tracce, la base), o null
@@ -580,8 +602,9 @@ async function downloadPack(p, opts = {}) {
     }
     const replaced = fonts.list.filter((f) => (p.replaces || []).includes(f.name));
     const legacyWasDefault = replaced.some((f) => fonts.defaultId === f.id);
-    await addFont(new File([blob], p.file));
-    const added = fonts.list.find((f) => f.name === p.file);
+    const saved = await addFont(new File([blob], p.file), p.info.sha256);
+    const added = saved && fonts.list.find((f) => f.name === p.file);
+    if (!saved) packHintDismissed.add(p.id);       // non salvato (spazio finito): il perche' l'ha detto addFont, e da solo non si riscarica
     if (p.underlay) { try { localStorage.removeItem(FONT_NOBASE_KEY); } catch (e) {} }
     if (p.underlay && state.synth) resetSynth();                // la base va caricata sotto tutto: il sintetizzatore si rifa'
     if (replaced.length && added) {                // il nuovo file prende il posto dei vecchi: si libera lo spazio
@@ -589,7 +612,9 @@ async function downloadPack(p, opts = {}) {
       await loadFontList();
       if (state.synth) resetSynth();
     }
-    if (updating) {
+    if (!saved) {
+      renderFonts();
+    } else if (updating) {
       fontSay(t("«{title}» aggiornato. Lo senti dal prossimo Play.", { title: p.title() }));
     } else if (p.underlay) {
       fontSay(t("«{title}» pronta: suona sotto tutti i pacchetti. La senti dal prossimo Play.", { title: p.title() }));
