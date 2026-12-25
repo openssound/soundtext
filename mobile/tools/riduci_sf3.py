@@ -9,6 +9,11 @@ resta come riserva per i programmi che non contiene.
 
     python mobile/tools/riduci_sf3.py --in MuseScore_General.sf3 --out soundtext-base.sf3
     python mobile/tools/riduci_sf3.py --in MuseScore_General.sf3 --out base.sf3 --elenco programmi.json   # un altro elenco
+    python mobile/tools/riduci_sf3.py --in MuseScore_General.sf3 --unisci soundtext-completo.sf3 --out soundtext-completo.sf3
+
+Con --unisci i programmi e i kit della base che mancano a un pacchetto gia' costruito gli si aggiungono in fondo, con gli stessi
+ritocchi di volume. Serve al pacchetto completo: con quello la base non si carica, e la batteria, l'armonica, il clavinet, il banjo o
+l'organo da chiesa suonavano con la riserva (TimGM6mb).
 
 Il file di dati (mobile/tools/pacchetti/base.json) dice quali programmi (banco 0) e quali kit (banco 128) tenere e, per ogni
 programma, il ritocco in dB; il risultato e' sempre lo stesso a parita' di sorgente.
@@ -50,8 +55,12 @@ def _records(data: bytes, loc: tuple, fmt: str) -> list:
 class SoundFont:
     """Un SoundFont letto: preset, strumenti, campioni (con i loro byte)."""
 
-    def __init__(self, path: Path):
-        self.data = path.read_bytes()
+    @classmethod
+    def from_bytes(cls, data: bytes) -> "SoundFont":
+        return cls(Path("(in memoria)"), data)
+
+    def __init__(self, path: Path, data: bytes | None = None):
+        self.data = path.read_bytes() if data is None else data
         if self.data[:4] != b"RIFF" or self.data[8:12] != b"sfbk":
             raise SystemExit(f"{path}: non e' un SoundFont")
         tree: dict = {}
@@ -244,14 +253,104 @@ def wanted_from(spec: dict) -> list:
     return [(0, p) for p in spec["programmi"]] + [(128, k) for k in spec.get("batterie", [])]
 
 
+def _text(src: SoundFont, tag: bytes) -> str:
+    off, size = src.info[tag]
+    return src.data[off:off + size].split(b"\0")[0].decode("ascii", "replace")
+
+
+def join_soundfonts(first: SoundFont, second: SoundFont, comment: str) -> bytes:
+    """Un SF3 solo con i preset di tutti e due, prima quelli di 'first' (che tiene il nome). I campioni restano i byte di prima: si
+    spostano solo gli indici."""
+    taken = {(h[2], h[1]) for h in first.phdr[:-1]} & {(h[2], h[1]) for h in second.phdr[:-1]}
+    if taken:
+        raise SystemExit(f"preset in tutti e due i SoundFont: {sorted(taken)}")
+
+    def sample_bytes(src: SoundFont) -> bytes:
+        return src.data[src.smpl_at:src.smpl_at + max((h[2] for h in src.shdr[:-1]), default=0)]
+
+    def pack(fmt: str, rows: list) -> bytes:
+        return b"".join(struct.pack(fmt, *row) for row in rows)
+
+    def moved(gens: list, op_index: int, by: int) -> list:
+        return [(op, struct.pack("<H", struct.unpack("<H", a)[0] + by) if op == op_index else a) for op, a in gens]
+
+    # l'ultima riga di ogni tabella e' il terminatore: quello del primo sparisce, quello del secondo resta (spostato)
+    n_pbag, n_pgen, n_pmod = len(first.pbag) - 1, len(first.pgen) - 1, len(first.pmod) - 1
+    n_ibag, n_igen, n_imod = len(first.ibag) - 1, len(first.igen) - 1, len(first.imod) - 1
+    n_inst, n_smp = len(first.inst) - 1, len(first.shdr) - 1
+    blob = sample_bytes(first)
+    phdr = first.phdr[:-1] + [(h[0], h[1], h[2], h[3] + n_pbag, *h[4:]) for h in second.phdr]
+    pbag = first.pbag[:-1] + [(g + n_pgen, m + n_pmod) for g, m in second.pbag]
+    inst = first.inst[:-1] + [(n, b + n_ibag) for n, b in second.inst]
+    ibag = first.ibag[:-1] + [(g + n_igen, m + n_imod) for g, m in second.ibag]
+    shdr = list(first.shdr[:-1])
+    for h in second.shdr[:-1]:
+        link = h[8] + n_smp if h[9] & (2 | 4 | 8) else h[8]
+        shdr.append((h[0], h[1] + len(blob), h[2] + len(blob), *h[3:8], link, h[9]))      # i loop di un SF3 sono relativi al campione
+    shdr.append(second.shdr[-1])
+    if max(len(pbag), len(ibag), pbag[-1][0], ibag[-1][0], len(shdr)) > 65535:
+        raise SystemExit("troppe zone per un SoundFont solo")
+    info = [chunk(b"ifil", struct.pack("<HH", 3, 1)), chunk(b"isng", b"EMU8000\0"), chunk(b"INAM", zstr(_text(first, b"INAM"))),
+            chunk(b"ICOP", zstr(f"{_text(first, b'ICOP')}; {_text(second, b'ICOP')}")), chunk(b"ICMT", zstr(comment))]
+    pdta = lst(b"pdta", chunk(b"phdr", pack("<20sHHHIII", phdr)), chunk(b"pbag", pack("<HH", pbag)),
+               chunk(b"pmod", pack("<10s", first.pmod[:-1] + second.pmod)),
+               chunk(b"pgen", pack("<H2s", first.pgen[:-1] + moved(second.pgen, 41, n_inst))),
+               chunk(b"inst", pack("<20sH", inst)), chunk(b"ibag", pack("<HH", ibag)),
+               chunk(b"imod", pack("<10s", first.imod[:-1] + second.imod)),
+               chunk(b"igen", pack("<H2s", first.igen[:-1] + moved(second.igen, 53, n_smp))),
+               chunk(b"shdr", pack("<20sIIIIIBbHH", shdr)))
+    return chunk(b"RIFF", b"sfbk" + lst(b"INFO", *info) + lst(b"sdta", chunk(b"smpl", blob + sample_bytes(second))) + pdta)
+
+
+def _pcm_bytes(src: SoundFont) -> int:
+    """I byte dei campioni decompressi (mono, 16 bit): la posizione scritta nell'ultima pagina Ogg di ognuno."""
+    total = 0
+    for h in src.shdr[:-1]:
+        ogg = src.data[src.smpl_at + h[1]:src.smpl_at + h[2]]
+        total += 2 * struct.unpack("<q", ogg[ogg.rindex(b"OggS") + 6:][:8])[0]
+    return total
+
+
+def complete_pack(source: SoundFont, spec: dict, pack: SoundFont) -> tuple:
+    """Il pacchetto con in piu' cio' che la base ha e lui no. Ritorna (byte, [(banco, programma)] aggiunti, i byte PCM aggiunti)."""
+    have = {(h[2], h[1]) for h in pack.phdr[:-1]}
+    wanted = [w for w in wanted_from(spec) if w not in have]
+    extra = SoundFont.from_bytes(reduce_soundfont(source, wanted, spec.get("guadagni_db", {}), spec["nome"], spec["commento"]))
+    comment = f"{_text(pack, b'ICMT')}; batteria e altri strumenti da MuseScore General (MIT)"
+    return join_soundfonts(pack, extra, comment), wanted, _pcm_bytes(extra)
+
+
+def join_main(args, src: SoundFont, spec: dict) -> None:
+    card = json.loads(args.unisci.with_suffix(args.unisci.suffix + ".json").read_text(encoding="utf-8"))
+    data, added, pcm = complete_pack(src, spec, SoundFont(args.unisci))
+    if len(data) > args.limite_mb * 1e6:
+        raise SystemExit(f"il pacchetto pesa {len(data) / 1e6:.1f} MB, oltre il limite di {args.limite_mb} MB")
+    source_sha = hashlib.sha256(src.data).hexdigest()
+    for bank, program in added:
+        name = src.phdr[src.preset_index(bank, program)][0].rstrip(b"\0").decode("ascii", "replace")
+        card["instruments"].append({"program": program, **({"bank": bank} if bank else {}), "name": name, "license": "MIT",
+                                    "attribution": "MuseScore General (S. Christian Collins), da FluidR3 di Frank Wen", "source": "MuseScore_General.sf3",
+                                    "source_sha256": source_sha})
+    digest = hashlib.sha256(data).hexdigest()
+    card.update(sha256=digest, bytes=len(data), pcm_bytes=card.get("pcm_bytes", 0) + pcm)
+    args.out.write_bytes(data)
+    args.out.with_suffix(args.out.suffix + ".json").write_text(json.dumps(card, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"{args.out}: {len(data) / 1e6:.1f} MB, {len(added)} preset aggiunti, SHA-256 {digest}")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--in", dest="source", type=Path, required=True, help="MuseScore_General.sf3")
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--elenco", type=Path, default=DATI, help="il file di dati (default: mobile/tools/pacchetti/base.json)")
+    ap.add_argument("--unisci", type=Path, help="un pacchetto .sf3 gia' costruito (col suo .json accanto) a cui aggiungere cio' che gli manca")
+    ap.add_argument("--limite-mb", type=float, default=25, help="con --unisci: si ferma se il risultato pesa di piu'")
     args = ap.parse_args()
     spec = json.loads(args.elenco.read_text(encoding="utf-8"))
     src = SoundFont(args.source)
+    if args.unisci:
+        join_main(args, src, spec)
+        return
     data = reduce_soundfont(src, wanted_from(spec), spec.get("guadagni_db", {}), spec["nome"], spec["commento"], spec.get("alleggerisci"))
     limit = spec.get("limite_mb")
     if limit and len(data) > limit * 1e6:

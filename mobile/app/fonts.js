@@ -35,7 +35,7 @@ async function loadFontList() {
 // La «base»: un SoundFont che sta sotto tutto (sopra TimGM6mb, sotto i pacchetti) e copre quasi tutti gli strumenti con un suono migliore
 const isBaseFont = (font) => !!font && font.name === "soundtext-base.sf3";
 const allInOneInstalled = () => fonts.list.some((f) => f.name === "soundtext-completo.sf3");
-// (con «Tutti gli strumenti» la base non serve: l'orchestra, il rock e il resto stanno gia' li', e due file grandi pesano troppo)
+// (con «Tutti gli strumenti» la base non serve: ha dentro anche la sua batteria e i suoi strumenti, e due file grandi pesano troppo)
 const baseFont = () => allInOneInstalled() ? null : (fonts.list.find(isBaseFont) || null);
 
 // La base e' il suono di partenza dell'app: se manca si scarica al primo Play. TimGM6mb resta solo come riserva, per quando la
@@ -421,10 +421,10 @@ const PACKS = [
     title: () => t("Base di suoni"),
     what: () => t("Un suono migliore per quasi tutti gli strumenti: pianoforte, chitarre, bassi, archi, ottoni, sax, flauti, sintetizzatori e più kit di batteria."),
     license: () => t("licenza MIT (MuseScore General)") },
-  { id: "completo", programs: [0,1,4,5,6,9,11,12,13,14,16,17,18,21,24,25,26,27,28,29,30,32,33,34,35,36,38,39,40,41,42,43,44,45,46,47,48,49,56,57,58,59,60,61,65,66,68,70,71,72,73,80,81,88,89,90,95], replaces: ["soundtext-orchestra.sf2", "soundtext-orchestra.sf3", "soundtext-acustico.sf3", "soundtext-elettrico.sf3", "soundtext-elettronico.sf3"],
+  { id: "completo", programs: [0,1,4,5,6,7,9,11,12,13,14,16,17,18,19,21,22,24,25,26,27,28,29,30,32,33,34,35,36,38,39,40,41,42,43,44,45,46,47,48,49,50,52,53,56,57,58,59,60,61,64,65,66,67,68,70,71,72,73,80,81,88,89,90,95,104,105,108,110], replaces: ["soundtext-orchestra.sf2", "soundtext-orchestra.sf3", "soundtext-acustico.sf3", "soundtext-elettrico.sf3", "soundtext-elettronico.sf3"],
     title: () => t("Tutti gli strumenti"),
-    what: () => t("Orchestra, acustico, elettrico ed elettronico in un solo file: ogni strumento ha il suo suono, senza scegliere un pacchetto."),
-    license: () => t("licenze CC0, pubblico dominio e CC BY 3.0 (Greg Sullivan, Wurlitzer)") },
+    what: () => t("Orchestra, acustico, elettrico, elettronico e batteria in un solo file: ogni strumento ha il suo suono, senza scegliere un pacchetto."),
+    license: () => t("licenze CC0, pubblico dominio, CC BY 3.0 (Greg Sullivan, Wurlitzer) e MIT (MuseScore General)") },
   { id: "orchestra", programs: [6,9,11,12,13,14,40,41,42,43,44,45,46,47,48,49,56,57,58,59,60,61,68,70,71,72,73], replaces: ["soundtext-orchestra.sf2"],       // la prima versione (46 MB): chi l'ha scaricata riceve quella compressa
     title: () => t("Pacchetto orchestra"),
     what: () => t("Archi, legni, ottoni, arpa, timpani e altri strumenti d'orchestra, più vicini al suono del computer."),
