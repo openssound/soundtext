@@ -313,7 +313,8 @@ def test_the_programs_listed_in_the_app_match_the_package_files():
     expected = {"orchestra": {e["programma"] for e in tool.orchestra_spec()["strumenti"]}}
     for name in ("acustico", "elettrico", "elettronico"):
         expected[name] = {e["programma"] for e in json.load(open(os.path.join(ROOT, "mobile", "tools", "pacchetti", f"{name}.json"), encoding="utf-8"))["strumenti"]}
-    expected["completo"] = set().union(*expected.values())
+    base = json.load(open(os.path.join(ROOT, "mobile", "tools", "pacchetti", "base.json"), encoding="utf-8"))
+    expected["completo"] = set().union(*expected.values()) | set(base["programmi"])          # riduci_sf3.py --unisci
     assert {k: set(v) for k, v in in_app.items()} == expected
 
 
@@ -366,7 +367,7 @@ def test_the_electronic_package_file_has_the_kit_and_it_covers_what_the_rhythm_g
     sintesi = _tool().sintesi
     assert _drum_notes_used_by_the_rhythm_generator() <= set(sintesi.DRUM_NOTES)
     complete = _tool().completo_spec()
-    assert "kit" not in complete                                    # nel pacchetto completo le percussioni restano quelle di TimGM6mb
+    assert "kit" not in complete                                    # la batteria del completo e' quella della base (riduci_sf3.py --unisci)
 
 
 def _reducer():
@@ -415,6 +416,54 @@ def test_the_reducer_keeps_only_the_wanted_presets_and_their_samples_and_applies
     # un preset che non c'e' si dice a voce alta
     with pytest.raises(SystemExit):
         reducer.reduce_soundfont(source, [(0, 99)], {}, "Base", "prova")
+
+
+def test_the_complete_pack_gets_the_drums_and_the_instruments_it_lacks(tmp_path):
+    """Col pacchetto completo la base non si carica: la batteria (e l'armonica, il clavinet, l'organo da chiesa) suonavano con
+    TimGM6mb, che ha un solo campione per tutti i tom. Ora la parte che manca gli si aggiunge, senza toccare il resto."""
+    tool, reducer = _tool(), _reducer()
+    path = _synthetic_sf3(tool, tmp_path)
+    source = reducer.SoundFont(path)
+    pack = reducer.SoundFont(_write(tmp_path, "pacchetto.sf3", reducer.reduce_soundfont(source, [(0, 17)], {}, "Completo", "prova")))
+    spec = {"nome": "Base", "commento": "prova", "programmi": [16, 17], "batterie": [0], "guadagni_db": {"0/16": 6.0}}
+    data, added, pcm = reducer.complete_pack(source, spec, pack)
+    assert added == [(0, 16), (128, 0)] and pcm > 0                                          # il 17 c'era gia': resta il suo
+    joined = reducer.SoundFont(_write(tmp_path, "unito.sf3", data))
+    assert [(h[2], h[1]) for h in joined.phdr[:-1]] == [(0, 17), (0, 16), (128, 0)]
+    assert data == reducer.complete_pack(source, spec, pack)[0]
+
+    def heard(font, bank, program):
+        """Cio' che il preset suona: i generatori delle sue zone, con i byte dei campioni al posto degli indici."""
+        i = font.preset_index(bank, program)
+        out = []
+        for gens, mods in font.zones(font.pbag, font.pgen, font.pmod, font.phdr[i][3], font.phdr[i + 1][3]):
+            out.append(([g for g in gens if g[0] != 41], mods))
+            for n in [struct.unpack("<H", a)[0] for op, a in gens if op == 41]:
+                for igens, imods in font.zones(font.ibag, font.igen, font.imod, font.inst[n][1], font.inst[n + 1][1]):
+                    samples = [font.shdr[struct.unpack("<H", a)[0]] for op, a in igens if op == 53]
+                    out.append(([g for g in igens if g[0] != 53], imods,
+                                [(h[0], font.data[font.smpl_at + h[1]:font.smpl_at + h[2]], h[3:8]) for h in samples]))
+        return out
+
+    extra = reducer.SoundFont.from_bytes(reducer.reduce_soundfont(source, added, spec["guadagni_db"], "Base", "prova"))
+    assert heard(joined, 0, 17) == heard(pack, 0, 17)
+    assert heard(joined, 0, 16) == heard(extra, 0, 16) and heard(joined, 128, 0) == heard(extra, 128, 0)
+    with pytest.raises(SystemExit):
+        reducer.join_soundfonts(pack, pack, "doppio")
+
+
+def test_every_instrument_and_kit_of_the_generated_songs_is_in_the_complete_pack():
+    """Altrimenti, col pacchetto completo, quello strumento suona con la riserva."""
+    import re
+    from st_language.instruments import instrument_for, is_instrument_name
+    from core import quicksong_data
+    base = json.load(open(os.path.join(ROOT, "mobile", "tools", "pacchetti", "base.json"), encoding="utf-8"))
+    programs = {e["programma"] for e in _tool().completo_spec()["strumenti"]} | set(base["programmi"])
+    source = open(os.path.join(ROOT, "core", "quicksong_data.py"), encoding="utf-8").read()
+    names = {n for n in re.findall(r'"([A-Z]\w{3,})"', source) if is_instrument_name(n)}
+    used = {n: instrument_for(n).gm_program for n in names if not instrument_for(n).is_percussion}
+    assert {"Harmonica", "Clavinet", "Banjo", "Fiddle", "Church_Organ", "Kalimba", "Choir_Aahs", "Synth_Strings_1"} <= set(used) and {n: p for n, p in used.items() if p not in programs} == {}
+    assert {program for _name, program in quicksong_data._GENRE_KIT.values()} | {0} <= set(base["batterie"])
 
 
 def _write(tmp_path, name, data):
