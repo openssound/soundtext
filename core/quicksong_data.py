@@ -100,6 +100,63 @@ _MOOD_COLOR = {
                  "fx": ("riverbero: stanza=30 smorzamento=50 ampiezza=100 mix=10",)},
 }
 
+# I giri che ogni atmosfera preferisce, fra quelli che i generi usano gia' (_PROG_POOLS e gli altri): si scelgono piu' spesso, non
+# sempre. Contano solo quelli del modo del brano: un'atmosfera maggiore ne ha qualcuno minore per i generi che la suonano in minore.
+_MOOD_PROGS = {
+    # maggiori, accese
+    "allegra": ("pop", "three_chord", "rock", "funk_walk", "soul_turn", "jazz_251", "rhythm_changes", "standard_turn", "liscio_long", "reggae_sun",
+                "fusion_sunny", "guitar_morning", "hip_sun", "balkan_brass", "guajira", "psych_climb", "minor_pop", "hip_street", "minor_cadence",
+                    "liscio_fourth", "half_cadence", "wave_fall"),
+    "festosa": ("gospel", "doo_wop", "pop", "liscio_fourth", "half_cadence", "reggae_turn", "reggae_roots", "standard_chain", "son_vamp", "balkan_brass",
+                "minor_rock", "wave_dark", "hip_street", "liscio_minor_fourth",
+                    "sus_rock", "three_chord", "circle", "turnaround"),
+    "giocosa": ("doo_wop", "three_chord", "half_cadence", "rhythm_changes", "turnaround", "liscio_short", "funk_vamp", "reggae_two", "guitar_serenade", "fusion_groove",
+                "balkan_hijaz", "minor_three", "hip_street",
+                    "gospel", "liscio_second", "andalusian"),
+    "energica": ("rock", "mixolydian", "borrowed_flat6", "funk_walk", "fusion_climb", "standard_chain", "circle", "psych_climb", "grunge_chromatic", "reggae_turn", "son_vamp",
+                 "minor_rock", "minor_epic", "wave_dark", "hip_dark", "metal_fall",
+                    "deceptive", "half_cadence", "liscio_fourth", "three_chord", "balkan_fall", "minor_cadence"),
+    "avventurosa": ("royal_road", "mixolydian", "borrowed_flat6", "circle", "fusion_climb", "psych_climb", "psych_flat3", "deceptive", "liscio_fourth", "standard_chain",
+                    "minor_epic", "metal_neoclassic", "minor_pop",
+                    "half_cadence", "balkan_hijaz"),
+    # maggiori, raccolte
+    "calma": ("canon", "plagal", "turnaround", "standard_turn", "hip_warm", "soul_plagal", "reggae_ii", "fusion_float", "guitar_descent", "liscio_long", "hip_gold", "hip_night"),
+    "romantica": ("ballad", "royal_road", "doo_wop", "circle", "soul_turn", "standard_fourth", "guitar_serenade", "fusion_sunny", "liscio_second", "hip_gold", "guajira", "hip_fall"),
+    "serena": ("borrowed_iv", "plagal", "pop", "jazz_251", "hip_sun", "soul_plagal", "reggae_sun", "guitar_morning", "liscio_fourth", "standard_turn", "three_chord", "fusion_float", "hip_night"),
+    "intima": ("borrowed_iv", "soul_plagal", "canon", "standard_fourth", "jazz_251", "hip_warm", "guitar_descent", "liscio_second", "mixolydian", "minor_plagal", "hip_night",
+                    "plagal"),
+    "solenne": ("canon", "plagal", "ballad", "liscio_second", "half_cadence", "guitar_descent", "borrowed_flat6", "gospel"),
+    "elegante": ("turnaround", "circle", "royal_road", "standard_fourth", "jazz_251", "soul_turn", "hip_gold", "guajira", "deceptive", "fusion_float"),
+    # minori, accese
+    "tesa": ("phrygian", "minor_cadence", "minor_rock", "metal_tritone", "metal_phrygian", "fusion_steps", "hip_tense", "minor_grunge", "grunge_crawl", "funk_minor", "soul_minor",
+             "standard_minor", "minor_251", "balkan_sirba", "son_vamp_minor", "reggae_minor_seven", "guitar_nocturne", "half_cadence",
+                    "liscio_minor"),
+    "epica": ("minor_epic", "minor_pop", "metal_fall", "andalusian", "fusion_flight", "wave_dark", "liscio_minor_fourth", "minor_circle", "grunge_drop", "guitar_farewell", "rock_climb", "psych_dorian",
+                    "minor_rock", "balkan_sirba"),
+    "drammatica": ("minor_deceptive", "minor_cadence", "andalusian", "minor_circle", "metal_neoclassic", "fusion_flight", "standard_descent", "guitar_lament", "balkan_kolo", "soul_minor",
+                    "rock_climb", "minor_rock", "grunge_drop"),
+    "oscura": ("phrygian", "metal_doom", "metal_tritone", "metal_crawl", "minor_three", "minor_deceptive", "fusion_steps", "hip_dark", "grunge_crawl", "reggae_minor_roots", "wave_dark", "minor_251",
+               "standard_descent", "rock_stay",
+                    "minor_epic"),
+    "grintosa": ("minor_rock", "minor_three", "metal_phrygian", "metal_crawl", "funk_minor", "grunge_crawl", "hip_tense", "dorian_vamp", "reggae_minor_seven", "soul_minor", "rock_stay",
+                    "minor_cadence", "mixolydian"),
+    # minori, raccolte
+    "malinconica": ("minor_pop", "minor_circle", "minor_plagal", "standard_minor", "soul_minor", "fusion_night", "guitar_lament", "hip_fall", "reggae_minor_fall", "liscio_minor", "son_minor",
+                    "balkan_dance", "minor_grunge", "wave_fall", "andalusian",
+                    "rock_descent", "canon"),
+    "nostalgica": ("minor_circle", "minor_plagal", "minor_pop", "standard_descent", "guitar_farewell", "hip_fall", "fusion_night", "reggae_minor_fall", "liscio_minor_fourth", "son_minor", "balkan_dance",
+                   "minor_cadence", "wave_fall",
+                    "canon", "doo_wop"),
+    "sognante": ("dorian_vamp", "minor_plagal", "minor_pop", "standard_descent", "fusion_dorian", "guitar_nocturne", "hip_night", "psych_dorian", "wave_fall", "grunge_drop", "minor_251"),
+    "misteriosa": ("phrygian", "minor_cadence", "minor_deceptive", "fusion_steps", "standard_descent", "hip_dark", "psych_dorian", "minor_251", "guitar_nocturne", "balkan_kolo", "wave_fall", "son_vamp_minor",
+                   "reggae_minor_two",
+                    "minor_three", "metal_tritone", "minor_plagal", "andalusian"),
+    "ipnotica": ("dorian_vamp", "phrygian", "funk_minor", "minor_plagal", "fusion_dorian", "hip_night", "psych_dorian", "minor_rock", "reggae_minor_two", "minor_three",
+                    "balkan_sirba"),
+    "sensuale": ("dorian_vamp", "minor_plagal", "soul_minor", "minor_251", "standard_minor", "funk_minor", "fusion_night", "hip_night", "son_vamp_minor", "guitar_nocturne", "reggae_minor_roots", "minor_circle"),
+}
+
+
 # il timbro degli strumenti della melodia (gli altri sono neutri)
 _TONE = {"warm": ("Oboe", "Clarinet", "Cello", "Violin", "Fiddle", "Tenor_Sax", "Alto_Sax", "Harmonica", "Nylon_Guitar", "Acoustic_Guitar_Steel"),
          "bright": ("Flute", "Trumpet", "Lead", "Clean_Guitar", "Marimba", "Trombone")}
@@ -835,7 +892,7 @@ _GENRE_ENDING = {"balcanico78": "cadenza",                # i tre colpi sul 3+2+
                  "psichedelico": "sfumato", "fusion": "cadenza",      # la fusion chiude con due colpi netti (core.fusion)
                  "grunge": "cadenza"}                     # a tempo, l'accordo lasciato suonare (core.grunge)
 
-_FINAL_CHORD = {"jazz": "6", "swing": "6", "blues": "7", "rocknroll": "7", "bossa": "maj9", "country": "6"}
+_FINAL_CHORD = {"jazz": "6", "swing": "6", "blues": "7", "rocknroll": "7", "bossa": "maj9", "country": "6", "soul": "6"}
 
 _FINAL_HITS = ("marcia", "punk", "rocknroll", "swing")
 

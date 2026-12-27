@@ -1,7 +1,5 @@
 """I brani lunghi di «Un brano in 60 secondi», da 5 a 10 minuti (core.quicksong._long_sections): ogni genere arriva vicino alla
 durata chiesta senza superarla, il testo e' valido e l'armonia tiene come nei brani corti."""
-import pytest
-
 from core import harmony_check as hc
 from core import quicksong as q
 from core.project_io import parse_project_text
@@ -18,8 +16,8 @@ def _clashes(song):
     return len(found), hc.weighty_notes(project, melody) or 1
 
 
-@pytest.mark.parametrize("genre", q.GENRES)
-def test_every_genre_reaches_ten_minutes(genre):
+def ten_minutes(genre):
+    """Il brano da 10 minuti di un genere: lo usano test_quick_long_*.py, divisi perche' online ogni file gira su un solo processo."""
     song = q.quick_song({"genre": genre, "mood": q.GENRES_DATA[genre]["moods"][0], "duration": 600, "seed": 7})
     _valid(q, song)
     assert 0.85 * 600 <= song["seconds"] <= 600, song["seconds"]
@@ -29,11 +27,11 @@ def test_every_genre_reaches_ten_minutes(genre):
     assert clashes / notes <= 0.15, f"{clashes} scontri su {notes} note"
 
 
-@pytest.mark.parametrize("genre", q.GENRES)
-def test_five_to_nine_minutes_grow_and_never_run_over(genre):
+def five_to_nine_minutes(genre):
+    """Da 5 a 9 minuti il brano cresce e non supera mai la durata chiesta."""
     moods = q.GENRES_DATA[genre]["moods"]
     lengths = []
-    for k, duration in enumerate((300, 420, 540)):
+    for duration in (300, 420, 540):
         song = q.quick_song({"genre": genre, "mood": moods[-1], "duration": duration, "seed": 21, "bpm": 100})
         assert 0.75 * duration <= song["seconds"] <= duration, (duration, song["seconds"])
         lengths.append(song["seconds"])
