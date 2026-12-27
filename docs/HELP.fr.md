@@ -5142,26 +5142,23 @@ Ce que devient la partition :
   comme on les entend, pas comme ils sont écrits ;
 - **tempo, métrique et tonalité**, avec les changements de tempo et de
   métrique, et les **nuances** (`p`, `mf`, `f`...) comme vélocité ;
-- **reprises, 1re/2e fois, D.C., D.S., Fine et Coda** déroulées dans
-  l'ordre où on les joue ; après un D.C. ou un D.S. les reprises ne se
+- **reprises, 1re/2e fois, D.C., D.S., Fine et Coda** restent
+  écrites comme dans la partition (`|:`, `|1.`, `$dc`...) et sont jouées ; après un D.C. ou un D.S. les reprises ne se
   répètent pas et on joue la dernière fois, selon l'usage ;
 - **les notes liées** deviennent une seule note ; une mesure en
-  **anacrouse** au début est complétée par un silence, pour que les
-  mesures restent à leur place ;
+  **anacrouse** au début devient l'anacrouse du morceau (`Levare:`) ;
 - **les symboles d'accords** (`Am7`, `G7b9`, `C/E`...) deviennent une
   piste **Accords** (« Accordi ») : dans un lead sheet (mélodie et
   accords) elle s'entend et accompagne la mélodie ; si la partition a déjà
   d'autres parties qui jouent l'harmonie, la piste est muette (il suffit
-  d'enlever le Mute pour l'entendre). Les accords que SoundText n'a pas
-  deviennent le plus proche (par exemple `m11` devient `m9`).
+  d'enlever le Mute pour l'entendre).
 
 La batterie écrite sur la portée de percussion devient une piste de
 percussions, avec les sons indiqués dans la partition. Les notes
-d'ornement (écrites en petit) sont ignorées. Les **paroles** deviennent
-des paroles entre guillemets (section 4.9), avec tirets et élisions ; dans
-les reprises, on prend le couplet du passage (le 1 la première fois, le 2
-la deuxième), s'il existe. L'option
-**Reconnaître les accords** de l'import MIDI s'applique ici aussi.
+d'ornement (écrites en petit) sont lues aussi. Les **paroles** deviennent
+des paroles entre guillemets (section 4.9), avec tirets et élisions ; les
+autres couplets restent sous les mêmes notes (`"2: ..."`). Ce qui ne peut pas
+s'écrire en ST est signalé dans un avis à la fin de l'import.
 
 ### 27.4 Notation ABC (importer et exporter)
 
@@ -5189,22 +5186,23 @@ Les slides deviennent leur première note ; la pédale et les automations
 (`vol=`, `pan=`... section 7.4) ne sont pas écrites (elles ne sont pas
 dans le standard).
 
-**Projet → Importer → ABC...** crée un nouveau projet à partir du premier
-morceau du fichier (on peut aussi l'ouvrir en ligne de commande :
+**Projet → Importer → ABC...** crée un nouveau projet à partir d'un
+morceau ABC ; si le fichier en contient plusieurs, il demande lequel (on peut aussi l'ouvrir en ligne de commande :
 `soundtext morceau.abc`). Sont lus : notes, silences, accords `[CEG]`,
 unité de note (`L:`, ou celle qui découle de la mesure), rythme pointé
 (`>` `<`), n-olets `(3`, `(p:q:r`, liaisons (aussi d'une mesure à
 l'autre, avec les altérations), altérations valables jusqu'à la barre de
 mesure, tonalités avec les modes (`Dmix`, `Ador`... : elles deviennent la
 tonalité de même armure), changements `[K:]` `[M:]` `[L:]` `[Q:]`,
-**reprises et 1re/2e fois** déroulées, la mesure **en anacrouse**,
+**reprises et 1re/2e fois**, la mesure **en anacrouse**,
 nuances, symboles d'accords (dans la piste **Accords**, comme pour le
 MusicXML) et paroles avec plusieurs couplets. Chaque voix est une piste ;
 les voix d'une même portée (`%%score (S A)`) vont dans une seule piste,
 de même que les deux portées du piano (`{RH | LH}`). L'instrument vient
 de `%%MIDI program` (`%%MIDI channel 10` ou `clef=perc` pour la
 batterie), sinon du nom de la voix. Les clés à l'octave, `transpose=` et
-`octave=` sonnent à la hauteur réelle. Les notes d'agrément, les parties
+`octave=` sonnent à la hauteur réelle. Les notes d'agrément sont lues aussi, et ce qui
+ne peut pas s'écrire est signalé dans un avis. Les parties
 (`P:`) et les ornements qui ne changent pas le son sont ignorés.
 
 ---

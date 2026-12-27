@@ -6,14 +6,14 @@ quello di sempre, dove suonano anche le altre diventa un blocco di voci
 in cui nessuna nota viene tagliata (sulle stanghette, quando si puo').
 
 Lavora sui token gia' prodotti, misurando con il parser stesso
-(_parse_tokens_exact con 'ranges') dove inizia e finisce ciascuno: cosi'
+(parse_tokens_exact con 'ranges') dove inizia e finisce ciascuno: cosi'
 il testo unito suona esattamente come le voci separate.
 """
 
 from fractions import Fraction
 from typing import List, Optional, Sequence, Tuple
 
-from .notation import (RE_GRID, RE_REST, RE_VELOCITY, _parse_tokens_exact, bar_starts, is_lyric,
+from .notation import (RE_GRID, RE_REST, RE_VELOCITY, parse_tokens_exact, bar_starts, is_lyric,
                        tokenize)
 
 # Due tratti a piu' voci separati da meno di tanto (in quarti) diventano un
@@ -35,7 +35,7 @@ Timed = Tuple[str, Fraction, Fraction]      # (token, inizio, fine) in quarti
 def timed_tokens(tokens: Sequence[str]) -> List[Timed]:
     """Ogni token con il suo intervallo, misurato dal parser."""
     ranges: List[Tuple[Fraction, Fraction]] = []
-    _parse_tokens_exact(list(tokens), lenient=True, ranges=ranges)
+    parse_tokens_exact(list(tokens), lenient=True, ranges=ranges)
     return [(tok, a, b) for tok, (a, b) in zip(tokens, ranges)]
 
 

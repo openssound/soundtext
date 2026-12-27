@@ -190,7 +190,7 @@ DYNAMICS_MIN_DEPTH = 0.15
 
 # Articolazioni dedotte dal rapporto fra durata reale della nota e intervallo
 # fino all'attacco successivo (stessi effetti dell'export: staccato 50%,
-# mute 15%, legato 115% - vedi core.midi_export._ARTICULATION_DURATION_FACTOR).
+# mute 15%, legato 115% - vedi core.midi_export.ARTICULATION_DURATION_FACTOR).
 # Soglie a meta' strada fra i valori nominali e la nota "normale" (~0.85-1).
 MUTE_MAX_RATIO = 0.3
 

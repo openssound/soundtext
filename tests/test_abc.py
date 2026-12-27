@@ -1,6 +1,6 @@
 """
 Notazione ABC (standard 2.1): esportazione (st_language.abc) e importazione
-(core.abc_import). Andata e ritorno con le stesse note; brani scritti come
+(core.score_import). Andata e ritorno con le stesse note; brani scritti come
 nelle raccolte tradizionali: unita' di nota, ritmo puntato, terzine,
 accordi, legature fra battute con le alterazioni, modi (Dmix, Ador),
 ritornelli con finali 1./2., levare, piu' voci raggruppate con %%score,
@@ -11,25 +11,25 @@ import _config_isolation  # noqa: F401  (isola la configurazione: prima di impor
 import os
 import sys
 import textwrap
-from fractions import Fraction
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import pytest
 
 from core.abc_export import project_to_abc
-from core.abc_import import ABCError, import_abc_file, parse_abc
 from core.model import Project
+from core.score_import import ScoreImportError, import_score_file, read_abc_titles
+from test_musicxml_import import _heard
 
 
 def _abc(text):
     return textwrap.dedent(text).strip() + "\n"
 
 
-def _notes(score, pid=None):
-    """(inizio, durata, nota MIDI) in quarti, dalla prima parte o da pid."""
-    pid = pid or score.parts[0].pid
-    return [(a, b - a, n) for a, b, n, _v in score.notes[pid]]
+def _read(tmp_path, text, **options):
+    path = tmp_path / "brano.abc"
+    path.write_text(text, encoding="utf-8")
+    return import_score_file(str(path), **options)[0]
 
 
 def _project(*tracks, key="C", tempo=100):
@@ -83,27 +83,20 @@ def test_export_chord_symbols_lyrics_and_meter_change():
     assert "| [M:3/4] " in text
 
 
-def test_export_reads_back_with_the_same_notes():
+def test_export_reads_back_with_the_same_notes(tmp_path):
     project = _project(("Melodia", "Trumpet", "8: c*5 d*5 e*5 f#*5 2g*5 r a*5 | 4T: b*5 c*6 d*6 4: 2c*6"),
                        ("Piano", "Piano", "4: C Am 2F | 2G7 { 2c*5 ; e*4 f*4 }"),
                        ("Basso", "Bass", "4: 2c*2 2e*2 | 3f*2 g*2"),
                        ("Batteria", "Drums", "8: kick hihat snare hihat kick hihat snare hihat"), key="G")
-    score = parse_abc(project_to_abc(project))
-    original = {}
+    back = _read(tmp_path, project_to_abc(project))
     for track in project.tracks:
-        from st_language.musicxml import _track_items
-        items, _ = _track_items(track.parsed_events(project.patterns), track.instrument, False, None)
-        from core.instruments import PERCUSSION_MAP
-        original[track.name] = sorted((i.start, i.end - i.start, p) for i in items for p in
-                                      [x.midi for x in i.pitches] + [PERCUSSION_MAP[d] for d in i.drums])
-    back = {p.name: sorted(_notes(score, p.pid)) for p in score.parts}
-    assert back == original
+        assert _heard(back, track.name) == _heard(project, track.name)
 
 
 # ------------------------------------------------------------------ importazione
 
-def test_lengths_broken_rhythm_triplets_chords_and_ties():
-    score = parse_abc(_abc("""
+def test_lengths_broken_rhythm_triplets_chords_and_ties(tmp_path):
+    project = _read(tmp_path, _abc("""
         X:1
         T:Prova
         M:4/4
@@ -111,38 +104,29 @@ def test_lengths_broken_rhythm_triplets_chords_and_ties():
         K:Dm
         A2>B2 c2<d2 (3e2f2g2 a4- | a4 ^c4 c8 | [D8F8A8] z8 | _B,4 B,4 B4 =B4 |]
         """))
-    assert score.title == "Prova" and score.key == "Dm"
-    notes = _notes(score)
-    assert notes[:4] == [(0, Fraction(3, 4), 69), (Fraction(3, 4), Fraction(1, 4), 70),
-                         (1, Fraction(1, 4), 72), (Fraction(5, 4), Fraction(3, 4), 74)]
-    assert [d for _s, d, _n in notes[4:7]] == [Fraction(1, 3)] * 3
+    assert project.name == "Prova" and project.key == "Dm"
+    notes = _heard(project)
+    assert notes[:4] == [(0, 0.75, 69), (0.75, 0.25, 70), (1, 0.25, 72), (1.25, 0.75, 74)]
+    assert [d for _s, d, _n in notes[4:7]] == [0.333] * 3
     assert (3, 2, 81) in notes                                 # la legato oltre la stanghetta
     assert (5, 1, 73) in notes and (6, 2, 73) in notes          # c# vale per tutta la battuta
     assert [n for s, _d, n in notes if s == 8] == [62, 65, 69]
     assert [n for _s, _d, n in notes[-4:]] == [58, 58, 70, 71]  # B, bemolle in chiave, poi =B
 
 
-def test_tied_note_keeps_its_accidental_in_the_next_bar():
-    score = parse_abc("X:1\nM:2/4\nL:1/4\nK:C\nc ^F- | F2 |]\n")
-    assert _notes(score) == [(0, 1, 72), (1, 3, 66)]
+def test_tied_note_keeps_its_accidental_in_the_next_bar(tmp_path):
+    assert _heard(_read(tmp_path, "X:1\nM:2/4\nL:1/4\nK:C\nc ^F- | F2 |]\n")) == [(0, 1, 72), (1, 3, 66)]
 
 
-# i modi diventano la tonalita' maggiore con la stessa armatura (ST conosce
-# solo maggiore e minore)
-@pytest.mark.parametrize("key, expected", [("Dmix", "G"), ("Ador", "G"), ("Bb", "Bb"),
-                                           ("F#m", "F#m"), ("E minor", "Em"), ("G lyd", "D")])
-def test_key_signatures_and_modes(key, expected):
-    score = parse_abc(f"X:1\nL:1/4\nK:{key}\nc|]\n")
-    assert score.key == expected
+@pytest.mark.parametrize("key, expected", [("Dmix", [72, 78, 71]), ("Ador", [72, 78, 71]), ("Bb", [72, 77, 70]),
+                                           ("F#m", [73, 78, 71]), ("E minor", [72, 78, 71]), ("G lyd", [73, 78, 71])])
+def test_key_signatures_and_modes_alter_the_notes(tmp_path, key, expected):
+    project = _read(tmp_path, f"X:1\nL:1/4\nK:{key}\nc f B|]\n")
+    assert [n for _s, _d, n in _heard(project)] == expected
 
 
-def test_modal_key_alters_notes():
-    score = parse_abc("X:1\nL:1/4\nK:Dmix\nc f B|]\n")     # Re misolidio: fa#, do naturale
-    assert [n for _s, _d, n in _notes(score)] == [72, 78, 71]
-
-
-def test_repeats_endings_pickup_and_tempo():
-    score = parse_abc(_abc("""
+def test_repeats_endings_pickup_and_tempo(tmp_path):
+    project = _read(tmp_path, _abc("""
         X:1
         T:Giga
         M:6/8
@@ -151,22 +135,21 @@ def test_repeats_endings_pickup_and_tempo():
         K:G
         |:D|G3 GAB|1A3 A2:|2B3 B2||
         """))
-    starts = [(s, n) for s, _d, n in _notes(score)]
-    # levare completata con una pausa (5/2), poi: battuta, finale 1, ritornello (levare, battuta), finale 2
-    assert [n for _s, n in starts] == [62, 67, 67, 69, 71, 69, 69, 62, 67, 67, 69, 71, 71, 71]
-    assert starts[0][0] == Fraction(5, 2)
-    assert score.tempos[0] == (0, 150.0)                       # 100 alla semiminima puntata
-    assert score.time_sigs == [(0, 6, 8)]
+    notes = _heard(project)
+    # levare, battuta, finale 1, ritornello (levare, battuta), finale 2
+    assert [n for _s, _d, n in notes] == [62, 67, 67, 69, 71, 69, 69, 62, 67, 67, 69, 71, 71, 71]
+    assert project.pickup == 0.5 and "|:" in project.tracks[0].text
+    assert project.tempo_bpm == 150                            # 100 alla semiminima puntata
+    assert project.time_sig == "6/8"
 
 
-def test_default_unit_note_length_from_meter():
-    assert _notes(parse_abc("X:1\nM:2/4\nK:C\nc|]\n"))[0][1] == Fraction(1, 4)    # 2/4 < 3/4: L=1/16
-    assert _notes(parse_abc("X:1\nM:4/4\nK:C\nc|]\n"))[0][1] == Fraction(1, 2)
+def test_default_unit_note_length_from_meter(tmp_path):
+    assert _heard(_read(tmp_path, "X:1\nM:2/4\nK:C\nc|]\n"))[0][1] == 0.25    # 2/4 < 3/4: L=1/16
+    assert _heard(_read(tmp_path, "X:1\nM:4/4\nK:C\nc|]\n"))[0][1] == 0.5
 
 
 def test_voices_grouped_by_score_become_one_track(tmp_path):
-    path = tmp_path / "corale.abc"
-    path.write_text(_abc("""
+    project = _read(tmp_path, _abc("""
         X:1
         T:Corale
         M:3/4
@@ -182,19 +165,16 @@ def test_voices_grouped_by_score_become_one_track(tmp_path):
         [V:A] E F G | A2 G |]
         [V:T] B, C D | E2 D |]
         [V:B] E, F, G, | A,2 G, |]
-        """), encoding="utf-8")
-    project = import_abc_file(str(path))
+        """))
     assert project.name == "Corale" and project.key == "Eb" and project.time_sig == "3/4"
-    assert [t.name for t in project.tracks] == ["Soprano", "Tenore"]
-    assert all(t.instrument.gm_program == 52 for t in project.tracks)   # voci: dal nome
-    soprano = project.tracks[0].text
-    assert '"Can- ti- a-"' in soprano or '"Can- ti- a- mo' in soprano
-    score = parse_abc(path.read_text(encoding="utf-8"))
-    assert [v for a, _b, n, v in score.notes["S"] if a == 0] == [49, 80]   # !p! sul soprano, non sul contralto
+    assert [t.name for t in project.tracks] == ["Soprano"]              # la graffa: un sistema solo, a quattro voci
+    assert project.tracks[0].instrument.gm_program == 52                # voci: dal nome
+    assert '"Can- ti- a-' in project.tracks[0].text
+    assert sorted(n for s, _d, n in _heard(project) if s == 0) == [51, 58, 63, 67]
 
 
 def test_piano_hands_and_midi_program(tmp_path):
-    score = parse_abc(_abc("""
+    project = _read(tmp_path, _abc("""
         X:1
         L:1/4
         %%score {RH | LH}
@@ -207,53 +187,82 @@ def test_piano_hands_and_midi_program(tmp_path):
         V:LH
         %%MIDI program 0
         C, G, C G, |]
-        V:3 name="Flauto"
-        %%MIDI program 73
-        z4 |]
         """))
-    assert [(p.name, p.program) for p in score.parts if score.notes[p.pid]] == [("Piano", 0)]
-    assert len(score.notes["RH"]) == 8
+    assert [(t.name, t.instrument.gm_program) for t in project.tracks] == [("Piano", 0)]
+    assert len(_heard(project)) == 8
 
 
-def test_drums_clef_octave_transpose_and_chord_symbols():
-    score = parse_abc(_abc("""
+def test_drums_clef_octave_transpose_and_chord_symbols(tmp_path):
+    project = _read(tmp_path, _abc("""
         X:1
         L:1/4
         V:G clef=treble-8 name="Chitarra"
         V:D clef=perc name="Batteria"
-        %%MIDI channel 10
         K:C
         V:G
         "Am"E A "G/B"d "N.C."g |]
         V:D
+        %%MIDI channel 10
         C,, D,, C,, D,, |]
         """))
-    guitar, drums = score.parts
-    assert [n for _s, _d, n in _notes(score, "G")] == [52, 57, 62, 67]    # un'ottava sotto lo scritto
-    assert drums.is_drums and [n for _s, _d, n in _notes(score, "D")] == [36, 38, 36, 38]
-    assert score.harmonies == [(0, "Am"), (2, "G/B"), (3, None)]
+    assert [n for _s, _d, n in _heard(project, "Chitarra")] == [52, 57, 62, 67]    # un'ottava sotto lo scritto
+    assert project.tracks[1].instrument.is_percussion
+    assert [n for _s, _d, n in _heard(project, "Batteria")] == [36, 38, 36, 38]
+    chords = project.tracks[2]
+    assert (chords.name, chords.text, chords.mute) == ("Accordi", "4: 2Am G/B r |", False)
 
 
-def test_lyrics_with_holds_skips_and_bars():
-    score = parse_abc("X:1\nL:1/4\nK:C\nc d e f | g a b c' |]\nw: Ma-ri-a _ | * la\n")
-    lyrics = score.lyrics[score.parts[0].pid]
-    assert [s for _t, s in lyrics] == ["Ma-", "ri-", "a", "la"]
-    assert [t for t, _s in lyrics] == [0, 1, 2, 5]
+def test_lyrics_with_holds_and_skips(tmp_path):
+    project = _read(tmp_path, "X:1\nL:1/4\nK:C\nc d e f | g a b c' |]\nw: Ma-ri-a _ | * la\n")
+    lyrics = [e.lyric for e in project.tracks[0].parsed_events(project.patterns) if e.kind == "note"]
+    assert [x for x in lyrics if x and x not in "*_"] == ["Ma-", "ri-", "a", "la"]
 
 
 def test_errors_are_readable(tmp_path):
-    with pytest.raises(ABCError):
-        parse_abc("X:1\nT:Vuoto\nK:C\n")
-    with pytest.raises(ABCError):
-        import_abc_file(str(tmp_path / "manca.abc"))
+    with pytest.raises(ScoreImportError):
+        _read(tmp_path, "T:Senza numero\n")
+    with pytest.raises(ScoreImportError):
+        import_score_file(str(tmp_path / "manca.abc"))
 
 
 def test_overlapping_unison_notes_are_not_lost(tmp_path):
-    """Una nota tenuta in una voce e la stessa altezza ribattuta nell'altra:
-    nel MIDI intermedio la prima si chiude dove riattacca la seconda."""
-    path = tmp_path / "unisono.abc"
-    path.write_text("X:1\nL:1/4\n%%score (A B)\nV:A\nV:B\nK:C\n[V:A] c4 |]\n[V:B] z2 c2 |]\n", encoding="utf-8")
-    project = import_abc_file(str(path))
-    events = [(e.start, e.duration) for e in project.tracks[0].parsed_events(project.patterns)
-              if e.kind == "note"]
-    assert sorted(events) == [(0.0, 2.0), (2.0, 2.0)]
+    """Una nota tenuta in una voce e la stessa altezza ribattuta nell'altra."""
+    project = _read(tmp_path, "X:1\nL:1/4\n%%score (A B)\nV:A\nV:B\nK:C\n[V:A] c4 |]\n[V:B] z2 c2 |]\n")
+    assert _heard(project) == [(0, 4, 72), (2, 2, 72)]
+
+
+def test_a_tune_without_chord_symbols_says_nothing(tmp_path):
+    path = tmp_path / "melodia.abc"
+    path.write_text("X:1\nL:1/4\nK:C\nc d e f|]\n", encoding="utf-8")
+    project, warnings = import_score_file(str(path))
+    assert [t.name for t in project.tracks] == ["Piano"] and warnings == []
+
+
+TWO = "X:1\nT:Prima\nL:1/4\nK:C\nc d|]\n\nX:7\nL:1/4\nK:C\ne f|]\n"
+
+
+def test_one_tune_of_many(tmp_path):
+    assert [n for _s, _d, n in _heard(_read(tmp_path, TWO, tune=1))] == [76, 77]
+    assert read_abc_titles(str(tmp_path / "brano.abc")) == ["Prima", "X:7"]
+
+
+@pytest.mark.parametrize("answer, tracks", [(1, [76, 77]), (None, None)])
+def test_the_window_asks_which_tune(tmp_path, monkeypatch, answer, tracks):
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    from PySide6.QtWidgets import QApplication, QInputDialog
+    QApplication.instance() or QApplication([])
+    from gui.main_window import MainWindow
+    path = tmp_path / "raccolta.abc"
+    path.write_text(TWO, encoding="utf-8")
+    asked = []
+    monkeypatch.setattr(QInputDialog, "getItem", lambda _w, _t, _p, items, *_a: (
+        asked.append(items) or (items[answer or 0], answer is not None)))
+    w = MainWindow()
+    before = w.project
+    w._import_abc_as_new_project(str(path))
+    assert asked == [["1. Prima", "2. X:7"]]
+    if tracks is None:
+        assert w.project is before
+    else:
+        assert [n for _s, _d, n in _heard(w.project)] == tracks
+    w.close()

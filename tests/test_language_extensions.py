@@ -930,9 +930,9 @@ def test_channel_assignment_moves_tracks_beyond_15_to_the_next_port():
     il suo canale; dalla sedicesima si passa alla porta 1 (slot = porta * 16 +
     canale), senza mai usare il canale delle percussioni."""
     from core.instruments import DRUM_MIDI_CHANNEL
-    from core.midi_export import _assign_channels
+    from core.midi_export import assign_channels
     p, _guitar = _many_track_project(8, [1, 3, 22, 35, 66, 18, 30, 28, 40, 24, 57, 71])
-    mapping = _assign_channels(p.tracks)
+    mapping = assign_channels(p.tracks)
     slots = [mapping[t.name] for t in p.tracks]
     assert len(set(slots)) == 20
     assert all(slot % 16 != DRUM_MIDI_CHANNEL for slot in slots)
@@ -941,9 +941,9 @@ def test_channel_assignment_moves_tracks_beyond_15_to_the_next_port():
 
 
 def test_channel_assignment_keeps_one_channel_per_track_when_they_fit():
-    from core.midi_export import _assign_channels
+    from core.midi_export import assign_channels
     p, _ = _many_track_project(5, [1, 3, 22])
-    mapping = _assign_channels(p.tracks)
+    mapping = assign_channels(p.tracks)
     assert len(set(mapping.values())) == len(p.tracks) and max(mapping.values()) < 16
 
 

@@ -122,7 +122,7 @@ class Engine:
         davanti al testo delle tracce: i box degli esempi cominciano con
         reset: e hanno un loro transpose= (es. il sax di jazz_aaba.st,
         un'ottava sotto), che annullerebbero quello aggiunto. Le percussioni
-        stanno sempre sul canale 10 (st_language.midi._assign_channels) e
+        stanno sempre sul canale 10 (st_language.midi.assign_channels) e
         non si toccano.
 
         'muted': i nomi delle tracce da non sentire (mute, o le altre quando

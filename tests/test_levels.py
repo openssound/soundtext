@@ -243,7 +243,7 @@ def test_render_measures_each_track_in_the_same_pass(tmp_path):
     import pytest
     if not _fluid_ready():
         pytest.skip("serve la libreria FluidSynth con fluid_synth_process e un SoundFont")
-    from core.midi_export import _assign_channels, export_project_to_midi
+    from core.midi_export import assign_channels, export_project_to_midi
     from core.playback import _PersistentSynth, _assemble_track_levels, _find_soundfont
     project = Project(name="p")
     project.add_track("Forte", "Piano", "4: [c e g] [c e g] [c e g] [c e g]")
@@ -255,7 +255,7 @@ def test_render_measures_each_track_in_the_same_pass(tmp_path):
     levels = {}
     assert _PersistentSynth().render_to_wav(midi, str(tmp_path / "x.wav"), _find_soundfont(), lambda: False,
                                             channel_levels=levels)
-    track_levels = _assemble_track_levels(levels, _assign_channels(project.tracks), [], {})
+    track_levels = _assemble_track_levels(levels, assign_channels(project.tracks), [], {})
     loud = track_levels.level("Forte", 0, 4)
     soft = track_levels.level("Piano piano", 0, 4)
     assert loud > soft > 0

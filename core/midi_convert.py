@@ -183,7 +183,7 @@ def analyze_midi(path: str, ticks_per_beat_override: Optional[int] = None,
         for msg in track:
             abs_tick += msg.time
             # Oltre 16 canali un file usa piu' porte MIDI (meta "midi_port",
-            # vedi st_language.midi._assign_channels): il canale 1 della porta
+            # vedi st_language.midi.assign_channels): il canale 1 della porta
             # 1 e' un'altra parte rispetto al canale 1 della porta 0. Le chiavi
             # sono quindi "slot" = porta * 16 + canale (uguali al canale con
             # una sola porta).

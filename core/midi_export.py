@@ -15,8 +15,8 @@ from .model import Project, Track, send_percent_to_cc
 from .chords import pitch_to_midi
 from .notation import Event
 from st_language.midi import (  # noqa: F401  (note e articolazioni: nella libreria)
-    SLIDE_PITCH_BEND_RANGE_SEMITONES, _ARTICULATION_DURATION_FACTOR, _apply_articulation, _resolve_event_notes,
-    _assign_channels, midi_ports_needed, MIDI_CHANNELS, control_points, PITCH_BEND, TUNE, tune_controls,
+    SLIDE_PITCH_BEND_RANGE_SEMITONES, ARTICULATION_DURATION_FACTOR, apply_articulation, resolve_event_notes,
+    assign_channels, midi_ports_needed, MIDI_CHANNELS, control_points, PITCH_BEND, TUNE, tune_controls,
     effective_articulation, sounding_span, shift_ticks, needs_bend_range, decorated_velocity, ornament_spans,
     sounding_events, midi_time_signature,
 )
@@ -126,7 +126,7 @@ def channel_instrument_map(project: Project, only_audible: bool = True,
                             tracks: Optional[List[Track]] = None) -> Dict[int, str]:
     """Slot MIDI (porta * 16 + canale) -> nome strumento, con la stessa selezione di tracce e lo
     stesso algoritmo di assegnazione canali usati da export_project_to_midi
-    (vedi _assign_channels). Usato dal motore di riproduzione (core.playback)
+    (vedi assign_channels). Usato dal motore di riproduzione (core.playback)
     per instradare ogni canale sul SoundFont giusto quando uno strumento ha
     un override (vedi core.settings.get_instrument_soundfont): deve restare
     IDENTICO a export_project_to_midi, altrimenti canale e strumento
@@ -134,7 +134,7 @@ def channel_instrument_map(project: Project, only_audible: bool = True,
     if tracks is None:
         tracks = project.audible_tracks() if only_audible else project.tracks
     tracks = [t for t in tracks if not t.is_audio]
-    channels = _assign_channels(tracks)
+    channels = assign_channels(tracks)
     return {channels[t.name]: t.instrument_name for t in tracks}
 
 
@@ -242,7 +242,7 @@ def export_project_to_midi(project: Project, path: str, only_audible: bool = Tru
     # Le tracce audio non hanno note: le loro clip si aggiungono al rendering
     # (core.playback / core.audio_tracks), nel MIDI non c'e' niente da scrivere.
     tracks = [t for t in tracks if not t.is_audio]
-    channels = _assign_channels(tracks)
+    channels = assign_channels(tracks)
     ports = midi_ports_needed(channels)
 
     events_by_track = {
@@ -291,7 +291,7 @@ def export_project_to_midi(project: Project, path: str, only_audible: bool = Tru
         port, channel = divmod(channels[track.name], MIDI_CHANNELS)
         if ports:
             # Oltre 15 tracce melodiche: porta MIDI della traccia (vedi
-            # st_language.midi._assign_channels e il rendering per porta in
+            # st_language.midi.assign_channels e il rendering per porta in
             # core.playback).
             midi_track.append(mido.MetaMessage("midi_port", port=port, time=0))
         if instrument.is_percussion:
@@ -437,7 +437,7 @@ def export_project_to_midi(project: Project, path: str, only_audible: bool = Tru
                 raw.append((end_tick, 1, mido.Message("pitchwheel", pitch=0, channel=channel, time=0)))
                 continue
 
-            notes, velocity = _resolve_event_notes(ev, instrument)
+            notes, velocity = resolve_event_notes(ev, instrument)
             # Il parser rifiuta gia' le note singole fuori range, ma il
             # voicing di un accordo a un'ottava estrema puo' comunque
             # sforare: mido solleverebbe ValueError e l'intero export fallirebbe.
@@ -447,7 +447,7 @@ def export_project_to_midi(project: Project, path: str, only_audible: bool = Tru
                 # il commento identico nel ramo "slide" qui sopra.
                 continue
             velocity = decorated_velocity(ev, round(velocity * volume_factor))
-            audible_end_tick = _apply_articulation(start_tick, end_tick, effective_articulation(ev))
+            audible_end_tick = apply_articulation(start_tick, end_tick, effective_articulation(ev))
 
             note_start_tick = start_tick
             note_end_tick = audible_end_tick

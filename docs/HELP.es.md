@@ -5025,26 +5025,23 @@ En qué se convierte la partitura:
   oyen, no como están escritos;
 - **tempo, compás y tonalidad**, con los cambios de tempo y de compás, y
   las **dinámicas** (`p`, `mf`, `f`...) como velocity;
-- **repeticiones, 1.ª/2.ª casilla, D.C., D.S., Fine y Coda** desplegadas
-  en el orden en que se tocan; después de un D.C. o un D.S. las
+- **repeticiones, 1.ª/2.ª casilla, D.C., D.S., Fine y Coda** quedan
+  escritas como en la partitura (`|:`, `|1.`, `$dc`...) y se tocan; después de un D.C. o un D.S. las
   repeticiones no se repiten y se toca la última casilla, como es habitual;
 - **las notas ligadas** se convierten en una sola nota; un compás en
-  **anacrusa** al principio se completa con un silencio, para que los
-  compases queden en su sitio;
+  **anacrusa** al principio pasa a ser la anacrusa de la canción (`Levare:`);
 - **los cifrados de acordes** (`Am7`, `G7b9`, `C/E`...) se convierten en
   una pista **Acordes** («Accordi»): en un lead sheet (melodía y cifrado)
   suena y acompaña la melodía; si la partitura ya tiene otras partes que
   tocan la armonía, la pista queda muda (basta con quitar el Mute para
-  oírla). Los acordes que SoundText no tiene se convierten en el más
-  cercano (por ejemplo `m11` pasa a ser `m9`).
+  oírla).
 
 La batería escrita en el pentagrama de percusión se convierte en una pista
 de percusión, con los sonidos indicados en la partitura. Las notas de
-adorno (escritas en pequeño) se ignoran. La **letra** se convierte en
-letra entre comillas (sección 4.9), con guiones y elisiones; en las
-repeticiones se usa la estrofa de esa pasada (la 1 la primera vez, la 2 la
-segunda), si existe. La opción
-**Reconocer acordes** de la importación MIDI vale también aquí.
+adorno (escritas en pequeño) también se leen. La **letra** se convierte en
+letra entre comillas (sección 4.9), con guiones y elisiones; las
+demás estrofas quedan bajo las mismas notas (`"2: ..."`). Lo que no se puede
+escribir en ST aparece en un aviso al final de la importación.
 
 ### 27.4 Notación ABC (importar y exportar)
 
@@ -5072,23 +5069,24 @@ como una pieza ABC:
 Los slides se convierten en su primera nota; el pedal y las automatizaciones
 (`vol=`, `pan=`... sección 7.4) no se escriben (no están en el estándar).
 
-**Proyecto → Importar → ABC...** crea un proyecto nuevo a partir de la
-primera pieza del archivo (también se puede abrir desde la línea de
+**Proyecto → Importar → ABC...** crea un proyecto nuevo a partir de una
+pieza ABC; si el archivo contiene varias, pregunta cuál (también se puede abrir desde la línea de
 comandos: `soundtext pieza.abc`). Se leen notas, silencios, acordes
 `[CEG]`, unidad de nota (`L:`, o la que se deriva del compás), ritmo
 con puntillo (`>` `<`), grupos irregulares `(3`, `(p:q:r`, ligaduras
 (también entre compases, con las alteraciones), alteraciones que valen
 hasta la barra de compás, tonalidades con modos (`Dmix`, `Ador`...: se
 convierten en la tonalidad con la misma armadura), cambios `[K:]` `[M:]`
-`[L:]` `[Q:]`, **repeticiones y casillas 1.ª/2.ª** desplegadas, el
+`[L:]` `[Q:]`, **repeticiones y casillas 1.ª/2.ª**, el
 compás **en anacrusa**, dinámicas, cifrado de acordes (en la pista
 **Acordes**, como en MusicXML) y letra con varias estrofas. Cada voz es
 una pista; las voces del mismo pentagrama (`%%score (S A)`) van en una
 sola pista, igual que los dos pentagramas del piano (`{RH | LH}`). El
 instrumento viene de `%%MIDI program` (`%%MIDI channel 10` o
 `clef=perc` para la batería), si no, del nombre de la voz. Las claves a
-la octava, `transpose=` y `octave=` suenan a la altura real. Se ignoran
-las notas de adorno, las partes (`P:`) y los adornos que no cambian el
+la octava, `transpose=` y `octave=` suenan a la altura real. También se leen las
+notas de adorno, y lo que no se puede escribir aparece en un aviso. Se ignoran
+las partes (`P:`) y los adornos que no cambian el
 sonido.
 
 ---

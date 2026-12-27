@@ -4,12 +4,13 @@ import re
 import threading
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QApplication, QDialog, QFileDialog, QMessageBox, QProgressDialog
+from PySide6.QtWidgets import QApplication, QDialog, QFileDialog, QInputDialog, QMessageBox, QProgressDialog
 
 from core import disk_cache
 from core.accidental_style import rewrite_project_texts, styled
 from core.model import Project
-from core.box_conversion import convert_project_to_boxes, convertible_tracks, split_track_into_boxes
+from core.box_conversion import (convert_project_to_boxes, convertible_tracks, split_imported_tracks,
+                                 split_track_into_boxes)
 from core.instruments import list_instrument_names, set_session_instruments
 from core.notation import (validate_track_text, rewrite_tokens, map_nested_tokens, split_note_value,
                            RE_ARPEGGIO_SUFFIX, RE_CHORD, relative_text, key_signature_alters, NotationError)
@@ -18,9 +19,8 @@ from core.project_io import load_project_file, save_project_file, ensure_songs_d
 from core.midi_export import export_project_to_midi
 from core.musicxml_export import export_project_to_musicxml
 from core.midi_import import import_midi_file
-from core.musicxml_import import import_musicxml_file
+from core.score_import import import_score_file, read_abc_titles
 from core.abc_export import export_project_to_abc
-from core.abc_import import import_abc_file
 from core.mtxt_io import export_project_to_mtxt, import_mtxt_file
 from core.key_detect import detect_key
 from core import settings as app_settings
@@ -481,18 +481,32 @@ class ProjectMixin:
 
     def _import_musicxml_as_new_project(self, path):
         """Importa una partitura MusicXML come nuovo progetto (vedi
-        core.musicxml_import), come l'import MIDI."""
+        core.score_import)."""
+        self._import_score_as_new_project(path, tr("MusicXML importato: {path}", path=path))
+
+    def _import_score_as_new_project(self, path, status_msg, tune=0):
+        """Il progetto di una partitura, con le tracce gia' in box (solo se
+        suonano identiche: i ritornelli restano scritti come tali), e poi la
+        lista di quello che non si e' potuto leggere."""
+        from core.accidental_style import styled_notes
         before = set(list_instrument_names())
-        project = import_musicxml_file(
-            path,
-            recognize_chords=app_settings.get_midi_import_recognize_chords(),
-            min_bend_semitones=app_settings.get_midi_import_min_bend_semitones(),
-        )
+        project, warnings = import_score_file(path, tune=tune)
         newly_created = sorted(set(list_instrument_names()) - before)
-        self._split_tracks_into_boxes(project)
-        self._replace_project(project, title=os.path.basename(path),
-                              status_msg=tr("MusicXML importato: {path}", path=path))
+        rewrite_project_texts(project, styled_notes)
+        split_imported_tracks(project)
+        self._replace_project(project, title=os.path.basename(path), status_msg=status_msg)
+        self._show_import_warnings(warnings, path)
         self._notify_new_instruments(newly_created)
+
+    def _show_import_warnings(self, warnings, path):
+        if not warnings:
+            return
+        shown = warnings[:MAX_FILE_WARNINGS]
+        if len(warnings) > len(shown):
+            shown = shown + [tr("… e altre {n}.", n=len(warnings) - len(shown))]
+        self._show_plain_warning(tr("Avvisi del file"),
+                                 tr("Aprendo «{name}» ho trovato questo:", name=os.path.basename(path)) + "\n\n"
+                                 + "\n".join(shown))
 
     def import_abc(self):
         if not self._confirm_discard_unsaved():
@@ -507,19 +521,18 @@ class ProjectMixin:
             QMessageBox.critical(self, tr("Errore import ABC"), str(e))
 
     def _import_abc_as_new_project(self, path):
-        """Importa un brano ABC come nuovo progetto (vedi core.abc_import),
-        come l'import MusicXML."""
-        before = set(list_instrument_names())
-        project = import_abc_file(
-            path,
-            recognize_chords=app_settings.get_midi_import_recognize_chords(),
-            min_bend_semitones=app_settings.get_midi_import_min_bend_semitones(),
-        )
-        newly_created = sorted(set(list_instrument_names()) - before)
-        self._split_tracks_into_boxes(project)
-        self._replace_project(project, title=os.path.basename(path),
-                              status_msg=tr("ABC importato: {path}", path=path))
-        self._notify_new_instruments(newly_created)
+        """Importa un brano ABC come nuovo progetto; se il file ne contiene
+        piu' d'uno chiede quale (Annulla: non cambia niente)."""
+        titles = read_abc_titles(path)
+        tune = 0
+        if len(titles) > 1:
+            names = [f"{n}. {title}" for n, title in enumerate(titles, 1)]
+            name, ok = QInputDialog.getItem(self, tr("Importa ABC"), tr("Il file contiene più brani: quale importo?"),
+                                            names, 0, False)
+            if not ok:
+                return
+            tune = names.index(name)
+        self._import_score_as_new_project(path, tr("ABC importato: {path}", path=path), tune)
 
     def import_mtxt(self):
         if not self._confirm_discard_unsaved():

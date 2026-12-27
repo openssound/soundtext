@@ -1,5 +1,5 @@
 """
-Importazione MusicXML (core.musicxml_import): andata e ritorno con
+Importazione MusicXML (core.score_import): andata e ritorno con
 l'esportazione di SoundText, e partiture scritte come le salvano MuseScore
 e gli altri programmi: levare, legature di valore fra battute, ritornelli
 con finali 1./2., strumenti traspositori, sigle (anche con alterazioni),
@@ -18,9 +18,22 @@ import pytest
 
 from core.model import Project
 from core.musicxml_export import export_project_to_musicxml
-from core.musicxml_import import (MeasureData, MusicXMLError, _play_order, import_musicxml_file,
-                                  parse_score)
 from core.notation import validate_track_text
+from core.score_import import ScoreImportError, import_score_file
+
+
+def import_musicxml_file(path):
+    return import_score_file(path)[0]
+
+
+def _heard(project, name=None):
+    """(inizio, durata, nota MIDI) in quarti di una traccia, come si sentono."""
+    from core.instruments import PERCUSSION_MAP
+    from st_language.musicxml import _track_items
+    track = next(t for t in project.tracks if name in (None, t.name))
+    items, _ = _track_items(track.parsed_events(project.patterns), track.instrument, False, None)
+    return sorted((float(i.start), round(float(i.end - i.start), 3), p) for i in items
+                  for p in [x.midi for x in i.pitches] + [PERCUSSION_MAP[d] for d in i.drums])
 
 
 def _score(parts_xml, part_list, title="Brano di prova"):
@@ -68,11 +81,10 @@ def test_round_trip_with_soundtext_export(tmp_path):
     assert (q.name, q.tempo_bpm, q.key, q.time_sig) == ("Andata e ritorno", 100, "Am", "4/4")
     t = _tracks(q)
     assert t["Melodia"].instrument_name == "Trumpet"
-    assert "4a*4 4c*5 8e*5 2d*5 2c*5 2b*4 2a*4 4g*4" in t["Melodia"].text
-    assert "2kick 2hihat 2snare 2hihat" in t["Batteria"].text
-    assert "8[a*3 c*4 e*4]" in t["Chitarra"].text
+    for track in p.tracks:
+        assert _heard(q, track.name) == _heard(p, track.name)
     # le sigle tornano come traccia "Accordi", muta: la chitarra suona gia' l'armonia
-    assert t["Accordi"].text == "2: 1Am 1F 1C 1G" and t["Accordi"].mute
+    assert t["Accordi"].text == "4: 2Am 2F | 2C 2G |" and t["Accordi"].mute
     for track in q.tracks:
         assert validate_track_text(track.text, q.patterns) == (True, "")
 
@@ -108,17 +120,19 @@ def _lead_sheet():
 
 
 def test_lead_sheet_pickup_ties_repeats_and_chords(tmp_path):
-    q = import_musicxml_file(_write(tmp_path, "lead.musicxml", _lead_sheet()))
+    q, warnings = import_score_file(_write(tmp_path, "lead.musicxml", _lead_sheet()))
     assert q.name == "Lead sheet" and q.tempo_bpm == 90
     t = _tracks(q)
-    # levare: la battuta 0 (un quarto) e' completata con 3 quarti di pausa;
-    # poi battute 1, 2 (1. finale), di nuovo 1, infine 3 (2. finale). La
-    # legatura Mi-Mi unisce la fine della battuta 1 al 1. finale (4 quarti),
-    # ma non al 2. finale, che riparte con un Do; il forte vale dalla battuta 1.
-    assert t["Voce"].text == "16: " + "r " * 12 + "80@ 4g*4 88@ 8c*5 16e*5 8d*5 8c*5 8e*5 16c*5"
+    # il levare resta un levare e il ritornello resta scritto: si suona la
+    # battuta 1, il finale 1, di nuovo la 1 e il finale 2
+    assert q.pickup == 1 and "|:" in t["Voce"].text and ":|" in t["Voce"].text
+    assert [n for _s, _d, n in _heard(q, "Voce")] == [67, 72, 76, 76, 74, 72, 76, 72]
+    # la legatura da una battuta al finale non si puo' scrivere: lo dice un avviso
+    assert len(warnings) == 1
     # sigle: C (b.1), G7b9 (1. finale), C (ripresa), Am7/G (2. finale); con
     # una sola parte (lead sheet) la traccia degli accordi si sente
-    assert t["Accordi"].text == "1: 1r 1C 1G7b9 1C 1Am7/G" and not t["Accordi"].mute
+    chords = [(e.start, e.duration, e.symbol) for e in t["Accordi"].parsed_events(q.patterns) if e.kind == "chord"]
+    assert chords == [(1, 4, "C"), (5, 4, "G7b9"), (9, 4, "C"), (13, 4, "Am7")] and not t["Accordi"].mute
 
 
 def test_transposing_instrument_sounds_at_concert_pitch(tmp_path):
@@ -127,9 +141,9 @@ def test_transposing_instrument_sounds_at_concert_pitch(tmp_path):
             _note("D", 5, 8, "whole") + '</measure></part>')
     part_list = ('<score-part id="P1"><part-name>Clarinetto in Sib</part-name>'
                  '<midi-instrument id="P1-I1"><midi-program>72</midi-program></midi-instrument></score-part>')
-    score = parse_score(_write(tmp_path, "cl.musicxml", _score(part, part_list)))
-    assert [n[2] for n in score.notes["P1"]] == [72]          # Re scritto = Do reale
-    assert score.parts[0].program == 71
+    q = import_musicxml_file(_write(tmp_path, "cl.musicxml", _score(part, part_list)))
+    assert [n[2] for n in _heard(q)] == [72]                  # Re scritto = Do reale
+    assert q.tracks[0].instrument.gm_program == 71
 
 
 def test_two_voices_chords_grace_notes_and_drums(tmp_path):
@@ -152,15 +166,13 @@ def test_two_voices_chords_grace_notes_and_drums(tmp_path):
                  '</score-part>')
     path = _write(tmp_path, "duo.musicxml",
                   _score(f'<part id="P1">{voices}</part><part id="P2">{drums}</part>', part_list))
-    score = parse_score(path)
-    assert sorted(n[2] for n in score.notes["P1"]) == [60, 76, 77, 79]      # niente acciaccatura (Si)
-    assert score.parts[0].program == 0                                          # Pianoforte dal nome
-    assert [n[2] for n in score.notes["P2"]] == [36, 38, 36, 38]
     q = import_musicxml_file(path)
-    names = [t.name for t in q.tracks]
-    assert names == ["Pianoforte", "Batteria"]           # le due voci nella stessa traccia
-    assert "{" in _tracks(q)["Pianoforte"].text
-    assert "4kick 4snare 4kick 4snare" in _tracks(q)["Batteria"].text
+    assert [t.name for t in q.tracks] == ["Pianoforte", "Batteria"]          # le due voci nella stessa traccia
+    assert "{" in q.tracks[0].text and q.tracks[0].instrument.gm_program == 0
+    notes = _heard(q, "Pianoforte")
+    assert sorted(n[2] for n in notes if n[1] >= 2) == [60, 76, 77, 79]
+    assert [e.letter for e in q.tracks[0].parsed_events(q.patterns) if e.grace] == ["b"]     # l'acciaccatura c'e'
+    assert [n[2] for n in _heard(q, "Batteria")] == [36, 38, 36, 38]
 
 
 def test_compressed_mxl_and_timewise(tmp_path):
@@ -179,60 +191,47 @@ def test_compressed_mxl_and_timewise(tmp_path):
                 '</score-part></part-list><measure number="1"><part id="P1">' + ATTR.replace("G</sign><line>2", "F</sign><line>4") +
                 _note("C", 2, 8, "whole") + '</part></measure><measure number="2"><part id="P1">' +
                 _note("G", 2, 8, "whole") + '</part></measure></score-timewise>')
-    score = parse_score(_write(tmp_path, "tw.xml", timewise))
-    assert [(n[0], n[2]) for n in score.notes["P1"]] == [(0, 36), (4, 43)]
-    assert score.parts[0].program == 33                                         # Basso dal nome
+    q = import_musicxml_file(_write(tmp_path, "tw.xml", timewise))
+    assert [(n[0], n[2]) for n in _heard(q)] == [(0, 36), (4, 43)]
+    assert q.tracks[0].instrument.gm_program == 33                                         # Basso dal nome
 
 
 def test_errors_are_readable(tmp_path):
-    with pytest.raises(MusicXMLError):
+    with pytest.raises(ScoreImportError):
         import_musicxml_file(_write(tmp_path, "rotto.musicxml", "<score-partwise><part"))
-    with pytest.raises(MusicXMLError):
+    with pytest.raises(ScoreImportError):
         import_musicxml_file(_write(tmp_path, "altro.xml", "<html><body/></html>"))
-    with pytest.raises(MusicXMLError):
+    with pytest.raises(ScoreImportError):
         import_musicxml_file(_write(tmp_path, "vuoto.musicxml", _score("", "")))
 
 
-@pytest.mark.parametrize("spec,expected", [
-    (["", "F", "", "B"], [0, 1, 2, 3, 1, 2, 3]),
-    (["", "", "B", ""], [0, 1, 2, 0, 1, 2, 3]),
-    (["F", "", "1BS", "2S", ""], [0, 1, 2, 0, 1, 3, 4]),
-    (["F", "1", "BS", "2", "S", ""], [0, 1, 2, 0, 3, 4, 5]),
-    (["F", "B3", ""], [0, 1, 0, 1, 0, 1, 2]),
-    (["F", "1BS", "2S", "F", "1BS", "2S"], [0, 1, 0, 2, 3, 4, 3, 5]),
-    # D.C. al Fine; minuetto (ritornello, poi D.C. senza ritornelli fino a Fine)
-    (["", "", "N", "", "", "C"], [0, 1, 2, 3, 4, 5, 0, 1, 2]),
-    (["F", "", "B", "", "N", "", "", "C"], [0, 1, 2, 0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 2, 3, 4]),
-    # D.S. al Coda: dal segno (1) fino a "al Coda" (3), poi la Coda (6)
-    (["", "G", "", "T", "", "D", "K", ""], [0, 1, 2, 3, 4, 5, 1, 2, 3, 6, 7]),
-    # dopo un D.C. si suona l'ultimo finale
-    (["F", "", "1BS", "2S", "C"], [0, 1, 2, 0, 1, 3, 4, 0, 1, 3, 4]),
-])
-def test_repeat_unrolling(spec, expected):
-    measures = []
-    for code in spec:
-        m = MeasureData()
-        m.forward_repeat = "F" in code
-        m.backward_repeat = 3 if "B3" in code else (2 if "B" in code else 0)
-        m.endings = [1] if "1" in code else ([2] if "2" in code else None)
-        m.ending_stop = "S" in code
-        m.da_capo, m.dal_segno, m.segno = "C" in code, "D" in code, "G" in code
-        m.fine, m.to_coda, m.coda = "N" in code, "T" in code, "K" in code
-        measures.append(m)
-    assert _play_order(measures) == expected
+@pytest.mark.parametrize("name, program", [("Violino I", 40), ("Soprano", 52), ("Clarinetto in Sib", 71), ("Trombone 2", 57)])
+def test_instrument_from_the_part_name_keeps_the_pitch(tmp_path, name, program):
+    """Il violino ha le ottave sottintese piu' basse del piano: le note non si spostano."""
+    part = '<part id="P1"><measure number="1">' + ATTR + _note("C", 4, 4, "half") + _note("G", 5, 4, "half") + '</measure></part>'
+    xml = _score(part, f'<score-part id="P1"><part-name>{name}</part-name></score-part>')
+    q = import_musicxml_file(_write(tmp_path, "nome.musicxml", xml))
+    assert q.tracks[0].instrument.gm_program == program and [n[2] for n in _heard(q)] == [60, 79]
+    stated = xml.replace("</part-name>", '</part-name><midi-instrument id="P1-I1"><midi-program>1</midi-program></midi-instrument>')
+    q = import_musicxml_file(_write(tmp_path, "detto.musicxml", stated))
+    assert q.tracks[0].instrument.gm_program == 0            # lo dice il file: il nome non conta
 
 
-def test_main_window_imports_a_score_as_new_project(tmp_path):
+def test_main_window_imports_a_score_as_new_project(tmp_path, monkeypatch):
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
     from PySide6.QtWidgets import QApplication
     QApplication.instance() or QApplication([])
     from gui.main_window import MainWindow
     w = MainWindow()
+    said = []
+    monkeypatch.setattr(w, "_show_plain_warning", lambda title, text: said.append(text))
     w._import_musicxml_as_new_project(_write(tmp_path, "lead.musicxml", _lead_sheet()))
     assert w.project.name == "Lead sheet" and not w._dirty
     assert "lead.musicxml" in w.windowTitle()
     assert [t.name for t in w.project.tracks] == ["Voce", "Accordi"]
     assert all(t.clips for t in w.project.tracks)            # subito visibili nella vista Struttura
+    assert [n for _s, _d, n in _heard(w.project, "Voce")] == [67, 72, 76, 76, 74, 72, 76, 72]     # e il ritornello suona
+    assert len(said) == 1 and "lead.musicxml" in said[0]
     from gui.command_palette import collect_commands
     assert ("Progetto › Importa", "MusicXML...") in {(c.path, c.title) for c in collect_commands(w.menuBar())}
     w.close()
@@ -244,17 +243,16 @@ def test_jumps_written_only_as_text(tmp_path):
                                      _note(step, 4, 8, "whole") + '</measure>')
     part = ('<part id="P1">' + m(1, "C") + m(2, "D", words.format("Fine")) +
             m(3, "E", words.format("D.C. al Fine")) + '</part>')
-    score = parse_score(_write(tmp_path, "dc.musicxml",
-                               _score(part, '<score-part id="P1"><part-name>Piano</part-name></score-part>')))
-    assert [n[2] for n in score.notes["P1"]] == [60, 62, 64, 60, 62]
+    q = import_musicxml_file(_write(tmp_path, "dc.musicxml",
+                                    _score(part, '<score-part id="P1"><part-name>Piano</part-name></score-part>')))
+    assert [n[2] for n in _heard(q)] == [60, 62, 64, 60, 62]
 
 
 # ------------------------------------------------- metriche che il MIDI non sa scrivere
 
 @pytest.mark.parametrize("beats, beat_type, duration", [(3, 3, 1), (4, 6, 1), (6, 12, 1)])
 def test_time_signature_with_a_denominator_that_is_not_a_power_of_two(tmp_path, beats, beat_type, duration):
-    """Una metrica come 3/3 non ferma l'importazione: il passaggio dal MIDI
-    scrive la metrica piu' vicina con il denominatore potenza di 2."""
+    """Una metrica come 3/3 non ferma l'importazione."""
     attributes = (f'<attributes><divisions>1</divisions><key><fifths>0</fifths></key>'
                   f'<time><beats>{beats}</beats><beat-type>{beat_type}</beat-type></time>'
                   f'<clef><sign>G</sign><line>2</line></clef></attributes>')
@@ -262,5 +260,31 @@ def test_time_signature_with_a_denominator_that_is_not_a_power_of_two(tmp_path, 
             "".join(_note(step, 4, duration) for step in "CDEF") + '</measure></part>')
     xml = _score(part, '<score-part id="P1"><part-name>Flauto</part-name></score-part>')
     project = import_musicxml_file(_write(tmp_path, "metrica.musicxml", xml))
-    track = project.tracks[0]
-    assert all(note in track.text for note in ("c*4", "d*4", "e*4", "f*4"))
+    assert [n[2] for n in _heard(project)] == [60, 62, 64, 65]
+
+
+def test_boxes_of_a_score_lose_nothing():
+    """Le pause lunghe dividono la traccia in box, ma non se dentro c'e' una scritta o una sigla: andrebbe persa."""
+    from core.box_conversion import split_imported_tracks
+    p = Project(name="Box")
+    p.add_track("Divisa", "Piano", "4: c d e f | 4r | 4r | 4r | c d e f |")
+    p.add_track("Intera", "Piano", '4: c d e f | 4r | $"solo" 4r | $Am 4r | |: c d e f :|')
+    split_imported_tracks(p)
+    assert [len(t.clips) for t in p.tracks] == [2, 1]
+    assert '$"solo"' in p.tracks[1].text and "$Am" in p.tracks[1].text
+
+
+def test_text_jumps_in_a_compressed_score(tmp_path):
+    words = '<direction><direction-type><words>{0}</words></direction-type></direction>'
+    part = ('<part id="P1"><measure number="1">' + ATTR + _note("C", 4, 8, "whole") + '</measure><measure number="2">'
+            + words.format("Fine") + _note("D", 4, 8, "whole") + '</measure><measure number="3">'
+            + words.format("D.C. al Fine") + _note("E", 4, 8, "whole") + '</measure></part>')
+    path = tmp_path / "dc.mxl"
+    with zipfile.ZipFile(path, "w") as z:
+        z.writestr("META-INF/container.xml", '<?xml version="1.0"?><container><rootfiles>'
+                   '<rootfile full-path="dc.xml"/></rootfiles></container>')
+        z.writestr("dc.xml", _score(part, '<score-part id="P1"><part-name>Piano</part-name></score-part>'))
+    assert [n[2] for n in _heard(import_musicxml_file(str(path)))] == [60, 62, 64, 60, 62]
+    path.write_bytes(b"PK rotto")
+    with pytest.raises(ScoreImportError):
+        import_musicxml_file(str(path))

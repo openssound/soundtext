@@ -107,8 +107,8 @@ def data_strings():
     out |= {family for family, _start, _names in GM_FAMILIES}
     from core.metronome_sounds import SOUND_PRESETS
     out |= set(SOUND_PRESETS)
-    from core.notation import _NOTE_VALUES
-    out |= {name for _beats, *names in _NOTE_VALUES for name in names}
+    from core.notation import NOTE_VALUE_NAMES
+    out |= {name for _beats, *names in NOTE_VALUE_NAMES for name in names}
     # profili NAM: tipi, suoni e usi dei profili consigliati (finestra di scelta del profilo)
     from core.nam import GEAR_TYPE_LABELS
     from core.nam_profiles import PROFILES, SOUNDS
