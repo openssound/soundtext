@@ -1,6 +1,6 @@
 pkgbase = soundtext-bin
 	pkgdesc = Text-based music composition: write notes and chords as plain text, hear, arrange and mix them
-	pkgver = 1.27.10
+	pkgver = 1.27.11
 	pkgrel = 1
 	url = https://github.com/openssound/soundtext
 	arch = x86_64
@@ -23,9 +23,9 @@ pkgbase = soundtext-bin
 	conflicts = soundtext
 	options = !strip
 	options = !debug
-	source = SoundText-linux-portable-v1.27.10.tar.gz::https://github.com/openssound/soundtext/releases/download/v1.27.10/SoundText-linux-portable-v1.27.10.tar.gz
+	source = SoundText-linux-portable-v1.27.11.tar.gz::https://github.com/openssound/soundtext/releases/download/v1.27.11/SoundText-linux-portable-v1.27.11.tar.gz
 	source = soundtext.desktop
-	sha256sums = a1091f40db88a961b41ff1d48e63ab72003e5c4e278bac3ef3af76a2ee06e26a
+	sha256sums = 2d206231c611a6a42ae69abf2ab81f6996035572cf46faa58e87d937d46c4853
 	sha256sums = 50a0a4954c997cd6e7899b28cc17744b9dcd6b7ffdc17583ad9f435dc19e5fd4
 
 pkgname = soundtext-bin
