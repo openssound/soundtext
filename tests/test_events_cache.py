@@ -102,7 +102,33 @@ def test_the_memory_has_a_limit(monkeypatch):
     for n in range(1, 30):
         track.text = "4: " + "c " * (n % 9 + 1) + f"vol={n}"
         assert _read(project, track) == _fresh(project, track)
-        assert events_cache._count == sum(map(len, events_cache._known.values())) <= 40
+        assert events_cache._store.count == sum(map(len, events_cache._store.known.values())) <= 40
+
+
+def test_a_busy_memory_never_makes_anyone_wait():
+    project, track = _song()
+    expected = _read(project, track)
+    with events_cache._store.lock:              # un altro thread la sta usando
+        assert _read(project, track) == expected
+        track.text += " a"
+        assert _read(project, track) == _fresh(project, track)
+        events_cache.clear_caches()
+    assert _read(project, track) == _fresh(project, track)
+
+
+def test_many_threads_read_together():
+    from concurrent.futures import ThreadPoolExecutor
+    project, track = _song()
+    texts = [f"4: c d %A vol={n}" for n in range(12)] * 20
+    expected = {}
+    for text in texts[:12]:
+        track.text = text
+        expected[text] = _fresh(project, track)
+
+    def read(text):
+        return _read(project, model.Track("P", "Piano", text)) == expected[text]
+    with ThreadPoolExecutor(8) as pool:
+        assert all(pool.map(read, texts))
 
 
 @pytest.mark.parametrize("path", sorted(glob.glob(os.path.join(ROOT, "examples", "*.st"))), ids=os.path.basename)
@@ -113,4 +139,4 @@ def test_the_examples_export_the_same_midi(tmp_path, path):
     for _ in range(2):
         export_project_to_midi(project, str(tmp_path / "x.mid"))
         files.append((tmp_path / "x.mid").read_bytes())
-    assert files[0] == files[1] and events_cache._known
+    assert files[0] == files[1] and events_cache._store.known
