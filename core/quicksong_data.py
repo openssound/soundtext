@@ -520,7 +520,7 @@ _VILLAGE_LEADS = {True: ("Pan_Flute", "Ocarina", "Shanai", "Steel_Drums", "Dulci
                   False: ("Pan_Flute", "Shakuhachi", "Ocarina", "Koto", "Sitar", "Kalimba", "Dulcimer")}
 # chi ha poca voce anche suonato forte: gli altri strumenti gli lasciano spazio (il fattore della loro velocity)
 _VILLAGE_SOFT, _VILLAGE_ROOM = ("Sitar", "Dulcimer", "Koto", "Kalimba", "Steel_Drums"), 0.78
-_VILLAGE_WINDS = ("Pan_Flute", "Ocarina", "Shakuhachi", "Shanai", "Flute", "Recorder", "Clarinet", "Violin")
+_VILLAGE_WINDS = ("Pan_Flute", "Ocarina", "Shakuhachi", "Shanai", "Flute", "Clarinet", "Violin")
 _VILLAGE_REPLIES = {"winds": ("Kalimba", "Marimba", "Dulcimer", "Steel_Drums", "Koto"), "strings": ("Pan_Flute", "Ocarina", "Shakuhachi")}
 
 _GENRE_HARM = {"country": "Fiddle", "polka": "Clarinet", "mazurka": "Clarinet", "bigband": "Alto_Sax"}

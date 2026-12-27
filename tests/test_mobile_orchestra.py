@@ -492,9 +492,9 @@ def test_the_base_file_lists_valid_programs_and_kits_and_a_gain_per_program():
     assert len(spec["programmi"]) == len(set(spec["programmi"])) and all(0 <= p <= 127 for p in spec["programmi"])
     assert not {1, 2, 3} & set(spec["programmi"])                          # gli altri pianoforti restano a TimGM6mb e al pacchetto acustico
     assert 0 in spec["programmi"] and spec["alleggerisci"]["0/0"]["ogni"] >= 2   # il pianoforte c'e', ma alleggerito (uno strato, meno note)
-    assert 128 not in spec["batterie"] and 0 in spec["batterie"] and spec["limite_mb"] <= 23
-    # e' il suono di partenza dell'app: ha anche organo, slap, archi sintetici, cori, sax soprano e baritono, sitar e kalimba dei brani generati
-    assert {19, 36, 50, 52, 53, 64, 67, 104, 108} <= set(spec["programmi"])
+    assert 128 not in spec["batterie"] and 0 in spec["batterie"] and spec["limite_mb"] <= 24
+    # e' il suono di partenza dell'app: ha anche organo, slap, archi sintetici, cori, sax soprano e baritono, sitar, kalimba e gli altri strumenti etnici dei brani generati
+    assert {19, 36, 50, 52, 53, 64, 67, 104, 108, 15, 75, 77, 79, 107, 111, 114} <= set(spec["programmi"])
     assert all(abs(v) <= 12 for v in spec["guadagni_db"].values())
     assert {f"0/{p}" for p in spec["programmi"]} <= set(spec["guadagni_db"])
 
