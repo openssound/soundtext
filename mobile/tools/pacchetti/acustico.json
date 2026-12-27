@@ -94,6 +94,10 @@
    "tipo": "pizz",
    "licenza": "CC0",
    "attribuzione": "D. Smolken, Double Bass (pizzicato)",
+   "note": [
+    24,
+    57
+   ],
    "dinamiche": [
     100
    ],

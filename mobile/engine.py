@@ -551,7 +551,10 @@ def check_text(text: str, name: str = "Brano") -> dict:
             continue
         errors = set()
         ok, msg = validate_track_text(body, patterns, default_octave=octave, meter=meter)
-        if not ok:
+        pattern = RE_PATTERN_HDR.match(b["header"])
+        if not ok and pattern and project and pattern.group(1) not in patterns:
+            pass                    # un pattern che non si legge: lo dice gia' il lettore dei file (avviso "file", qui sopra)
+        elif not ok:
             warn(b["hstart"], b["hstart"] + len(b["header"]), "error", msg)
         elif bar_checks and project:
             for issue in notation_warnings(body, patterns, project.time_sig, project.metrica_changes,

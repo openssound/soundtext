@@ -6,8 +6,6 @@ nella libreria MIDI (core.midi_library). Mette anche un limite a quanto un
 testo puo' allungarsi svolgendo i pattern (vedi expand_patterns).
 """
 
-import threading
-
 from st_language import _i18n, notation, transform
 
 from .i18n import tr
@@ -91,23 +89,3 @@ def expand_patterns(tokens, patterns, midi_dir=None, default_octave=4, _depth=0)
 
 for _module in (notation, transform):       # la libreria la chiama col nome che ha in questi moduli
     _module.expand_patterns = expand_patterns
-
-
-# Lo stato che lascia un pattern, usato convertendo i brani di prima della 2.12: la libreria lo ricalcola a ogni richiamo,
-# e con i pattern annidati i richiami si moltiplicano. Qui ogni pattern si calcola una volta per conversione.
-_library_state_effect = notation._state_effect
-_effects = threading.local()
-
-
-def _state_effect(tokens, patterns, seen=()):
-    if not seen:
-        _effects.known = {}
-        return _library_state_effect(tokens, patterns, seen)
-    if tokens is not patterns[seen[-1]].tokens:         # un gruppo o una voce dentro un pattern
-        return _library_state_effect(tokens, patterns, seen)
-    if seen[-1] not in _effects.known:
-        _effects.known[seen[-1]] = _library_state_effect(tokens, patterns, seen)
-    return _effects.known[seen[-1]]
-
-
-notation._state_effect = _state_effect
