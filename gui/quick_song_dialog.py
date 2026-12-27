@@ -10,7 +10,7 @@ import random
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
-    QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFormLayout, QGroupBox, QHBoxLayout, QLabel, QLineEdit, QListWidget,
+    QApplication, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFormLayout, QGroupBox, QHBoxLayout, QLabel, QLineEdit, QListWidget,
     QListWidgetItem, QMessageBox, QPushButton, QSlider, QSpinBox, QVBoxLayout,
 )
 
@@ -281,6 +281,7 @@ class QuickSongDialog(QDialog):
 
     def compose(self, listen: bool = True):
         self._playback.stop()
+        QApplication.setOverrideCursor(Qt.WaitCursor)      # un brano da 10 minuti si compone in parecchi secondi
         try:
             self.song = quick_song(self.options())
         except (ValueError, KeyError) as e:
@@ -288,6 +289,8 @@ class QuickSongDialog(QDialog):
             self.summary.setText("✗ " + str(e))
             self.buttons.button(QDialogButtonBox.Ok).setEnabled(False)
             return
+        finally:
+            QApplication.restoreOverrideCursor()
         s = self.song
         parts = [s["name"], _clock(s["seconds"]), s["key"], f"{s['bpm']} BPM", s["meter"], tr("{n} battute", n=s["bars"])]
         text = " · ".join(str(p) for p in parts) + (f"\n{s['fallback']}" if s.get("fallback") else "")
@@ -392,7 +395,7 @@ class QuickSongDialog(QDialog):
         data = random.choice(genres)
         self.genre_list.setCurrentRow(genres.index(data))
         self.mood_combo.setCurrentIndex(random.randrange(self.mood_combo.count()))
-        self.duration_combo.setCurrentIndex(random.randrange(self.duration_combo.count()))
+        self.duration_combo.setCurrentIndex(random.randrange(sum(d["value"] <= 240 for d in self.choices["durations"])))   # i brani lunghi solo a richiesta
         self._seed = None
         self.seed_spin.setValue(0)
         self.compose(listen=True)

@@ -1,6 +1,6 @@
 """
 SoundText Mobile, fase 3: «Un brano in 60 secondi», la versione estesa (core/quicksong.py): 25 generi, 19 atmosfere,
-durate da 15 secondi a 4 minuti, forme, organici, finali, modulazione e le parti con il loro seme. Ogni brano deve
+durate da 15 secondi a 10 minuti, forme, organici, finali, modulazione e le parti con il loro seme. Ogni brano deve
 essere valido (nessun avviso di battuta), suonare e durare quanto dice.
 """
 
@@ -52,7 +52,7 @@ def _valid(q, song, duration=None):
 def test_the_values_of_the_document_are_all_there(q):
     assert len(q.GENRES) == 40 and set(q.GENRES) == set(q.GENRES_DATA)
     assert len(q.MOODS) == 22 and set(q.MOODS) == set(q.MOODS_DATA)
-    assert q.DURATIONS == (15, 30, 45, 60, 90, 120, 180, 240)
+    assert q.DURATIONS == (15, 30, 45, 60, 90, 120, 180, 240, 300, 360, 420, 480, 540, 600)
     assert set(q.FORMS) == {"loop", "canzone", "aaba", "blues", "ponte", "binaria"} and len(q.ENSEMBLES) == 5
     choices = q.quick_choices()
     assert [g["value"] for g in choices["genres"]] == list(q.GENRES)
@@ -62,7 +62,7 @@ def test_the_values_of_the_document_are_all_there(q):
 
 
 def test_every_recipe_makes_a_valid_song_at_every_duration(q):
-    """Ogni genere con ogni atmosfera ammessa; le durate ruotano, cosi' tutte e otto compaiono con ogni genere."""
+    """Ogni genere con ogni atmosfera ammessa; le durate ruotano fra un genere e l'altro."""
     count = 0
     for g, genre in enumerate(q.GENRES):
         for m, mood in enumerate(q.GENRES_DATA[genre]["moods"]):

@@ -15,7 +15,7 @@ MOODS = ("allegra", "malinconica", "tesa", "epica", "calma", "sognante", "mister
          "festosa", "oscura", "giocosa", "solenne", "drammatica", "serena", "energica", "sensuale", "avventurosa", "ipnotica",
          "intima", "grintosa", "elegante")
 
-DURATIONS = (15, 30, 45, 60, 90, 120, 180, 240)
+DURATIONS = (15, 30, 45, 60, 90, 120, 180, 240, 300, 360, 420, 480, 540, 600)
 
 FORMS = ("loop", "canzone", "aaba", "blues", "ponte", "binaria")
 

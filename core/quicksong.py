@@ -1275,6 +1275,112 @@ def _staged_sections(c, target: int, breaks: bool) -> list:
     return (elettronica if c["genre"] == "elettronica" else orchestrale).layout(target, names)
 
 
+def _song_sections(c, form: str, target: int, loops: Optional[int], short: bool, meter: str, options: dict) -> Tuple[list, bool]:
+    """Le sezioni [(nome, ruolo, battute)] del brano, con la forma del suo genere, e se e' una forma di _STAGED_GENRES."""
+    sections = _form_sections(form, target, loops, short)
+    staged = False                                          # la forma del genere, con il Trio, lo sviluppo o il drop
+    if c["genre"] in _CHART_GENRES and form == "aaba" and not short:
+        sections = _chart_sections(target)
+    elif c["genre"] in _SOLO_CHORUS_GENRES and form == "aaba" and len(sections) >= 8:
+        sections[-4:-2] = [(tr("Assolo A"), "solo", b) for _n, _r, b in sections[-4:-2]]
+        if c["duration"] and float(c["duration"]) > _LONG_SECONDS:      # i giri in mezzo sono assoli; lo swing, che si balla, li alterna al tema
+            for at in range(4, len(sections) - 4, 4 if c["genre"] == "jazz" else 8):
+                sections[at:at + 4] = [(tr("Assolo B") if role == "bridge" else tr("Assolo A"), "solo", b) for _n, role, b in sections[at:at + 4]]
+    elif c["genre"] == "rocknroll" and form in ("canzone", "ponte") and not short and target >= 14:
+        from .rocknroll import sections as twelve_bars       # i giri del blues: dodici battute per sezione
+        sections = twelve_bars(target, (tr("Intro"), tr("Strofa"), tr("Ritornello"), tr("Assolo"), tr("Finale")))
+    elif c["genre"] == "ballata" and form in ("canzone", "ponte") and not short and target >= 18 and meter == "4/4":
+        from .ballata import layout as slow_form             # a tempo lento la forma comune lascia una strofa e un ritornello soli
+        sections = slow_form(target, {"intro": tr("Intro"), "verse": tr("Strofa"), "chorus": tr("Ritornello"), "bridge": tr("Ponte"), "end": tr("Finale")})
+    elif c["genre"] == "punk" and form in ("canzone", "ponte"):
+        # l'assolo del punk dura otto battute: le altre otto sono una strofa
+        sections = [s for name, role, b in sections
+                    for s in ([(tr("Strofa"), "verse", 8), (name, role, 8)] if role == "solo" and b == 16 else [(name, role, b)])]
+    elif c["genre"] == "chacha" and form in ("canzone", "ponte"):
+        # l'assolo e' il montuno; nei brani da 56 battute prende il posto della terza strofa
+        extra = len(sections) == 8 and form == "canzone"
+        sections = [("Montuno", "solo", b) if role == "solo" or extra and i == 5 else (name, role, b)
+                    for i, (name, role, b) in enumerate(sections)]
+    elif c["genre"] == "psichedelico" and form in ("canzone", "ponte"):
+        # l'assolo e' il viaggio, sedici battute: nei brani da 56 prende il posto di un ritornello e della terza strofa (o del ponte)
+        if len(sections) == 8:
+            sections = [*sections[:4], (tr("Viaggio"), "solo", 16), *sections[6:]]
+        sections = [(tr("Viaggio"), role, b) if role == "solo" else (name, role, b) for name, role, b in sections]
+    elif c["genre"] == "newwave" and form in ("canzone", "ponte"):
+        # l'assolo e' la parte strumentale; nei brani da 56 battute prende il posto della terza strofa (o del ponte)
+        sections = [(tr("Strumentale"), "solo", b) if role == "solo" or len(sections) == 8 and i == 5 else (name, role, b)
+                    for i, (name, role, b) in enumerate(sections)]
+    elif c["genre"] == "fusion" and form in ("canzone", "ponte") and not short:
+        # l'assolo ha due giri da otto battute, il secondo in un'altra tonalita': nei brani da 56 prende il posto di un ritornello e
+        # della terza strofa (o del ponte), in quelli piu' corti ha un giro solo, se c'e' posto
+        if len(sections) == 8:
+            sections = [*sections[:4], (tr("Assolo"), "solo", 16), *sections[6:]]
+        elif not any(role == "solo" for _n, role, _b in sections) and len(sections) >= 6:
+            sections[3] = (tr("Assolo"), "solo", 8)
+        sections = [s for name, role, b in sections for s in ([(name, role, 8)] * 2 if role == "solo" and b == 16 else [(name, role, b)])]
+    elif c["genre"] in ("grunge", "rock", "soul", "metal", "balcanico78") and form in ("canzone", "ponte") and not short:
+        # l'assolo e' corto, otto battute: nei brani da 56 prende il posto della terza strofa (o del ponte), in quelli piu' corti
+        # sta prima dell'ultimo ritornello, se c'e' posto
+        if len(sections) == 8:
+            sections[5] = (tr("Assolo"), "solo", 8)
+        elif not any(role == "solo" for _n, role, _b in sections) and sum(b for _n, _r, b in sections) + 8 <= target and len(sections) >= 5:
+            sections.insert(-2, (tr("Assolo"), "solo", 8))
+        if c["genre"] == "grunge":
+            sections = [s for name, role, b in sections
+                        for s in ([(tr("Strofa"), "verse", 8), (name, role, 8)] if role == "solo" and b == 16 else [(name, role, b)])]
+    elif c["genre"] == "reggae" and form in ("canzone", "ponte") and not short:
+        # il passaggio dub, prima dell'ultimo ritornello (o del finale): nei brani da 56 battute al posto della terza strofa
+        sections = [("Dub", "solo", min(b, 8)) if role == "solo" or len(sections) == 8 and i == 5 else (name, role, b)
+                    for i, (name, role, b) in enumerate(sections)]
+        if not any(role == "solo" for _n, role, _b in sections) and len(sections) >= 4 and target >= 20:
+            sections.insert(-1 if len(sections) == 4 else -2, ("Dub", "solo", 8 if sum(b for _n, _r, b in sections) + 8 <= target else 4))
+    elif c["genre"] in _STAGED_GENRES and form in ("canzone", "ponte") and not short and target >= 18 and meter == _STAGED_GENRES[c["genre"]]:
+        sections = _staged_sections(c, target, options.get("breaks", True) not in (False, 0, "0", "no"))
+        staged = True
+    elif c["genre"] == "preludio" and form in ("canzone", "ponte") and not short and target >= 10 and meter == "4/4":
+        from .preludio import layout as journey
+        sections = journey(target, {"a": tr("A"), "growth": tr("Sviluppo"), "end": tr("Finale")})
+    elif c["genre"] == "corale" and form == "binaria" and not short and target >= 12 and meter == "4/4":
+        from .corale import layout as hymn_form
+        sections = hymn_form(target, {"a": tr("A"), "b": tr("B")})
+    elif c["genre"] == "minuetto" and form == "binaria" and not short and target >= 12 and meter == "3/4":
+        from .minuetto import layout as minuet_form
+        sections = minuet_form(target, {"a": tr("A"), "b": tr("B"), "trio": tr("Trio")})
+    elif c["genre"] == "polka" and not c["chords"]:
+        sections = [(tr("Trio"), role, b) if role == "bridge" else (name, role, b) for name, role, b in sections]
+    return sections, staged
+
+
+_LONG_SECONDS = 240           # oltre i 4 minuti le forme dei generi si allungano (fin li' un brano resta quello di sempre)
+
+
+def _long_sections(c, form: str, target: int, meter: str, options: dict) -> Tuple[list, bool]:
+    """Le sezioni di un brano lungo (_LONG_SECONDS): la forma del genere, ripetuta fin dove serve, senza superare 'target' battute."""
+    limit = target - (2 if c["genre"] in _GENRE_BREAK else 0) - (4 if c["ending"] == "sfumato" else 0)     # il posto per lo stacco e per la frase che sfuma
+    for size in range(limit, 31, -4):
+        sections, staged = _song_sections(c, form, size, None, False, meter, options)
+        sections = _lengthen(sections, size)
+        if sum(b for _n, _r, b in sections) <= limit:
+            break
+    return sections, staged
+
+
+def _lengthen(sections: list, target: int) -> list:
+    """Le sezioni ripetute fino a circa 'target' battute: fra l'introduzione e il finale il giro torna intero e, dove avanza posto,
+    lo precede una sua parte, da una strofa a un ritornello (o a una strofa, se il ritornello non c'e')."""
+    first = 1 if sections[0][1] == "intro" else 0
+    stop = next((i for i, (_n, role, _b) in enumerate(sections) if role == "end"), len(sections))
+    bars_of = lambda some: sum(b for _n, _r, b in some)
+    body, room = sections[first:stop], target - bars_of(sections)
+    if not body or room <= 0:
+        return sections
+    goal = "chorus" if any(role == "chorus" for _n, role, _b in body) else "verse"
+    turns, room = divmod(room, bars_of(body))
+    parts = [body[a:b] for a in range(len(body)) if body[a][1] == "verse" for b in range(a + 1, len(body) + 1) if body[b - 1][1] == goal]
+    part = max((p for p in parts if bars_of(p) <= room), key=bars_of, default=[])
+    return [*sections[:first], *part, *body * (turns + 1), *sections[stop:]]
+
+
 def _guitar_kind(c) -> str:
     from .chitarra import kind_of
     return kind_of(c)
@@ -1658,74 +1764,11 @@ def quick_song(options: Optional[dict] = None) -> dict:
     form = "loop" if c["loop"] else c["form"]
     loops = 4 if c["loop"] else None
     short = bool(c["duration"]) and float(c["duration"]) <= 20 and not c["bars"]
-    sections = _form_sections(form, target, loops, short)
-    staged = False                                          # la forma del genere, con il Trio, lo sviluppo o il drop
-    if c["genre"] in _CHART_GENRES and form == "aaba" and not short:
-        sections = _chart_sections(target)
-    elif c["genre"] in _SOLO_CHORUS_GENRES and form == "aaba" and len(sections) >= 8:
-        sections[-4:-2] = [(tr("Assolo A"), "solo", b) for _n, _r, b in sections[-4:-2]]
-    elif c["genre"] == "rocknroll" and form in ("canzone", "ponte") and not short and target >= 14:
-        from .rocknroll import sections as twelve_bars       # i giri del blues: dodici battute per sezione
-        sections = twelve_bars(target, (tr("Intro"), tr("Strofa"), tr("Ritornello"), tr("Assolo"), tr("Finale")))
-    elif c["genre"] == "ballata" and form in ("canzone", "ponte") and not short and target >= 18 and meter == "4/4":
-        from .ballata import layout as slow_form             # a tempo lento la forma comune lascia una strofa e un ritornello soli
-        sections = slow_form(target, {"intro": tr("Intro"), "verse": tr("Strofa"), "chorus": tr("Ritornello"), "bridge": tr("Ponte"), "end": tr("Finale")})
-    elif c["genre"] == "punk" and form in ("canzone", "ponte"):
-        # l'assolo del punk dura otto battute: le altre otto sono una strofa
-        sections = [s for name, role, b in sections
-                    for s in ([(tr("Strofa"), "verse", 8), (name, role, 8)] if role == "solo" and b == 16 else [(name, role, b)])]
-    elif c["genre"] == "chacha" and form in ("canzone", "ponte"):
-        # l'assolo e' il montuno; nei brani da 56 battute prende il posto della terza strofa
-        extra = len(sections) == 8 and form == "canzone"
-        sections = [("Montuno", "solo", b) if role == "solo" or extra and i == 5 else (name, role, b)
-                    for i, (name, role, b) in enumerate(sections)]
-    elif c["genre"] == "psichedelico" and form in ("canzone", "ponte"):
-        # l'assolo e' il viaggio, sedici battute: nei brani da 56 prende il posto di un ritornello e della terza strofa (o del ponte)
-        if len(sections) == 8:
-            sections = [*sections[:4], (tr("Viaggio"), "solo", 16), *sections[6:]]
-        sections = [(tr("Viaggio"), role, b) if role == "solo" else (name, role, b) for name, role, b in sections]
-    elif c["genre"] == "newwave" and form in ("canzone", "ponte"):
-        # l'assolo e' la parte strumentale; nei brani da 56 battute prende il posto della terza strofa (o del ponte)
-        sections = [(tr("Strumentale"), "solo", b) if role == "solo" or len(sections) == 8 and i == 5 else (name, role, b)
-                    for i, (name, role, b) in enumerate(sections)]
-    elif c["genre"] == "fusion" and form in ("canzone", "ponte") and not short:
-        # l'assolo ha due giri da otto battute, il secondo in un'altra tonalita': nei brani da 56 prende il posto di un ritornello e
-        # della terza strofa (o del ponte), in quelli piu' corti ha un giro solo, se c'e' posto
-        if len(sections) == 8:
-            sections = [*sections[:4], (tr("Assolo"), "solo", 16), *sections[6:]]
-        elif not any(role == "solo" for _n, role, _b in sections) and len(sections) >= 6:
-            sections[3] = (tr("Assolo"), "solo", 8)
-        sections = [s for name, role, b in sections for s in ([(name, role, 8)] * 2 if role == "solo" and b == 16 else [(name, role, b)])]
-    elif c["genre"] in ("grunge", "rock", "soul", "metal", "balcanico78") and form in ("canzone", "ponte") and not short:
-        # l'assolo e' corto, otto battute: nei brani da 56 prende il posto della terza strofa (o del ponte), in quelli piu' corti
-        # sta prima dell'ultimo ritornello, se c'e' posto
-        if len(sections) == 8:
-            sections[5] = (tr("Assolo"), "solo", 8)
-        elif not any(role == "solo" for _n, role, _b in sections) and sum(b for _n, _r, b in sections) + 8 <= target and len(sections) >= 5:
-            sections.insert(-2, (tr("Assolo"), "solo", 8))
-        if c["genre"] == "grunge":
-            sections = [s for name, role, b in sections
-                        for s in ([(tr("Strofa"), "verse", 8), (name, role, 8)] if role == "solo" and b == 16 else [(name, role, b)])]
-    elif c["genre"] == "reggae" and form in ("canzone", "ponte") and not short:
-        # il passaggio dub, prima dell'ultimo ritornello (o del finale): nei brani da 56 battute al posto della terza strofa
-        sections = [("Dub", "solo", min(b, 8)) if role == "solo" or len(sections) == 8 and i == 5 else (name, role, b)
-                    for i, (name, role, b) in enumerate(sections)]
-        if not any(role == "solo" for _n, role, _b in sections) and len(sections) >= 4 and target >= 20:
-            sections.insert(-1 if len(sections) == 4 else -2, ("Dub", "solo", 8 if sum(b for _n, _r, b in sections) + 8 <= target else 4))
-    elif c["genre"] in _STAGED_GENRES and form in ("canzone", "ponte") and not short and target >= 18 and meter == _STAGED_GENRES[c["genre"]]:
-        sections = _staged_sections(c, target, options.get("breaks", True) not in (False, 0, "0", "no"))
-        staged = True
-    elif c["genre"] == "preludio" and form in ("canzone", "ponte") and not short and target >= 10 and meter == "4/4":
-        from .preludio import layout as journey
-        sections = journey(target, {"a": tr("A"), "growth": tr("Sviluppo"), "end": tr("Finale")})
-    elif c["genre"] == "corale" and form == "binaria" and not short and target >= 12 and meter == "4/4":
-        from .corale import layout as hymn_form
-        sections = hymn_form(target, {"a": tr("A"), "b": tr("B")})
-    elif c["genre"] == "minuetto" and form == "binaria" and not short and target >= 12 and meter == "3/4":
-        from .minuetto import layout as minuet_form
-        sections = minuet_form(target, {"a": tr("A"), "b": tr("B"), "trio": tr("Trio")})
-    elif c["genre"] == "polka" and not c["chords"]:
-        sections = [(tr("Trio"), role, b) if role == "bridge" else (name, role, b) for name, role, b in sections]
+    long = c["duration"] and float(c["duration"]) > _LONG_SECONDS and not c["bars"] and not loops
+    if long:
+        sections, staged = _long_sections(c, form, int(float(c["duration"]) * bpm / 60.0 / beats_per_bar), meter, options)
+    else:
+        sections, staged = _song_sections(c, form, target, loops, short, meter, options)
     total_bars = sum(b for _n, _r, b in sections)
 
     # l'intensita' di ogni ruolo, spostata dalla densita'
@@ -1886,13 +1929,16 @@ def quick_song(options: Optional[dict] = None) -> dict:
             c["instruments"]["bari"] = "Baritone_Sax"         # la sezione a cinque: il baritono sotto le voci strette
             active.append("bari")
             _available("Baritone_Sax")
+    song_seeds = c["seeds"]
     verse_mean = None                                       # l'altezza media della melodia della strofa
     for idx, (sname, role, bars) in enumerate(sections):
         skey = _shift_key(key, 2) if 0 <= mod_from <= idx else key
         if c["genre"] == "polka" and role == "bridge" and not c["chords"]:
             skey = _trio_key(key)
-        if staged and c["genre"] == "marcia" and not c["chords"] and any(r == "bridge" for _n, r, _b in sections[:idx + 1]):
-            skey = _trio_key(key)                             # dal Trio alla fine: una quarta sopra, come nelle marce da banda
+        if staged and c["genre"] == "marcia" and not c["chords"] and any(
+                r == "bridge" and not any(later == "verse" for _m, later, _c in sections[i:idx + 1])
+                for i, (_n, r, _b) in enumerate(sections[:idx + 1])):
+            skey = _trio_key(key)                             # dal Trio alla fine (o al da capo): una quarta sopra, come nelle marce da banda
         if staged and c["genre"] in _DANCE_GENRES and not c["chords"] and role == "bridge":
             skey = _trio_key(key)                             # solo il Trio: poi si torna a casa
         if c["genre"] == "fusion" and role == "solo" and idx and sections[idx - 1][1] == "solo" and not c["chords"]:
@@ -1940,6 +1986,10 @@ def quick_song(options: Optional[dict] = None) -> dict:
             sum(1 for s in out_sections if s["role"] == role) if c["genre"] in _GROWING_GENRES and role in ("verse", "chorus") else
             sum(1 for s in out_sections if s["name"] == sname) if c["genre"] in _LAP_GENRES and role not in ("break", "fade") else
             int(len(chorus_ids) > 1 and idx == chorus_ids[-1]) if c["genre"] == "chitarrasola" and role == "chorus" else 0)
+        c["seeds"] = song_seeds
+        if long and role == "solo" and not c["_turn"]:       # un brano lungo ha piu' assoli: ognuno e' nuovo
+            c["_turn"] = sum(1 for s in out_sections if s["role"] == "solo")
+            c["seeds"] = {**song_seeds, "melody": (song_seeds["melody"] + 7919 * c["_turn"]) % 2 ** 31}
         c["_again"] = idx > 0 and sections[idx - 1][0] == sname      # il jazz: la seconda A di fila ribadisce il tema
         c["_lap"] = idx if form == "loop" else 0             # in un loop solo la batteria cambia da un giro all'altro
         # il blues: l'ultimo giro si ferma all'undicesima battuta (non se sfuma)
