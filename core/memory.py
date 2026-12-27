@@ -155,7 +155,7 @@ def render_workers(frames: int, jobs: int, channels: int = 2, available: Optiona
 def clear_memory_caches() -> None:
     """Svuota le cache in memoria di tutti i moduli (gia' importati)."""
     for name in ("core.audio_tracks", "core.effect_render", "core.effects", "core.clip_preview",
-                 "core.audio_percussion"):
+                 "core.audio_percussion", "core.events_cache"):
         module = sys.modules.get(name)
         clear = getattr(module, "clear_caches", None) if module is not None else None
         if clear is not None:

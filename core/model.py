@@ -8,6 +8,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Tuple
 
+from . import events_cache
 from .instruments import InstrumentProfile, get_instrument
 from .notation import Pattern, parse_track_text, Event, Meter
 from .i18n import tr
@@ -202,8 +203,8 @@ class Track:
     def parsed_events(self, patterns: Dict[str, Pattern], midi_dir: str | None = None,
                       meter: Optional[Meter] = None) -> List[Event]:
         instr = self.instrument
-        return parse_track_text(self.text, patterns, default_octave=instr.default_octave,
-                                 midi_dir=midi_dir, meter=meter, instrument=instr)
+        return events_cache.parsed(self.text, patterns, instr, meter, lambda: parse_track_text(
+            self.text, patterns, default_octave=instr.default_octave, midi_dir=midi_dir, meter=meter, instrument=instr))
 
 
 def copy_synth(dst: "Track", src: Optional["Track"]) -> "Track":
@@ -276,7 +277,10 @@ class Project:
     def meter(self) -> Meter:
         """Dove cominciano le battute del progetto (per le ancore bar=N) e la
         sua tonalita' (per le funzioni sui pattern che lavorano nella scala)."""
-        return Meter(self.time_sig, self.metrica_changes, self.pickup, self.key, self.key_changes)
+        meter = Meter(self.time_sig, self.metrica_changes, self.pickup, self.key, self.key_changes)
+        meter.content = (self.time_sig, tuple(map(tuple, self.metrica_changes)), self.pickup, self.key,
+                         tuple(map(tuple, self.key_changes)))        # per core.events_cache
+        return meter
 
     def add_track(self, name: str, instrument_name: str, text: str = "") -> Track:
         if instrument_name not in self.instruments:
