@@ -44,7 +44,8 @@ def test_a_returning_theme_starts_the_same_and_then_changes(genre):
             assert body == first
         elif first is not body:
             assert body != first
-            assert [n for n in body if n[0] < 2 * bar] == [n for n in first if n[0] < 2 * bar]
+            same = 2 * bar - (1 if genre == "valzer" else 0)            # nel valzer l'ultimo quarto puo' gia' salire verso la parte variata
+            assert [n for n in body if n[0] < same] == [n for n in first if n[0] < same]
 
 
 def test_clear_voice_moves_a_note_that_rubs():

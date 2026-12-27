@@ -29,7 +29,7 @@ from .quicksong_data import (  # noqa: F401  (i dati stanno in quicksong_data.py
     _ALWAYS_NORMAL, _PART_ALWAYS_NORMAL, _SECTION_LIFT, _GENRE_PART_VELOCITY, _GENRE_INSTRUMENT_VELOCITY, _GENRE_MELODY_OCTAVE, _BASS_ON_KICK,
     _REGISTER_STAND_IN, _GENRE_COMP_OCTAVE, _NEW_MOODS, _GENRE_CHARACTER, _GENRE_SCALE, _GENRE_FIGURE, TRITONE_GENRES,
     _GENRE_SYNCOPATION, _GENRE_APPOGGIATURA, BENDABLE, _GENRE_INSTRUMENTS, _HORN_STYLE, _GENRE_HARM, _MAJOR_GENRES, _HARM_FOR,
-    _MOOD_PROGS, _PROG_POOLS, _PROG_POOL_OF, _FUSION_PROGS, _GUITAR_PROGS, _BALKAN_PROGS, _REGGAE_PROGS, _HIPHOP_PROGS, _CONCERT_PROGS, _CLUB_PROGS, _VILLAGE_PROGS, _ROOM_PROGS, _METAL_PROGS, _BASS_ALTS, _DRUM_ALTS, _SWAP_COMP, _INSTRUMENT_ALTS_GENRE, _INSTRUMENT_ALTS, _COMP_ALTS,
+    _VILLAGE_LEADS, _VILLAGE_SOFT, _VILLAGE_ROOM, _VILLAGE_WINDS, _VILLAGE_REPLIES, _MOOD_PROGS, _PROG_POOLS, _PROG_POOL_OF, _FUSION_PROGS, _GUITAR_PROGS, _BALKAN_PROGS, _REGGAE_PROGS, _HIPHOP_PROGS, _CONCERT_PROGS, _CLUB_PROGS, _VILLAGE_PROGS, _ROOM_PROGS, _METAL_PROGS, _BASS_ALTS, _DRUM_ALTS, _SWAP_COMP, _INSTRUMENT_ALTS_GENRE, _INSTRUMENT_ALTS, _COMP_ALTS,
     _BUSY_DRUM_GENRES, _MELODY_ALTS, _GENRE_SWING, _SWING_PARTS, _GENRE_FX, _GENRE_KIT, _PLAIN_CHORD, _ROOT_PC, _ENTER,
     _ENTER_FADE, _FADE_PARTS, _HORN_ANSWER_GENRES, _GENRE_ENTER, _GROOVE_INTRO, _GENRE_BREAK, _BREAK_PARTS, _GENRE_ENDING,
     _FINAL_CHORD, _FINAL_HITS, _LAST_CHORD, _FINAL_INTERVAL, _NOTE_IN_CHORD, _FINAL_SYMBOL, _CHORD_TOKEN, _GENRE_SECOND_VOICE,
@@ -850,7 +850,13 @@ def resolve(options: Optional[dict] = None) -> dict:
                 drums = styles["drums"] = "march"
                 instruments["drums"] = "Drums"
     if genre == "afro68" and meter == "6/8" and ensemble == recipe["ens"]:
-        instruments["pad"] = "Choir_Aahs"                     # il coro che risponde al solista (core.afro)
+        busy = {instruments.get(part) for part in ("comp", "comp2")} | {(parts_in.get(part) or {}).get("instrument") for part in ("comp", "comp2")}
+        if variety > 0 and not (parts_in.get("melody") or {}).get("instrument"):
+            leads = [x for x in _VILLAGE_LEADS[MOODS_DATA[mood][4] >= 3] if x not in busy]
+            instruments["melody"] = random.Random(f"{seeds['melody']}/villaggio/{mood}").choice(leads)
+        lead = (parts_in.get("melody") or {}).get("instrument") or instruments.get("melody")
+        replies = [x for x in _VILLAGE_REPLIES["winds" if lead in _VILLAGE_WINDS else "strings"] if x not in busy | {lead}]
+        instruments["pad"] = random.Random(f"{seeds['pad']}/villaggio/{mood}").choice(replies)       # chi risponde al solista (core.afro)
     if drums is None:
         instruments.pop("drums", None)
     for part, spec in parts_in.items():
@@ -1660,6 +1666,8 @@ def _write_part(c, active, auto_voice, bar_beats, bars, beats_per_bar, boxes, bp
     hot = _part_velocity(part, c["instruments"].get(part, ""))
     if (c["genre"], part) in _GENRE_PART_VELOCITY:          # una parte che nel genere fa un altro lavoro
         hot = _GENRE_INSTRUMENT_VELOCITY.get((c["genre"], part, c["instruments"].get(part)), _GENRE_PART_VELOCITY[(c["genre"], part)])
+    if c["genre"] == "afro68" and part != "melody" and c["instruments"].get("melody") in _VILLAGE_SOFT:
+        hot *= _VILLAGE_ROOM                               # un solista a corde pizzicate: la band sta un passo indietro
     if c["genre"] in _CHART_GENRES and part == "horn" and role == "end":
         hot = max(hot, 0.85)                           # lo shout: gli ottoni a piena voce sopra la sezione (con 0,61 restavano sotto il contralto)
     if hot != 1:                                       # gli strumenti che a pari velocity coprono le altre parti suonano piu' piano
@@ -2083,7 +2091,7 @@ def quick_song(options: Optional[dict] = None) -> dict:
             from .orchestrale import band as orchestra        # l'orchestrale: le famiglie che si parlano, i timpani
             from .elettronica import band as club             # l'elettronica: la salita e il drop
             from .danze import band as dancers                # la mazurka e la tarantella: il controcanto, il tamburello
-            from .afro import band as village                 # l'etnico 6/8: la campana, il coro che risponde
+            from .afro import band as village                 # l'etnico 6/8: la campana, la chiamata e la risposta
             from .lofi import band as room                    # il lo-fi: gli accordi pigri, la batteria molle
             from .punk import band as garage                  # il punk: chitarra e basso insieme, gli stop
             from .disco import band as dancefloor             # la disco: il basso a ottave, gli archi che corrono

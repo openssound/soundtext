@@ -414,6 +414,8 @@ _GENRE_CHARACTER = {
 # lo stesso, per uno strumento solo: il valore del genere e' tarato sul pianoforte, e la chitarra jazz a quarti (tre note
 # strette per battito) con quello stava 2-3 dB(A) sopra la melodia, il pianoforte 5-10 sotto
 _GENRE_INSTRUMENT_VELOCITY = {
+    ("afro68", "pad", "Pan_Flute"): 0.9, ("afro68", "pad", "Ocarina"): 0.75, ("afro68", "pad", "Shakuhachi"): 0.88,
+    ("afro68", "pad", "Kalimba"): 1.07, ("afro68", "pad", "Koto"): 1.15, ("afro68", "pad", "Dulcimer"): 1.3,
     ("jazz", "comp", "Jazz_Guitar"): 0.88, ("swing", "comp", "Jazz_Guitar"): 0.88,
 }
 
@@ -471,7 +473,7 @@ _GENRE_INSTRUMENTS = {
     "bossa": {"comp": "Nylon_Guitar", "comp2": "Electric_Piano_1", "bass": "Acoustic_Bass"},
     "samba": {"comp": "Nylon_Guitar", "comp2": "Acoustic_Guitar_Steel", "melody": "Trumpet", "bass": "Acoustic_Bass"},
     "valzer": {"comp": "Accordion", "comp2": "Pizzicato_Strings", "melody": "Clarinet", "bass": "Acoustic_Bass"},
-    "afro68": {"comp": "Marimba", "comp2": "Nylon_Guitar"},
+    "afro68": {"comp": "Marimba", "comp2": "Nylon_Guitar", "melody": "Pan_Flute"},
     "jazz": {"bass": "Acoustic_Bass", "melody": "Tenor_Sax", "comp2": None},
     "swing": {"bass": "Acoustic_Bass", "melody": "Trumpet", "comp2": None, "horn": "Brass_Section"},
     "country": {"comp": "Acoustic_Guitar_Steel", "comp2": "Banjo", "melody": "Fiddle"},
@@ -513,6 +515,14 @@ _HORN_STYLE = {"swing": "horn_stabs", "soul": "horn_stabs", "funk": "horn_stabs"
 # lo strumento della seconda voce (il tema in terze dell'ultimo ritornello), nella famiglia della melodia: la formazione di un
 # genere non cambia da sola, la seconda voce c'e' solo se la si chiede (opzione second_voice)
 # la seconda voce del genere, se lo strumento e' libero (prima di quella che segue lo strumento della melodia)
+# l'etnico 6/8: chi canta il tema (nelle atmosfere accese e in quelle raccolte) e chi gli risponde, uno strumento dell'altra famiglia. Mai le voci
+_VILLAGE_LEADS = {True: ("Pan_Flute", "Ocarina", "Shanai", "Steel_Drums", "Dulcimer", "Sitar", "Kalimba"),
+                  False: ("Pan_Flute", "Shakuhachi", "Ocarina", "Koto", "Sitar", "Kalimba", "Dulcimer")}
+# chi ha poca voce anche suonato forte: gli altri strumenti gli lasciano spazio (il fattore della loro velocity)
+_VILLAGE_SOFT, _VILLAGE_ROOM = ("Sitar", "Dulcimer", "Koto", "Kalimba", "Steel_Drums"), 0.78
+_VILLAGE_WINDS = ("Pan_Flute", "Ocarina", "Shakuhachi", "Shanai", "Flute", "Recorder", "Clarinet", "Violin")
+_VILLAGE_REPLIES = {"winds": ("Kalimba", "Marimba", "Dulcimer", "Steel_Drums", "Koto"), "strings": ("Pan_Flute", "Ocarina", "Shakuhachi")}
+
 _GENRE_HARM = {"country": "Fiddle", "polka": "Clarinet", "mazurka": "Clarinet", "bigband": "Alto_Sax"}
 
 # i generi che restano in maggiore anche nelle atmosfere in minore (se la tonalita' non e' scelta): i giri da usare (strofa,
@@ -521,7 +531,9 @@ _MAJOR_GENRES = {"country": ("three_chord", "mixolydian", "rock"), "rocknroll": 
 
 _HARM_FOR = {"Flute": "Clarinet", "Oboe": "Clarinet", "Clarinet": "Flute", "Lead": "Lead_2_sawtooth", "Tenor_Sax": "Alto_Sax",
              "Alto_Sax": "Tenor_Sax", "Trumpet": "Trombone", "Harmonica": "Clarinet", "Fiddle": "Violin", "Violin": "Flute",
-             "Overdriven_Guitar": "Rock_Organ", "Cello": "Violin", "Electric_Piano_1": "Flute", "Accordion": "Clarinet"}
+             "Overdriven_Guitar": "Rock_Organ", "Cello": "Violin", "Electric_Piano_1": "Flute", "Accordion": "Clarinet",
+             "Pan_Flute": "Ocarina", "Ocarina": "Pan_Flute", "Shakuhachi": "Pan_Flute", "Shanai": "Pan_Flute", "Sitar": "Dulcimer", "Koto": "Dulcimer",
+             "Kalimba": "Dulcimer", "Dulcimer": "Koto", "Steel_Drums": "Dulcimer"}
 
 # il metal: i giri della strofa (cupa, o eroica nelle atmosfere accese) e quelli del ritornello
 _METAL_PROGS = {"cupo": (("metal_phrygian", "metal_tritone", "metal_doom", "metal_crawl"), ("metal_fall", "metal_neoclassic", "metal_doom")),
@@ -633,7 +645,7 @@ _INSTRUMENT_ALTS_GENRE = {
               "melody": ("Trumpet", "Flute", "Clarinet")},
     "valzer": {"comp": ("Accordion", "Strings", "Piano"), "comp2": ("Pizzicato_Strings", "Nylon_Guitar"), "melody": ("Clarinet", "Flute", "Oboe")},
     "afro68": {"comp": ("Marimba", "Kalimba", "Nylon_Guitar"), "comp2": ("Nylon_Guitar", "Acoustic_Guitar_Steel"),
-               "melody": ("Flute", "Clarinet", "Violin")},
+               "melody": ("Pan_Flute", "Ocarina", "Shakuhachi", "Shanai", "Sitar", "Koto", "Kalimba", "Dulcimer", "Steel_Drums")},
     "country": {"melody": ("Fiddle", "Acoustic_Guitar_Steel", "Harmonica"), "comp": ("Acoustic_Guitar_Steel", "Piano")},
     "soul": {"melody": ("Tenor_Sax", "Alto_Sax", "Trumpet"), "comp": ("Electric_Piano_1", "Electric_Piano_2", "Clean_Guitar"),
              "comp2": ("Drawbar_Organ", "Clean_Guitar")},
@@ -935,7 +947,8 @@ _GENRE_INTRO_INTENSITY = {"rocknroll": "normal", **{g: "normal" for g in ("pop",
 # sopra il do6, il trombone sopra il re5, il corno sopra il sol5, l'armonica sopra il do6...)
 _COMFORT_HIGH = {"Tenor_Sax": 75, "Alto_Sax": 80, "Baritone_Sax": 68, "Soprano_Sax": 87, "Flute": 84,
                  "Trumpet": 84, "Clarinet": 86, "Oboe": 88, "Harmonica": 84, "Accordion": 86, "Trombone": 72, "French_Horn": 79,
-                 "Fiddle": 86, "Violin": 91, "Sitar": 84, "Vibraphone": 89,
+                 "Fiddle": 86, "Violin": 91, "Sitar": 84, "Vibraphone": 89, "Pan_Flute": 86, "Ocarina": 84, "Shakuhachi": 84, "Shanai": 82, "Koto": 84,
+                 "Kalimba": 84, "Dulcimer": 88, "Steel_Drums": 84,
                  "Nylon_Guitar": 84, "Clean_Guitar": 84, "Acoustic_Guitar_Steel": 84, "Overdriven_Guitar": 88, "Distortion_Guitar": 88,
                  "Lead_1_square": 88, "Lead_2_sawtooth": 88}
 
@@ -1097,6 +1110,10 @@ _PART_INSTRUMENT_VELOCITY = {
     ("melody", "Trumpet"): 1.19,
     ("melody", "Violin"): 0.96,
     ("pad", "Strings"): 0.51,
+    # gli strumenti dell'etnico 6/8, misurati da soli (TimGM6mb e FluidR3): il tema al livello del flauto (la risposta: _GENRE_INSTRUMENT_VELOCITY)
+    ("melody", "Pan_Flute"): 1.2, ("melody", "Ocarina"): 0.93, ("melody", "Shakuhachi"): 1.13, ("melody", "Shanai"): 1.25, ("melody", "Sitar"): 1.35,
+    ("melody", "Koto"): 1.35, ("melody", "Kalimba"): 1.3, ("melody", "Dulcimer"): 1.35, ("melody", "Steel_Drums"): 1.35,
+    ("harm", "Pan_Flute"): 0.9, ("harm", "Ocarina"): 0.7, ("harm", "Dulcimer"): 1.2, ("harm", "Koto"): 1.1,
 }
 
 # i colori degli accordi che il genere non usa e cosa diventano: la variabilita' e l'atmosfera colorano allo stesso modo ogni

@@ -2717,7 +2717,8 @@ scala), ci sono quattro stili che scrivono una **vera melodia**:
   riprese fiorite e il Trio una quarta sopra; il clarinetto fa il controcanto. La
   **tarantella** corre a crome sul tamburello, di solito in minore col Trio in maggiore, e a
   metà lascia soli tamburello e chitarra col richiamo del solista. Nell'**etnico 6/8** la
-  campana regge tutto: il solista chiama, il coro risponde sempre con la stessa frase,
+  campana regge tutto: il solista (un flauto di Pan, un'ocarina, un sitar, un koto...) chiama,
+  uno strumento di un'altra famiglia risponde sempre con la stessa frase,
   marimba e chitarra si incastrano e un giro è di sole percussioni. Il **lo-fi** ha gli
   accordi pigri del pianoforte elettrico, la batteria molle e una melodia che dice una frase
   e tace; a metà la batteria esce.

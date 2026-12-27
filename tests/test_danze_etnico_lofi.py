@@ -102,11 +102,28 @@ def test_the_bell_keeps_the_seven_strokes_and_the_weaves_interlock():
         assert not set(high) & set(low) and set(high) | set(low) == set(range(12))
 
 
-def test_the_choir_answers_with_the_same_phrase_while_the_soloist_is_silent():
+def test_the_answer_is_the_same_phrase_while_the_soloist_is_silent():
     song, project = _song("afro68", "allegra", 1)
-    solo, choir = _section(song, project, "melody", "verse"), _section(song, project, "pad", "verse")
-    assert solo and choir and all(t % 12 < 6 for t, _d, _n in solo) and all(t % 12 >= 6 for t, _d, _n in choir)
-    assert [(t, d) for t, d, _n in choir if t < 12] == [(t - 12, d) for t, d, _n in choir if t >= 12]
+    solo, reply = _section(song, project, "melody", "verse"), _section(song, project, "pad", "verse")
+    assert solo and reply and all(t % 12 < 6 for t, _d, _n in solo) and all(t % 12 >= 6 for t, _d, _n in reply)
+    assert [(t, d) for t, d, _n in reply if t < 12] == [(t - 12, d) for t, d, _n in reply if t >= 12]
+
+
+def test_the_village_has_no_voices_and_many_instruments():
+    """Il tema gira fra gli strumenti etnici, la risposta e' di un'altra famiglia, e nessuna parte e' cantata."""
+    from core import quicksong as q
+    leads, replies = set(), set()
+    for mood in q.GENRES_DATA["afro68"]["moods"]:
+        for seed in range(30):
+            made = q.resolve({"genre": "afro68", "mood": mood, "seed": seed})["instruments"]
+            assert not any(word in name for name in made.values() for word in ("Choir", "Voice")), made
+            assert len(set(made.values())) == len(made), made                                  # due parti, due strumenti
+            assert (made["melody"] in q._VILLAGE_WINDS) != (made["pad"] in q._VILLAGE_WINDS), made
+            leads.add(made["melody"])
+            replies.add(made["pad"])
+    assert leads == set(q._INSTRUMENT_ALTS_GENRE["afro68"]["melody"]) and len(replies) >= 7
+    chosen = q.resolve({"genre": "afro68", "mood": "allegra", "seed": 1, "parts": {"melody": {"instrument": "Flute"}}})["instruments"]
+    assert chosen["melody"] == "Flute"
 
 
 # ------------------------------------------------------------ il lo-fi
