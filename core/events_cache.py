@@ -18,40 +18,56 @@ from .notation import Event
 
 MAX_EVENTS = 200_000            # eventi tenuti in tutto: qualche brano lungo, circa 100 MB nel caso peggiore
 
-_lock = threading.Lock()
-_known: "OrderedDict[tuple, List[Event]]" = OrderedDict()
-_count = 0
+
+class _Store:
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.known: "OrderedDict[tuple, List[Event]]" = OrderedDict()
+        self.count = 0
+
+
+_store = _Store()
 
 
 def parsed(text: str, patterns, instrument, meter, read: Callable[[], List[Event]]) -> List[Event]:
-    """Gli eventi di 'text': quelli gia' letti, o quelli di read()."""
-    global _count
+    """Gli eventi di 'text': quelli gia' letti, o quelli di read(). Non si aspetta mai: se un altro thread sta usando la
+    memoria, si legge il testo come se non ci fosse."""
+    store = _store
     key = _key(text, patterns, instrument, meter)
     if key is None:
         return read()
-    with _lock:
-        events = _known.get(key)
-        if events is not None:
-            _known.move_to_end(key)
+    events = None
+    if store.lock.acquire(blocking=False):
+        try:
+            events = store.known.get(key)
+            if events is not None:
+                store.known.move_to_end(key)
+        finally:
+            store.lock.release()
     if events is not None:
         return _copy(events)
     events = read()
     if len(events) <= MAX_EVENTS // 4:
-        kept = _copy(events)
-        with _lock:
-            if key not in _known:
-                _known[key] = kept
-                _count += len(kept)
-            while _count > MAX_EVENTS:
-                _count -= len(_known.popitem(last=False)[1])
+        _keep(store, key, _copy(events))
     return events
 
 
+def _keep(store: _Store, key: tuple, events: List[Event]) -> None:
+    if not store.lock.acquire(blocking=False):
+        return
+    try:
+        if key not in store.known:
+            store.known[key] = events
+            store.count += len(events)
+        while store.count > MAX_EVENTS:
+            store.count -= len(store.known.popitem(last=False)[1])
+    finally:
+        store.lock.release()
+
+
 def clear_caches() -> None:
-    global _count
-    with _lock:
-        _known.clear()
-        _count = 0
+    global _store
+    _store = _Store()
 
 
 def _key(text: str, patterns, instrument, meter) -> Optional[tuple]:

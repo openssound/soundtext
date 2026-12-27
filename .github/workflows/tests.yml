@@ -97,5 +97,6 @@ jobs:
         # -n auto --dist loadfile: in parallelo su tutti i core, i test di un
         # file nello stesso processo e nel loro ordine; -rs: il motivo di
         # ogni test saltato
-        run: python -m pytest -q -rs -n auto --dist loadfile
+        # faulthandler_timeout: un test fermo da 5 minuti scrive dove si trova
+        run: python -m pytest -q -rs -n auto --dist loadfile -o faulthandler_timeout=300
 
