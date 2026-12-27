@@ -32,7 +32,7 @@ from .instruments import (
 )
 from .settings import get_accepted_instrument_fixes
 from .version import get_app_root, pick_writable_dir, USER_DATA_ROOT
-from st_language import upgrade_song_text
+from st_language import NotationError, upgrade_song_text
 from st_language.song import PATTERN_SCOPE_VERSION
 from st_language.stfile import (  # noqa: F401  (formato dei file .st, vedi st_language/stfile.py)
     RE_TEMPO, RE_METRICA, RE_MASTER, RE_KEY, RE_AMBIENTE, RE_TEMPO_LIST_HDR,
@@ -452,8 +452,14 @@ def parse_project_text(text: str, project_name: str = "Progetto", base_dir: Opti
 MIN_SONG_BPM, MAX_SONG_BPM = 4, 999
 
 
-def _tempo_problem(rx, m) -> str:
-    """Perche' una riga Tempo: non si puo' usare, "" se va bene."""
+def _line_problem(rx, m) -> str:
+    """Perche' una riga Tempo: o Levare: non si puo' usare, "" se va bene."""
+    if rx is RE_PICKUP:
+        try:
+            parse_pickup(m.group(1))
+        except ValueError as e:             # "Levare: 1/0": il brano si apre senza levare
+            return tr("saltata: {message}", message=e)
+        return ""
     if rx is RE_TEMPO:
         values = [parse_bpm(m.group(1))]
     elif rx is RE_TEMPO_LIST_HDR:
@@ -572,6 +578,10 @@ class _SongReader:
         self.current_name = None
         self.current_instrument = None
         self.buffer = []
+        self.block_line = 0         # la riga dell'intestazione del blocco aperto
+        self.block_lines = []       # (riga, testo) di tutto il blocco aperto, intestazione compresa
+        self.track_names = set()    # le tracce gia' lette
+        self.mixer_lines = []       # (riga, traccia) dei blocchi Mixer
         self.pending = []           # i commenti letti fuori da un blocco, in attesa di sapere che cosa segue
         self.comment_key = None     # il blocco aperto, se i commenti nel suo corpo vanno messi da parte
 
@@ -618,9 +628,11 @@ class _SongReader:
         self._close_block()
         self._keep_comments("end")
         self._attach_boxes()
+        self._warn_missing_mixer_tracks()
         _read_conversions(self.project, self.lines)
         self.project.file_recognized = self.recognized
         self.project.skipped_lines.sort()
+        self.project.file_warnings.sort(key=lambda warning: warning[0])
         return self.project
 
     def _skip_line(self, line: str, line_number: int) -> None:
@@ -653,7 +665,7 @@ class _SongReader:
                 self._close_block()
                 self._keep_comments("head")
                 self.recognized = True
-                problem = _tempo_problem(rx, m)
+                problem = _line_problem(rx, m)
                 if problem:                     # il brano tiene il tempo che ha (120 se non ce n'e' un altro)
                     self._skip_line(line, line_number)
                     self.project.file_warnings.append((line_number - self.added_lines, problem))
@@ -663,7 +675,9 @@ class _SongReader:
         for rx, mode, named in _BLOCK_HEADERS:
             m = rx.match(line)
             if m:
-                self._open_block(mode, m.group(1) if named else None)
+                self._open_block(mode, m.group(1) if named else None, line=line, line_number=line_number)
+                if mode == "mixer":
+                    self.mixer_lines.append((line_number, m.group(1).strip()))
                 key = (_COMMENT_KINDS[rx], m.group(1).strip() if rx is not RE_MASTER_CHAIN_HDR else "")
                 self._keep_comments(*key)
                 # il testo di un box lo tiene chi lo legge; negli altri blocchi un commento va sopra l'intestazione
@@ -697,6 +711,7 @@ class _SongReader:
         # le note dopo una riga vuota) e si tiene nota di quali
         if self.mode:
             self.buffer.append(line)
+            self.block_lines.append((line_number, line))
         if self.mode in (None, "unrecognized"):
             self._skip_line(line, line_number)
 
@@ -706,7 +721,7 @@ class _SongReader:
             instrument = m.group(2)
             if instrument != AUDIO_INSTRUMENT_NAME:
                 self._register_instrument(instrument, line_number)
-            self._open_block("track", m.group(1).strip(), instrument)
+            self._open_block("track", m.group(1).strip(), instrument, line, line_number)
             return True
         header = short_track_header(line, [*list_instrument_names(), *_OLD_SHORT_NAMES])
         if header:
@@ -716,7 +731,7 @@ class _SongReader:
             # MIDI e gli alias scritti per intero ("Flute:", "Flauto:"): lo
             # strumento si registra come con "Traccia X [Flute]:".
             self._register_instrument(instrument, line_number)
-            self._open_block("track", f"{instrument} {idx}".strip() if idx else instrument, instrument)
+            self._open_block("track", f"{instrument} {idx}".strip() if idx else instrument, instrument, line, line_number)
             return True
         return False
 
@@ -736,9 +751,11 @@ class _SongReader:
 
     # ------------------------------------------------------------ blocchi
 
-    def _open_block(self, mode: str, name: Optional[str], instrument: Optional[str] = None) -> None:
+    def _open_block(self, mode: str, name: Optional[str], instrument: Optional[str] = None, line: str = "",
+                    line_number: int = 0) -> None:
         self._close_block()
         self.mode, self.current_name, self.current_instrument = mode, name, instrument
+        self.block_line, self.block_lines = line_number, [(line_number, line)]
 
     def _close_block(self) -> None:
         mode, name = self.mode, self.current_name
@@ -754,7 +771,15 @@ class _SongReader:
             # "Pianoo:" con un corpo sotto: non e' una traccia, lo si dice
             self.project.file_warnings.append((self.unrecognized_line, unrecognized_header_message(name)))
         elif mode == "pattern" and name:
-            self.project.add_pattern(name, body)
+            try:
+                self.project.add_pattern(name, body)
+            except NotationError as e:
+                # una parentesi non chiusa: il brano si apre lo stesso, e il pattern resta fra le righe saltate (chi lo
+                # richiama da' errore, e Salva chiede conferma prima di perderlo)
+                for number, line in self.block_lines:
+                    self._skip_line(line, number)
+                self.project.file_warnings.append((self.block_line - self.added_lines, tr(
+                    "il pattern %{name} non si legge e si ignora: {message}", name=name, message=" ".join(str(e).split()))))
         elif mode == "track" and name:
             self._add_track(name, self.current_instrument, body)
         # gli altri blocchi sono gia' stati letti nella pre-scansione
@@ -762,6 +787,10 @@ class _SongReader:
 
     def _add_track(self, name: str, instrument: str, body: str) -> None:
         project = self.project
+        if name in self.track_names:        # mixer, effetti e box trovano la traccia per nome
+            project.file_warnings.append((self.block_line - self.added_lines, tr(
+                "c'è già una traccia «{name}»: suonano tutte e due, ma conviene darle un altro nome", name=name)))
+        self.track_names.add(name)
         if instrument == AUDIO_INSTRUMENT_NAME:
             track = project.add_audio_track(name)
             m_in, m_ch = RE_AUDIO_INPUT.search(body), RE_AUDIO_CHANNELS.search(body)
@@ -779,6 +808,12 @@ class _SongReader:
             track.effects = self.effects[name]
         if name in self.synths and self.synths[name][0]:
             track.synth, track.synth_params, track.synth_state = self.synths[name]
+
+    def _warn_missing_mixer_tracks(self) -> None:
+        for line_number, name in self.mixer_lines:
+            if self.project.find_track(name) is None:
+                self.project.file_warnings.append((line_number - self.added_lines, tr(
+                    "il mixer è della traccia «{name}», che nel brano non c'è: si ignora", name=name)))
 
     def _attach_boxes(self) -> None:
         """Assegna alle rispettive tracce i box della vista Struttura brano
