@@ -191,6 +191,21 @@ def test_two_dynamics_make_two_velocity_layers_at_the_chosen_rate(tmp_path):
     assert {r for _n, r in _samples(one)} == {32000} and len(_samples(one)) < len(names)
 
 
+def test_note_keeps_only_the_real_notes_of_the_sfz(tmp_path):
+    """'note' nella ricetta: i tasti con le note vere. Nel contrabbasso di Smolken sopra il La3 ci sono rumori, che il pacchetto
+    usava per le note dal Fa4 in su; con la ricetta i tasti alti suonano l'ultima nota vera trasposta."""
+    tool = _tool()
+    sources = {"sorgenti": _library(tmp_path)["vsco"]}
+
+    def roots(data):
+        i = data.index(b"shdr")
+        size = struct.unpack("<I", data[i + 4:i + 8])[0]
+        return {data[off + 40] for off in range(i + 8, i + 8 + size - 46, 46)}
+    every, _ = tool.build(sources, "sf2", log=lambda *_: None, spec=_spec())
+    kept, _ = tool.build(sources, "sf2", log=lambda *_: None, spec=_spec(note=[48, 60]))
+    assert max(roots(every)) == 72 and max(roots(kept)) == 60 and min(roots(kept)) == 48
+
+
 def test_defines_in_an_sfz_are_expanded():
     tool = _tool()
     text = "#define $EXT flac\n<region>\nsample=a1.$EXT key=60\n"

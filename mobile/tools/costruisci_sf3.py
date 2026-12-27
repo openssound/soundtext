@@ -568,7 +568,11 @@ def build(sources: dict, fmt: str = "sf2", log=print, spec: dict | None = None, 
                     prepared = [((np.tanh(drive * pcm) / np.tanh(drive)).astype(np.float32), a, b) for pcm, a, b in prepared]
                 per_layer.append((layers, prepared))
                 continue
-            layers = thin(pick_layers(regions, vel), gap, int(entry.get("estendi_alto", 12)))
+            picked = pick_layers(regions, vel)
+            if "note" in entry:                                           # i tasti delle note vere: nel contrabbasso di Smolken
+                lo_key, hi_key = entry["note"]                            # sopra il La3 ci sono rumori (schiocchi, corde smorzate)
+                picked = [p for p in picked if lo_key <= p["center"] <= hi_key]
+            layers = thin(picked, gap, int(entry.get("estendi_alto", 12)))
             if not layers:
                 raise SystemExit(f"nessun campione in {sfz_path}")
             prepared = []
