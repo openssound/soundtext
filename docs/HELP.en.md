@@ -2643,7 +2643,8 @@ four styles that write a **real melody**:
   ornamented repeats and the Trio a fourth higher; the clarinet plays the countermelody. The
   **tarantella** runs in eighths over the tambourine, usually in minor with the Trio in
   major, and halfway through leaves tambourine and guitar alone with the soloist's call. In
-  the **ethnic 6/8** the bell holds everything together: the soloist calls, the choir always
+  the **ethnic 6/8** the bell holds everything together: the soloist (a pan flute, an ocarina,
+  a sitar, a koto...) calls, an instrument of another family always
   answers with the same phrase, marimba and guitar interlock and one round is percussion
   only. **Lo-fi** has lazy electric piano chords, soft drums and a melody that says a phrase
   and rests; halfway through the drums drop out.

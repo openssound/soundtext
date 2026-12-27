@@ -12,6 +12,8 @@ import sys
 
 import pytest
 
+_GENRE_COUNT = 40
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MOBILE = os.path.join(ROOT, "mobile")
 
@@ -61,19 +63,22 @@ def test_the_values_of_the_document_are_all_there(q):
     assert choices["durations"][3]["label"] == "1 minuto" and choices["durations"][4]["label"] == "1 min 30 s"
 
 
-def test_every_recipe_makes_a_valid_song_at_every_duration(q):
-    """Ogni genere con ogni atmosfera ammessa; le durate ruotano fra un genere e l'altro."""
-    count = 0
-    for g, genre in enumerate(q.GENRES):
-        for m, mood in enumerate(q.GENRES_DATA[genre]["moods"]):
-            duration = q.DURATIONS[(g + m) % len(q.DURATIONS)]
-            if duration > 90 and (g + m) % 3:               # i brani lunghi costano: uno su tre
-                duration = 30
-            song = q.quick_song({"genre": genre, "mood": mood, "duration": duration, "seed": 11 + g})
-            assert song["mood"] == mood and not song["fallback"]
-            _valid(q, song, duration)
-            count += 1
-    assert count >= 130
+def test_every_genre_and_mood_is_covered_below(q):
+    assert len(q.GENRES) == _GENRE_COUNT and sum(len(q.GENRES_DATA[g]["moods"]) for g in q.GENRES) >= 130
+
+
+@pytest.mark.parametrize("g", range(_GENRE_COUNT))
+def test_every_recipe_makes_a_valid_song_at_every_duration(q, g):
+    """Ogni genere con ogni atmosfera ammessa; le durate ruotano fra un genere e l'altro. Un genere per test: tutti insieme
+    superavano i cinque minuti oltre i quali i test online danno il test per fermo."""
+    genre = q.GENRES[g]
+    for m, mood in enumerate(q.GENRES_DATA[genre]["moods"]):
+        duration = q.DURATIONS[(g + m) % len(q.DURATIONS)]
+        if duration > 90 and (g + m) % 3:                   # i brani lunghi costano: uno su tre
+            duration = 30
+        song = q.quick_song({"genre": genre, "mood": mood, "duration": duration, "seed": 11 + g})
+        assert song["mood"] == mood and not song["fallback"]
+        _valid(q, song, duration)
 
 
 @pytest.mark.parametrize("genre", ["pop", "blues", "valzer", "balcanico78", "jazz"])

@@ -1,10 +1,11 @@
-"""L'etnico 6/8 dei brani rapidi: la campana, la chiamata e il coro che risponde.
+"""L'etnico 6/8 dei brani rapidi: la campana, la chiamata e la risposta.
 
 - la campana ha il disegno di sette colpi su due battute che regge tutto il resto; cassa e conga le girano intorno e il tamburo
   solista entra in fondo alle frasi;
 - la marimba e la chitarra hanno due figure di due battute che si incastrano: dove una tace suona l'altra;
-- il solista chiama con una frase che cambia, il coro risponde sempre con la stessa, a terze; nel ritornello cantano insieme;
-- a meta' restano le percussioni e la marimba, e le voci rientrano una alla volta.
+- il solista chiama con una frase che cambia, uno strumento di un'altra famiglia risponde sempre con la stessa, a terze; nel ritornello
+  suonano insieme;
+- a meta' restano le percussioni e la marimba, e gli altri rientrano uno alla volta.
 
 Prima la campana batteva i tempi, la batteria era quasi sempre uguale e la strofa aveva una nota per battuta.
 """
@@ -22,7 +23,7 @@ from .soul import _clear, _seven
 BAR, CELL = 3.0, 6.0
 BELL = (0, 2, 4, 5, 7, 9, 11)                                # in ottavi, su due battute
 
-# le chiamate del solista e le risposte del coro: (inizio, durata, grado) in quarti; la risposta sta nella seconda meta' della cellula di quattro battute
+# le chiamate del solista e le risposte: (inizio, durata, grado) in quarti; la risposta sta nella seconda meta' della cellula di quattro battute
 CALLS = (
     (((0, 1, 4), (1, .5, 5), (1.5, .5, 6), (2, .5, 7), (2.5, .5, 6), (3, 1, 5), (4, .5, 4), (4.5, 1, 3)),
      ((0, 1, 7), (1, .5, 8), (1.5, 1, 9), (2.5, .5, 8), (3, .5, 7), (3.5, .5, 6), (4, .5, 5), (4.5, 1, 4))),
@@ -67,7 +68,7 @@ def layout(target: int, names: dict) -> list:
 
 
 def reply_of(seed) -> tuple:
-    """La risposta del coro, la stessa per tutto il brano."""
+    """La risposta, la stessa per tutto il brano."""
     return random.Random(f"{seed}/etnico/risposta").choice(REPLIES)
 
 
@@ -103,8 +104,8 @@ def weave(chords, total: float, slots, ladder, scale, low: int, velocity: int) -
     return out
 
 
-def choir(chords, total: float, scale, tonic: int, reply, velocity: int, both: bool = False) -> list:
-    """Il coro: la risposta a terze nella seconda coppia di battute di ogni quattro; 'both': un accordo tenuto anche sotto la chiamata."""
+def answer(chords, total: float, scale, tonic: int, reply, velocity: int, both: bool = False) -> list:
+    """La risposta a terze nella seconda coppia di battute di ogni quattro; 'both': un accordo tenuto anche sotto la chiamata."""
     out, home = [], 57 + (tonic - 57) % 12
     home -= 12 if home + 5 > 67 else 0
     for cell in range(int(round(total / CELL))):
@@ -200,8 +201,8 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
                 events.append((t, min(dur / 2.0, until - t), [note], 100 - down - (0 if slot == 0 else 6)))
         out["bass"] = line("bass", events, lambda span: [_at(span.root_pc, 31)]) if events else ""
     if free("pad"):
-        voices: List = [] if role == "intro" else choir(chords, total, scale, tonic, reply_of(c["seeds"]["melody"] % 2 ** 31), 92 - down, loud and turn > 0)
-        if role == "solo":                                   # nel giro di percussioni le voci rientrano alla fine
+        voices: List = [] if role == "intro" else answer(chords, total, scale, tonic, reply_of(c["seeds"]["melody"] % 2 ** 31), 92 - down, loud and turn > 0)
+        if role == "solo":                                   # nel giro di percussioni la risposta rientra alla fine
             voices = [e for e in voices if e[0] >= total / 2 - 1e-6]
         out["pad"] = line("pad", _clear(voices, sung), lambda span: _grip(span, scale, 57)) if voices else ""
     if free("drums"):

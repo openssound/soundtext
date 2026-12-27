@@ -2820,7 +2820,8 @@ il y a quatre styles qui écrivent une **vraie mélodie** :
   reprises ornées et le Trio une quarte plus haut ; la clarinette joue le contrechant. La
   **tarentelle** court en croches sur le tambourin, le plus souvent en mineur avec le Trio en
   majeur, et laisse au milieu tambourin et guitare seuls avec l'appel du soliste. Dans
-  l'**ethnique 6/8** la cloche tient l'ensemble : le soliste appelle, le chœur répond
+  l'**ethnique 6/8** la cloche tient l'ensemble : le soliste (une flûte de Pan, un
+  ocarina, un sitar, un koto...) appelle, un instrument d'une autre famille répond
   toujours par la même phrase, marimba et guitare s'emboîtent et un tour est aux seules
   percussions. Le **lo-fi** a les accords paresseux du piano électrique, une batterie molle et
   une mélodie qui dit une phrase puis se tait ; au milieu la batterie sort.

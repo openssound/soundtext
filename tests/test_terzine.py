@@ -107,14 +107,17 @@ def test_the_other_genres_have_no_triplets(genre):
     assert "8T: " not in melody
 
 
-@pytest.mark.parametrize("genre, least", [("blues", 6), ("jazz", 6), ("swing", 6), ("rocknroll", 6), ("ballata", 2), ("soul", 3), ("valzer", 3),
+@pytest.mark.parametrize("genre, least", [("blues", 6), ("jazz", 6), ("swing", 6), ("rocknroll", 6), ("ballata", 2), ("soul", 6), ("valzer", 3),
                                           ("mazurka", 3), ("polka", 3), ("marcia", 2)])
 def test_songs_have_even_triplets_and_keep_every_other_note(genre, least, monkeypatch):
     from core import quicksong as q
     from core.harmony_check import _sounding
     from core.project_io import parse_project_text
     found = 0
-    for seed, mood in ((23769, "calma"), (11, "allegra"), (15849, "energica")):
+    songs = [(23769, "calma"), (11, "allegra"), (15849, "energica")]
+    if genre == "soul":                                        # ne ha un paio a brano, e tre brani dicono poco: se ne contano sei
+        songs += [(977, "calma"), (1954, "allegra"), (2931, "energica")]
+    for seed, mood in songs:
         options = {"genre": genre, "mood": mood, "seed": seed, "duration": 60}
         song = q.quick_song(options)
         assert q.quick_song(options)["text"] == song["text"]

@@ -2764,7 +2764,8 @@ de verdad**:
   con sus repeticiones adornadas y el Trío una cuarta más arriba; el clarinete hace el
   contracanto. La **tarantela** corre en corcheas sobre la pandereta, casi siempre en menor
   con el Trío en mayor, y a mitad deja solas la pandereta y la guitarra con la llamada del
-  solista. En el **étnico 6/8** la campana lo sostiene todo: el solista llama, el coro
+  solista. En el **étnico 6/8** la campana lo sostiene todo: el solista (una flauta de Pan,
+  una ocarina, un sitar, un koto...) llama, un instrumento de otra familia
   responde siempre con la misma frase, marimba y guitarra encajan y una vuelta es solo de
   percusión. El **lo-fi** tiene los acordes perezosos del piano eléctrico, la batería blanda
   y una melodía que dice una frase y calla; a mitad la batería desaparece.

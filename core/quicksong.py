@@ -29,7 +29,7 @@ from .quicksong_data import (  # noqa: F401  (i dati stanno in quicksong_data.py
     _ALWAYS_NORMAL, _PART_ALWAYS_NORMAL, _SECTION_LIFT, _GENRE_PART_VELOCITY, _GENRE_INSTRUMENT_VELOCITY, _GENRE_MELODY_OCTAVE, _BASS_ON_KICK,
     _REGISTER_STAND_IN, _GENRE_COMP_OCTAVE, _NEW_MOODS, _GENRE_CHARACTER, _GENRE_SCALE, _GENRE_FIGURE, TRITONE_GENRES,
     _GENRE_SYNCOPATION, _GENRE_APPOGGIATURA, BENDABLE, _GENRE_INSTRUMENTS, _HORN_STYLE, _GENRE_HARM, _MAJOR_GENRES, _HARM_FOR,
-    _PROG_POOLS, _PROG_POOL_OF, _FUSION_PROGS, _GUITAR_PROGS, _BALKAN_PROGS, _REGGAE_PROGS, _HIPHOP_PROGS, _CONCERT_PROGS, _CLUB_PROGS, _VILLAGE_PROGS, _ROOM_PROGS, _METAL_PROGS, _BASS_ALTS, _DRUM_ALTS, _SWAP_COMP, _INSTRUMENT_ALTS_GENRE, _INSTRUMENT_ALTS, _COMP_ALTS,
+    _VILLAGE_LEADS, _VILLAGE_SOFT, _VILLAGE_ROOM, _VILLAGE_WINDS, _VILLAGE_REPLIES, _MOOD_PROGS, _PROG_POOLS, _PROG_POOL_OF, _FUSION_PROGS, _GUITAR_PROGS, _BALKAN_PROGS, _REGGAE_PROGS, _HIPHOP_PROGS, _CONCERT_PROGS, _CLUB_PROGS, _VILLAGE_PROGS, _ROOM_PROGS, _METAL_PROGS, _BASS_ALTS, _DRUM_ALTS, _SWAP_COMP, _INSTRUMENT_ALTS_GENRE, _INSTRUMENT_ALTS, _COMP_ALTS,
     _BUSY_DRUM_GENRES, _MELODY_ALTS, _GENRE_SWING, _SWING_PARTS, _GENRE_FX, _GENRE_KIT, _PLAIN_CHORD, _ROOT_PC, _ENTER,
     _ENTER_FADE, _FADE_PARTS, _HORN_ANSWER_GENRES, _GENRE_ENTER, _GROOVE_INTRO, _GENRE_BREAK, _BREAK_PARTS, _GENRE_ENDING,
     _FINAL_CHORD, _FINAL_HITS, _LAST_CHORD, _FINAL_INTERVAL, _NOTE_IN_CHORD, _FINAL_SYMBOL, _CHORD_TOKEN, _GENRE_SECOND_VOICE,
@@ -101,7 +101,8 @@ def _melody_octave(genre: str, key: str) -> Optional[int]:
 
 for _mood, _genres in _NEW_MOODS.items():
     for _g in _genres:
-        GENRES_DATA[_g]["moods"] = tuple(GENRES_DATA[_g]["moods"]) + (_mood,)
+        if _mood not in GENRES_DATA[_g]["moods"]:
+            GENRES_DATA[_g]["moods"] = tuple(GENRES_DATA[_g]["moods"]) + (_mood,)
 
 
 
@@ -409,6 +410,12 @@ def _shift_key(key: str, semitones: int) -> str:
     return (_NAMES_FLAT if flat else _NAMES_SHARP)[target] + ("m" if mode == "minor" else "")
 
 
+def _mood_choice(rng, pool, mood: str) -> str:
+    """Un giro fra quelli del genere: quelli dell'atmosfera (_MOOD_PROGS) escono sei volte piu' spesso degli altri."""
+    pool = list(pool)
+    return rng.choices(pool, weights=[6 if p in _MOOD_PROGS[mood] else 1 for p in pool])[0]
+
+
 def _nearest_mood(mood: str, allowed) -> str:
     """L'atmosfera ammessa piu' vicina: stesso modo, energia simile."""
     mode, _tempo, _int, _prog, energy = MOODS_DATA[mood]
@@ -617,7 +624,7 @@ def resolve(options: Optional[dict] = None) -> dict:
     if genre == "newwave" and recipe.get("comp") == "scratch" and _random.Random(f"{seeds['drums']}/nervosa").random() < 0.67:
         flavor = _GENRE_FLAVORS["newwave"][2]                # la new wave accesa: quasi sempre dritta, qualche volta nervosa
         recipe = {**recipe, **flavor["recipe"]}
-    mode, tempo_factor, intensities, mood_prog, _energy = MOODS_DATA[mood]
+    mode, tempo_factor, intensities, _prog, _energy = MOODS_DATA[mood]
     key = options.get("key") or ""
     if options.get("chords"):
         _written_symbols(str(options["chords"]))            # un giro illeggibile si ferma qui, prima di scegliere tonalita' e modo
@@ -656,54 +663,61 @@ def resolve(options: Optional[dict] = None) -> dict:
         pool = _PROG_POOLS[_PROG_POOL_OF.get(genre, "default")][mode]
         if flavor and flavor["recipe"].get("prog"):
             pool = list(flavor["recipe"]["prog"][mode])         # i giri del sapore, non quelli del rock
-        prog_triple = tuple(vrng.choice(pool) if vrng.random() < 0.75 * variety else base for base in prog_triple)
+        pick = lambda rng, some: _mood_choice(rng, some, mood)
+        pair = lambda rng, some: (first := pick(rng, some), pick(rng, [p for p in some if p != first]))
+        if _PROG_POOL_OF.get(genre, "default") == "default" and genre not in ("orchestrale", "elettronica", "afro68"):
+            pool = [*pool, *(p for p in dict.fromkeys(MOODS_DATA[prog_mood][3]) if p not in pool)]      # i generi liberi: anche i giri dell'atmosfera
+        prog_triple = tuple(pick(vrng, pool) if vrng.random() < 0.75 * variety else base for base in prog_triple)
+        if prog_triple[0] == prog_triple[1] and any(p != prog_triple[0] for p in pool):       # strofa e ritornello: due giri diversi
+            crng = _random.Random(f"{seeds['progression']}/ritornello")
+            prog_triple = (prog_triple[0], pick(crng, [p for p in pool if p != prog_triple[0]]), *prog_triple[2:])
         if genre in ("chacha", "psichedelico", "newwave") and prog_triple[0] == prog_triple[1]:       # il coro ha un giro suo
-            prog_triple = (prog_triple[0], vrng.choice([p for p in pool if p != prog_triple[0]]), *prog_triple[2:])
+            prog_triple = (prog_triple[0], pick(vrng, [p for p in pool if p != prog_triple[0]]), *prog_triple[2:])
         if genre == "metal" and mode == "minor":             # la strofa sul riff, il ritornello su un giro diverso
             mrng = _random.Random(f"{seeds['progression']}/metal")
             dark, wide = _METAL_PROGS["eroico" if mood in ("epica", "energica", "avventurosa") else "cupo"]
-            low = mrng.choice(dark)
-            prog_triple = (low, mrng.choice([p for p in wide if p != low]), mrng.choice([p for p in dark if p != low]))
+            low = pick(mrng, dark)
+            prog_triple = (low, pick(mrng, [p for p in wide if p != low]), pick(mrng, [p for p in dark if p != low]))
         if genre == "fusion":                                # la strofa sul vamp, il ritornello su un giro che si muove
             prng = _random.Random(f"{seeds['progression']}/fusion")
             vamps, moving = _FUSION_PROGS[mode]
-            rise = prng.choice(moving)
-            prog_triple = (prng.choice(vamps), rise, next(p for p in moving if p != rise))
+            rise = pick(prng, moving)
+            prog_triple = (pick(prng, vamps), rise, next(p for p in moving if p != rise))
         if genre in ("reggae", "hiphop"):                    # la strofa sul giro fermo; il ritornello si muove (nell'hip hop, a volte)
             rrng = _random.Random(f"{seeds['progression']}/{genre}")
             still, moving = (_REGGAE_PROGS if genre == "reggae" else _HIPHOP_PROGS)[mode]
-            low = rrng.choice(still)
-            high = low if genre == "hiphop" and rrng.random() < 0.4 else rrng.choice([p for p in moving if p != low])
-            prog_triple = (low, high, rrng.choice([p for p in moving if p != high]))
+            low = pick(rrng, still)
+            high = low if genre == "hiphop" and rrng.random() < 0.4 else pick(rrng, [p for p in moving if p != low])
+            prog_triple = (low, high, pick(rrng, [p for p in moving if p != high]))
         if genre == "balcanico78":                           # la strofa e il ritornello su due giri diversi della stessa scala
             brng = _random.Random(f"{seeds['progression']}/balcanico")
-            low, high = brng.sample(_BALKAN_PROGS[mode], 2)
+            low, high = pair(brng, _BALKAN_PROGS[mode])
             prog_triple = (low, high, high)
         if genre == "chitarrasola":                          # strofa e ritornello su due giri diversi; il ponte cambia luce
             grng = _random.Random(f"{seeds['progression']}/chitarra")
             walking, singing, away = _GUITAR_PROGS[mode]
-            prog_triple = (grng.choice(walking), grng.choice(singing), grng.choice(away))
+            prog_triple = (pick(grng, walking), pick(grng, singing), pick(grng, away))
         if genre == "marcia":                                # le due parti su tonica e dominante, il Trio sempre in maggiore
             krng = _random.Random(f"{seeds['progression']}/marcia")
-            prog_triple = (*krng.sample(_PROG_POOLS["liscio"][mode], 2), krng.choice(_PROG_POOLS["liscio"]["major"]))
+            prog_triple = (*pair(krng, _PROG_POOLS["liscio"][mode]), pick(krng, _PROG_POOLS["liscio"]["major"]))
         if genre in _DANCE_GENRES:                           # le due parti su tonica e dominante, il Trio sempre in maggiore
             krng = _random.Random(f"{seeds['progression']}/{genre}")
             home = _PROG_POOLS["liscio"][mode] if genre == "mazurka" or mode == "major" else ("minor_cadence", "andalusian", "liscio_minor", "liscio_minor_fourth")
-            prog_triple = (*krng.sample(home, 2), krng.choice(_PROG_POOLS["liscio"]["major"]))
+            prog_triple = (*pair(krng, home), pick(krng, _PROG_POOLS["liscio"]["major"]))
         if genre in ("afro68", "lofi"):
             krng = _random.Random(f"{seeds['progression']}/{genre}")
-            first, second = krng.sample((_VILLAGE_PROGS if genre == "afro68" else _ROOM_PROGS)[mode], 2)
+            first, second = pair(krng, (_VILLAGE_PROGS if genre == "afro68" else _ROOM_PROGS)[mode])
             prog_triple = (first, second, first)
         if genre in ("orchestrale", "elettronica"):          # il primo e il secondo tema (la strofa e il drop) su due giri
             orng = _random.Random(f"{seeds['progression']}/{genre}")
             low, high = (_CONCERT_PROGS if genre == "orchestrale" else _CLUB_PROGS)[mode]
-            first = orng.choice(low)
-            second = first if genre == "elettronica" and orng.random() < 0.5 else orng.choice([p for p in high if p != first])
+            first = pick(orng, low)
+            second = first if genre == "elettronica" and orng.random() < 0.5 else pick(orng, [p for p in high if p != first])
             prog_triple = (first, second, second)
         if genre == "polka":                                 # il trio e' sempre in maggiore
-            prog_triple = (*prog_triple[:2], _random.Random(f"{seeds['progression']}/trio").choice(_PROG_POOLS["liscio"]["major"]))
+            prog_triple = (*prog_triple[:2], pick(_random.Random(f"{seeds['progression']}/trio"), _PROG_POOLS["liscio"]["major"]))
         if genre in _SOLO_CHORUS_GENRES and (options.get("form") or recipe["form"]) == "aaba":
-            prog_triple = (prog_triple[0], prog_triple[1], vrng.choice(_STANDARD_BRIDGES[mode]))
+            prog_triple = (prog_triple[0], prog_triple[1], pick(vrng, _STANDARD_BRIDGES[mode]))
     meter = options.get("meter") or recipe["meter"]
     bpm = _int(options.get("bpm"), 0) or int(round(recipe["bpm"] * tempo_factor * (1 + variety * vrng.uniform(-0.08, 0.08))))
     if genre == "hiphop" and not options.get("bpm"):         # il passo del genere: anche il brano acceso resta sotto i 104
@@ -836,7 +850,13 @@ def resolve(options: Optional[dict] = None) -> dict:
                 drums = styles["drums"] = "march"
                 instruments["drums"] = "Drums"
     if genre == "afro68" and meter == "6/8" and ensemble == recipe["ens"]:
-        instruments["pad"] = "Choir_Aahs"                     # il coro che risponde al solista (core.afro)
+        busy = {instruments.get(part) for part in ("comp", "comp2")} | {(parts_in.get(part) or {}).get("instrument") for part in ("comp", "comp2")}
+        if variety > 0 and not (parts_in.get("melody") or {}).get("instrument"):
+            leads = [x for x in _VILLAGE_LEADS[MOODS_DATA[mood][4] >= 3] if x not in busy]
+            instruments["melody"] = random.Random(f"{seeds['melody']}/villaggio/{mood}").choice(leads)
+        lead = (parts_in.get("melody") or {}).get("instrument") or instruments.get("melody")
+        replies = [x for x in _VILLAGE_REPLIES["winds" if lead in _VILLAGE_WINDS else "strings"] if x not in busy | {lead}]
+        instruments["pad"] = random.Random(f"{seeds['pad']}/villaggio/{mood}").choice(replies)       # chi risponde al solista (core.afro)
     if drums is None:
         instruments.pop("drums", None)
     for part, spec in parts_in.items():
@@ -1646,6 +1666,8 @@ def _write_part(c, active, auto_voice, bar_beats, bars, beats_per_bar, boxes, bp
     hot = _part_velocity(part, c["instruments"].get(part, ""))
     if (c["genre"], part) in _GENRE_PART_VELOCITY:          # una parte che nel genere fa un altro lavoro
         hot = _GENRE_INSTRUMENT_VELOCITY.get((c["genre"], part, c["instruments"].get(part)), _GENRE_PART_VELOCITY[(c["genre"], part)])
+    if c["genre"] == "afro68" and part != "melody" and c["instruments"].get("melody") in _VILLAGE_SOFT:
+        hot *= _VILLAGE_ROOM                               # un solista a corde pizzicate: la band sta un passo indietro
     if c["genre"] in _CHART_GENRES and part == "horn" and role == "end":
         hot = max(hot, 0.85)                           # lo shout: gli ottoni a piena voce sopra la sezione (con 0,61 restavano sotto il contralto)
     if hot != 1:                                       # gli strumenti che a pari velocity coprono le altre parti suonano piu' piano
@@ -2069,7 +2091,7 @@ def quick_song(options: Optional[dict] = None) -> dict:
             from .orchestrale import band as orchestra        # l'orchestrale: le famiglie che si parlano, i timpani
             from .elettronica import band as club             # l'elettronica: la salita e il drop
             from .danze import band as dancers                # la mazurka e la tarantella: il controcanto, il tamburello
-            from .afro import band as village                 # l'etnico 6/8: la campana, il coro che risponde
+            from .afro import band as village                 # l'etnico 6/8: la campana, la chiamata e la risposta
             from .lofi import band as room                    # il lo-fi: gli accordi pigri, la batteria molle
             from .punk import band as garage                  # il punk: chitarra e basso insieme, gli stop
             from .disco import band as dancefloor             # la disco: il basso a ottave, gli archi che corrono

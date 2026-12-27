@@ -100,6 +100,63 @@ _MOOD_COLOR = {
                  "fx": ("riverbero: stanza=30 smorzamento=50 ampiezza=100 mix=10",)},
 }
 
+# I giri che ogni atmosfera preferisce, fra quelli che i generi usano gia' (_PROG_POOLS e gli altri): si scelgono piu' spesso, non
+# sempre. Contano solo quelli del modo del brano: un'atmosfera maggiore ne ha qualcuno minore per i generi che la suonano in minore.
+_MOOD_PROGS = {
+    # maggiori, accese
+    "allegra": ("pop", "three_chord", "rock", "funk_walk", "soul_turn", "jazz_251", "rhythm_changes", "standard_turn", "liscio_long", "reggae_sun",
+                "fusion_sunny", "guitar_morning", "hip_sun", "balkan_brass", "guajira", "psych_climb", "minor_pop", "hip_street", "minor_cadence",
+                    "liscio_fourth", "half_cadence", "wave_fall"),
+    "festosa": ("gospel", "doo_wop", "pop", "liscio_fourth", "half_cadence", "reggae_turn", "reggae_roots", "standard_chain", "son_vamp", "balkan_brass",
+                "minor_rock", "wave_dark", "hip_street", "liscio_minor_fourth",
+                    "sus_rock", "three_chord", "circle", "turnaround"),
+    "giocosa": ("doo_wop", "three_chord", "half_cadence", "rhythm_changes", "turnaround", "liscio_short", "funk_vamp", "reggae_two", "guitar_serenade", "fusion_groove",
+                "balkan_hijaz", "minor_three", "hip_street",
+                    "gospel", "liscio_second", "andalusian"),
+    "energica": ("rock", "mixolydian", "borrowed_flat6", "funk_walk", "fusion_climb", "standard_chain", "circle", "psych_climb", "grunge_chromatic", "reggae_turn", "son_vamp",
+                 "minor_rock", "minor_epic", "wave_dark", "hip_dark", "metal_fall",
+                    "deceptive", "half_cadence", "liscio_fourth", "three_chord", "balkan_fall", "minor_cadence"),
+    "avventurosa": ("royal_road", "mixolydian", "borrowed_flat6", "circle", "fusion_climb", "psych_climb", "psych_flat3", "deceptive", "liscio_fourth", "standard_chain",
+                    "minor_epic", "metal_neoclassic", "minor_pop",
+                    "half_cadence", "balkan_hijaz"),
+    # maggiori, raccolte
+    "calma": ("canon", "plagal", "turnaround", "standard_turn", "hip_warm", "soul_plagal", "reggae_ii", "fusion_float", "guitar_descent", "liscio_long", "hip_gold", "hip_night"),
+    "romantica": ("ballad", "royal_road", "doo_wop", "circle", "soul_turn", "standard_fourth", "guitar_serenade", "fusion_sunny", "liscio_second", "hip_gold", "guajira", "hip_fall"),
+    "serena": ("borrowed_iv", "plagal", "pop", "jazz_251", "hip_sun", "soul_plagal", "reggae_sun", "guitar_morning", "liscio_fourth", "standard_turn", "three_chord", "fusion_float", "hip_night"),
+    "intima": ("borrowed_iv", "soul_plagal", "canon", "standard_fourth", "jazz_251", "hip_warm", "guitar_descent", "liscio_second", "mixolydian", "minor_plagal", "hip_night",
+                    "plagal"),
+    "solenne": ("canon", "plagal", "ballad", "liscio_second", "half_cadence", "guitar_descent", "borrowed_flat6", "gospel"),
+    "elegante": ("turnaround", "circle", "royal_road", "standard_fourth", "jazz_251", "soul_turn", "hip_gold", "guajira", "deceptive", "fusion_float"),
+    # minori, accese
+    "tesa": ("phrygian", "minor_cadence", "minor_rock", "metal_tritone", "metal_phrygian", "fusion_steps", "hip_tense", "minor_grunge", "grunge_crawl", "funk_minor", "soul_minor",
+             "standard_minor", "minor_251", "balkan_sirba", "son_vamp_minor", "reggae_minor_seven", "guitar_nocturne", "half_cadence",
+                    "liscio_minor"),
+    "epica": ("minor_epic", "minor_pop", "metal_fall", "andalusian", "fusion_flight", "wave_dark", "liscio_minor_fourth", "minor_circle", "grunge_drop", "guitar_farewell", "rock_climb", "psych_dorian",
+                    "minor_rock", "balkan_sirba"),
+    "drammatica": ("minor_deceptive", "minor_cadence", "andalusian", "minor_circle", "metal_neoclassic", "fusion_flight", "standard_descent", "guitar_lament", "balkan_kolo", "soul_minor",
+                    "rock_climb", "minor_rock", "grunge_drop"),
+    "oscura": ("phrygian", "metal_doom", "metal_tritone", "metal_crawl", "minor_three", "minor_deceptive", "fusion_steps", "hip_dark", "grunge_crawl", "reggae_minor_roots", "wave_dark", "minor_251",
+               "standard_descent", "rock_stay",
+                    "minor_epic"),
+    "grintosa": ("minor_rock", "minor_three", "metal_phrygian", "metal_crawl", "funk_minor", "grunge_crawl", "hip_tense", "dorian_vamp", "reggae_minor_seven", "soul_minor", "rock_stay",
+                    "minor_cadence", "mixolydian"),
+    # minori, raccolte
+    "malinconica": ("minor_pop", "minor_circle", "minor_plagal", "standard_minor", "soul_minor", "fusion_night", "guitar_lament", "hip_fall", "reggae_minor_fall", "liscio_minor", "son_minor",
+                    "balkan_dance", "minor_grunge", "wave_fall", "andalusian",
+                    "rock_descent", "canon"),
+    "nostalgica": ("minor_circle", "minor_plagal", "minor_pop", "standard_descent", "guitar_farewell", "hip_fall", "fusion_night", "reggae_minor_fall", "liscio_minor_fourth", "son_minor", "balkan_dance",
+                   "minor_cadence", "wave_fall",
+                    "canon", "doo_wop"),
+    "sognante": ("dorian_vamp", "minor_plagal", "minor_pop", "standard_descent", "fusion_dorian", "guitar_nocturne", "hip_night", "psych_dorian", "wave_fall", "grunge_drop", "minor_251"),
+    "misteriosa": ("phrygian", "minor_cadence", "minor_deceptive", "fusion_steps", "standard_descent", "hip_dark", "psych_dorian", "minor_251", "guitar_nocturne", "balkan_kolo", "wave_fall", "son_vamp_minor",
+                   "reggae_minor_two",
+                    "minor_three", "metal_tritone", "minor_plagal", "andalusian"),
+    "ipnotica": ("dorian_vamp", "phrygian", "funk_minor", "minor_plagal", "fusion_dorian", "hip_night", "psych_dorian", "minor_rock", "reggae_minor_two", "minor_three",
+                    "balkan_sirba"),
+    "sensuale": ("dorian_vamp", "minor_plagal", "soul_minor", "minor_251", "standard_minor", "funk_minor", "fusion_night", "hip_night", "son_vamp_minor", "guitar_nocturne", "reggae_minor_roots", "minor_circle"),
+}
+
+
 # il timbro degli strumenti della melodia (gli altri sono neutri)
 _TONE = {"warm": ("Oboe", "Clarinet", "Cello", "Violin", "Fiddle", "Tenor_Sax", "Alto_Sax", "Harmonica", "Nylon_Guitar", "Acoustic_Guitar_Steel"),
          "bright": ("Flute", "Trumpet", "Lead", "Clean_Guitar", "Marimba", "Trombone")}
@@ -357,6 +414,8 @@ _GENRE_CHARACTER = {
 # lo stesso, per uno strumento solo: il valore del genere e' tarato sul pianoforte, e la chitarra jazz a quarti (tre note
 # strette per battito) con quello stava 2-3 dB(A) sopra la melodia, il pianoforte 5-10 sotto
 _GENRE_INSTRUMENT_VELOCITY = {
+    ("afro68", "pad", "Pan_Flute"): 0.9, ("afro68", "pad", "Ocarina"): 0.75, ("afro68", "pad", "Shakuhachi"): 0.88,
+    ("afro68", "pad", "Kalimba"): 1.07, ("afro68", "pad", "Koto"): 1.15, ("afro68", "pad", "Dulcimer"): 1.3,
     ("jazz", "comp", "Jazz_Guitar"): 0.88, ("swing", "comp", "Jazz_Guitar"): 0.88,
 }
 
@@ -414,7 +473,7 @@ _GENRE_INSTRUMENTS = {
     "bossa": {"comp": "Nylon_Guitar", "comp2": "Electric_Piano_1", "bass": "Acoustic_Bass"},
     "samba": {"comp": "Nylon_Guitar", "comp2": "Acoustic_Guitar_Steel", "melody": "Trumpet", "bass": "Acoustic_Bass"},
     "valzer": {"comp": "Accordion", "comp2": "Pizzicato_Strings", "melody": "Clarinet", "bass": "Acoustic_Bass"},
-    "afro68": {"comp": "Marimba", "comp2": "Nylon_Guitar"},
+    "afro68": {"comp": "Marimba", "comp2": "Nylon_Guitar", "melody": "Pan_Flute"},
     "jazz": {"bass": "Acoustic_Bass", "melody": "Tenor_Sax", "comp2": None},
     "swing": {"bass": "Acoustic_Bass", "melody": "Trumpet", "comp2": None, "horn": "Brass_Section"},
     "country": {"comp": "Acoustic_Guitar_Steel", "comp2": "Banjo", "melody": "Fiddle"},
@@ -456,6 +515,14 @@ _HORN_STYLE = {"swing": "horn_stabs", "soul": "horn_stabs", "funk": "horn_stabs"
 # lo strumento della seconda voce (il tema in terze dell'ultimo ritornello), nella famiglia della melodia: la formazione di un
 # genere non cambia da sola, la seconda voce c'e' solo se la si chiede (opzione second_voice)
 # la seconda voce del genere, se lo strumento e' libero (prima di quella che segue lo strumento della melodia)
+# l'etnico 6/8: chi canta il tema (nelle atmosfere accese e in quelle raccolte) e chi gli risponde, uno strumento dell'altra famiglia. Mai le voci
+_VILLAGE_LEADS = {True: ("Pan_Flute", "Ocarina", "Shanai", "Steel_Drums", "Dulcimer", "Sitar", "Kalimba"),
+                  False: ("Pan_Flute", "Shakuhachi", "Ocarina", "Koto", "Sitar", "Kalimba", "Dulcimer")}
+# chi ha poca voce anche suonato forte: gli altri strumenti gli lasciano spazio (il fattore della loro velocity)
+_VILLAGE_SOFT, _VILLAGE_ROOM = ("Sitar", "Dulcimer", "Koto", "Kalimba", "Steel_Drums"), 0.78
+_VILLAGE_WINDS = ("Pan_Flute", "Ocarina", "Shakuhachi", "Shanai", "Flute", "Clarinet", "Violin")
+_VILLAGE_REPLIES = {"winds": ("Kalimba", "Marimba", "Dulcimer", "Steel_Drums", "Koto"), "strings": ("Pan_Flute", "Ocarina", "Shakuhachi")}
+
 _GENRE_HARM = {"country": "Fiddle", "polka": "Clarinet", "mazurka": "Clarinet", "bigband": "Alto_Sax"}
 
 # i generi che restano in maggiore anche nelle atmosfere in minore (se la tonalita' non e' scelta): i giri da usare (strofa,
@@ -464,7 +531,9 @@ _MAJOR_GENRES = {"country": ("three_chord", "mixolydian", "rock"), "rocknroll": 
 
 _HARM_FOR = {"Flute": "Clarinet", "Oboe": "Clarinet", "Clarinet": "Flute", "Lead": "Lead_2_sawtooth", "Tenor_Sax": "Alto_Sax",
              "Alto_Sax": "Tenor_Sax", "Trumpet": "Trombone", "Harmonica": "Clarinet", "Fiddle": "Violin", "Violin": "Flute",
-             "Overdriven_Guitar": "Rock_Organ", "Cello": "Violin", "Electric_Piano_1": "Flute", "Accordion": "Clarinet"}
+             "Overdriven_Guitar": "Rock_Organ", "Cello": "Violin", "Electric_Piano_1": "Flute", "Accordion": "Clarinet",
+             "Pan_Flute": "Ocarina", "Ocarina": "Pan_Flute", "Shakuhachi": "Pan_Flute", "Shanai": "Pan_Flute", "Sitar": "Dulcimer", "Koto": "Dulcimer",
+             "Kalimba": "Dulcimer", "Dulcimer": "Koto", "Steel_Drums": "Dulcimer"}
 
 # il metal: i giri della strofa (cupa, o eroica nelle atmosfere accese) e quelli del ritornello
 _METAL_PROGS = {"cupo": (("metal_phrygian", "metal_tritone", "metal_doom", "metal_crawl"), ("metal_fall", "metal_neoclassic", "metal_doom")),
@@ -576,7 +645,7 @@ _INSTRUMENT_ALTS_GENRE = {
               "melody": ("Trumpet", "Flute", "Clarinet")},
     "valzer": {"comp": ("Accordion", "Strings", "Piano"), "comp2": ("Pizzicato_Strings", "Nylon_Guitar"), "melody": ("Clarinet", "Flute", "Oboe")},
     "afro68": {"comp": ("Marimba", "Kalimba", "Nylon_Guitar"), "comp2": ("Nylon_Guitar", "Acoustic_Guitar_Steel"),
-               "melody": ("Flute", "Clarinet", "Violin")},
+               "melody": ("Pan_Flute", "Ocarina", "Shakuhachi", "Shanai", "Sitar", "Koto", "Kalimba", "Dulcimer", "Steel_Drums")},
     "country": {"melody": ("Fiddle", "Acoustic_Guitar_Steel", "Harmonica"), "comp": ("Acoustic_Guitar_Steel", "Piano")},
     "soul": {"melody": ("Tenor_Sax", "Alto_Sax", "Trumpet"), "comp": ("Electric_Piano_1", "Electric_Piano_2", "Clean_Guitar"),
              "comp2": ("Drawbar_Organ", "Clean_Guitar")},
@@ -835,7 +904,7 @@ _GENRE_ENDING = {"balcanico78": "cadenza",                # i tre colpi sul 3+2+
                  "psichedelico": "sfumato", "fusion": "cadenza",      # la fusion chiude con due colpi netti (core.fusion)
                  "grunge": "cadenza"}                     # a tempo, l'accordo lasciato suonare (core.grunge)
 
-_FINAL_CHORD = {"jazz": "6", "swing": "6", "blues": "7", "rocknroll": "7", "bossa": "maj9", "country": "6"}
+_FINAL_CHORD = {"jazz": "6", "swing": "6", "blues": "7", "rocknroll": "7", "bossa": "maj9", "country": "6", "soul": "6"}
 
 _FINAL_HITS = ("marcia", "punk", "rocknroll", "swing")
 
@@ -878,7 +947,8 @@ _GENRE_INTRO_INTENSITY = {"rocknroll": "normal", **{g: "normal" for g in ("pop",
 # sopra il do6, il trombone sopra il re5, il corno sopra il sol5, l'armonica sopra il do6...)
 _COMFORT_HIGH = {"Tenor_Sax": 75, "Alto_Sax": 80, "Baritone_Sax": 68, "Soprano_Sax": 87, "Flute": 84,
                  "Trumpet": 84, "Clarinet": 86, "Oboe": 88, "Harmonica": 84, "Accordion": 86, "Trombone": 72, "French_Horn": 79,
-                 "Fiddle": 86, "Violin": 91, "Sitar": 84, "Vibraphone": 89,
+                 "Fiddle": 86, "Violin": 91, "Sitar": 84, "Vibraphone": 89, "Pan_Flute": 86, "Ocarina": 84, "Shakuhachi": 84, "Shanai": 82, "Koto": 84,
+                 "Kalimba": 84, "Dulcimer": 88, "Steel_Drums": 84,
                  "Nylon_Guitar": 84, "Clean_Guitar": 84, "Acoustic_Guitar_Steel": 84, "Overdriven_Guitar": 88, "Distortion_Guitar": 88,
                  "Lead_1_square": 88, "Lead_2_sawtooth": 88}
 
@@ -1040,6 +1110,10 @@ _PART_INSTRUMENT_VELOCITY = {
     ("melody", "Trumpet"): 1.19,
     ("melody", "Violin"): 0.96,
     ("pad", "Strings"): 0.51,
+    # gli strumenti dell'etnico 6/8, misurati da soli (TimGM6mb e FluidR3): il tema al livello del flauto (la risposta: _GENRE_INSTRUMENT_VELOCITY)
+    ("melody", "Pan_Flute"): 1.2, ("melody", "Ocarina"): 0.93, ("melody", "Shakuhachi"): 1.13, ("melody", "Shanai"): 1.25, ("melody", "Sitar"): 1.35,
+    ("melody", "Koto"): 1.35, ("melody", "Kalimba"): 1.3, ("melody", "Dulcimer"): 1.35, ("melody", "Steel_Drums"): 1.35,
+    ("harm", "Pan_Flute"): 0.9, ("harm", "Ocarina"): 0.7, ("harm", "Dulcimer"): 1.2, ("harm", "Koto"): 1.1,
 }
 
 # i colori degli accordi che il genere non usa e cosa diventano: la variabilita' e l'atmosfera colorano allo stesso modo ogni
