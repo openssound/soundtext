@@ -4778,24 +4778,21 @@ What the score becomes:
   as they are written;
 - **tempo, time signature and key**, with tempo and time signature
   changes, and **dynamics** (`p`, `mf`, `f`...) as velocity;
-- **repeats, 1st/2nd endings, D.C., D.S., Fine and Coda** unrolled in the
-  order they are played; after a D.C. or D.S. repeats are not taken again
+- **repeats, 1st/2nd endings, D.C., D.S., Fine and Coda** stay written as
+  in the score (`|:`, `|1.`, `$dc`...) and are played; after a D.C. or D.S. repeats are not taken again
   and the last ending is played, as is customary;
-- **tied notes** become a single note; a **pickup** bar at the start is
-  completed with a rest, so bars stay in place;
+- **tied notes** become a single note; a **pickup** bar at the start
+  becomes the pickup of the song (`Levare:`);
 - **chord symbols** (`Am7`, `G7b9`, `C/E`...) become a **Chords** track
   ("Accordi"): in a lead sheet (melody and chord symbols) it is audible
   and accompanies the melody; if the score already has other parts playing
-  the harmony, the track is muted (just turn Mute off to hear it). Chord
-  symbols SoundText does not have become the closest one (for example
-  `m11` becomes `m9`).
+  the harmony, the track is muted (just turn Mute off to hear it).
 
 Drums written on the percussion staff become a percussion track, with the
-sounds given in the score. Grace notes (written small) are ignored. The
+sounds given in the score. Grace notes (written small) are read too. The
 **lyrics** become lyrics in double quotes (section 4.9), with hyphens and
-elisions; in repeats the verse of that pass is used (1 the first time, 2
-the second), if there is one. The **Recognise chords** option of the MIDI import applies here
-too.
+elisions; the other verses stay under the same notes (`"2: ..."`). What
+cannot be written in ST is listed in a notice at the end of the import.
 
 ### 27.4 ABC notation (import and export)
 
@@ -4821,21 +4818,22 @@ tune:
 Slides become their first note; the pedal and the automations (`vol=`,
 `pan=`... section 7.4) are not written (they are not in the standard).
 
-**Project → Import → ABC...** creates a new project from the first tune in
-the file (it can also be opened from the command line: `soundtext
+**Project → Import → ABC...** creates a new project from an ABC tune; if the
+file holds several, it asks which one (it can also be opened from the command line: `soundtext
 tune.abc`). It reads notes, rests, chords `[CEG]`, the unit note length
 (`L:`, or the one implied by the time signature), broken rhythm (`>`
 `<`), tuplets `(3`, `(p:q:r`, ties (also across bar lines, keeping the
 accidentals), accidentals that last until the bar line, keys with modes
 (`Dmix`, `Ador`...: they become the key with the same signature), `[K:]`
-`[M:]` `[L:]` `[Q:]` changes, **repeats and 1st/2nd endings** unrolled,
+`[M:]` `[L:]` `[Q:]` changes, **repeats and 1st/2nd endings**,
 the **pickup** bar, dynamics, chord symbols (in the **Chords** track, as
 for MusicXML) and lyrics with several verses. Each voice is a track;
 voices on the same staff (`%%score (S A)`) go into one track, and so do
 the two piano staves (`{RH | LH}`). The instrument comes from `%%MIDI
 program` (`%%MIDI channel 10` or `clef=perc` for drums), otherwise from
 the voice name. Octave clefs, `transpose=` and `octave=` sound at concert
-pitch. Grace notes, parts (`P:`) and decorations that do not change the
+pitch. Grace notes are read too, and what cannot be written is listed in a
+notice. Parts (`P:`) and decorations that do not change the
 sound are ignored.
 
 ---

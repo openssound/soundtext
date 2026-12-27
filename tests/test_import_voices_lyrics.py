@@ -187,36 +187,38 @@ def _lyric(text, syllabic="single", number="1", extra=""):
 
 
 def test_musicxml_lyrics_with_hyphens_and_elision(tmp_path):
-    from core.musicxml_import import import_musicxml_file
+    from core.score_import import import_score_file
     path = str(tmp_path / "canto.musicxml")
     elision = ('<lyric number="1"><syllabic>single</syllabic><text>a</text><elision/>'
                "<syllabic>single</syllabic><text>e</text></lyric>")
     _musicxml(path, [_note("C", _lyric("Ma", "begin")) + _note("D", _lyric("ri", "middle"))
                      + _note("E", _lyric("a", "end")) + _note("F", elision),
                      _note("G", duration=4)])
-    project = import_musicxml_file(path)
+    project = import_score_file(path)[0]
     lyrics = [n[5] for n in _notes(project.tracks[0].text)]
     assert lyrics == ["Ma-", "ri-", "a", "a‿e", None]
 
 
 def test_musicxml_second_verse_on_the_repeat(tmp_path):
-    from core.musicxml_import import import_musicxml_file
+    from core.score_import import import_score_file
     path = str(tmp_path / "strofe.musicxml")
     body = "".join(_note(s, _lyric(a) + _lyric(b, number="2")) for s, a, b in
                    (("C", "uno", "cin"), ("D", "due", "sei"), ("E", "tre", "set"), ("F", "quat", "ot")))
     _musicxml(path, [body], repeat=True)
-    project = import_musicxml_file(path)
-    lyrics = [n[5] for n in _notes(project.tracks[0].text)]
-    assert lyrics == ["uno", "due", "tre", "quat", "cin", "sei", "set", "ot"]
+    project = import_score_file(path)[0]
+    # il ritornello resta scritto, con le due strofe sotto le stesse note
+    text = project.tracks[0].text
+    assert "|:" in text and '"uno due tre quat"' in text and '"2: cin sei set ot"' in text
+    assert len([n for n in _notes(text) if n[0]]) == 8
 
 
 def test_musicxml_two_voices_on_a_staff_stay_in_one_track(tmp_path):
-    from core.musicxml_import import import_musicxml_file
+    from core.score_import import import_score_file
     path = str(tmp_path / "voci.musicxml")
     voice1 = "".join(_note(s) for s in "CDEF")
     voice2 = '<backup><duration>4</duration></backup>' + _note("C", duration=4, octave=4)
     _musicxml(path, [voice1 + voice2, _note("G", duration=4)])
-    project = import_musicxml_file(path)
+    project = import_score_file(path)[0]
     assert len(project.tracks) == 1
     notes = _notes(project.tracks[0].text)
     assert sorted((n[0], n[4]) for n in notes) == [("c", 1), ("c", 2), ("d", 1), ("e", 1), ("f", 1), ("g", 1)]

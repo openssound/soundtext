@@ -1,8 +1,6 @@
 """
 Testo cantato negli import: dagli eventi "lyrics" di un file MIDI (anche
-karaoke .kar) e dalle sillabe di una partitura MusicXML (che passa dal
-MIDI, vedi core.musicxml_import.write_midi) al testo fra virgolette di ST
-(sezione 2.13 della guida).
+karaoke .kar) al testo fra virgolette di ST (sezione 2.13 della guida).
 
 Le sillabe vengono agganciate alla nota della prima voce che attacca nello
 stesso punto (dopo la quantizzazione), e scritte una riga di testo per

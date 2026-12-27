@@ -4905,26 +4905,23 @@ Cosa diventa la partitura:
   sentono, non come sono scritti;
 - **tempo, metrica e tonalita'**, con i cambi di tempo e di metrica, e le
   **dinamiche** (`p`, `mf`, `f`...) come velocity;
-- **ritornelli, finali 1./2., D.C., D.S., Fine e Coda** svolti
-  nell'ordine in cui si suonano; dopo un D.C. o un D.S. i ritornelli non
+- **ritornelli, finali 1./2., D.C., D.S., Fine e Coda** restano scritti
+  come nella partitura (`|:`, `|1.`, `$dc`...) e si suonano; dopo un D.C. o un D.S. i ritornelli non
   si ripetono e si suona l'ultimo finale, come d'uso;
 - **le note legate** diventano una nota sola; una battuta **in levare**
-  all'inizio viene completata con una pausa, cosi' le battute restano al
-  loro posto;
+  all'inizio diventa il levare del brano (`Levare:`);
 - **le sigle degli accordi** (`Am7`, `G7b9`, `C/E`...) diventano una
   traccia **Accordi**: in un lead sheet (melodia e sigle) si sente e
   accompagna la melodia; se la partitura ha gia' altre parti che suonano
   l'armonia, la traccia e' muta (basta togliere il Mute per sentirla).
-  Le sigle che SoundText non ha diventano la piu' vicina (per esempio
-  `m11` diventa `m9`).
 
 La batteria scritta sul pentagramma a percussione diventa una traccia di
 percussioni, con i suoni indicati nella partitura. Le note di
-abbellimento (acciaccature, appoggiature scritte piccole) si ignorano. Il
+abbellimento (acciaccature, appoggiature scritte piccole) si leggono. Il
 **testo cantato** diventa testo fra virgolette (sezione 4.9), con
-trattini ed elisioni; nei ritornelli si usa la strofa del passaggio (la 1
-la prima volta, la 2 la seconda), se c'e'. L'opzione **Riconosci accordi** dell'import MIDI
-vale anche qui.
+trattini ed elisioni; le altre strofe restano sotto le stesse note (`"2: ..."`).
+Quello che non si puo' scrivere in ST viene elencato in un avviso alla fine
+dell'importazione.
 
 ### 27.4 Notazione ABC (importare ed esportare)
 
@@ -4951,22 +4948,23 @@ brano ABC:
 Gli slide diventano la loro prima nota; il pedale e le automazioni
 (`vol=`, `pan=`... sezione 7.4) non si scrivono (non sono nello standard).
 
-**Progetto → Importa → ABC...** crea un nuovo progetto dal primo brano del
-file (si puo' anche aprire dalla riga di comando: `soundtext brano.abc`).
+**Progetto → Importa → ABC...** crea un nuovo progetto da un brano ABC; se
+il file ne contiene piu' d'uno, chiede quale (si puo' anche aprire dalla riga di comando: `soundtext brano.abc`).
 Si leggono note, pause, accordi `[CEG]`, unita' di nota (`L:`, o quella
 che deriva dalla metrica), ritmo puntato (`>` `<`), tuplet `(3`,
 `(p:q:r`, legature (anche fra battute, con le alterazioni), alterazioni
 che valgono fino alla stanghetta, tonalita' con i modi (`Dmix`, `Ador`...:
 diventano la tonalita' con la stessa armatura), cambi `[K:]` `[M:]` `[L:]`
-`[Q:]`, **ritornelli e finali 1./2.** svolti, la battuta **in levare**,
+`[Q:]`, **ritornelli e finali 1./2.**, la battuta **in levare**,
 dinamiche, sigle degli accordi (nella traccia **Accordi**, come per il
 MusicXML) e testo cantato con piu' strofe. Ogni voce e' una traccia; le
 voci sullo stesso pentagramma (`%%score (S A)`) stanno in una traccia
 sola, e cosi' i due pentagrammi del pianoforte (`{RH | LH}`). Lo
 strumento viene da `%%MIDI program` (`%%MIDI channel 10` o `clef=perc`
 per la batteria), altrimenti dal nome della voce. Le chiavi all'ottava,
-`transpose=` e `octave=` suonano all'altezza reale. Si ignorano le note
-di abbellimento, le parti (`P:`) e le decorazioni che non cambiano il
+`transpose=` e `octave=` suonano all'altezza reale. Si leggono anche le note
+di abbellimento; quello che non si puo' scrivere viene elencato in un avviso.
+Si ignorano le parti (`P:`) e le decorazioni che non cambiano il
 suono.
 
 ---

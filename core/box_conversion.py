@@ -12,6 +12,7 @@ traccia che cambierebbe anche di poco resta com'era.
 import logging
 import os
 import tempfile
+from dataclasses import replace
 from typing import List, Tuple
 
 import mido
@@ -58,6 +59,31 @@ def _midi_signature(project: Project, track: Track):
         return sorted(events)
     finally:
         os.remove(path)
+
+
+def split_imported_tracks(project: Project) -> None:
+    """Mette in box le tracce di una partitura appena importata, che hanno
+    ritornelli, salti e levare: divise dove tacciono a lungo se si leggono
+    le stesse note, se no in un box solo, se no a testo libero. Confronta le
+    note e non il MIDI (come convert_project_to_boxes): un'importazione non
+    scrive automazioni, e su un brano lungo e' molto piu' svelto."""
+    for track in convertible_tracks(project):
+        text = track.text
+        before = _heard(project, track)
+        for convert in (split_track_into_boxes, _single_box):
+            try:
+                convert(project, track)
+                if _heard(project, track) == before:
+                    break
+            except Exception:
+                logging.getLogger(__name__).info("Divisione in box non riuscita per %s", track.name, exc_info=True)
+            track.text, track.clips = text, []
+
+
+def _heard(project: Project, track: Track):
+    """Gli eventi letti da una traccia, senza le pause (che dividendo in box si scrivono in un altro modo)."""
+    return sorted(repr(replace(e, start=round(e.start, 6), duration=round(e.duration, 6)))
+                  for e in track.parsed_events(project.patterns) if e.kind != "rest")
 
 
 def convertible_tracks(project: Project) -> List[Track]:
