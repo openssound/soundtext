@@ -58,6 +58,17 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.27.9" date="2026-12-27">
+      <description>
+        <p>Better MusicXML and ABC import, and songs with a mistake in the file still open.</p>
+        <ul>
+          <li>Imported scores keep their repeats, endings, D.C., D.S., Coda and pickup as written, together with grace notes and further verses</li>
+          <li>After an import, a notice lists what could not be written; from an ABC file with several tunes you choose which one to import</li>
+          <li>A song with an impossible pickup or an unreadable pattern opens, and a notice names the line; tracks with the same name and mixers without a track are reported too</li>
+          <li>In the phone app, the complete pack has drums and more instruments, and the double bass no longer plays noises on high notes</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.27.8" date="2026-12-25">
       <description>
         <p>In-tune guitars in the instrument packs of the phone app; the desktop program works as in 1.27.7.</p>
