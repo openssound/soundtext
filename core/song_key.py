@@ -17,8 +17,8 @@ from typing import List, Tuple
 
 from st_language.chords import midi_to_token, note_name_to_pc, pitch_to_midi
 from st_language.midi import resolve_event_notes
-from st_language.notation import _transpose_key_name
-from st_language.transform import RE_NOTE_ARGUMENT, _spell, is_transform_reference
+from st_language.notation import transpose_key_name
+from st_language.transform import RE_NOTE_ARGUMENT, is_transform_reference, spell_in_key
 
 from .arrange import transpose_track
 from .arrangement import flatten_clips_to_text
@@ -36,7 +36,7 @@ _RE_ROOT = re.compile(r"^[A-G][#b♭]?")
 
 
 def transposed_key(key: str, semitones: int) -> str:
-    return _transpose_key_name(key, semitones) if key else key
+    return transpose_key_name(key, semitones) if key else key
 
 
 class _PatternRewriter(PitchRewriter):
@@ -50,7 +50,7 @@ class _PatternRewriter(PitchRewriter):
         self.song_key = song_key
 
     def _spell(self, midi: int) -> Tuple[str, int]:
-        return super()._spell(midi) if self.dst.alters else _spell(midi, self.song_key)
+        return super()._spell(midi) if self.dst.alters else spell_in_key(midi, self.song_key)
 
     def __call__(self, tok: str) -> str:
         if is_transform_reference(tok):

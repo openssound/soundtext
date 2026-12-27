@@ -15,7 +15,7 @@ import re
 from fractions import Fraction
 from typing import List, Optional, Sequence, Tuple
 
-from .notation import _sings, bar_starts, parse_tokens
+from .notation import sings, bar_starts, parse_tokens
 
 # Distanza massima (in quarti) fra la sillaba e l'attacco della nota.
 LYRIC_SNAP_BEATS = Fraction(1, 4)
@@ -77,7 +77,7 @@ def _sings_token(tok: str) -> bool:
         events = parse_tokens([tok])
     except Exception:
         return False
-    return bool(events) and _sings(events[0])
+    return bool(events) and sings(events[0])
 
 
 def add_lyrics(tokens: Sequence[str], lyrics: Sequence[Tuple[Fraction, str]],

@@ -124,11 +124,10 @@ def expand_percussion(text: str) -> str:
 
 
 def _rewrite_percussion(text: str, convert) -> str:
-    from st_language.notation import _tokenize_spans_raw
-    from st_language.accidentals import _plain_tokens  # noqa: F401  (solo per coerenza dei token)
+    from st_language.notation import tokenize_spans_raw
     out, pos = [], 0
     try:
-        spans = _tokenize_spans_raw(text)
+        spans = tokenize_spans_raw(text)
     except Exception:
         return text
 

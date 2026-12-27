@@ -25,7 +25,7 @@ from .notation import (Pattern, compute_token_spans, context_prefix_before, RE_R
                        RE_PATTERN_REF, PitchRewriter, map_nested_tokens, tokenize_spans)
 from .i18n import tr
 from st_language.song import (  # noqa: F401  (unione dei box: nella libreria)
-    FILL_GRID_BEATS, _FILL_GRID_TOKEN, _DEFAULT_STATE_PREFIX, clip_duration_beats, flatten_clips_to_text,
+    FILL_GRID_BEATS, FILL_GRID_TOKEN, DEFAULT_STATE_PREFIX, clip_duration_beats, flatten_clips_to_text,
 )
 
 
@@ -52,7 +52,7 @@ def split_text_into_box_segments(text: str, patterns: Dict[str, Pattern], defaul
     attivo nel punto in cui inizia (vedi core.notation.context_prefix_before),
     cosi' suona esattamente come nel testo originale anche se poi, diventando
     un box, viene fatto precedere dal reset di stato di default di un box
-    (vedi _DEFAULT_STATE_PREFIX/flatten_clips_to_text - i due si sommano
+    (vedi DEFAULT_STATE_PREFIX/flatten_clips_to_text - i due si sommano
     senza conflitti, l'ultimo vince).
 
     Con 'meter' ogni segmento comincia all'inizio della battuta in cui cade
@@ -153,7 +153,7 @@ def _snap_to_bar_starts(segments: List[Tuple[float, str]], end_beats: List[float
         bar = starts[bisect.bisect_right(starts, start + 1e-9) - 1]
         gap = start - bar
         rest = _rest_text(gap) if gap > 1e-6 and bar >= prev_end - 1e-6 else None
-        out.append((bar, f"{rest} {_DEFAULT_STATE_PREFIX}{body}") if rest else (start, body))
+        out.append((bar, f"{rest} {DEFAULT_STATE_PREFIX}{body}") if rest else (start, body))
         prev_end = end
     return out
 
@@ -181,7 +181,7 @@ def anchored_preview_text(text: str, origin_beat: float, patterns: Dict[str, Pat
     n = round(origin_beat / FILL_GRID_BEATS)
     if n <= 0:
         return text, 0.0
-    return f"{_FILL_GRID_TOKEN} {n}r {_DEFAULT_STATE_PREFIX}{text}", n * FILL_GRID_BEATS
+    return f"{FILL_GRID_TOKEN} {n}r {DEFAULT_STATE_PREFIX}{text}", n * FILL_GRID_BEATS
 
 
 def save_box_file(clip: Clip, path: str) -> None:

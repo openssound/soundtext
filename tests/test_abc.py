@@ -209,7 +209,7 @@ def test_drums_clef_octave_transpose_and_chord_symbols(tmp_path):
     assert project.tracks[1].instrument.is_percussion
     assert [n for _s, _d, n in _heard(project, "Batteria")] == [36, 38, 36, 38]
     chords = project.tracks[2]
-    assert (chords.name, chords.text, chords.mute) == ("Accordi", "4: 2Am 1G/B 1r", False)
+    assert (chords.name, chords.text, chords.mute) == ("Accordi", "4: 2Am G/B r |", False)
 
 
 def test_lyrics_with_holds_and_skips(tmp_path):
@@ -229,6 +229,13 @@ def test_overlapping_unison_notes_are_not_lost(tmp_path):
     """Una nota tenuta in una voce e la stessa altezza ribattuta nell'altra."""
     project = _read(tmp_path, "X:1\nL:1/4\n%%score (A B)\nV:A\nV:B\nK:C\n[V:A] c4 |]\n[V:B] z2 c2 |]\n")
     assert _heard(project) == [(0, 4, 72), (2, 2, 72)]
+
+
+def test_a_tune_without_chord_symbols_says_nothing(tmp_path):
+    path = tmp_path / "melodia.abc"
+    path.write_text("X:1\nL:1/4\nK:C\nc d e f|]\n", encoding="utf-8")
+    project, warnings = import_score_file(str(path))
+    assert [t.name for t in project.tracks] == ["Piano"] and warnings == []
 
 
 TWO = "X:1\nT:Prima\nL:1/4\nK:C\nc d|]\n\nX:7\nL:1/4\nK:C\ne f|]\n"

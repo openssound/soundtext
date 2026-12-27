@@ -84,7 +84,7 @@ def test_round_trip_with_soundtext_export(tmp_path):
     for track in p.tracks:
         assert _heard(q, track.name) == _heard(p, track.name)
     # le sigle tornano come traccia "Accordi", muta: la chitarra suona gia' l'armonia
-    assert t["Accordi"].text == "2: 1Am 1F 1C 1G" and t["Accordi"].mute
+    assert t["Accordi"].text == "4: 2Am 2F | 2C 2G |" and t["Accordi"].mute
     for track in q.tracks:
         assert validate_track_text(track.text, q.patterns) == (True, "")
 
@@ -131,7 +131,8 @@ def test_lead_sheet_pickup_ties_repeats_and_chords(tmp_path):
     assert len(warnings) == 1
     # sigle: C (b.1), G7b9 (1. finale), C (ripresa), Am7/G (2. finale); con
     # una sola parte (lead sheet) la traccia degli accordi si sente
-    assert t["Accordi"].text == "4: 1r 4C 4G7b9 4C 4Am7/G" and not t["Accordi"].mute
+    chords = [(e.start, e.duration, e.symbol) for e in t["Accordi"].parsed_events(q.patterns) if e.kind == "chord"]
+    assert chords == [(1, 4, "C"), (5, 4, "G7b9"), (9, 4, "C"), (13, 4, "Am7")] and not t["Accordi"].mute
 
 
 def test_transposing_instrument_sounds_at_concert_pitch(tmp_path):

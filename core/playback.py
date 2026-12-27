@@ -507,7 +507,7 @@ class _PersistentSynth:
                       channel_overrides: Optional[Dict[int, str]], reverb_room: Optional[str],
                       ports: List[int], channel_levels: Optional[dict] = None) -> bool:
         """Piu' di 15 tracce melodiche: il file usa piu' porte MIDI (vedi
-        st_language.midi._assign_channels), ma il player di FluidSynth le
+        st_language.midi.assign_channels), ma il player di FluidSynth le
         ignora e suonerebbe la porta 1 sugli stessi canali della porta 0.
         Si renderizza quindi una porta per passata (con gli override dei
         suoi slot, porta * 16 + canale) e si mixano le passate."""
@@ -529,7 +529,7 @@ class _PersistentSynth:
                 finally:
                     os.remove(tmp_midi)
                 for channel, peaks in (port_levels or {}).items():
-                    channel_levels[port * 16 + channel] = peaks      # slot, come in _assign_channels
+                    channel_levels[port * 16 + channel] = peaks      # slot, come in assign_channels
                 if not ok:
                     return False
             _mix_wav_files(tmp_wavs, wav_path)
@@ -2332,9 +2332,9 @@ class PlaybackEngine:
         # Per i vu-meter delle tracce (vedi PlaybackEngine.track_levels): lo
         # slot MIDI di ogni traccia, come lo assegna l'esportazione, e le clip
         # delle tracce audio senza effetti, misurate a parte.
-        from .midi_export import _assign_channels
+        from .midi_export import assign_channels
         exported = [t for t in (midi_subset if midi_subset is not None else tracks) if not t.is_audio]
-        track_slots = _assign_channels(exported)
+        track_slots = assign_channels(exported)
         audio_track_layers = {t.name: build_audio_layers(project, [t], tempo_map) for t in plain if t.is_audio}
 
         start_seconds = seconds_for_beats(tempo_map, start_offset_beats)

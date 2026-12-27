@@ -41,9 +41,9 @@ from st_language.stfile import (  # noqa: F401  (formato dei file .st, vedi st_l
     RE_AUDIO_FILE, RE_AUDIO_TRIM, RE_AUDIO_GAIN, RE_AUDIO_INPUT, RE_AUDIO_CHANNELS,
     RE_TRACK_HDR, RE_TRACK_HDR_EXPLICIT, RE_KV_EQUALS, RE_KV_COLON, short_track_header,
     unrecognized_track_header,
-    _TRACK_HDR_PATTERNS, VOLUME_MAX, _parse_bar_value_list, _si, _parse_kv_body,
-    _convert_pan_to_0_127, _pan_0_127_to_normalized, _convert_volume, _parse_instrument_body,
-    _parse_mixer_body, _notation_body_lines, _extract_named_blocks, _extract_box_blocks,
+    TRACK_HEADER_PATTERNS, VOLUME_MAX, parse_bar_value_list, parse_yes_no, parse_kv_body,
+    convert_pan_to_0_127, pan_0_127_to_normalized, convert_volume, parse_instrument_body,
+    parse_mixer_body, notation_body_lines, extract_named_blocks, extract_box_blocks,
     RE_ST_VERSION, RE_PICKUP, LANGUAGE_VERSION, parse_pickup, format_pickup, instrument_blocks, parse_bpm,
     RE_KEY_LIST_HDR, RE_TITLE, RE_COMPOSER, RE_LYRICIST, parse_key_list,
     RE_CONVERSION_HDR, conversion_blocks, parse_conversion_body, conversion_body_text,
@@ -228,7 +228,7 @@ def register_embedded_instruments(text: str) -> List[str]:
 def _prepare_embedded_instruments(text: str) -> List[str]:
     newly_registered = []
     for name, body in instrument_blocks(text.splitlines()):
-        if ensure_instrument_available(_parse_instrument_body(name, body)):
+        if ensure_instrument_available(parse_instrument_body(name, body)):
             newly_registered.append(name)
     return newly_registered
 
@@ -463,7 +463,7 @@ def _line_problem(rx, m) -> str:
     if rx is RE_TEMPO:
         values = [parse_bpm(m.group(1))]
     elif rx is RE_TEMPO_LIST_HDR:
-        values = [bpm for _bar, bpm in _parse_bar_value_list(m.group(1), is_metrica=False)]
+        values = [bpm for _bar, bpm in parse_bar_value_list(m.group(1), is_metrica=False)]
     else:
         return ""
     wrong = [bpm for bpm in values if not MIN_SONG_BPM <= bpm <= MAX_SONG_BPM]
@@ -474,13 +474,13 @@ def _line_problem(rx, m) -> str:
 
 
 def _set_tempo_list(project: Project, m) -> None:
-    project.tempo_changes = _parse_bar_value_list(m.group(1), is_metrica=False)
+    project.tempo_changes = parse_bar_value_list(m.group(1), is_metrica=False)
     bar1 = next((v for b, v in project.tempo_changes if b == 1), None)
     project.tempo_bpm = bar1 if bar1 is not None else project.tempo_changes[0][1]
 
 
 def _set_metrica_list(project: Project, m) -> None:
-    project.metrica_changes = _parse_bar_value_list(m.group(1), is_metrica=True)
+    project.metrica_changes = parse_bar_value_list(m.group(1), is_metrica=True)
     bar1 = next((v for b, v in project.metrica_changes if b == 1), None)
     project.time_sig = bar1 if bar1 is not None else project.metrica_changes[0][1]
 
@@ -504,7 +504,7 @@ _SONG_LINES = (
     (RE_TEMPO, lambda project, m: setattr(project, "tempo_bpm", parse_bpm(m.group(1)))),  # 96, o 101.4 dalla 2.9
     (RE_METRICA_LIST_HDR, _set_metrica_list),
     (RE_METRICA, lambda project, m: setattr(project, "time_sig", m.group(1))),
-    (RE_MASTER, lambda project, m: setattr(project, "master_volume", _convert_volume(m.group(1)))),
+    (RE_MASTER, lambda project, m: setattr(project, "master_volume", convert_volume(m.group(1)))),
     (RE_KEY_LIST_HDR, _set_key_list),
     (RE_KEY, lambda project, m: setattr(project, "key", m.group(1).strip())),
     (RE_TITLE, lambda project, m: setattr(project, "title", m.group(1).strip())),
@@ -590,17 +590,17 @@ class _SongReader:
         gli effetti, gli strumenti plugin e la catena del master."""
         lines, base_dir = self.lines, self.base_dir
         self.mixer = {}
-        for name, body in _extract_named_blocks(lines, RE_MIXER_HDR):
-            self.mixer[name] = _parse_mixer_body(body)
-        for name, body in _extract_named_blocks(lines, RE_MIXER_HDR):
+        for name, body in extract_named_blocks(lines, RE_MIXER_HDR):
+            self.mixer[name] = parse_mixer_body(body)
+        for name, body in extract_named_blocks(lines, RE_MIXER_HDR):
             frozen = RE_MIXER_FROZEN.search(body)
             if frozen:
                 self.mixer[name]["frozen"] = frozen.group(1)
         self.effects = {name: _parse_effects_body(body, base_dir)
-                        for name, body in _extract_named_blocks(lines, RE_EFFECTS_HDR)}
+                        for name, body in extract_named_blocks(lines, RE_EFFECTS_HDR)}
         self.synths = {name: _parse_plugin_items(body)
-                       for name, body in _extract_named_blocks(lines, RE_SYNTH_HDR)}
-        self.project.master_effects = [effect for _name, body in _extract_named_blocks(lines, RE_MASTER_CHAIN_HDR)
+                       for name, body in extract_named_blocks(lines, RE_SYNTH_HDR)}
+        self.project.master_effects = [effect for _name, body in extract_named_blocks(lines, RE_MASTER_CHAIN_HDR)
                                        for effect in _parse_effects_body(body, base_dir)]
 
     def _read_instruments(self) -> None:
@@ -608,7 +608,7 @@ class _SongReader:
         # Gli strumenti definiti nel file valgono per le tracce di questo brano,
         # anche se in locale c'e' gia' uno strumento con lo stesso nome definito
         # diversamente (per esempio da un altro brano aperto prima).
-        project.instruments = {name: _parse_instrument_body(name, body)
+        project.instruments = {name: parse_instrument_body(name, body)
                                for name, body in instrument_blocks(self.lines)}
         # I brani salvati prima della 2.11 di st-language incorporano anche gli
         # strumenti che allora finivano nel pianoforte (o nel fagotto): per i nomi
@@ -825,11 +825,11 @@ class _SongReader:
         for line_number, track_name, line in self.box_headers:
             if project.find_track(track_name) is None:      # il box di una traccia che non c'e' si perde
                 self._skip_line(line, line_number)
-        for track_name, box_name, start_beat, body in _extract_box_blocks(lines):
+        for track_name, box_name, start_beat, body in extract_box_blocks(lines):
             track = project.find_track(track_name)
             if track is not None and not track.is_audio:
                 track.clips.append(Clip(name=box_name, text=upgrade_midi_refs(body), start_beat=start_beat))
-        for track_name, clip_name, start_beat, body in _extract_box_blocks(lines, RE_AUDIO_HDR):
+        for track_name, clip_name, start_beat, body in extract_box_blocks(lines, RE_AUDIO_HDR):
             track = project.find_track(track_name)
             if track is None:
                 continue
@@ -953,7 +953,7 @@ def project_to_text(project: Project, base_dir: Optional[str] = None) -> str:
         # lettura (sezione 12.4 della specifica): riscriverlo raddoppierebbe
         # il file. Resta l'intestazione, che dice nome e strumento.
         if not t.clips:
-            lines.extend(_notation_body_lines(t.text))
+            lines.extend(notation_body_lines(t.text))
         lines.append("")
 
     # Da quale traccia audio e' nata una traccia di note (2.10): solo se
@@ -987,7 +987,7 @@ def project_to_text(project: Project, base_dir: Optional[str] = None) -> str:
         sends = (f" riverbero: {t.reverb}" if t.reverb else "") + (f" chorus: {t.chorus}" if t.chorus else "")
         sends += f' congelata: "{frozen}"' if frozen else ""
         lines.append(
-            f"  volume: {t.volume} pan: {_pan_0_127_to_normalized(t.pan)} "
+            f"  volume: {t.volume} pan: {pan_0_127_to_normalized(t.pan)} "
             f"mute: {'si' if t.mute else 'no'} solo: {'si' if t.solo else 'no'}{sends}"
         )
         lines.append("")
@@ -1016,7 +1016,7 @@ def project_to_text(project: Project, base_dir: Optional[str] = None) -> str:
             box_name = clip.name.replace('"', "'")
             lines.extend(comment("box", t.name))
             lines.append(f'Box {t.name} "{box_name}" |{_format_beat(clip.start_beat)}:')
-            lines.extend(_notation_body_lines(clip.text))
+            lines.extend(notation_body_lines(clip.text))
             lines.append("")
 
     for t in project.tracks:

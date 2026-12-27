@@ -824,11 +824,11 @@ Traccia Strano [AcousticGuitar]:
 
 
 def test_pan_conversion_ranges():
-    from core.project_io import _convert_pan_to_0_127
-    assert _convert_pan_to_0_127("0.0") == 64
-    assert _convert_pan_to_0_127("1.0") == 127
-    assert _convert_pan_to_0_127("-1.0") == 1
-    assert 70 <= _convert_pan_to_0_127("0.2") <= 80
+    from core.project_io import convert_pan_to_0_127
+    assert convert_pan_to_0_127("0.0") == 64
+    assert convert_pan_to_0_127("1.0") == 127
+    assert convert_pan_to_0_127("-1.0") == 1
+    assert 70 <= convert_pan_to_0_127("0.2") <= 80
 
 
 @pytest.mark.skipif(not sys.platform.startswith("linux"),

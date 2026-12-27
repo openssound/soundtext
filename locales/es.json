@@ -3767,6 +3767,7 @@
  "il pattern %{name} non si legge e si ignora: {message}": "el patrón %{name} no se puede leer y se ignora: {message}",
  "c'è già una traccia «{name}»: suonano tutte e due, ma conviene darle un altro nome": "ya hay una pista «{name}»: suenan las dos, pero conviene darle otro nombre a esta",
  "il mixer è della traccia «{name}», che nel brano non c'è: si ignora": "el mezclador es de la pista «{name}», que no está en la canción: se ignora",
+ "la partitura non ha sigle di accordi: nessuna traccia degli accordi": "la partitura no tiene cifrado de acordes: sin pista de acordes",
  "saltata: {content}": "omitida: {content}",
  "… e altre {n}.": "… y {n} más.",
  "Riorganizzazione annullata: il progetto non è cambiato.": "Reorganización cancelada: el proyecto no ha cambiado.",

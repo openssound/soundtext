@@ -3767,6 +3767,7 @@
  "il pattern %{name} non si legge e si ignora: {message}": "the pattern %{name} cannot be read and is ignored: {message}",
  "c'è già una traccia «{name}»: suonano tutte e due, ma conviene darle un altro nome": "there is already a track “{name}”: both play, but it is better to give this one another name",
  "il mixer è della traccia «{name}», che nel brano non c'è: si ignora": "the mixer is for the track “{name}”, which is not in the song: ignored",
+ "la partitura non ha sigle di accordi: nessuna traccia degli accordi": "the score has no chord symbols: no chord track",
  "saltata: {content}": "skipped: {content}",
  "… e altre {n}.": "… and {n} more.",
  "Riorganizzazione annullata: il progetto non è cambiato.": "Reorganization cancelled: the project has not changed.",

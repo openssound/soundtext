@@ -8,9 +8,9 @@ scrivere. Qui si aggiunge quello che serve a SoundText:
   - se il file non dice nessuno strumento, quelli che la libreria non ricava
     dal nome della parte ("Violino I", "Soprano") si cercano in _NAME_PROGRAMS;
   - i salti scritti solo a parole ("D.C. al Fine", "To Coda") si suonano;
-  - le sigle degli accordi diventano anche una traccia "Accordi", udibile in
-    un lead sheet (melodia + sigle), muta se altre parti suonano gia'
-    l'armonia.
+Le sigle degli accordi diventano anche una traccia "Accordi" (la scrive la
+libreria), udibile in un lead sheet (melodia + sigle), muta se altre parti
+suonano gia' l'armonia.
 """
 
 import io
@@ -18,7 +18,6 @@ import os
 import re
 import zipfile
 import zlib
-from fractions import Fraction
 from typing import List, Optional, Tuple
 
 from st_language import ScoreImportError, musicxml_to_text
@@ -28,10 +27,7 @@ from st_language.musicxml_import import MAX_XML_BYTES
 from .i18n import tr
 from .instruments import get_instrument, resolve_or_create_instrument_by_program
 from .model import Project, Track
-from .notation import NotationError, PitchRewriter, rewrite_tokens, validate_track_text
-
-CHORDS_TRACK_NAME = "Accordi"
-CHORDS_INSTRUMENT = "Piano"
+from .notation import PitchRewriter, rewrite_tokens
 
 # Parti senza programma MIDI: strumento dal nome della parte (in varie lingue).
 _NAME_PROGRAMS = [
@@ -63,17 +59,18 @@ def import_score_file(path: str, project_name: Optional[str] = None, tune: int =
     from .project_io import parse_project_text
     data = _read(path)
     if path.lower().endswith(".abc"):
-        text, warnings = tune_to_text(read_tunes(data)[tune][1])
+        text, warnings = tune_to_text(read_tunes(data)[tune][1], chord_track=True)
     else:
-        text, warnings = musicxml_to_text(_with_jumps(data))
+        text, warnings = musicxml_to_text(_with_jumps(data), chord_track=True)
     project = parse_project_text(text)
-    warnings = list(warnings) + [message for _line, message in project.file_warnings]
+    # quasi tutte le partiture sono senza sigle: non c'e' niente da dire
+    warnings = [w for w in warnings if w != tr("la partitura non ha sigle di accordi: nessuna traccia degli accordi")]
+    warnings += [message for _line, message in project.file_warnings]
     project.file_warnings, project.skipped_lines = [], []        # le righe del testo di passaggio, non di un file
     project.name = project.title or project_name or os.path.splitext(os.path.basename(path))[0]
     if not _STATED_PROGRAM.search(_plain(data)):
         for track in project.tracks:
             _instrument_from_name(track)
-    _add_chords_track(project)
     return project, warnings
 
 
@@ -156,57 +153,3 @@ def _instrument_from_name(track: Track) -> None:
         rewriter.dst = PitchRewriter(0, octave).dst
         track.text = rewrite_tokens(track.text, rewriter)
     track.instrument_name = instrument
-
-
-# --------------------------------------------------------------- sigle
-
-def _add_chords_track(project: Project) -> None:
-    symbols, end = {}, Fraction(0)
-    pitched = 0
-    for track in project.tracks:
-        try:
-            events = track.parsed_events(project.patterns)
-        except NotationError:
-            continue
-        notes = [e for e in events if e.kind in ("note", "block", "percussion")]
-        end = max([end] + [_beats(e.start + e.duration) for e in events])
-        pitched += bool(notes) and not track.instrument.is_percussion
-        for e in events:
-            if e.kind == "harmony":
-                symbols.setdefault(_beats(e.start), e.symbol + (f"/{e.bass}" if e.bass else ""))
-            elif e.kind == "text" and re.fullmatch(r"n\.?c\.?", (e.name or "").strip(), re.IGNORECASE):
-                symbols.setdefault(_beats(e.start), None)        # N.C.: gli accordi tacciono
-    chords = sorted((t, s) for t, s in symbols.items() if t < end)
-    while chords and chords[0][1] is None:
-        chords.pop(0)
-    if not chords:
-        return
-    text = _chords_text(chords, end)
-    if not validate_track_text(text, project.patterns)[0]:
-        return
-    if not pitched and not any(t.instrument.is_percussion for t in project.tracks):
-        project.tracks = []                     # solo sigle: le parti vuote non servono
-    names = {t.name for t in project.tracks}
-    name, n = CHORDS_TRACK_NAME, 2
-    while name in names:
-        name, n = f"{CHORDS_TRACK_NAME} {n}", n + 1
-    project.add_track(name, CHORDS_INSTRUMENT, text).mute = pitched > 1
-
-
-def _beats(value: float) -> Fraction:
-    return Fraction(value).limit_denominator(960)
-
-
-def _chords_text(chords: List[Tuple[Fraction, Optional[str]]], end: Fraction) -> str:
-    """Testo della traccia delle sigle: ogni sigla dura fino alla successiva
-    (N.C. = pausa), sulla griglia piu' larga che le contiene tutte."""
-    times = [t for t, _s in chords] + [end]
-    grid = next((g for g in (1, 2, 4, 8, 16) if all((t * g / 4).denominator == 1 for t in times)), 16)
-    steps = [round(t * grid / 4) for t in times]
-    tokens = [f"{grid}:"]
-    if steps[0]:
-        tokens.append(f"{steps[0]}r")
-    for (_t, symbol), here, after in zip(chords, steps, steps[1:]):
-        if after > here:
-            tokens.append(f"{after - here}{symbol or 'r'}")
-    return " ".join(tokens)
