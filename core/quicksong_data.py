@@ -375,7 +375,7 @@ _SECTION_LIFT: dict = {}
 # la new wave: gli archi sintetici e il riff del synth stavano dieci e tre dB sotto la band
 _GENRE_PART_VELOCITY = {("modale", "bass"): 0.92, ("bluesacustico", "comp"): 1.14, ("bluesacustico", "drums"): 0.8,
                          ("folk", "comp"): 1.1, ("folk", "melody"): 1.12, ("bluesacustico", "melody"): 1.1, ("sinfonica", "melody"): 1.06, ("folk", "comp2"): 1.3, ("folk", "horn"): 1.42, ("folk", "bass"): 0.86, ("folk", "drums"): 0.82,
-                         ("sinfonica", "comp"): 1.08, ("sinfonica", "comp2"): 0.74, ("sinfonica", "horn"): 0.88, ("sinfonica", "bass"): 0.92, ("sinfonica", "pad"): 1.28,
+                         ("sinfonica", "comp"): 1.08, ("sinfonica", "reed"): 0.8, ("sinfonica", "low_reed"): 0.82, ("sinfonica", "trumpet"): 0.74, ("sinfonica", "comp2"): 0.74, ("sinfonica", "horn"): 0.76, ("sinfonica", "bass"): 0.92, ("sinfonica", "pad"): 1.28,
                          ("grunge", "comp2"): 0.72, ("grunge", "comp"): 1.02, ("grunge", "pad"): 0.8, ("grunge", "melody"): 1.5,
                          ("rock", "comp"): 1.0, ("rock", "comp2"): 1.1, ("rock", "melody"): 1.45, ("rock", "pad"): 0.95,
                          ("metal", "comp"): 1.02, ("metal", "bass"): 0.9, ("metal", "melody"): 1.45,        # la chitarra ritmica stava 13 dB sotto la batteria
@@ -442,7 +442,7 @@ _GENRE_CHARACTER = {
 _GENRE_INSTRUMENT_VELOCITY = {
     ("afro68", "pad", "Pan_Flute"): 0.9, ("afro68", "pad", "Ocarina"): 0.75, ("afro68", "pad", "Shakuhachi"): 0.88,
     ("afro68", "pad", "Kalimba"): 1.07, ("afro68", "pad", "Koto"): 1.15, ("afro68", "pad", "Dulcimer"): 1.3,
-    ("bluesacustico", "comp", "Nylon_Guitar"): 0.8, ("sinfonica", "comp2", "Bassoon"): 0.64, ("folk", "comp2", "Accordion"): 0.95,
+    ("bluesacustico", "comp", "Nylon_Guitar"): 0.8, ("sinfonica", "comp2", "Bassoon"): 0.64, ("sinfonica", "low_reed", "Flute"): 0.62, ("folk", "comp2", "Accordion"): 0.95,
     ("jazz", "comp", "Jazz_Guitar"): 0.88, ("swing", "comp", "Jazz_Guitar"): 0.88,
 }
 
@@ -831,7 +831,7 @@ _ROOT_PC = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
 # in quali sezioni suona ogni parte
 _ENTER = {
     "progression": (), "comp": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop", "fade"),
-    "comp2": ("chorus", "bridge", "solo", "end", "loop"), "horn": ("chorus", "solo", "end"), "pad": ("chorus", "bridge", "end"), "harm": (), "bari": (),
+    "comp2": ("chorus", "bridge", "solo", "end", "loop"), "horn": ("chorus", "solo", "end"), "pad": ("chorus", "bridge", "end"), "harm": (), "bari": (), "reed": (), "low_reed": (), "trumpet": (),
     "bass": ("verse", "chorus", "bridge", "solo", "end", "loop"), "drums": ("verse", "chorus", "bridge", "solo", "end", "loop"),
     "melody": ("chorus", "solo", "end", "loop"),
 }

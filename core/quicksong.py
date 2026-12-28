@@ -2020,6 +2020,13 @@ def quick_song(options: Optional[dict] = None) -> dict:
             c["instruments"]["bari"] = "Baritone_Sax"         # la sezione a cinque: il baritono sotto le voci strette
             active.append("bari")
             _available("Baritone_Sax")
+    if c["genre"] == "sinfonica" and c["instruments"].get("pad") == "Timpani":      # i fiati dell'orchestra (core.sinfonica), non scelti a mano
+        from .sinfonica import seats
+        for part, name in seats({c["instruments"][p] for p in active}).items():
+            if not (_MOOD_COLOR.get(c["mood"], {}).get("sparse") and part == "trumpet"):
+                c["instruments"][part] = name
+                active.append(part)
+                make_instrument_available(name)
     song_seeds = c["seeds"]
     verse_mean = None                                       # l'altezza media della melodia della strofa
     for idx, (sname, role, bars) in enumerate(sections):
