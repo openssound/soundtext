@@ -16,7 +16,7 @@ import random
 from typing import Dict, List, Optional, Tuple
 
 from .blues import MAJOR_SOLO_DOWN, MAJOR_SOLO_LOW, SOLO_DOWN, SOLO_LOW, SOLO_MID, SOLO_RUN, SOLO_TOP, _Blues
-from .insieme import free_part, kindred, slowing, two_voices
+from .insieme import free_part, kindred, led, slowing, two_voices
 from .rock import _span_at
 from .soul import _clear
 
@@ -97,7 +97,8 @@ def rustic_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_b
     for k in range(0, cells, 2):                             # due battute la voce, due la chitarra
         last = k >= cells - 2
         notes += singer.write(reply if last and cells > 1 else call, k * CELL, home, min(total, (k + 1) * CELL))
-    return notes, harmony, [0.0], CELL
+    blue = [(tonic + g) % 12 for g in ((0, 3, 5, 7, 10) if minor else (0, 2, 3, 4, 7, 9))]
+    return led(notes, harmony, blue), harmony, [0.0], CELL
 
 
 # ------------------------------------------------------------ la chitarra

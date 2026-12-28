@@ -116,3 +116,33 @@ def kindred(tune, seed: str, rungs: Sequence[int] = tuple(range(-3, 13))) -> tup
             notes[at][2] = move(notes[at][2], bend)
         return tuple(tuple(n) for n in notes)
     return tuple(shape(f) for f in tune)
+
+
+def led(notes: list, harmony, scale, lydian: bool = False) -> list:
+    """La melodia condotta per gradi: fra tutte le linee vicine a 'notes' [(inizio, durata, MIDI, frase-B?)] quella che salta di meno
+    e ribatte solo dove ribatteva. A inizio battuta e nelle note tenute restano note dell'accordo, altrove della scala sopra quell'accordo;
+    l'ultima nota non si tocca. Senza 'lydian' una nota di un quarto non sta mai in tritono con la fondamentale."""
+    from .newwave import _pcs, _scale_on
+    if len(notes) < 3:
+        return notes
+    rows = []
+    for k, (t, d, p, _mark) in enumerate(notes):
+        pcs = _pcs(harmony.chord_at(t))
+        allowed = set(pcs) if t % 4 < 1e-6 or d >= 1.5 else set(_scale_on(pcs, scale)) | {p % 12}
+        if not lydian and d >= 1.0:
+            allowed -= {(harmony.chord_at(t).root_pc + 6) % 12} - set(pcs)
+        near = [m for m in range(max(harmony.low, p - 4), min(harmony.high, p + 4) + 1) if m % 12 in allowed]
+        rows.append([p] if k == len(notes) - 1 or not near else near)
+
+    def jump(a: int, b: int, same: bool) -> float:
+        gap = abs(a - b)
+        return (0.2 if same else 1.4) if gap == 0 else 0.0 if gap <= 2 else 1.0 if gap <= 4 else 2.0 if gap <= 7 else 3.5
+    best = [{m: (0.45 * abs(m - notes[0][2]), None) for m in rows[0]}]
+    for k in range(1, len(notes)):
+        want, same = notes[k][2], notes[k][2] == notes[k - 1][2]
+        best.append({m: min((cost + jump(a, m, same) + 0.45 * abs(m - want), a) for a, (cost, _from) in best[-1].items()) for m in rows[k]})
+    at, line = min(best[-1], key=lambda m: (best[-1][m][0], m)), []
+    for step in reversed(best):
+        line.append(at)
+        at = step[at][1]
+    return [(t, d, m, mark) for (t, d, _p, mark), m in zip(notes, reversed(line))]

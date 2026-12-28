@@ -14,7 +14,7 @@ I gradi si contano sulla scala di sette note (0 = la tonica, 7 = l'ottava).
 import random
 from typing import Dict, List, Optional
 
-from .insieme import free_part, kindred, slowing, two_voices, until_change, writer
+from .insieme import free_part, kindred, led, slowing, two_voices, until_change, writer
 from .newwave import _at, _pcs, _settle
 from .reggae import sing
 from .rock import _span_at
@@ -89,8 +89,9 @@ def ballad_song(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_be
         plan = [refrain[2] if k == cells - 1 else refrain[k % 2] for k in range(cells)]
     else:
         plan = [verse[3] if k == cells - 1 else verse[k % 4] for k in range(cells)]
-    return sing(harmony_cls, chords, _seven(scale_pcs, tonic), tonic, total, range_low, range_high, comfort_high, plan,
+    made, harmony, *rest = sing(harmony_cls, chords, _seven(scale_pcs, tonic), tonic, total, range_low, range_high, comfort_high, plan,
                 total - 4.0 if role == "end" else total, lift, turn if role in ("verse", "solo") else 0, role == "end")
+    return (led(made, harmony, _seven(scale_pcs, tonic)), harmony, *rest)
 
 
 # ------------------------------------------------------------ il gruppo

@@ -14,7 +14,7 @@ I gradi delle figure si contano sulla scala del modo (0 = la tonica, 7 = l'ottav
 import random
 from typing import Dict, List, Optional
 
-from .insieme import free_part, kindred, writer
+from .insieme import free_part, kindred, led, writer
 from .newwave import _at, _pcs, _settle
 from .reggae import sing
 from .rock import _span_at
@@ -68,7 +68,10 @@ def layout(target: int, names: dict) -> list:
     v, b, s, c = (names["theme"], "verse", 8), (names["bridge"], "bridge", 8), (names["solo"], "solo", 8), (names["back"], "chorus", 8)
     body = {24: [v, c], 32: [v, b, c], 40: [v, v, b, c], 48: [v, v, s, b, c], 56: [v, v, s, s, b, c], 80: [v, v, b, v, s, s, s, b, c],
             112: [v, v, b, v, s, s, s, s, s, s, s, b, c]}
-    return [(names["intro"], "intro", 4), *body[min(body, key=lambda n: abs(n - target))], (names["end"], "end", 4)]
+    form = body[min(body, key=lambda n: abs(n - target))]
+    for k in range((target - 112) // 8):                     # i brani lunghi: altri assoli, e il tema che torna ogni tre
+        form = [*form[:-2], v if k % 4 == 3 else s, *form[-2:]]
+    return [(names["intro"], "intro", 4), *form, (names["end"], "end", 4)]
 
 
 def away(seed: int) -> int:
@@ -145,7 +148,7 @@ def modal_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_be
                                 total - 4.0 if role == "end" else total, lift, turn if role == "verse" else 0, role == "end")
     if role == "solo":
         made = improvise(harmony, scale, tonic, total, str(theme), turn)
-    return (made, harmony, *rest)
+    return (led(made, harmony, scale, True), harmony, *rest)
 
 
 # ------------------------------------------------------------ il quartetto

@@ -997,7 +997,7 @@ _COMFORT_HIGH = {"Tenor_Sax": 75, "Alto_Sax": 80, "Baritone_Sax": 68, "Soprano_S
                  "Fiddle": 86, "Violin": 91, "Sitar": 84, "Vibraphone": 89, "Pan_Flute": 86, "Ocarina": 84, "Shakuhachi": 84, "Shanai": 82, "Koto": 84,
                  "Kalimba": 84, "Dulcimer": 88, "Steel_Drums": 84,
                  "Nylon_Guitar": 84, "Clean_Guitar": 84, "Acoustic_Guitar_Steel": 84, "Overdriven_Guitar": 88, "Distortion_Guitar": 88,
-                 "Lead_1_square": 88, "Lead_2_sawtooth": 88}
+                 "Lead_1_square": 88, "Lead_2_sawtooth": 88, "Muted_Trumpet": 82, "Bassoon": 69}
 
 # senza tetto: tastiere e organi, che suonano pieni su tutta la tastiera
 _NO_COMFORT_HIGH = ("Piano", "Electric_Piano_1", "Electric_Piano_2", "Church_Organ", "Rock_Organ", "Pad_3_polysynth", "Polysynth", "Lead")

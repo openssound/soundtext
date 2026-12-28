@@ -67,6 +67,17 @@ def test_two_songs_of_a_genre_have_different_tunes():
         assert len(tunes) >= 7, genre
 
 
+@pytest.mark.parametrize("genre", GENRES)
+def test_the_tunes_move_by_step(genre):
+    """Su dodici semi: per grado da 0.52 a 0.65, salti da 0.07 a 0.11. Prima di core.insieme.led: grado 0.25-0.4, salti fino a 0.4."""
+    from core.melody_generate import melody_measures
+    found = []
+    for seed in range(1, 7):
+        song, project = _song(genre, seed=seed)
+        found.append(melody_measures([(s, d, p[-1]) for s, d, p in _notes(project, _track(song, "melody"))]))
+    assert sum(m["step"] for m in found) / 6 >= 0.42 and sum(m["leap"] for m in found) / 6 <= 0.18
+
+
 def test_modal_jazz_stays_long_on_a_chord():
     for seed in range(4):
         song, project = _song("modale", seed=seed)

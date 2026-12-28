@@ -15,7 +15,7 @@ I gradi si contano sulla scala (0 = la tonica, 7 = l'ottava); ogni figura dura d
 import random
 from typing import Dict, List, Optional
 
-from .insieme import free_part, kindred, until_change
+from .insieme import free_part, kindred, led, until_change
 from .marcia import within
 from .newwave import _at, _pcs, _settle
 from .orchestrale import _grip, answers
@@ -118,8 +118,9 @@ def symphony_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar
     else:
         tune = kindred(random.Random(f"{theme}/sinfonica/secondo").choice(SECOND), f"{theme}/sinfonica/secondo") if role in ("chorus", "loop", "end") else first
         plan = [tune[3] if k == cells - 1 else tune[k % 4] for k in range(cells)]
-    return sing(harmony_cls, chords, _seven(scale_pcs, tonic), tonic, total, range_low, range_high, comfort_high, plan,
+    made, harmony, *rest = sing(harmony_cls, chords, _seven(scale_pcs, tonic), tonic, total, range_low, range_high, comfort_high, plan,
                 total - 4.0 if role == "end" else total, lift, turn if role == "verse" else 0, role == "end")
+    return (led(made, harmony, _seven(scale_pcs, tonic)), harmony, *rest)
 
 
 # ------------------------------------------------------------ l'orchestra
