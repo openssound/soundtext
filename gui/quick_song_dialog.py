@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (
     QListWidgetItem, QMessageBox, QPushButton, QSlider, QSpinBox, QVBoxLayout,
 )
 
+from core import varianti
 from core.i18n import tr
 from core.playback import PlaybackEngine
 from core.project_io import parse_project_text
@@ -33,6 +34,7 @@ class QuickSongDialog(QDialog):
         self.choices = quick_choices()
         self.song = None                   # l'ultimo brano composto (il dizionario di quick_song)
         self._seed = None                  # None: un seme nuovo a ogni brano
+        self._recalled_density = (None, None)   # posizione del cursore e ricchezza del brano ripreso (vedi _recall)
         self._daily_seed = None            # il seme del brano del giorno, usato una volta (vedi _daily)
         self._formation_dialog = None
         self._playback = PlaybackEngine()
@@ -128,6 +130,22 @@ class QuickSongDialog(QDialog):
         self.seed_spin.setRange(0, 2 ** 31 - 1)
         self.seed_spin.setSpecialValueText(tr("nuovo ogni volta"))
         detail.addRow(tr("Seme:"), self.seed_spin)
+        # i quattro numeri del codice (core.varianti), accanto al seme
+        numbers = QHBoxLayout()
+        self.variant_spins = []
+        for tip in (tr("Forma: l'ordine delle sezioni"), tr("Accompagnamento e basso: un'altra figura"),
+                    tr("Batteria: un altro ritmo"), tr("Strumenti e giri di accordi")):
+            spin = QSpinBox()
+            spin.setToolTip(tip)
+            spin.setAccessibleName(tip)
+            self.variant_spins.append(spin)
+            numbers.addWidget(spin)
+        self.recall_btn = QPushButton(tr("Riprendi dal brano"))
+        self.recall_btn.setToolTip(tr("Scrive qui il codice del brano appena composto: cambia un numero solo e ricomponi."))
+        self.recall_btn.clicked.connect(self._recall)
+        self.recall_btn.setEnabled(False)
+        numbers.addWidget(self.recall_btn)
+        detail.addRow(tr("Varianti (0 = sceglie il seme):"), numbers)
         self.detail_box.setVisible(False)
         self.set_formation([])
         layout.addWidget(self.detail_box)
@@ -239,6 +257,9 @@ class QuickSongDialog(QDialog):
             self.mood_combo.addItem(labels[mood], mood)
         i = self.mood_combo.findData(previous)
         self.mood_combo.setCurrentIndex(max(0, i))
+        for spin, most in zip(self.variant_spins, varianti.counts(self._genre())):
+            spin.setMaximum(most)
+            spin.setEnabled(most > 0)
 
     def options(self) -> dict:
         """Le scelte per core.quicksong.quick_song."""
@@ -257,7 +278,8 @@ class QuickSongDialog(QDialog):
                 if combo.currentData():
                     o[name] = combo.currentData()
             o["modulation"] = self.modulation_check.isChecked()
-            o["density"] = self.density.value() / 100.0
+            position, exact = self._recalled_density       # il cursore va a scatti: se non si e' mosso, vale la ricchezza esatta
+            o["density"] = exact if position == self.density.value() else self.density.value() / 100.0
             if self.human.value() != 100:
                 o["human"] = self.human.value() / 100.0
             if self.swing.value() >= 50:
@@ -267,11 +289,14 @@ class QuickSongDialog(QDialog):
                 o["chords"] = self.chords_edit.text().strip()
             if self.seed_spin.value():
                 self._seed = self.seed_spin.value()
+                o["variants"] = [spin.value() for spin in self.variant_spins]
         if not self.compact_check.isChecked():
             o["compact"] = False
         if self.detail_check.isChecked() and self.second_voice_check.isChecked():
             o["second_voice"] = True
         o["seed"] = self._seed if self._seed is not None else random.randrange(2 ** 31)
+        if self._seed is None:
+            o["variants"] = "new"                        # un brano nuovo: anche i quattro numeri a caso
         if self._daily_seed is not None:                 # il brano del giorno: solo le scelte di oggi, uguali per tutti
             o = {"genre": o["genre"], "mood": o["mood"], "duration": o["duration"], "seed": self._daily_seed}
             self._daily_seed = None
@@ -300,7 +325,8 @@ class QuickSongDialog(QDialog):
                 {p: (s["choices"]["instruments"].get(p) or "") for p in s["parts"] if p in s["choices"]["instruments"]}))
             if s.get("left_out"):
                 text += "\n" + tr("Non c'e' posto per: {list}", list=", ".join(n.replace("_", " ") for n in s["left_out"]))
-        self.summary.setText(text + "\n" + tr("Seme: {seed}", seed=s["seed"]))
+        self.summary.setText(text + "\n" + tr("Seme: {seed}", seed=s["code"]))
+        self.recall_btn.setEnabled(True)
         self.buttons.button(QDialogButtonBox.Ok).setEnabled(True)
         self._update_sounds()
         if listen:
@@ -371,6 +397,17 @@ class QuickSongDialog(QDialog):
         forget_installed()                 # quelli appena scaricati
         prefetch()
         self._update_sounds()
+
+    def _recall(self):
+        """Il codice del brano composto torna nei campi: il seme, i quattro numeri, e quello che a Dettagli chiusi aveva scelto il seme."""
+        if self.song:
+            made = self.song["choices"]
+            self.density.setValue(round(made["density"] * 100))
+            self._recalled_density = (self.density.value(), made["density"])
+            self.modulation_check.setChecked(bool(made.get("modulation")))
+            self.seed_spin.setValue(self.song["seed"])
+            for spin, value in zip(self.variant_spins, self.song["variants"]):
+                spin.setValue(value)
 
     def _another(self):
         self._seed = None

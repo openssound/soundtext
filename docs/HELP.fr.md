@@ -189,11 +189,18 @@ Quatre mesures, pour voir comment ça marche :
 5. **Projet → Enregistrer** (Ctrl+S) : le morceau devient un fichier
    `.st` de texte.
 
-Pour un morceau déjà complet, sans rien écrire : **Projet → Nouveau morceau en 60 secondes...**. Choisissez un genre (25),
+Pour un morceau déjà complet, sans rien écrire : **Projet → Nouveau morceau en 60 secondes...**. Choisissez un genre (40),
 une ambiance et une durée, et si vous voulez la **Formation** (voir plus bas) ; **Composer et écouter** écrit un morceau entier, en sections (boîtes) avec accords, basse, batterie,
 accompagnement et mélodie. **Un autre** change la graine, **Surprenez-moi** choisit au hasard ; avec **Détails** vous choisissez aussi
 tonalité, tempo, forme, effectif et une grille d'accords à vous. **Créer le morceau** en fait le projet, à modifier comme les autres
 (les sections apparaissent dans la vue Structure). Le même morceau, avec la même graine, sort aussi sur SoundText Mobile.
+
+La **graine** écrite en haut du texte peut être suivie de quatre numéros, par exemple `12345-2-0-3-1` : ce sont les variantes de
+**forme** (l'ordre des sections), **d'accompagnement et basse**, **de batterie**, **d'instruments et suites d'accords**. 0 est celle
+que choisit la graine : une graine seule donne le morceau de toujours. Les nouveaux morceaux prennent quatre numéros au hasard. Pour
+refaire un morceau, écrivez son code dans **Détails**, avec les mêmes genre, ambiance et durée ; **Reprendre du morceau** y remet celui qui vient d'être composé, et en
+changeant un seul numéro vous changez, par exemple, la seule batterie. Le nombre de variantes dépend du genre, et dans les morceaux
+les plus courts la forme peut ne pas changer.
 
 **Formation...** ouvre la liste de tous les instruments disponibles (la batterie, les 128 General MIDI par famille et ceux de
 la Gestion des instruments), chacun avec une case : cochez ceux qui doivent jouer et validez avec **Confirmer la formation**.

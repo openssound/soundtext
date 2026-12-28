@@ -3797,5 +3797,15 @@
   "{size} MB · predefinito dell'app, si scarica al primo Play": "{size} Mo · celui par défaut de l'app, téléchargé à la première lecture",
  "la partitura non ha sigle di accordi: nessuna traccia degli accordi": "la partition n'a pas de symboles d'accords : pas de piste d'accords",
  "Impossibile leggere il file '{0}': {e}": "Impossible de lire le fichier '{0}' : {e}",
- "Il file contiene più brani: quale importo?": "Le fichier contient plusieurs morceaux : lequel importer ?"
+ "Il file contiene più brani: quale importo?": "Le fichier contient plusieurs morceaux : lequel importer ?",
+ "codice del brano non valido: {code}": "code de morceau non valide : {code}",
+ "Forma: l'ordine delle sezioni": "Forme : l'ordre des sections",
+ "Accompagnamento e basso: un'altra figura": "Accompagnement et basse : une autre figure",
+ "Batteria: un altro ritmo": "Batterie : un autre rythme",
+ "Strumenti e giri di accordi": "Instruments et suites d'accords",
+ "Riprendi dal brano": "Reprendre du morceau",
+ "Scrive qui il codice del brano appena composto: cambia un numero solo e ricomponi.": "Écrit ici le code du morceau qui vient d'être composé : changez un seul numéro et recomposez.",
+ "Varianti (0 = sceglie il seme):": "Variantes (0 = la graine choisit) :",
+ "I quattro numeri dopo il seme (12345-2-0-3-1) sono le varianti di forma, accompagnamento e basso, batteria, strumenti e accordi: 0 vuol dire quella che sceglie il seme. Cambiane uno e crea.": "Les quatre numéros après la graine (12345-2-0-3-1) sont les variantes de forme, d'accompagnement et basse, de batterie, d'instruments et d'accords : 0 est celle que choisit la graine. Changez-en un et créez.",
+ "Il seme è un numero, da solo o seguito dai quattro numeri delle varianti: 12345-2-0-3-1.": "La graine est un nombre, seul ou suivi des quatre numéros des variantes : 12345-2-0-3-1."
 }

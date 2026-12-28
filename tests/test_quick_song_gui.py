@@ -119,3 +119,27 @@ def test_arrange_dialog_lists_every_section_and_says_where_the_chords_are_missin
     assert dlg.table.item(0, 3).text() == "senza accordi" and dlg.table.item(names.index("Ritornello"), 3).text() == "della traccia scelta"
     dlg.accept()
     assert dlg.parts() and dlg.parts()["drums"]
+
+
+def test_the_code_of_a_song_remakes_it_and_one_number_can_be_changed(app, monkeypatch):
+    from core import varianti
+    from core.quicksong import GENRES
+    dlg = _dialog(app, monkeypatch)
+    dlg.genre_list.setCurrentRow(GENRES.index("pop"))
+    dlg.duration_combo.setCurrentIndex(0)
+    assert [s.maximum() for s in dlg.variant_spins] == list(varianti.counts("pop")) and not dlg.recall_btn.isEnabled()
+    monkeypatch.setattr(varianti, "choose", lambda genre, wanted, seed, _real=varianti.choose: (1, 2, 3, 1) if wanted == "new" else _real(genre, wanted, seed))
+    monkeypatch.setattr("random.randrange", lambda *_a: 12345)                         # un brano nuovo: anche i quattro numeri a caso
+    dlg.compose()
+    first = dlg.song
+    assert first["code"] == "12345-1-2-3-1" and first["code"] in dlg.summary.text()
+    dlg.detail_check.setChecked(True)                                                  # composto a Dettagli chiusi, ripreso aprendoli
+    dlg.recall_btn.click()
+    assert dlg.seed_spin.value() == 12345 and [s.value() for s in dlg.variant_spins] == [1, 2, 3, 1]
+    dlg.compose()
+    assert dlg.song["text"] == first["text"]
+    dlg.variant_spins[2].setValue(0)                                                   # cambia la sola batteria
+    dlg.compose()
+    assert dlg.song["code"] == "12345-1-2-0-1" and dlg.song["text"] != first["text"]
+    dlg.genre_list.setCurrentRow(GENRES.index("corale"))                               # un genere senza batteria: quel numero non c'e'
+    assert not dlg.variant_spins[2].isEnabled() and dlg.variant_spins[2].value() == 0
