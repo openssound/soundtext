@@ -9,7 +9,8 @@ import re
 GENRES = ("pop", "rock", "ballata", "bossa", "jazz", "swing", "funk", "soul", "disco", "lofi", "elettronica",
           "orchestrale", "blues", "reggae", "country", "punk", "metal", "rocknroll", "samba", "chacha", "valzer",
           "marcia", "ballata68", "afro68", "balcanico78", "ska", "grunge", "hiphop", "polka", "mazurka", "tarantella",
-          "pianosolo", "chitarrasola", "minuetto", "preludio", "corale", "bigband", "fusion", "newwave", "psichedelico")
+          "pianosolo", "chitarrasola", "minuetto", "preludio", "corale", "bigband", "fusion", "newwave", "psichedelico",
+          "modale", "bluesacustico", "folk", "sinfonica")
 
 MOODS = ("allegra", "malinconica", "tesa", "epica", "calma", "sognante", "misteriosa", "romantica", "nostalgica",
          "festosa", "oscura", "giocosa", "solenne", "drammatica", "serena", "energica", "sensuale", "avventurosa", "ipnotica",
@@ -313,10 +314,31 @@ GENRES_DATA = {
     "psichedelico": dict(meter="4/4", bpm=104, drums="rock", bass="root_fifth", comp="block_chords", comp2="arpeggio_up", melody="vivace",
                          ens="elettrica", form="ponte", moods=("sognante", "misteriosa", "ipnotica", "oscura", "tesa", "epica", "allegra", "avventurosa"),
                          prog={"major": ("mixolydian", "psych_flat3", "psych_climb"), "minor": ("dorian_vamp", "psych_dorian", "phrygian")}),
+    # il jazz modale: un accordo fermo per otto battute, il ponte in un'altra tonalita' (core.modale)
+    "modale": dict(meter="4/4", bpm=132, drums="swing", bass="walking", comp="quarter_chords", comp2="block_chords", melody="cantabile",
+                   ens="acustica", form="canzone",
+                   moods=("misteriosa", "calma", "sognante", "ipnotica", "malinconica", "nostalgica", "tesa", "sensuale", "elegante", "intima", "energica", "serena"),
+                   prog={"major": ("modal_lydian", "modal_lydian", "modal_lydian"), "minor": ("modal_dorian", "modal_dorian", "modal_dorian")}),
+    # il blues acustico: una chitarra e una voce, nei giri di dodici e di otto battute (core.blues_acustico)
+    "bluesacustico": dict(meter="4/4", bpm=88, drums="shuffle", bass="root_fifth", comp="travis", comp2="block_chords", melody="cantabile",
+                          ens="acustica", form="canzone",
+                          moods=("malinconica", "nostalgica", "calma", "allegra", "intima", "oscura", "serena", "giocosa", "sensuale", "tesa"),
+                          prog={"major": ("country_twelve",) * 3, "minor": ("minor_twelve",) * 3}),
+    # il folk d'autore: la ballata raccontata, la chitarra a pizzico, l'armonica (core.folk)
+    "folk": dict(meter="4/4", bpm=100, drums="rock", bass="root_fifth", comp="travis", comp2="sustained", melody="cantabile",
+                 ens="acustica", form="canzone",
+                 moods=("nostalgica", "malinconica", "calma", "serena", "intima", "romantica", "sognante", "allegra", "avventurosa", "solenne", "festosa", "drammatica"),
+                 prog={"major": ("folk_ballad", "folk_refrain", "folk_ballad"), "minor": ("folk_dorian", "folk_dark_refrain", "folk_dorian")}),
+    # la sinfonica classica: la forma sonata, i due temi e lo sviluppo (core.sinfonica). Il secondo tema e' sempre in maggiore,
+    # lo sviluppo sempre in minore
+    "sinfonica": dict(meter="4/4", bpm=120, drums=None, bass="root", comp="block_chords", comp2="sustained", melody="cantabile",
+                      ens="orchestra", form="canzone",
+                      moods=("allegra", "solenne", "drammatica", "giocosa", "serena", "elegante", "romantica", "malinconica", "tesa", "festosa", "energica", "epica", "calma"),
+                      prog={"major": ("symph_period", "symph_song", "symph_sequence"), "minor": ("symph_storm", "symph_song", "symph_sequence")}),
 }
 
 # i generi a strumento solo e quelli della classica: niente seconda voce, tappeto o fiati aggiunti dall'atmosfera
-_SOLO_GENRES = ("pianosolo", "chitarrasola", "preludio", "corale", "minuetto")
+_SOLO_GENRES = ("pianosolo", "chitarrasola", "preludio", "corale", "minuetto", "modale", "bluesacustico", "sinfonica")
 
 # la melodia di un genere in ogni sezione: l'hip hop ha il «campione», un riff breve che si ripete e lascia spazio
 _GENRE_MAIN_MELODY = {"hiphop": "melody_riff"}
@@ -351,7 +373,10 @@ _SECTION_LIFT: dict = {}
 # il grunge, misurato coi suoni veri: la strofa (chitarra pulita) sta sotto, il ritornello 5 dB sopra, col muro di chitarre
 # (prima la pulita copriva tutto e il ritornello era piu' piano della strofa)
 # la new wave: gli archi sintetici e il riff del synth stavano dieci e tre dB sotto la band
-_GENRE_PART_VELOCITY = {("grunge", "comp2"): 0.72, ("grunge", "comp"): 1.02, ("grunge", "pad"): 0.8, ("grunge", "melody"): 1.5,
+_GENRE_PART_VELOCITY = {("modale", "bass"): 0.92, ("bluesacustico", "comp"): 1.14, ("bluesacustico", "drums"): 0.8,
+                         ("folk", "comp"): 1.1, ("folk", "melody"): 1.12, ("bluesacustico", "melody"): 1.1, ("sinfonica", "melody"): 1.06, ("folk", "comp2"): 1.3, ("folk", "horn"): 1.42, ("folk", "bass"): 0.86, ("folk", "drums"): 0.82,
+                         ("sinfonica", "comp"): 1.08, ("sinfonica", "comp2"): 0.74, ("sinfonica", "horn"): 0.88, ("sinfonica", "bass"): 0.92, ("sinfonica", "pad"): 1.28,
+                         ("grunge", "comp2"): 0.72, ("grunge", "comp"): 1.02, ("grunge", "pad"): 0.8, ("grunge", "melody"): 1.5,
                          ("rock", "comp"): 1.0, ("rock", "comp2"): 1.1, ("rock", "melody"): 1.45, ("rock", "pad"): 0.95,
                          ("metal", "comp"): 1.02, ("metal", "bass"): 0.9, ("metal", "melody"): 1.45,        # la chitarra ritmica stava 13 dB sotto la batteria
                          ("fusion", "bass"): 0.86, ("fusion", "comp2"): 1.25, ("fusion", "melody"): 1.1, ("balcanico78", "bass"): 0.74, ("balcanico78", "drums"): 0.78, ("balcanico78", "comp"): 0.88, ("balcanico78", "comp2"): 0.58,
@@ -410,12 +435,14 @@ _GENRE_CHARACTER = {
     "valzer": "waltzer", "mazurka": "folkdance", "marcia": "marching", "polka": "polka", "tarantella": "folkdance", "balcanico78": "balkan",
     "afro68": "village", "minuetto": "minuet", "preludio": "baroque", "pianosolo": "recital", "chitarrasola": "guitar",
     "corale": "hymn",
+    "modale": "modal", "bluesacustico": "rustic", "folk": "songwriter", "sinfonica": "symphony",
 }
 # lo stesso, per uno strumento solo: il valore del genere e' tarato sul pianoforte, e la chitarra jazz a quarti (tre note
 # strette per battito) con quello stava 2-3 dB(A) sopra la melodia, il pianoforte 5-10 sotto
 _GENRE_INSTRUMENT_VELOCITY = {
     ("afro68", "pad", "Pan_Flute"): 0.9, ("afro68", "pad", "Ocarina"): 0.75, ("afro68", "pad", "Shakuhachi"): 0.88,
     ("afro68", "pad", "Kalimba"): 1.07, ("afro68", "pad", "Koto"): 1.15, ("afro68", "pad", "Dulcimer"): 1.3,
+    ("bluesacustico", "comp", "Nylon_Guitar"): 0.8, ("sinfonica", "comp2", "Bassoon"): 0.64, ("folk", "comp2", "Accordion"): 0.95,
     ("jazz", "comp", "Jazz_Guitar"): 0.88, ("swing", "comp", "Jazz_Guitar"): 0.88,
 }
 
@@ -427,7 +454,8 @@ _GENRE_SCALE = {"blues": "blues", "rocknroll": "blues", "country": "pentatonic",
                 "valzer": "classical", "ballata": "classical", "ballata68": "classical", "marcia": "classical",
                 "elettronica": "modal", "orchestrale": "classical", "hiphop": "groove", "polka": "classical",
                 "mazurka": "classical", "tarantella": "classical", "pianosolo": "classical", "chitarrasola": "classical",
-                "minuetto": "classical", "corale": "classical", "bigband": "bebop", "fusion": "modal", "psichedelico": "groove"}
+                "minuetto": "classical", "corale": "classical", "bigband": "bebop", "fusion": "modal", "psichedelico": "groove",
+                "modale": "modal", "bluesacustico": "blues", "sinfonica": "classical"}
 
 # le figure della melodia per genere (8.9): note di avvicinamento cromatiche sul levare, prima di una nota sul tempo
 # (core.melody_generate._add_approaches): sopra o sotto nel jazz, anche come accerchiamento («enclosure»: la nota sopra e il
@@ -444,7 +472,7 @@ _GENRE_FIGURE = {"jazz": "enclosure", "swing": "enclosure", "blues": "approach_b
                  "bigband": "enclosure", "fusion": "enclosure", "psichedelico": "approach_below,blue_bend"}
 
 # i generi dove il tritono fra melodia e basso e' di casa (accordi di settima di dominante, blue note, boogie)
-TRITONE_GENRES = ("blues", "rocknroll", "jazz", "swing", "soul", "funk", "bigband", "fusion")
+TRITONE_GENRES = ("blues", "rocknroll", "jazz", "swing", "soul", "funk", "bigband", "fusion", "modale", "bluesacustico")
 
 # quanto la melodia del genere sincopa (0-1, core.melody_generate._SYNCOPATED_SIMPLE) e quanto usa le appoggiature sul terzo
 # tempo (core.melody_generate._appoggiature); i generi che mancano: i valori di sempre (DEFAULT_SYNCOPATION, DEFAULT_APPOGGIATURA)
@@ -507,6 +535,10 @@ _GENRE_INSTRUMENTS = {
     "fusion": {"comp": "Electric_Piano_1", "comp2": "Pad_3_polysynth", "bass": "Fretless_Bass", "melody": "Lead_2_sawtooth"},
     "newwave": {"comp": "Clean_Guitar", "comp2": "Pad_3_polysynth", "bass": "Synth_Bass_1", "melody": "Lead_1_square"},
     "psichedelico": {"comp": "Rock_Organ", "comp2": "Clean_Guitar", "bass": "Bass", "melody": "Overdriven_Guitar"},
+    "modale": {"comp": "Piano", "comp2": None, "bass": "Acoustic_Bass", "melody": "Muted_Trumpet"},
+    "bluesacustico": {"comp": "Acoustic_Guitar_Steel", "comp2": None, "bass": None, "melody": "Harmonica"},
+    "folk": {"comp": "Acoustic_Guitar_Steel", "comp2": "Nylon_Guitar", "bass": "Acoustic_Bass", "melody": "Harmonica", "horn": "Fiddle"},
+    "sinfonica": {"comp": "Strings", "comp2": "Flute", "bass": "Cello", "horn": "French_Horn", "melody": "Violin"},
 }
 
 _HORN_STYLE = {"swing": "horn_stabs", "soul": "horn_stabs", "funk": "horn_stabs", "disco": "horn_stabs", "chacha": "horn_stabs",
@@ -613,7 +645,8 @@ _PROG_POOL_OF = {"jazz": "standard", "swing": "standard", "bossa": "jazz", "samb
                  "funk": "funk", "soul": "soul", "disco": "groove", "reggae": "folk", "country": "folk",
                  "rock": "rock", "punk": "punk", "metal": "metal", "rocknroll": None, "blues": None, "ska": "ska", "grunge": "grunge",
                  "hiphop": "groove", "polka": "liscio", "mazurka": "folk", "tarantella": "folk", "corale": None, "minuetto": None,
-                 "preludio": None, "bigband": "jazz", "fusion": "fusion", "newwave": "rock", "psichedelico": "psych", "chitarrasola": "guitar", "balcanico78": "balkan"}
+                 "preludio": None, "bigband": "jazz", "fusion": "fusion", "newwave": "rock", "psichedelico": "psych", "chitarrasola": "guitar", "balcanico78": "balkan",
+                 "modale": None, "bluesacustico": None, "folk": None, "sinfonica": None}
 
 _BASS_ALTS = {"pop": ("root_fifth", "root", "eighths"), "ballata": ("root", "root_fifth"), "country": ("walk_up", "root_fifth", "root"),
               "rock": ("eighths", "root_fifth", "octaves"), "rocknroll": ("boogie", "walking"), "chacha": ("tumbao", "bossa"), "blues": ("blues", "boogie", "walking"), "soul": ("motown", "motown", "root_fifth"),
@@ -682,6 +715,10 @@ _INSTRUMENT_ALTS_GENRE = {
     "newwave": {"melody": ("Lead_1_square", "Pad_3_polysynth", "Clean_Guitar"), "comp": ("Clean_Guitar",), "comp2": ("Pad_3_polysynth", "Synth_Strings_1"),
                 "bass": ("Synth_Bass_1", "Bass")},
     "psichedelico": {"melody": ("Overdriven_Guitar", "Sitar", "Rock_Organ"), "comp": ("Rock_Organ",), "comp2": ("Clean_Guitar", "Sitar")},
+    "modale": {"melody": ("Muted_Trumpet", "Tenor_Sax", "Soprano_Sax", "Alto_Sax"), "comp": ("Piano",)},
+    "bluesacustico": {"melody": ("Harmonica", "Fiddle", "Clarinet"), "comp": ("Acoustic_Guitar_Steel", "Nylon_Guitar")},
+    "folk": {"melody": ("Harmonica", "Flute", "Clarinet"), "comp": ("Acoustic_Guitar_Steel",), "comp2": ("Nylon_Guitar", "Accordion")},
+    "sinfonica": {"melody": ("Violin", "Oboe", "Clarinet"), "comp2": ("Flute", "Bassoon"), "bass": ("Cello", "Contrabass")},
 }
 
 _INSTRUMENT_ALTS = {
@@ -714,7 +751,7 @@ _MELODY_ALTS = {"cantabile": ("cantabile", "vivace", "ballata"), "vivace": ("viv
 # lo swing dei generi in terzine (8.8): la batteria e' gia' scritta in terzine; melodia, accompagnamenti, basso e fiati si scrivono
 # a ottavi dritti e una parola (swing=N, o swing16=N sulle semicrome) dice come suonarli. (parola, valore, bpm di riferimento):
 # nel jazz e nello swing, piu' il tempo e' veloce piu' il valore scende verso 56
-_GENRE_SWING = {"jazz": ("swing", 64, 140), "swing": ("swing", 60, 160), "blues": ("swing", 66, None), "rocknroll": ("swing", 62, None),
+_GENRE_SWING = {"modale": ("swing", 62, 140), "bluesacustico": ("swing", 64, None), "jazz": ("swing", 64, 140), "swing": ("swing", 60, 160), "blues": ("swing", 66, None), "rocknroll": ("swing", 62, None),
                 "bigband": ("swing", 60, 150),
                 "hiphop": ("swing16", 57, None),
                 "samba": ("swing16", 54, None), "soul": ("swing16", 54, None), "funk": ("swing16", 54, None), "lofi": ("swing16", 57, None)}
@@ -725,6 +762,10 @@ _SWING_PARTS = ("comp", "comp2", "horn", "bass", "melody", "harm", "bari")
 # computer sia sul telefono, dove le tracce escono da un solo sintetizzatore. Si cambiano o si tolgono come gli altri;
 # con l'opzione effects=False non si scrivono.
 _GENRE_FX = {
+    "modale": ("riverbero: stanza=50 smorzamento=45 ampiezza=100 mix=18",),
+    "bluesacustico": ("riverbero: stanza=28 smorzamento=40 ampiezza=100 mix=14",),     # una stanza piccola
+    "folk": ("riverbero: stanza=45 smorzamento=40 ampiezza=100 mix=16",),
+    "sinfonica": ("riverbero: stanza=62 smorzamento=40 ampiezza=100 mix=22",),
     "rocknroll": ("riverbero: stanza=35 smorzamento=30 ampiezza=100 mix=20",),          # riverbero a molla
     "blues": ("riverbero: stanza=35 smorzamento=30 ampiezza=100 mix=20",),
     "reggae": ("riverbero: stanza=45 smorzamento=45 ampiezza=100 mix=14",),            # gli echi del dub sono scritti (core.reggae): il delay impastava il basso
@@ -780,6 +821,7 @@ _GENRE_KIT = {
     "blues": ("room", 8), "rocknroll": ("room", 8), "afro68": ("room", 8),
     "ska": ("room", 8), "grunge": ("power", 16), "hiphop": ("electronic", 24), "polka": ("room", 8), "mazurka": ("room", 8),
     "tarantella": ("room", 8), "bigband": ("jazz", 32), "newwave": ("electronic", 24), "psichedelico": ("room", 8),
+    "modale": ("jazz", 32), "bluesacustico": ("room", 8), "folk": ("brush", 40),
 }
 
 _PLAIN_CHORD = re.compile(r"^(\d*)([A-G][#b]?)(m?)$")
@@ -806,6 +848,10 @@ _HORN_ANSWER_GENRES = ("soul", "ska")
 
 # le eccezioni per genere (terza revisione, 3b): {genere: {parte: ruoli in cui suona}}, al posto di quelli di _ENTER
 _GENRE_ENTER = {
+    "modale": {"melody": ("verse", "chorus", "bridge", "solo", "end", "loop"), **{part: ("intro", "verse", "chorus", "bridge", "solo", "end", "loop") for part in ("comp", "bass", "drums")}},
+    "bluesacustico": {"melody": ("verse", "chorus", "bridge", "solo", "end", "loop"), **{part: ("intro", "verse", "chorus", "bridge", "solo", "end", "loop") for part in ("comp", "drums")}},
+    "folk": {"melody": ("verse", "chorus", "bridge", "solo", "end", "loop"), **{part: ("intro", "verse", "chorus", "bridge", "solo", "end", "loop") for part in ("comp", "comp2", "horn", "bass", "drums")}},
+    "sinfonica": {"melody": ("verse", "chorus", "bridge", "solo", "end", "loop"), **{part: ("intro", "verse", "chorus", "bridge", "solo", "end", "loop") for part in ("comp", "comp2", "horn", "bass", "pad")}},
     "chitarrasola": {"melody": ("chorus", "bridge", "solo", "end", "loop")},                # il ponte ha il suo tema
     "jazz": {"comp": ("intro", "verse", "chorus", "bridge", "end", "loop", "fade"),       # nell'assolo del fiato: solo basso e batteria
              "bass": ("intro", "verse", "chorus", "bridge", "solo", "end", "loop")},       # l'intro: pianoforte e contrabbasso
@@ -891,7 +937,8 @@ _GENRE_BREAK = {
 _BREAK_PARTS = {"hit": ("comp", "comp2", "horn", "bass", "drums"), "drop": ("comp", "comp2"), "fill": ("drums",)}
 
 # i finali per genere (3d): quello di partenza (se non lo si sceglie), il colore dell'ultimo accordo e i colpi finali
-_GENRE_ENDING = {"balcanico78": "cadenza",                # i tre colpi sul 3+2+2 (core.balcanico)
+_GENRE_ENDING = {"modale": "rallentando", "bluesacustico": "cadenza", "folk": "rallentando", "sinfonica": "cadenza",
+                 "balcanico78": "cadenza",                # i tre colpi sul 3+2+2 (core.balcanico)
                  "chacha": "cadenza",                     # a tempo, «cha-cha-cha» (core.chacha)
                  "blues": "cadenza",                      # lo stop, l'ultima frase e tutti insieme (core.blues)
                  "polka": "cadenza",                      # il liscio chiude a tempo, col «ta-ta» (core.polka)
@@ -904,7 +951,7 @@ _GENRE_ENDING = {"balcanico78": "cadenza",                # i tre colpi sul 3+2+
                  "psichedelico": "sfumato", "fusion": "cadenza",      # la fusion chiude con due colpi netti (core.fusion)
                  "grunge": "cadenza"}                     # a tempo, l'accordo lasciato suonare (core.grunge)
 
-_FINAL_CHORD = {"jazz": "6", "swing": "6", "blues": "7", "rocknroll": "7", "bossa": "maj9", "country": "6", "soul": "6"}
+_FINAL_CHORD = {"bluesacustico": "7", "jazz": "6", "swing": "6", "blues": "7", "rocknroll": "7", "bossa": "maj9", "country": "6", "soul": "6"}
 
 _FINAL_HITS = ("marcia", "punk", "rocknroll", "swing")
 
@@ -919,7 +966,7 @@ _FINAL_SYMBOL = re.compile(r"^(\d*)([A-G][#b]?)(|maj7|7|6|9|maj9)(\*\d+)?$")
 _CHORD_TOKEN = re.compile(r"(?<![\w\]\[=])(\d*\[[^\[\]]+\]|\d*[A-G][#b]?[A-Za-z0-9]*(?:\*\d+)?)(?![\w\]\[=@:])")
 
 # la seconda voce del genere (2c): terze o seste parallele sotto la melodia, nei ritornelli (con lo sviluppo del tema)
-_GENRE_SECOND_VOICE = {"bigband": "thirds", "polka": "thirds", "mazurka": "thirds", "marcia": "thirds", "afro68": "thirds", "pop": "thirds", "country": "thirds", "soul": "thirds", "orchestrale": "thirds", "ballata": "thirds", "bossa": "thirds", "chacha": "thirds", "balcanico78": "thirds",
+_GENRE_SECOND_VOICE = {"folk": "thirds", "bigband": "thirds", "polka": "thirds", "mazurka": "thirds", "marcia": "thirds", "afro68": "thirds", "pop": "thirds", "country": "thirds", "soul": "thirds", "orchestrale": "thirds", "ballata": "thirds", "bossa": "thirds", "chacha": "thirds", "balcanico78": "thirds",
                        "metal": "thirds",                                    # le due chitarre soliste in terza
                        "valzer": "sixths", "ballata68": "sixths"}
 
@@ -986,7 +1033,7 @@ _KEY_WEIGHTS = {
 }
 
 _KEY_FAMILY = {"metal": "metal", **{g: "guitar" for g in ("rock", "blues", "country", "punk", "rocknroll", "grunge", "newwave",
-                                         "psichedelico")}, "chitarrasola": "nylon",
+                                         "psichedelico")}, "chitarrasola": "nylon", "folk": "nylon", "bluesacustico": "guitar", "modale": "horn",
                **{g: "horn" for g in ("jazz", "swing", "bigband", "soul", "funk", "ska", "fusion")}}
 
 # i «sapori» di un genere, scelti dall'atmosfera: la new wave cupa (minore, il basso che porta il riff, la chitarra
@@ -1135,3 +1182,19 @@ _KEY_NAMES = ("C", "Db", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B")
 _SYMBOL_NOTE = re.compile(r"([A-G][#b]?)")
 
 _FILL_SECONDS = 4.0
+
+# i generi col loro giro scelto da soli (core.modale, core.blues_acustico, core.folk, core.sinfonica): {genere: {modo: (strofa, ritornello,
+# ponte)}}. Nel blues i tre giri sono lo stesso; nella sinfonica il secondo tema e' in maggiore e lo sviluppo in minore
+_OWN_PROGS = {
+    "modale": {"major": (("modal_lydian", "modal_lydian_still"),) * 3, "minor": (("modal_dorian", "modal_dorian_step", "modal_dorian_fall"),) * 3},
+    "bluesacustico": {"major": (("country_twelve", "ragtime_twelve", "country_eight", "ragtime_eight"),), "minor": (("minor_twelve", "minor_eight"),)},
+    "folk": {"major": (("folk_ballad", "folk_walk", "folk_mixolydian"), ("folk_refrain", "folk_open_refrain"), ("folk_ballad",)),
+             "minor": (("folk_dorian", "folk_lament", "folk_road"), ("folk_dark_refrain", "folk_light_refrain"), ("folk_dorian",))},
+    "sinfonica": {"major": (("symph_period", "symph_gallant", "symph_hymn"), ("symph_song", "symph_answer"), ("symph_sequence", "symph_pedal")),
+                  "minor": (("symph_storm", "symph_sigh"), ("symph_song", "symph_answer"), ("symph_sequence", "symph_pedal"))},
+}
+# quante volte su uno un'atmosfera maggiore si suona in minore (il jazz modale) o una minore in maggiore (il blues)
+_OTHER_MODE = {"modale": ("major", 0.55), "bluesacustico": ("minor", 0.6)}
+# i giri delle sezioni di quattro battute: l'introduzione e la coda
+_OWN_SHORT = {"bluesacustico": {"major": ("country_turn", None), "minor": ("minor_turn", None)},
+              "sinfonica": {"major": ("symph_call", "symph_coda"), "minor": ("symph_call_minor", "symph_coda")}}

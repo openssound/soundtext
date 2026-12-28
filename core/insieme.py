@@ -1,5 +1,6 @@
 """Quello che serve a ogni gruppo scritto a mano: le parti libere, i colpi del finale, il testo dentro l'estensione."""
 
+import random
 from typing import List, Sequence, Tuple
 
 from .marcia import within
@@ -47,3 +48,71 @@ def soften(notes: list, harmony) -> list:
             p = third if goal < p or p + 1 > harmony.high else p + 1
         out.append((t, d, p, mark))
     return out
+
+
+def slowing(c: dict, bars: int, ring: bool) -> dict:
+    """Il rallentando delle ultime tre battute di una parte a due voci: {battuta: tempo}."""
+    if not ring or c["ending"] != "rallentando" or bars < 4:
+        return {}
+    return {bars - 3: c["bpm"] * 0.96, bars - 2: c["bpm"] * 0.9, bars - 1: c["bpm"] * 0.74}
+
+
+def two_voices(low: list, high: list, bars: int, tempos=None) -> str:
+    """Una chitarra a due voci, il pollice e le dita: due elenchi [(inizio, durata, note, velocity)], una battuta di quattro quarti
+    alla volta. Una nota che entra prima della fine di quella prima la accorcia. 'tempos': il tempo da scrivere a inizio battuta."""
+    from .chitarra import _voice
+    texts, shown = [], None
+    for bar in range(bars):
+        t0, voices = 4.0 * bar, []
+        for events in (low, high):
+            mine = sorted((e for e in events if t0 - 1e-6 <= e[0] < t0 + 4.0 - 1e-6), key=lambda e: e[0])
+            cut = [(t, min([d, t0 + 4.0 - t] + [x[0] - t for x in mine if x[0] > t + 1e-6][:1]), n, max(1, min(127, v)), "") for t, d, n, v in mine]
+            if cut:
+                voices.append(cut)
+        fine = any(abs(2 * x - round(2 * x)) > 1e-6 for v in voices for e in v for x in e[:2])
+        unit, grid = (0.25, "16:") if fine else (0.5, "8:")
+        written = [_voice(v, t0, 4.0, unit) for v in voices]
+        text = "{ " + " ; ".join(written) + " }" if len(written) > 1 else written[0] if written else ("16r" if fine else "8r")
+        if tempos and bar in tempos:
+            text = f"tempo={round(tempos[bar], 1):g} " + text
+        texts.append((grid + " " if grid != shown else "") + text + (" |" if bar + 1 < bars else ""))
+        shown = grid
+    return " ".join(texts)
+
+
+def kindred(tune, seed: str, rungs: Sequence[int] = tuple(range(-3, 13))) -> tuple:
+    """Un tema parente di 'tune' (le figure [(inizio, durata, grado)] di due battute): una scelta di ritmo e una di profilo, le stesse
+    in tutte le frasi, cosi' la risposta resta la risposta di quella proposta. L'ultima nota di ogni frase non si tocca.
+    'rungs': i gradini su cui si sposta una nota (nel blues i semitoni della sua scala)."""
+    rng = random.Random(f"{seed}/parente")
+    rhythms = rng.sample(("puntato", "pari", "doppio", "volta", "unito"), rng.choice((0, 1, 1, 2)))
+    bend, spot, lean = rng.choice((0, 0, 1, -1, 2, -2)), rng.choice((.25, .5, .75)), rng.choice((1, -1))
+
+    def move(g, by):
+        at = min(range(len(rungs)), key=lambda k: abs(rungs[k] - g)) + by
+        return rungs[max(0, min(len(rungs) - 1, at))] if by else g
+
+    def shape(figure):
+        notes = [list(n) for n in figure]
+        for how in rhythms:
+            for k in range(len(notes) - 1):
+                (s, d, g), (s2, d2, g2) = notes[k], notes[k + 1]
+                close = abs(s + d - s2) < 1e-6 and k + 1 < len(notes) - 1
+                if how == "puntato" and close and d == d2 == 1.0 and s % 2 == 0:
+                    notes[k][1], notes[k + 1][0], notes[k + 1][1] = 1.5, s + 1.5, .5
+                elif how == "pari" and close and (d, d2) == (1.5, .5) and s % 1 == 0:
+                    notes[k][1], notes[k + 1][0], notes[k + 1][1] = 1.0, s + 1.0, 1.0
+                elif how == "doppio" and d == 1.0 and s % 1 == 0:
+                    notes[k:k + 1] = [[s, .5, g], [s + .5, .5, move(g, 0 if lean > 0 else 1 if g2 >= g else -1)]]
+                elif how == "volta" and d >= 1.5 and s % 1 == 0:
+                    notes[k:k + 1] = [[s, d - .5, g], [s + d - .5, .5, move(g, lean)]]
+                elif how == "unito" and close and d == d2 == .5 and s % 1 == 0:
+                    notes[k:k + 2] = [[s, 1.0, g]]
+                else:
+                    continue
+                break
+        if bend and len(notes) > 2:
+            at = min(range(len(notes) - 1), key=lambda k: abs(notes[k][0] - spot * notes[-1][0]))
+            notes[at][2] = move(notes[at][2], bend)
+        return tuple(tuple(n) for n in notes)
+    return tuple(shape(f) for f in tune)

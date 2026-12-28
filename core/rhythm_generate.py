@@ -2686,6 +2686,51 @@ PROGRESSION_STYLES: Dict[str, dict] = {
     "balkan_vamp_minor": {"mode": "minor", "flats": True, "chords": [(0, "m", 3), (7, "7", 1)]},
     # gli accordi sospesi: Isus4-I-IV-Vsus4
     "sus_rock": {"mode": "major", "chords": [(0, "sus4", 1), (0, "", 1), (5, "", 1), (7, "sus4", 1)]},
+    # il jazz modale: un accordo che sta fermo, o che si sposta di un grado e torna
+    "modal_dorian": {"mode": "minor", "chords": [(0, "m7", 8)]},
+    "modal_dorian_step": {"mode": "minor", "chords": [(0, "m7", 4), (2, "m7", 2), (0, "m7", 2)]},
+    "modal_dorian_fall": {"mode": "minor", "chords": [(0, "m7", 4), (10, "maj7", 2), (0, "m7", 2)]},
+    "modal_lydian": {"mode": "major", "chords": [(0, "maj7", 4), (2, "", 2), (0, "maj7", 2)]},
+    "modal_lydian_still": {"mode": "major", "chords": [(0, "maj7", 8)]},
+    # il blues acustico: i giri di dodici e di otto battute, anche con le dominanti in fila del ragtime
+    "country_twelve": {"mode": "major", "chords": [(0, "", 3), (0, "7", 1), (5, "7", 2), (0, "", 2), (7, "7", 1), (5, "7", 1), (0, "", 2)]},
+    "ragtime_twelve": {"mode": "major", "chords": [(0, "", 3), (0, "7", 1), (5, "", 2), (0, "", 1), (9, "7", 1), (2, "7", 1), (7, "7", 1), (0, "", 2)]},
+    "country_eight": {"mode": "major", "chords": [(0, "", 1), (7, "7", 1), (5, "7", 2), (0, "", 1), (7, "7", 1), (0, "", 2)]},
+    "ragtime_eight": {"mode": "major", "chords": [(0, "", 2), (9, "7", 1), (2, "7", 1), (7, "7", 2), (0, "", 2)]},
+    "country_turn": {"mode": "major", "chords": [(0, "", 1), (5, "7", 1), (0, "", 1), (7, "7", 1)]},
+    "minor_twelve": {"mode": "minor", "chords": [(0, "m", 4), (5, "m", 2), (0, "m", 2), (7, "7", 1), (5, "m", 1), (0, "m", 2)]},
+    "minor_eight": {"mode": "minor", "chords": [(0, "m", 2), (5, "m", 2), (0, "m", 1), (7, "7", 1), (0, "m", 2)]},
+    "minor_turn": {"mode": "minor", "chords": [(0, "m", 1), (5, "m", 1), (0, "m", 1), (7, "7", 1)]},
+    # il folk: le ballate di tradizione, col settimo grado abbassato
+    "folk_ballad": {"mode": "major", "chords": [(0, "", 2), (5, "", 1), (0, "", 1), (0, "", 1), (9, "m", 1), (7, "", 1), (0, "", 1)]},
+    "folk_walk": {"mode": "major", "chords": [(0, "", 1), (4, "m", 1), (5, "", 1), (0, "", 1), (9, "m", 1), (5, "", 1), (7, "", 1), (0, "", 1)]},
+    "folk_mixolydian": {"mode": "major", "flats": True, "chords": [(0, "", 2), (10, "", 1), (0, "", 1), (0, "", 1), (5, "", 1), (7, "", 1), (0, "", 1)]},
+    "folk_refrain": {"mode": "major", "chords": [(5, "", 1), (0, "", 1), (7, "", 1), (0, "", 1), (5, "", 1), (0, "", 1), (7, "", 1), (0, "", 1)]},
+    "folk_open_refrain": {"mode": "major", "chords": [(0, "", 1), (5, "", 1), (0, "", 1), (7, "", 1), (9, "m", 1), (5, "", 1), (7, "", 1), (0, "", 1)]},
+    "folk_dorian": {"mode": "minor", "chords": [(0, "m", 2), (10, "", 1), (0, "m", 1), (3, "", 1), (10, "", 1), (7, "m", 1), (0, "m", 1)]},
+    "folk_lament": {"mode": "minor", "chords": [(0, "m", 1), (8, "", 1), (10, "", 1), (0, "m", 1), (5, "m", 1), (0, "m", 1), (10, "", 1), (0, "m", 1)]},
+    "folk_road": {"mode": "minor", "chords": [(0, "m", 1), (10, "", 1), (0, "m", 2), (3, "", 1), (10, "", 1), (0, "m", 2)]},
+    "folk_dark_refrain": {"mode": "minor", "chords": [(3, "", 1), (10, "", 1), (0, "m", 2), (8, "", 1), (10, "", 1), (0, "m", 2)]},
+    "folk_light_refrain": {"mode": "minor", "chords": [(0, "m", 1), (3, "", 1), (10, "", 1), (0, "m", 1), (8, "", 1), (3, "", 1), (7, "m", 1), (0, "m", 1)]},
+    # la sinfonica classica: i periodi di otto battute, la progressione per quinte e il pedale dello sviluppo, le cadenze della coda
+    "symph_period": {"mode": "major", "chords": [(0, "", 2), (7, "7", 2), (0, "", 1), (5, "", 1), (7, "7", 1), (0, "", 1)]},
+    "symph_gallant": {"mode": "major", "chords": [(0, "", 1), (7, "7", 1), (0, "", 1), (5, "", 1), (0, "", 1), (2, "m", 1), (7, "7", 1), (0, "", 1)]},
+    "symph_hymn": {"mode": "major", "chords": [(0, "", 1), (5, "", 1), (7, "7", 1), (0, "", 1), (9, "m", 1), (2, "m", 1), (7, "7", 1), (0, "", 1)]},
+    "symph_song": {"mode": "major", "chords": [(0, "", 1), (5, "", 1), (7, "7", 1), (0, "", 1), (0, "", 1), (2, "m", 1), (7, "7", 1), (0, "", 1)]},
+    "symph_answer": {"mode": "major", "chords": [(0, "", 1), (2, "m", 1), (7, "7", 1), (0, "", 1), (5, "", 1), (0, "", 1), (7, "7", 1), (0, "", 1)]},
+    "symph_storm": {"mode": "minor", "chords": [(0, "m", 2), (7, "7", 2), (0, "m", 1), (5, "m", 1), (7, "7", 1), (0, "m", 1)]},
+    "symph_sigh": {"mode": "minor", "chords": [(0, "m", 1), (5, "m", 1), (7, "7", 1), (0, "m", 1), (8, "", 1), (5, "m", 1), (7, "7", 1), (0, "m", 1)]},
+    "symph_sequence": {"mode": "minor", "chords": [(0, "m", 1), (5, "m", 1), (10, "7", 1), (3, "", 1), (8, "", 1), (5, "m", 1), (7, "7", 2)]},
+    "symph_pedal": {"mode": "minor", "chords": [(0, "m", 1), (7, "7", 1), (0, "m", 1), (8, "", 1), (5, "m", 1), (0, "m", 1), (7, "7", 2)]},
+    "symph_call": {"mode": "major", "chords": [(0, "", 2), (7, "7", 2)]},
+    "symph_call_minor": {"mode": "minor", "chords": [(0, "m", 2), (7, "7", 2)]},
+    # le scene del cinema muto (core.scene)
+    "scene_chase": {"mode": "minor", "chords": [(0, "m", 2), (5, "m", 1), (7, "7", 1), (0, "m", 1), (8, "", 1), (7, "7", 1), (0, "m", 1)]},
+    "scene_mystery": {"mode": "minor", "flats": True, "chords": [(0, "m", 2), (1, "", 1), (0, "m", 1), (5, "m", 1), (0, "m", 1), (7, "7", 1), (0, "m", 1)]},
+    "scene_storm": {"mode": "minor", "chords": [(0, "m", 1), (11, "dim7", 1), (0, "m", 1), (7, "7", 1), (8, "", 1), (5, "m", 1), (7, "7", 1), (0, "m", 1)]},
+    "scene_love": {"mode": "major", "chords": [(0, "", 1), (9, "m", 1), (5, "", 1), (5, "m", 1), (0, "", 1), (2, "m7", 1), (7, "7", 1), (0, "", 1)]},
+    "scene_triumph": {"mode": "major", "chords": [(0, "", 1), (5, "", 1), (0, "", 1), (7, "", 1), (9, "m", 1), (5, "", 1), (7, "7", 1), (0, "", 1)]},
+    "symph_coda": {"mode": "major", "chords": [(0, "", 1), (7, "7", 1), (0, "", 2)]},
 }
 
 # Con la variabilita', un accordo puo' "colorarsi" (settima, nona, sus...)

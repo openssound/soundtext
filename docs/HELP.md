@@ -188,7 +188,7 @@ Quattro battute, per vedere come funziona:
 5. **Progetto → Salva** (Ctrl+S): il brano diventa un file `.st` di
    testo.
 
-Per un brano già completo, senza scrivere niente: **Progetto → Nuovo brano in 60 secondi...**. Scegli un genere (40),
+Per un brano già completo, senza scrivere niente: **Progetto → Nuovo brano in 60 secondi...**. Scegli un genere (44),
 un'atmosfera e una durata, e se vuoi la **Formazione** (vedi sotto); **Componi e ascolta** scrive un brano intero, in sezioni (box) con accordi, basso, batteria,
 accompagnamento e melodia. **Un'altra** cambia il seme, **Sorprendimi** sceglie a caso; con **Dettagli** scegli anche
 tonalità, tempo, forma, organico e un giro di accordi tuo. Con **Crea il brano** diventa il progetto, da modificare
@@ -200,6 +200,12 @@ Il **seme** scritto in cima al testo può essere seguito da quattro numeri, per 
 che sceglie il seme: un seme da solo dà il brano di sempre. I brani nuovi prendono quattro numeri a caso. Per rifare un brano
 scrivi il suo codice in **Dettagli**, con lo stesso genere, atmosfera e durata; con **Riprendi dal brano** ci torna quello appena composto, e cambiando un numero solo
 cambi, per esempio, la sola batteria. Quante varianti ci sono dipende dal genere, e nei brani più corti la forma può non cambiare.
+
+Quattro generi prendono a modello musica ormai di tutti (forme, giri, ritmi e modo di condurre la melodia; i temi sono sempre
+nuovi): **Jazz modale** (pochi accordi tenuti a lungo, scala dorica o lidia), **Blues acustico** (la chitarra che fa basso e canto,
+in 12 o 8 battute), **Folk d'autore** (strofe e ritornello sull'arpeggio della chitarra) e **Sinfonica classica** (due temi in
+tonalità diverse, sviluppo, ripresa e coda). Nell'**Orchestrale** le ultime cinque varianti di strumenti e accordi sono scene da
+cinema muto: inseguimento, mistero, tempesta, amore, trionfo.
 
 **Formazione...** apre l'elenco di tutti gli strumenti disponibili (la batteria, i 128 General MIDI per famiglia e quelli di
 Gestione strumenti), ognuno con una casella: spunti quelli che devono suonare e confermi con **Conferma formazione**. Ogni
