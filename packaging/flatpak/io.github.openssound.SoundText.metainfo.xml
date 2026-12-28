@@ -58,6 +58,16 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.27.12" date="2026-12-28">
+      <description>
+        <p>Quick songs that differ much more from one another.</p>
+        <ul>
+          <li>New songs also vary in form, accompaniment and bass, drums, instruments and chords</li>
+          <li>Four numbers after the seed (12345-2-0-3-1) make a song again, or change just one aspect of it; a seed on its own still gives the same song</li>
+          <li>On the phone, "Start from the open song" now makes the same song again</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.27.11" date="2026-12-27">
       <description>
         <p>Longer quick songs, and moods you can hear in the chords.</p>
