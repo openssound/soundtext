@@ -14,6 +14,9 @@ from .insieme import free_part
 from .newwave import _at, _pcs, _settle
 from .rock import _span_at
 from .soul import _seven
+from .varianti_dati import GROOVES, PRELUDE
+
+NONE = (0, 0, 0, 0)
 
 # i gradini per mezza battuta: 0 il basso, 1-4 le voci dalla piu' bassa alla piu' alta
 FIGURES = ((0, 1, 2, 3, 4, 2, 3, 4), (0, 2, 1, 3, 2, 4, 3, 2), (0, 2, 3, 4, 3, 2, 3, 1), (0, 1, 3, 2, 4, 3, 2, 3))
@@ -42,6 +45,9 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
         return {}
     scale, song = _seven(scale_pcs, tonic), random.Random(f"{c['seeds']['comp']}/preludio")
     figure, start = song.choice(FIGURES), song.choice((71, 72, 74))
+    steps = tuple((k / 4.0, 0.25, (rung,)) for k, rung in enumerate(figure))
+    if c.get("variants", NONE)[1]:                           # il numero dell'accompagnamento: un altro ritmo (core.varianti)
+        steps = PRELUDE[GROOVES["preludio"][c["variants"][1] - 1]["comp"]]
     bars, down = int(round(total / 4.0)), {"light": 5, "normal": 2}.get(level, 0)
     climb = role in ("bridge", "chorus")
     top, events = start + (2 if turn and role == "verse" else 0), []
@@ -61,9 +67,9 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
         pedal = role == "end" and (tonic + 7 if place < 0.5 else tonic) % 12
         bass = _at(pedal if role == "end" and pedal is not False else span.root_pc, 36 if climb or role == "end" else 40)
         swell = round(14 * place) if climb else round(-8 * place) if role == "end" else 0
-        for k, rung in enumerate(figure):
-            at = _span_at(chords, t0 + k / 4.0)
+        for t, long, rungs in steps:
+            at = _span_at(chords, t0 + t)
             if at is not span:                               # un accordo che cambia dentro la mezza battuta
                 span, stack = at, voices(at, _settle(top, _pcs(at), scale, 67, 86, True))
-            events.append((t0 + k / 4.0, 0.25, [bass if rung == 0 else stack[rung - 1]], 74 - down + swell - (0 if k == 0 else 4 if rung == 4 else 9)))
+            events.append((t0 + t, long, [bass if rung == 0 else stack[rung - 1] for rung in rungs], 74 - down + swell - (0 if t == 0 else 4 if 4 in rungs else 9)))
     return {"comp": _write(events, total, 16)}

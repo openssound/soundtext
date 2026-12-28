@@ -25,6 +25,7 @@ KEYS = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B",
 BRIDGES = {"bridge_fourth": "standard_turn", "bridge_dominants": "standard_turn", "bridge_relative": "minor_circle",
            # i ritornelli della fusion partono lontano dalla tonica e prendono accordi in prestito: nel brano seguono il vamp della strofa
            "fusion_sunny": "fusion_groove", "fusion_climb": "fusion_groove", "fusion_flight": "fusion_dorian",
+           "folk_dark_refrain": "folk_lament",               # il ritornello minore del folk comincia dalla relativa maggiore
            "guitar_shadow": "guitar_descent"}                # il ponte della chitarra sola comincia dalla relativa minore
 
 

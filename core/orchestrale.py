@@ -18,6 +18,8 @@ from .marcia import counter, flow, within
 from .newwave import _at, _degree, _pcs, _settle
 from .reggae import sing
 from .rock import _span_at
+from .insieme import kindred
+from .scene import SCENES, backdrop, scene_of
 from .soul import _clear, _seven
 
 CELL = 8.0
@@ -69,7 +71,7 @@ OSTINATI = ((0, 0, 2, 0, 1, 0, 2, 1), (0, 1, 2, 1, 3, 1, 2, 1), (0, 0, 1, 0, 0, 
 
 
 def kind_of(c: dict) -> str:
-    return KINDS.get(c["mood"], "lirico")
+    return scene_of(c) or KINDS.get(c["mood"], "lirico")
 
 
 def layout(target: int, names: dict) -> list:
@@ -88,7 +90,9 @@ def concert_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_
     role, _sep, kind = role.partition("/")
     theme, turn = divmod(int(seed), 8)
     cells = max(1, int(round(total / CELL)))
-    first = random.Random(f"{theme}/orchestrale/{kind}").choice(FIRST[kind or "lirico"])
+    first = random.Random(f"{theme}/orchestrale/{kind}").choice(SCENES[kind][1] if kind in SCENES else FIRST[kind or "lirico"])
+    if kind in SCENES:
+        first = kindred(first, f"{theme}/{kind}")
     if role == "bridge":                                     # la testa del primo tema, ogni volta un grado piu' su; in mezzo tocca agli archi
         head = tuple(n for n in first[0] if n[0] < 4)
         plan = [tuple((s, min(d, 4 - s), g + k) for s, d, g in head) for k in range(cells - 1)] + [tuple((s, d, g) for s, d, g in ((0, 1, 4), (1, 1, 5), (2, 1, 6), (3, 1, 7), (4, 4, 8)))]
@@ -253,6 +257,7 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
     from .metal import _write as _write_cells
     free = lambda part: part in c["instruments"] and not (c["parts"].get(part) or {}).get("style")
     kind, scale, bars = kind_of(c), _seven(scale_pcs, tonic), int(round(total / 4.0))
+    scene, kind = (kind, SCENES[kind][0]) if kind in SCENES else ("", kind)
     sung = _melody_notes(bodies.get("melody") or "") or []
     loud = role in ("chorus", "end", "loop")
     down = {"light": 6, "normal": 3}.get(level, 0) + (0 if loud else 2 if role == "bridge" else 10) - (4 if role == "verse" and turn else 0)
@@ -280,7 +285,8 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
                 events.append((float(t), 2.0 if long else 0.5, [root if t % 4 == 0 else fifth], 96 - down - (0 if t % 4 == 0 else 6)))
         out["bass"] = line("bass", events, lambda span: [_at(span.root_pc, 36)])
     if free("comp"):
-        out["comp"] = line("comp", _clear(strings(role, kind, chords, sung, total, scale, tonic, c["seeds"]["comp"], turn, 92 - down), sung), grip(52))
+        out["comp"] = line("comp", _clear(backdrop(scene, chords, total, scale, 90 - down) if scene and role == "verse"
+                                          else strings(role, kind, chords, sung, total, scale, tonic, c["seeds"]["comp"], turn, 92 - down), sung), grip(52))
     if free("comp2"):
         out["comp2"] = line("comp2", _clear(harp(role, kind, chords, total, scale, 86 - down // 2, role == "chorus" and turn > 0), sung), grip(60))
     if free("horn"):

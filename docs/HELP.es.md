@@ -188,17 +188,21 @@ Cuatro compases, para ver cómo funciona:
 5. **Proyecto → Guardar** (Ctrl+S): la canción se convierte en un archivo
    `.st` de texto.
 
-Para una canción ya completa, sin escribir nada: **Proyecto → Nueva canción en 60 segundos...**. Elige un género (40),
+Para una canción ya completa, sin escribir nada: **Proyecto → Nueva canción en 60 segundos...**. Elige un género (44),
 un ambiente y una duración, y si quieres la **Formación** (mira abajo); **Componer y escuchar** escribe una canción entera, en secciones (cajas) con acordes, bajo, batería,
 acompañamiento y melodía. **Otra** cambia la semilla, **Sorpréndeme** elige al azar; con **Detalles** eliges también
 tonalidad, tempo, forma, conjunto y una secuencia de acordes tuya. **Crear la canción** la convierte en el proyecto, para editarla
 como cualquier otra (las secciones se ven en la vista Estructura). La misma canción, con la misma semilla, sale también en SoundText Mobile.
 
-La **semilla** escrita al principio del texto puede ir seguida de cuatro números, por ejemplo `12345-2-0-3-1`: son las variantes
-de **forma** (el orden de las secciones), **acompañamiento y bajo**, **batería**, **instrumentos y progresiones de acordes**. 0 es
-la que elige la semilla: una semilla sola da la canción de siempre. Las canciones nuevas toman cuatro números al azar. Para rehacer
+La **semilla** escrita al principio del texto puede ir seguida de cinco números, por ejemplo `12345-2-0-3-1-4`: son las variantes
+de **forma** (el orden de las secciones), **acompañamiento y bajo**, **batería**, **instrumentos y progresiones de acordes**, **tema** (otra melodía sobre la misma canción). 0 es
+la que elige la semilla: una semilla sola da la canción de siempre. Las canciones nuevas toman cinco números al azar; un código de cuatro números, como los de las versiones anteriores, tiene el tema de siempre. Para rehacer
 una canción escribe su código en **Detalles**, con el mismo género, ambiente y duración; con **Tomar de la canción** vuelve el de la recién compuesta, y cambiando un solo
-número cambias, por ejemplo, solo la batería. Cuántas variantes hay depende del género, y en las más cortas la forma puede no cambiar.
+número cambias, por ejemplo, solo la batería o solo la melodía. Cuántas variantes hay depende del género, y en las más cortas la forma puede no cambiar.
+
+Cuatro géneros toman como modelo música que ya es de dominio público (formas, progresiones, ritmos y manera de llevar la melodía;
+los temas son siempre nuevos): **Jazz modal**, **Blues acústico**, **Folk de autor** y **Sinfonía clásica**. En la orquestal las
+últimas cinco variantes de instrumentos y acordes son escenas de cine mudo: persecución, misterio, tormenta, amor, triunfo.
 
 **Formación...** abre la lista de todos los instrumentos disponibles (la batería, los 128 General MIDI por familia y los de
 la Gestión de instrumentos), cada uno con una casilla: marca los que deben sonar y confirma con **Confirmar formación**. Cada

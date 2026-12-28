@@ -1,4 +1,4 @@
-"""Il codice dei brani rapidi (core.varianti): il seme e i quattro numeri di forma, accompagnamento, batteria, suoni."""
+"""Il codice dei brani rapidi (core.varianti): il seme e i cinque numeri di forma, accompagnamento, batteria, suoni, tema."""
 import json
 import os
 import re
@@ -29,15 +29,17 @@ def _boxes(song):
 
 
 def test_the_code_is_read_and_written():
-    assert V.read_code("12345") == (12345, (0, 0, 0, 0)) and V.read_code(" 12345-2-0-3-1 ") == (12345, (2, 0, 3, 1))
-    assert V.read_code("7-2") == (7, (2, 0, 0, 0))
-    assert all(V.read_code(bad) is None for bad in ("", "ciao", "1-2-3-4-5-6", "-3", "1--2"))
-    assert V.write_code(12345, (2, 0, 3, 1)) == "12345-2-0-3-1" and V.write_code(9, (0, 0, 0, 0)) == "9"
+    assert V.read_code("12345") == (12345, (0, 0, 0, 0, 0)) and V.read_code(" 12345-2-0-3-1 ") == (12345, (2, 0, 3, 1, 0))
+    assert V.read_code("12345-2-0-3-1-4") == (12345, (2, 0, 3, 1, 4))
+    assert V.read_code("7-2") == (7, (2, 0, 0, 0, 0))
+    assert all(V.read_code(bad) is None for bad in ("", "ciao", "1-2-3-4-5-6-7", "-3", "1--2"))
+    assert V.write_code(12345, (2, 0, 3, 1, 0)) == "12345-2-0-3-1" and V.write_code(9, (0, 0, 0, 0, 0)) == "9"        # i codici gia' usciti
+    assert V.write_code(12345, (0, 0, 0, 0, 4)) == "12345-0-0-0-0-4"
 
 
-def test_the_four_numbers_are_chosen_only_when_asked():
-    assert V.choose("pop", None, 5) == (0, 0, 0, 0) and V.choose("pop", (1, 2, 3, 1), 5) == (1, 2, 3, 1)
-    assert V.choose("pop", (99, -1, "x", 1), 5) == (0, 0, 0, 1)                    # un numero che il genere non ha vale zero
+def test_the_five_numbers_are_chosen_only_when_asked():
+    assert V.choose("pop", None, 5) == (0, 0, 0, 0, 0) and V.choose("pop", (1, 2, 3, 1), 5) == (1, 2, 3, 1, 0)
+    assert V.choose("pop", (99, -1, "x", 1), 5) == (0, 0, 0, 1, 0)                  # un numero che il genere non ha vale zero
     assert V.choose("pop", "new", 5) == V.choose("pop", "new", 5)
     drawn = {V.choose("pop", "new", s) for s in range(200)}
     assert len(drawn) > 80 and all(0 <= n <= top for v in drawn for n, top in zip(v, V.counts("pop")))
@@ -64,6 +66,34 @@ def test_the_songs_of_always_have_not_changed():
     assert {g for g in known if known[g] != now[g]} == set()
 
 
+def test_the_codes_already_out_have_not_changed():
+    """Come sopra, per qualche codice coi numeri: le varianti nuove si aggiungono in fondo, quelle che ci sono restano."""
+    with open(os.path.join(ROOT, "tests", "data", "impronte_codici.json"), encoding="utf-8") as f:
+        known = json.load(f)
+    now = {f"{genre} {code}": zlib.crc32(_song(genre, seed=code)["text"].encode()) for genre, code in (k.split() for k in known)}
+    assert {k for k in known if known[k] != now[k]} == set()
+
+
+@pytest.mark.parametrize("genre", ["corale", "preludio"])
+def test_the_chorale_and_the_prelude_change_their_rhythm_and_keep_their_notes(genre):
+    plain = _song(genre, duration=120)
+    heard = {plain["text"]}
+    for n in range(1, V.counts(genre)[1] + 1):
+        song = _song(genre, (0, n, 0, 0), duration=120)
+        heard.add(song["text"])
+        assert song["bars"] == plain["bars"]
+    assert len(heard) == V.counts(genre)[1] + 1
+
+
+def test_the_retouch_keeps_the_notes():
+    text = "8: 80@ 4c*5 4c*5 | 80@ 4e*5 4g*5 | 80@ 8c*5"
+    span = __import__("types").SimpleNamespace(root_pc=0, third=4, fifth=7, seventh=None, has_fifth=True, start_beat=0.0, duration_beats=12.0)
+    notes = lambda how, tail=0: [(t, d, n) for t, d, n, _v in V._notes_of(V.retouch(text, "Piano", how, [span], 12.0, 4.0, tail), "Piano")]
+    assert notes("legate") == [(0, 4, [72]), (4, 2, [76]), (6, 2, [79]), (8, 4, [72])]
+    assert [n[1] for n in notes("ribattute")] == [1.0] * 12 and [n[1] for n in notes("ribattute", 1)][-1] == 4
+    assert notes("passaggio") == [(0, 2, [72]), (2, 2, [72]), (4, 2, [76]), (6, 2, [79]), (8, 4, [72])]      # un accordo solo non dice qual e' la nota di mezzo
+
+
 def test_a_wrong_code_says_so():
     with pytest.raises(ValueError, match="codice"):
         _song("pop", seed="12-ciao")
@@ -80,7 +110,8 @@ def test_every_variant_makes_a_valid_song_as_long_as_the_plain_one(genre):
         numbers = [min(k + 1, top) for top in V.counts(genre)]
         plain, song = _song(genre, seed=50 + k), _song(genre, numbers, seed=50 + k)
         _valid(q, song, 60)
-        assert song["bars"] == plain["bars"] and song["bpm"] == plain["bpm"] and song["text"] != plain["text"], (genre, numbers)
+        same_bars = song["bars"] == plain["bars"] or genre == "bluesacustico"        # li' la variante porta il giro da 8 a 12 battute
+        assert same_bars and song["bpm"] == plain["bpm"] and song["text"] != plain["text"], (genre, numbers)
 
 
 @pytest.mark.parametrize("aspect,parts", [(1, {"comp", "comp2", "bass", "harm"}), (2, {"drums"})])
@@ -122,6 +153,8 @@ def test_the_tables_are_well_made():
             for part, figures in entry.items():
                 for figure in figures if isinstance(figures, tuple) else (figures,):
                     if figure is None:
+                        continue
+                    if figure in D.RETOUCH or figure in D.PRELUDE:
                         continue
                     cell = D.BASS[figure] if part == "bass" else D.CHORDS.get(figure) or D.BROKEN[figure]
                     assert max(s + d for s, d, _x in cell) <= beats + 1e-6, (genre, figure)

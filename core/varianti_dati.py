@@ -51,10 +51,24 @@ BROKEN = {
     "arp_sedici": _broken(.25, (0, 1, 2, 3, 1, 2, 3, 4, 2, 3, 4, 3, 2, 1, 2, 1)),
     "arp_tre": _broken(.25, (0, 2, 3, 0, 2, 3, 0, 2, 3, 0, 2, 3, 0, 2, 3, 4)),
     "arp_largo": ((0, 1, 0), (1, 1, 2), (2, 1, 3), (3, 1, 1)),
+    "arp_sincope": ((0, 1.5, 0), (1.5, .5, 1), (2, 1, 2), (3, .5, 3), (3.5, .5, 2)),
+    "arp_pausa": ((0, 1, 0), (1.5, .5, 1), (2, .5, 2), (2.5, 1.5, 3)),
+    "arp_salto": ((0, .5, 0), (.5, 1, 2), (1.5, .5, 1), (2, .5, 0), (2.5, 1, 3), (3.5, .5, 2)),
     "v_arp": _broken(.5, (0, 1, 2, 3, 2, 1)), "v_arp_scende": _broken(.5, (0, 3, 2, 1, 2, 3)), "v_arp_rada": _broken(1, (0, 2, 3)),
     "s_arp": _broken(.5, (0, 1, 2, 3, 2, 1)), "s_arp_scende": _broken(.5, (0, 3, 2, 1, 2, 1)), "s_arp_rada": ((0, 1, 0), (1, .5, 2), (1.5, 1, 3), (2.5, .5, 1)),
     "b_arp": _broken(.5, (0, 1, 2, 3, 1, 2, 1)),
 }
+
+# il preludio (core.preludio), per mezza battuta: (inizio, durata, voci): 0 il basso, 1-4 le voci dalla piu' bassa alla piu' alta
+PRELUDE = {
+    "p_respiro": ((0, .5, (0,)), (.5, .25, (2,)), (.75, .25, (3,)), (1, .5, (4,)), (1.5, .25, (3,)), (1.75, .25, (2,))),
+    "p_accordi": ((0, .5, (0,)), (.5, .5, (2, 3, 4)), (1, .5, (2, 3, 4)), (1.5, .5, (2, 3, 4))),
+    "p_ottavi": ((0, .5, (0,)), (.5, .5, (2,)), (1, .5, (4,)), (1.5, .5, (3,))),
+    "p_canto": ((0, .75, (0, 4)), (.75, .25, (2,)), (1, .25, (3,)), (1.25, .25, (2,)), (1.5, .25, (1,)), (1.75, .25, (2,))),
+}
+
+# i ritocchi del corale: le note restano quelle, cambia solo come si muovono (core.varianti.retouch)
+RETOUCH = ("legate", "ribattute", "passaggio")
 
 # ---- il basso: (inizio, durata, grado): 1 la fondamentale, 5 la quinta, 8 l'ottava, 3 la terza
 BASS = {
@@ -129,12 +143,21 @@ GROOVES = {
     "polka": ({"comp": "due_quattro", "bass": "quarti"}, {"comp": "levare", "bass": "scala"}),
     "mazurka": ({"comp": "v_leggero", "bass": "v_due"}, {"comp": "v_dondolo", "bass": "v_tenuto"}, {"comp": ("v_arp", "v_leggero"), "bass": "v_scala"}),
     "tarantella": ({"comp": "s_salto", "bass": "s_salto"}, {"comp": "s_dondolo", "bass": "s_due"}, {"comp": ("s_arp", "s_levare"), "bass": "s_cammina"}),
-    "pianosolo": ({"comp": ("arp_onda", "arp_rada")}, {"comp": ("arp_largo", "arp_alberti")}, {"comp": ("arp_alberti", "arp_scende")}),
+    "pianosolo": ({"comp": ("arp_onda", "arp_rada")}, {"comp": ("arp_largo", "arp_alberti")}, {"comp": ("arp_alberti", "arp_scende")},
+                  {"comp": ("arp_sincope", "arp_onda")}, {"comp": ("arp_pausa", "arp_salto")}, {"comp": ("arp_salto", "arp_dito")}),
+    "preludio": ({"comp": "p_respiro"}, {"comp": "p_accordi"}, {"comp": "p_ottavi"}, {"comp": "p_canto"}),
+    "corale": ({"comp": "legate", "bass": "passaggio", "melody": "passaggio"}, {"comp": "ribattute", "bass": "legate", "melody": "legate"},
+               {"comp": "legate", "bass": "ribattute", "melody": "ribattute"}, {"comp": "passaggio", "bass": "legate", "melody": "passaggio"},
+               {"comp": "ribattute", "bass": "passaggio", "melody": "legate"}),
     "minuetto": ({"comp": "v_arp"}, {"comp": ("v_tenuto", "v_arp_scende")}, {"comp": ("v_arp_rada", "v_due")}),
     "newwave": ({"comp": ("arp_scende", "plettro"), "bass": ("puntato", "ottavi_salto")}, {"comp": ("arp_dito", "levare"), "bass": "tre_tre_due"},
                 {"comp": ("arp_tre", "anticipo"), "bass": "ottave"}),
     "fusion": ({"comp": "charleston", "bass": "molleggiato"}, {"comp": "colpi", "bass": "sincopato"}, {"comp": "bossa_rovescia", "bass": "puntato"}),
     "psichedelico": ({"comp2": "arp_onda", "bass": "ottavi_salto"}, {"comp2": "arp_scende", "bass": "tre_tre_due"}, {"comp2": "arp_tre", "bass": "sincopato"}),
+    "modale": ({"comp": "charleston"}, {"comp": ("meta", "charleston_levare"), "bass": ("meta", None)}, {"comp": "due_quattro", "bass": ("puntato", None)}),
+    "bluesacustico": ({"comp": "arp_dito"}, {"comp": "plettro_folk"}, {"comp": ("arp_rada", "charleston")}),
+    "folk": ({"comp": ("arp_onda", "plettro_folk"), "bass": "puntato"}, {"comp": ("arp_rada", "plettro"), "bass": ("tenuto", "meta")}, {"comp": ("arp_salto", "tre_tre_due"), "bass": ("meta", "tre_tre_due")}),
+    "sinfonica": ({"comp": ("arp_alberti", "ottavi"), "bass": "quarti"}, {"comp": ("quarti", "arp_onda"), "bass": ("meta", "scala")}, {"comp": ("levare", "arp_rada"), "bass": ("marcia_quarti", "meta")}),
 }
 
 
@@ -205,6 +228,10 @@ DRUM_BARS = {
     "b_tamburo": _kit("x.......x...x.", "......x...x...", "x.o.o.x.o.x.o."),
     "b_fitta": _kit("x.....x...x...", "....o...x...x.", "xoxoxoxoxoxoxo"),
     "b_colpi": _kit("x.....x...x...", "..o.o...o...o.", ""),
+    # il blues acustico: il piede, le mani, il tamburello
+    "piede_mani": _kit("x.......x.......", "", "", "", (("clap", "....x.......x..."),)),
+    "piede_quarti": _kit("x...o...x...o...", "", "", "", (("tambourine", "....x.......x..."),)),
+    "piede_solo": _kit("x...x...x...x...", ""),
 }
 
 DRUMS = {
@@ -220,6 +247,7 @@ DRUMS = {
     "polka": ("due_quarti", "marcia_leggera"), "mazurka": ("m_accento", "v_leggera", "v_vuota"), "tarantella": ("s_danza", "s_salto", "s_battimani"),
     "bigband": ("t_quarti", "t_piatto"), "fusion": ("sedicesimi", "ghost", "due_passi"), "newwave": ("a_quarti", "cassa_quattro", "tom"),
     "psichedelico": ("tom", "a_quarti", "spinta"), "metal": ("a_quarti", "mezzo_tempo"),
+    "modale": ("t_piatto", "t_quarti", "t_spazzole"), "bluesacustico": ("piede_mani", "piede_quarti", "piede_solo"), "folk": ("bordo", "due_quarti", "mezzo_rado"),
 }
 
 # ---- le forme (core.varianti.reshape): il nome del cambiamento
@@ -233,6 +261,8 @@ FORMS = {
     "jazz": ("assolo_presto", "tema_corto"), "swing": ("assolo_presto", "tema_corto"),
     "blues": ("assolo_dopo", "assolo_ultimo"),
     "minuetto": ("da_capo_corto", "trio_presto"),
+    "corale": ("alternata", "ritorno_doppio"), "preludio": ("alternata", "ritorno_doppio"),
+    "modale": ("assolo_presto", "tema_corto", "strumentale"), "bluesacustico": ("assolo_dopo", "assolo_ultimo"), "folk": _SONG_FORMS, "sinfonica": ("centro_presto",),
 }
 
 # ---- gli strumenti e i giri: {"instruments": {parte: strumenti in ordine di preferenza}, "prog": {modo: (strofa, ritornello, ponte)}}
@@ -267,7 +297,13 @@ SOUNDS = {
                     {"instruments": {"melody": ("Lead_1_square", "Lead"), "comp2": ("Synth_Strings_1",)}, "prog": {"major": ("half_cadence", "royal_road", "pop"), "minor": ("wave_fall", "minor_rock", "phrygian")}},
                     {"instruments": {"comp2": ("Vibraphone",)}, "prog": {"major": ("mixolydian", "deceptive", "pop"), "minor": ("minor_plagal", "wave_dark", "minor_epic")}}),
     "orchestrale": ({"instruments": {"melody": ("Violin",)}, "prog": {"major": ("half_cadence", "canon", "bridge_dominants"), "minor": ("andalusian", "minor_epic", "bridge_relative")}},
-                    {"instruments": {"melody": ("French_Horn",), "horn": ("Trombone",)}, "prog": {"major": ("borrowed_iv", "ballad", "bridge_dominants"), "minor": ("minor_plagal", "minor_deceptive", "bridge_relative")}}),
+                    {"instruments": {"melody": ("French_Horn",), "horn": ("Trombone",)}, "prog": {"major": ("borrowed_iv", "ballad", "bridge_dominants"), "minor": ("minor_plagal", "minor_deceptive", "bridge_relative")}},
+                    # le scene del cinema muto (core.scene)
+                    {"scene": "inseguimento", "instruments": {"melody": ("Trumpet", "Clarinet")}, "prog": {"major": ("half_cadence", "canon", "bridge_dominants"), "minor": ("scene_chase", "minor_circle", "bridge_relative")}},
+                    {"scene": "mistero", "instruments": {"melody": ("Clarinet", "Bassoon")}, "prog": {"major": ("borrowed_iv", "ballad", "bridge_dominants"), "minor": ("scene_mystery", "minor_plagal", "bridge_relative")}},
+                    {"scene": "tempesta", "instruments": {"melody": ("Violin", "Trumpet")}, "prog": {"major": ("borrowed_flat6", "deceptive", "bridge_dominants"), "minor": ("scene_storm", "minor_epic", "bridge_relative")}},
+                    {"scene": "amore", "instruments": {"melody": ("Violin", "Oboe")}, "prog": {"major": ("scene_love", "canon", "bridge_dominants"), "minor": ("minor_circle", "line_cliche", "bridge_relative")}},
+                    {"scene": "trionfo", "instruments": {"melody": ("Trumpet", "Violin"), "horn": ("Trombone",)}, "prog": {"major": ("scene_triumph", "liscio_fourth", "bridge_dominants"), "minor": ("minor_epic", "andalusian", "bridge_relative")}}),
     "blues": ({"instruments": {"melody": ("Clean_Guitar", "Overdriven_Guitar"), "comp2": ("Piano",)}, "prog": {"major": ("jazz_blues", "jazz_blues", "jazz_blues")}},
               {"instruments": {"melody": ("Trumpet",)}}, {"instruments": {"melody": ("Alto_Sax",), "comp2": ("Electric_Piano_1", "Piano")}}),
     "reggae": ({"instruments": {"melody": ("Trumpet",)}, "prog": {"major": ("mixolydian", "reggae_roots", "reggae_ii"), "minor": ("dorian_vamp", "reggae_minor_fall", "reggae_minor_roots")}},
@@ -333,4 +369,16 @@ SOUNDS = {
     "psichedelico": ({"instruments": {"melody": ("Flute",)}, "prog": {"major": ("psych_flat3", "mixolydian", "psych_climb"), "minor": ("phrygian", "psych_dorian", "andalusian")}},
                      {"instruments": {"melody": ("Sitar", "Rock_Organ")}, "prog": {"major": ("borrowed_flat6", "psych_climb", "mixolydian"), "minor": ("andalusian", "dorian_vamp", "phrygian")}},
                      {"instruments": {"melody": ("Clean_Guitar", "Flute")}, "prog": {"minor": ("rock_stay", "phrygian", "psych_dorian")}}),
+    "modale": ({"instruments": {"melody": ("Vibraphone",)}, "prog": {"major": ("modal_lydian_still",) * 3, "minor": ("modal_dorian_step",) * 3}},
+               {"instruments": {"melody": ("Flute",)}, "prog": {"major": ("modal_lydian",) * 3, "minor": ("modal_dorian_fall",) * 3}},
+               {"instruments": {"melody": ("Trumpet",), "comp": ("Jazz_Guitar",)}, "prog": {"major": ("modal_lydian",) * 3, "minor": ("dorian_vamp",) * 3}}),
+    "bluesacustico": ({"instruments": {"melody": ("Violin",)}, "prog": {"major": ("country_eight",) * 3, "minor": ("minor_eight",) * 3}},
+                      {"instruments": {"melody": ("Acoustic_Guitar_Steel", "Nylon_Guitar")}, "prog": {"major": ("ragtime_twelve",) * 3, "minor": ("minor_twelve",) * 3}},
+                      {"instruments": {"melody": ("Clarinet",), "comp": ("Banjo",)}, "prog": {"major": ("ragtime_eight",) * 3, "minor": ("minor_eight",) * 3}}),
+    "folk": ({"instruments": {"melody": ("Violin",), "comp2": ("Accordion",)}, "prog": {"major": ("folk_walk", "folk_open_refrain", "folk_ballad"), "minor": ("folk_lament", "folk_light_refrain", "folk_dorian")}},
+             {"instruments": {"melody": ("Oboe",), "comp2": ("Banjo",)}, "prog": {"major": ("folk_mixolydian", "folk_refrain", "folk_ballad"), "minor": ("folk_road", "folk_dark_refrain", "folk_dorian")}},
+             {"instruments": {"melody": ("Pan_Flute",), "comp": ("Nylon_Guitar",)}, "prog": {"major": ("canon", "folk_open_refrain", "folk_ballad"), "minor": ("andalusian", "folk_light_refrain", "folk_dorian")}}),
+    "sinfonica": ({"instruments": {"melody": ("Flute",), "comp2": ("Oboe",)}, "prog": {"major": ("symph_hymn", "symph_answer", "symph_pedal"), "minor": ("symph_sigh", "symph_answer", "symph_pedal")}},
+                  {"instruments": {"melody": ("Clarinet",), "comp2": ("Bassoon", "Flute")}, "prog": {"major": ("symph_gallant", "symph_song", "symph_sequence"), "minor": ("symph_storm", "symph_answer", "symph_sequence")}},
+                  {"instruments": {"melody": ("Trumpet",), "horn": ("Trombone",)}, "prog": {"major": ("symph_period", "symph_answer", "symph_sequence"), "minor": ("symph_storm", "symph_song", "symph_pedal")}}),
 }

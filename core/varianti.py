@@ -1,12 +1,13 @@
-"""Il codice di un brano rapido: il seme e quattro numeri, «12345-2-0-3-1».
+"""Il codice di un brano rapido: il seme e cinque numeri, «12345-2-0-3-1-4».
 
-I quattro numeri scelgono una variante di forma, di accompagnamento e basso, di batteria, di strumenti e giri di accordi. Zero vuol
-dire quella che sceglie il seme da solo: un seme senza numeri da' il brano di sempre. Le varianti stanno in core.varianti_dati e si
+I cinque numeri scelgono una variante di forma, di accompagnamento e basso, di batteria, di strumenti e giri di accordi, di tema. Un
+codice di quattro numeri ha il tema di sempre. Zero vuol dire quella che sceglie il seme da solo: un seme senza numeri da' il brano di sempre. Le varianti stanno in core.varianti_dati e si
 applicano dopo che il gruppo del genere ha scritto le sue parti:
 
   - la forma cambia l'ordine delle sezioni, mai quante battute dura il brano;
   - accompagnamento e basso risuonano le stesse note con un'altra figura; le battute dove il gruppo tace, si ferma o chiude restano;
-  - la batteria cambia la battuta di base e tiene gli stacchi, i fill e il piatto che il gruppo sta suonando.
+  - la batteria cambia la battuta di base e tiene gli stacchi, i fill e il piatto che il gruppo sta suonando;
+  - il tema racconta in un altro modo le figure del genere, lo stesso per tutto il brano (core.temi).
 """
 
 import random
@@ -16,39 +17,46 @@ from typing import List, Optional, Sequence, Tuple
 
 from core.i18n import tr
 
-from .varianti_dati import BASS, BROKEN, CHORDS, DRUM_BARS, DRUMS, FORMS, GROOVES, SOUNDS
+from .temi import THEMES
+from .varianti_dati import BASS, BROKEN, CHORDS, DRUM_BARS, DRUMS, FORMS, GROOVES, RETOUCH, SOUNDS
 
-ASPECTS = ("form", "groove", "drums", "sound")
+ASPECTS = ("form", "groove", "drums", "sound", "theme")
 _TABLES = (FORMS, GROOVES, DRUMS, SOUNDS)
-_CODE = re.compile(r"\s*(\d+)((?:-\d+){0,4})\s*")
-NONE = (0, 0, 0, 0)
+_CODE = re.compile(r"\s*(\d+)((?:-\d+){0,5})\s*")
+NONE = (0, 0, 0, 0, 0)
+NO_THEME = ("preludio",)      # una figura e un'armonia, senza un tema: e' gia' la figura a cambiare
 
 
 def counts(genre: str) -> Tuple[int, ...]:
-    """Quante varianti ha il genere, per ognuno dei quattro aspetti (oltre allo zero)."""
-    return tuple(len(table.get(genre, ())) for table in _TABLES)
+    """Quante varianti ha il genere, per ognuno dei cinque aspetti (oltre allo zero)."""
+    return (*(len(table.get(genre, ())) for table in _TABLES), THEMES if genre not in NO_THEME else 0)
 
 
 def read_code(text) -> Optional[Tuple[int, Tuple[int, ...]]]:
-    """(seme, i quattro numeri) di un codice «12345-2-0-3-1» o di un seme da solo; None se non e' un codice."""
+    """(seme, i cinque numeri) di un codice «12345-2-0-3-1-4» o di un seme da solo; None se non e' un codice."""
     m = _CODE.fullmatch(str(text))
     if not m:
         return None
     numbers = [int(x) for x in m.group(2).split("-")[1:]]
-    return int(m.group(1)), tuple((numbers + [0] * 4)[:4])
+    return int(m.group(1)), tuple((numbers + [0] * 5)[:5])
 
 
 def write_code(seed: int, variants: Sequence[int]) -> str:
-    return f"{seed}" + ("-" + "-".join(map(str, variants)) if any(variants) else "")
+    return f"{seed}" + ("-" + "-".join(map(str, shown(variants))) if any(variants) else "")
+
+
+def shown(variants: Sequence[int]) -> List[int]:
+    """I numeri da scrivere: il quinto solo se c'e', cosi' i codici di quattro restano come sono."""
+    return list(variants[:4]) + [n for n in variants[4:] if n]
 
 
 def choose(genre: str, wanted, seed: int) -> Tuple[int, ...]:
-    """I quattro numeri: 'wanted' e' None (tutti zero), "new" (a caso) o quattro valori, dove None sta per «a caso». Un numero che
+    """I cinque numeri: 'wanted' e' None (tutti zero), "new" (a caso) o fino a cinque valori, dove None sta per «a caso». Un numero che
     il genere non ha vale zero. 'seed' decide quelli a caso, cosi' la stessa richiesta da' lo stesso brano."""
     top = counts(genre)
     if wanted is None or wanted == "":
         return NONE
-    values = [None] * 4 if wanted == "new" else (list(wanted) + [0] * 4)[:4]
+    values = [None] * 5 if wanted == "new" else (list(wanted) + [0] * 5)[:5]
     out = []
     for name, value, most in zip(ASPECTS, values, top):
         if value is None:
@@ -103,8 +111,7 @@ def _centre(body: list) -> Optional[Tuple[int, int]]:
 
 def reshape(genre: str, number: int, sections: list) -> list:
     """Le sezioni [(nome, ruolo, battute)] nell'ordine della variante: le stesse, spostate, o con un altro
-    ruolo. Dove il brano e' troppo corto per
-    cambiare, com'erano."""
+    ruolo. Dove il brano e' troppo corto per cambiare, com'erano."""
     if not number:
         return sections
     how = FORMS[genre][number - 1]
@@ -170,6 +177,18 @@ def reshape(genre: str, number: int, sections: list) -> list:
         centre = _centre(body)
         if centre and choruses and centre[0] > choruses[0]:
             made = _move(body, *centre, choruses[0])
+    elif how in ("alternata", "ritorno_doppio"):             # A e B una volta per uno, o la A che torna due volte di fila
+        a, b = [s for s in body if s[1] == "verse"], [s for s in body if s[1] != "verse"]
+        if how == "alternata" and len(a) + len(b) >= 4 and abs(len(a) - len(b)) <= 1:
+            lead, reply = (a, b) if len(a) >= len(b) else (b, a)
+            if lead is a:
+                made = [s for pair in zip(lead, reply) for s in pair] + lead[len(reply):]
+        elif how == "ritorno_doppio" and len(a) >= 3 and len(b) >= 2:
+            made = [a[0], *b[:2], *a[1:3], *b[2:3]]
+            rest = list(body)
+            for s in made:
+                rest.remove(s)
+            made += rest
     return [*sections[:first], *made, *sections[stop:]]
 
 
@@ -322,6 +341,52 @@ def replay(body: str, part: str, instrument_name: str, figure: str, chords, tota
     return _write(made, total, 8 if _on_grid([(t, d, 0, 0) for t, d, _n, _v in made], 0.5) else 16)
 
 
+def retouch(body: str, instrument_name: str, how: str, chords, total: float, bar_beats: float, tail: int = 0) -> str:
+    """Le stesse note mosse in un altro modo: «legate» unisce quelle ripetute, «ribattute» divide le minime, «passaggio» riempie le
+    terze con la nota di mezzo in levare. 'tail': le battute in fondo che restano come sono."""
+    from .bigband import _on_grid, _write
+    from .newwave import _pcs
+    heard = _notes_of(body, instrument_name)
+    if not heard or not _on_grid([(t, d, 0, 0) for t, d, _n, _v in heard], 0.25):
+        return body
+    stop, out = total - tail * bar_beats, []
+    scale = {pc % 12 for span in chords or [] for pc in _pcs(span)}
+    for k, (t, d, notes, loud) in enumerate(heard):
+        after = heard[k + 1] if k + 1 < len(heard) else None
+        if t + d > stop + 1e-6:
+            out.append((t, d, notes, loud))
+        elif how == "legate":
+            same = out and out[-1][2] == notes and abs(out[-1][0] + out[-1][1] - t) < 1e-6
+            if same and int(out[-1][0] // bar_beats) == int(t // bar_beats):
+                out[-1] = (out[-1][0], out[-1][1] + d, notes, out[-1][3])
+            else:
+                out.append((t, d, notes, loud))
+        elif how == "ribattute" and d >= 2 - 1e-6 and abs(d - round(d)) < 1e-6:
+            out += [(t + i, 1.0, notes, max(30, loud - (0 if i == 0 else 7))) for i in range(int(round(d)))]
+        elif how == "passaggio" and after and d >= 1 and abs(after[0] - t - d) < 1e-6 and len(after[2]) == len(notes) \
+                and (middle := _between(notes, after[2], scale)):
+            out += [(t, d - 0.5, notes, loud), (t + d - 0.5, 0.5, middle, max(30, loud - 6))]
+        else:
+            out.append((t, d, notes, loud))
+    return _write(out, total, 8 if _on_grid([(t, d, 0, 0) for t, d, _n, _v in out], 0.5) else 16)
+
+
+def _between(now: Sequence[int], then: Sequence[int], scale) -> Optional[List[int]]:
+    """Le note di mezzo fra due prese: chi salta di terza passa dal grado in mezzo, chi non si muove resta; None se non si puo'."""
+    out, moved = [], False
+    for p, q in zip(now, then):
+        steps = [n for n in range(min(p, q) + 1, max(p, q)) if n % 12 in scale]
+        if abs(p - q) in (3, 4) and len(steps) == 1:
+            out.append(steps[0])
+            moved = True
+        elif abs(p - q) in (0, 12):
+            out.append(p)
+        else:
+            return None
+    clear = all((b - a) % 12 not in (1, 2, 11) for i, a in enumerate(out) for b in out[i + 1:])
+    return out if moved and clear else None
+
+
 def groove(c: dict, bodies: dict, active, role: str, bars: int, bar_beats: float, last: bool) -> dict:
     """Le parti di accompagnamento e basso con le figure della variante: {parte: testo}."""
     number, chords = c["variants"][1], bodies.get("_chords") or bodies.get("_harmony")
@@ -331,10 +396,15 @@ def groove(c: dict, bodies: dict, active, role: str, bars: int, bar_beats: float
     from .riprese import clear_text
     from .ska import steady_bass
     total, made = bars * bar_beats, {}
-    for part in ("comp", "comp2", "bass"):
+    for part in ("comp", "comp2", "bass", "melody"):
         figure = _figure(c["genre"], number, part, role)
         if not figure or part not in active or not bodies.get(part) or not free_part(c, part):
             continue
+        if figure in RETOUCH:
+            made[part] = retouch(bodies[part], c["instruments"][part], figure, chords, total, bar_beats, tail=2 if last else 0)
+            continue
+        if figure not in (BASS if part == "bass" else CHORDS) and figure not in BROKEN:
+            continue                                         # una figura che il genere suona da se' (il preludio)
         text = replay(bodies[part], part, c["instruments"][part], figure, chords, total, bar_beats, tail=2 if last else 0)
         if part == "bass":
             made[part] = steady_bass(text, bodies.get("melody"), chords, total=total)
