@@ -13,11 +13,11 @@ I gradi si contano sulla scala (0 = la tonica, 7 = l'ottava); ogni figura dura d
 """
 
 import random
-from typing import Dict, List, Optional
+from typing import Dict, Optional
 
 from .insieme import free_part, kindred, led, until_change
 from .marcia import within
-from .newwave import _at, _pcs, _settle
+from .newwave import _at, _pcs
 from .orchestrale import _grip, answers
 from .reggae import sing
 from .rock import _span_at
