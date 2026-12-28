@@ -64,6 +64,34 @@ def test_the_songs_of_always_have_not_changed():
     assert {g for g in known if known[g] != now[g]} == set()
 
 
+def test_the_codes_already_out_have_not_changed():
+    """Come sopra, per qualche codice coi numeri: le varianti nuove si aggiungono in fondo, quelle che ci sono restano."""
+    with open(os.path.join(ROOT, "tests", "data", "impronte_codici.json"), encoding="utf-8") as f:
+        known = json.load(f)
+    now = {f"{genre} {code}": zlib.crc32(_song(genre, seed=code)["text"].encode()) for genre, code in (k.split() for k in known)}
+    assert {k for k in known if known[k] != now[k]} == set()
+
+
+@pytest.mark.parametrize("genre", ["corale", "preludio"])
+def test_the_chorale_and_the_prelude_change_their_rhythm_and_keep_their_notes(genre):
+    plain = _song(genre, duration=120)
+    heard = {plain["text"]}
+    for n in range(1, V.counts(genre)[1] + 1):
+        song = _song(genre, (0, n, 0, 0), duration=120)
+        heard.add(song["text"])
+        assert song["bars"] == plain["bars"]
+    assert len(heard) == V.counts(genre)[1] + 1
+
+
+def test_the_retouch_keeps_the_notes():
+    text = "8: 80@ 4c*5 4c*5 | 80@ 4e*5 4g*5 | 80@ 8c*5"
+    span = __import__("types").SimpleNamespace(root_pc=0, third=4, fifth=7, seventh=None, has_fifth=True, start_beat=0.0, duration_beats=12.0)
+    notes = lambda how, tail=0: [(t, d, n) for t, d, n, _v in V._notes_of(V.retouch(text, "Piano", how, [span], 12.0, 4.0, tail), "Piano")]
+    assert notes("legate") == [(0, 4, [72]), (4, 2, [76]), (6, 2, [79]), (8, 4, [72])]
+    assert [n[1] for n in notes("ribattute")] == [1.0] * 12 and [n[1] for n in notes("ribattute", 1)][-1] == 4
+    assert notes("passaggio") == [(0, 2, [72]), (2, 2, [72]), (4, 2, [76]), (6, 2, [79]), (8, 4, [72])]      # un accordo solo non dice qual e' la nota di mezzo
+
+
 def test_a_wrong_code_says_so():
     with pytest.raises(ValueError, match="codice"):
         _song("pop", seed="12-ciao")
@@ -122,6 +150,8 @@ def test_the_tables_are_well_made():
             for part, figures in entry.items():
                 for figure in figures if isinstance(figures, tuple) else (figures,):
                     if figure is None:
+                        continue
+                    if figure in D.RETOUCH or figure in D.PRELUDE:
                         continue
                     cell = D.BASS[figure] if part == "bass" else D.CHORDS.get(figure) or D.BROKEN[figure]
                     assert max(s + d for s, d, _x in cell) <= beats + 1e-6, (genre, figure)

@@ -51,10 +51,24 @@ BROKEN = {
     "arp_sedici": _broken(.25, (0, 1, 2, 3, 1, 2, 3, 4, 2, 3, 4, 3, 2, 1, 2, 1)),
     "arp_tre": _broken(.25, (0, 2, 3, 0, 2, 3, 0, 2, 3, 0, 2, 3, 0, 2, 3, 4)),
     "arp_largo": ((0, 1, 0), (1, 1, 2), (2, 1, 3), (3, 1, 1)),
+    "arp_sincope": ((0, 1.5, 0), (1.5, .5, 1), (2, 1, 2), (3, .5, 3), (3.5, .5, 2)),
+    "arp_pausa": ((0, 1, 0), (1.5, .5, 1), (2, .5, 2), (2.5, 1.5, 3)),
+    "arp_salto": ((0, .5, 0), (.5, 1, 2), (1.5, .5, 1), (2, .5, 0), (2.5, 1, 3), (3.5, .5, 2)),
     "v_arp": _broken(.5, (0, 1, 2, 3, 2, 1)), "v_arp_scende": _broken(.5, (0, 3, 2, 1, 2, 3)), "v_arp_rada": _broken(1, (0, 2, 3)),
     "s_arp": _broken(.5, (0, 1, 2, 3, 2, 1)), "s_arp_scende": _broken(.5, (0, 3, 2, 1, 2, 1)), "s_arp_rada": ((0, 1, 0), (1, .5, 2), (1.5, 1, 3), (2.5, .5, 1)),
     "b_arp": _broken(.5, (0, 1, 2, 3, 1, 2, 1)),
 }
+
+# il preludio (core.preludio), per mezza battuta: (inizio, durata, voci): 0 il basso, 1-4 le voci dalla piu' bassa alla piu' alta
+PRELUDE = {
+    "p_respiro": ((0, .5, (0,)), (.5, .25, (2,)), (.75, .25, (3,)), (1, .5, (4,)), (1.5, .25, (3,)), (1.75, .25, (2,))),
+    "p_accordi": ((0, .5, (0,)), (.5, .5, (2, 3, 4)), (1, .5, (2, 3, 4)), (1.5, .5, (2, 3, 4))),
+    "p_ottavi": ((0, .5, (0,)), (.5, .5, (2,)), (1, .5, (4,)), (1.5, .5, (3,))),
+    "p_canto": ((0, .75, (0, 4)), (.75, .25, (2,)), (1, .25, (3,)), (1.25, .25, (2,)), (1.5, .25, (1,)), (1.75, .25, (2,))),
+}
+
+# i ritocchi del corale: le note restano quelle, cambia solo come si muovono (core.varianti.retouch)
+RETOUCH = ("legate", "ribattute", "passaggio")
 
 # ---- il basso: (inizio, durata, grado): 1 la fondamentale, 5 la quinta, 8 l'ottava, 3 la terza
 BASS = {
@@ -129,7 +143,12 @@ GROOVES = {
     "polka": ({"comp": "due_quattro", "bass": "quarti"}, {"comp": "levare", "bass": "scala"}),
     "mazurka": ({"comp": "v_leggero", "bass": "v_due"}, {"comp": "v_dondolo", "bass": "v_tenuto"}, {"comp": ("v_arp", "v_leggero"), "bass": "v_scala"}),
     "tarantella": ({"comp": "s_salto", "bass": "s_salto"}, {"comp": "s_dondolo", "bass": "s_due"}, {"comp": ("s_arp", "s_levare"), "bass": "s_cammina"}),
-    "pianosolo": ({"comp": ("arp_onda", "arp_rada")}, {"comp": ("arp_largo", "arp_alberti")}, {"comp": ("arp_alberti", "arp_scende")}),
+    "pianosolo": ({"comp": ("arp_onda", "arp_rada")}, {"comp": ("arp_largo", "arp_alberti")}, {"comp": ("arp_alberti", "arp_scende")},
+                  {"comp": ("arp_sincope", "arp_onda")}, {"comp": ("arp_pausa", "arp_salto")}, {"comp": ("arp_salto", "arp_dito")}),
+    "preludio": ({"comp": "p_respiro"}, {"comp": "p_accordi"}, {"comp": "p_ottavi"}, {"comp": "p_canto"}),
+    "corale": ({"comp": "legate", "bass": "passaggio", "melody": "passaggio"}, {"comp": "ribattute", "bass": "legate", "melody": "legate"},
+               {"comp": "legate", "bass": "ribattute", "melody": "ribattute"}, {"comp": "passaggio", "bass": "legate", "melody": "passaggio"},
+               {"comp": "ribattute", "bass": "passaggio", "melody": "legate"}),
     "minuetto": ({"comp": "v_arp"}, {"comp": ("v_tenuto", "v_arp_scende")}, {"comp": ("v_arp_rada", "v_due")}),
     "newwave": ({"comp": ("arp_scende", "plettro"), "bass": ("puntato", "ottavi_salto")}, {"comp": ("arp_dito", "levare"), "bass": "tre_tre_due"},
                 {"comp": ("arp_tre", "anticipo"), "bass": "ottave"}),
@@ -233,6 +252,7 @@ FORMS = {
     "jazz": ("assolo_presto", "tema_corto"), "swing": ("assolo_presto", "tema_corto"),
     "blues": ("assolo_dopo", "assolo_ultimo"),
     "minuetto": ("da_capo_corto", "trio_presto"),
+    "corale": ("alternata", "ritorno_doppio"), "preludio": ("alternata", "ritorno_doppio"),
 }
 
 # ---- gli strumenti e i giri: {"instruments": {parte: strumenti in ordine di preferenza}, "prog": {modo: (strofa, ritornello, ponte)}}
