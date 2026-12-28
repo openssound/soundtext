@@ -3788,5 +3788,15 @@
  "{size} MB · suona finché manca la «Base di suoni»": "{size} MB · suena mientras falte la «Base de sonidos»",
  "{size} MB · predefinito dell'app, si scarica al primo Play": "{size} MB · predeterminado de la app, se descarga en el primer Play",
  "Impossibile leggere il file '{0}': {e}": "No se puede leer el archivo '{0}': {e}",
- "Il file contiene più brani: quale importo?": "El archivo contiene varias piezas: ¿cuál se importa?"
+ "Il file contiene più brani: quale importo?": "El archivo contiene varias piezas: ¿cuál se importa?",
+ "codice del brano non valido: {code}": "código de canción no válido: {code}",
+ "Forma: l'ordine delle sezioni": "Forma: el orden de las secciones",
+ "Accompagnamento e basso: un'altra figura": "Acompañamiento y bajo: otra figura",
+ "Batteria: un altro ritmo": "Batería: otro ritmo",
+ "Strumenti e giri di accordi": "Instrumentos y progresiones de acordes",
+ "Riprendi dal brano": "Tomar de la canción",
+ "Scrive qui il codice del brano appena composto: cambia un numero solo e ricomponi.": "Escribe aquí el código de la canción recién compuesta: cambia un solo número y vuelve a componer.",
+ "Varianti (0 = sceglie il seme):": "Variantes (0 = elige la semilla):",
+ "I quattro numeri dopo il seme (12345-2-0-3-1) sono le varianti di forma, accompagnamento e basso, batteria, strumenti e accordi: 0 vuol dire quella che sceglie il seme. Cambiane uno e crea.": "Los cuatro números después de la semilla (12345-2-0-3-1) son las variantes de forma, acompañamiento y bajo, batería, instrumentos y acordes: 0 es la que elige la semilla. Cambia uno y crea.",
+ "Il seme è un numero, da solo o seguito dai quattro numeri delle varianti: 12345-2-0-3-1.": "La semilla es un número, solo o seguido de los cuatro números de las variantes: 12345-2-0-3-1."
 }

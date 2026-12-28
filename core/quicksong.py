@@ -17,6 +17,7 @@ import random
 import re
 from typing import Dict, List, Optional, Tuple
 
+from core import varianti
 from core.humanize_text import humanize_drums, humanize_part
 from core.i18n import tr
 
@@ -613,8 +614,16 @@ def resolve(options: Optional[dict] = None) -> dict:
     flavor = _genre_flavor(genre, mood)
     if flavor:
         recipe = {**recipe, **flavor.get("recipe", {})}
-    seed = options.get("seed")
-    seed = _random.randrange(2 ** 31) if seed is None or seed == "" else _int(seed, 0)
+    seed, wanted = options.get("seed"), options.get("variants")
+    if isinstance(seed, str) and "-" in seed.strip("- "):       # un codice intero, «12345-2-0-3-1» (core.varianti)
+        code = varianti.read_code(seed)
+        if code is None:
+            raise ValueError(tr("codice del brano non valido: {code}", code=seed))
+        seed, wanted = code[0], code[1] if wanted is None else wanted
+    if seed is None or seed == "":
+        seed = _random.randrange(2 ** 31)
+    seed = _int(seed, 0)
+    variants = varianti.choose(genre, wanted, seed)
 
     parts_in = dict(options.get("parts") or {})
     seeds = {}
@@ -859,6 +868,10 @@ def resolve(options: Optional[dict] = None) -> dict:
         instruments["pad"] = random.Random(f"{seeds['pad']}/villaggio/{mood}").choice(replies)       # chi risponde al solista (core.afro)
     if drums is None:
         instruments.pop("drums", None)
+    if variants[3]:                                          # gli strumenti e i giri della variante
+        if ensemble == recipe["ens"]:
+            instruments = varianti.recast(genre, variants[3], instruments)
+        prog_triple = varianti.sound(genre, variants[3]).get("prog", {}).get(mode) or prog_triple
     for part, spec in parts_in.items():
         if spec.get("instrument") and part in instruments:
             instruments[part] = spec["instrument"]
@@ -922,7 +935,7 @@ def resolve(options: Optional[dict] = None) -> dict:
             "chords": str(options.get("chords") or "").strip(), "parts": parts_in, "drum_fill": drum_fill,
             "keep_hat": bool(recipe.get("keep_hat")), "scale": recipe.get("scale", ""), "straight": bool(recipe.get("straight")),
             "steady_parts": tuple(recipe.get("steady_parts", ())),
-            "formation": formation, "left_out": left_out,
+            "formation": formation, "left_out": left_out, "variants": variants,
             "track_names": {p: _track_label(n) for p, n in (recipe.get("tracks") or {}).items() if p in instruments}}
 
 
@@ -1132,11 +1145,17 @@ def _song_result(c, options, key, bpm, meter, header, active, patterns, boxes, o
     saved["seeds"] = c["seeds"]
     saved["styles"] = {p: s for p, s in c["styles"].items() if s}
     saved["instruments"] = c["instruments"]
+    if any(c["variants"]):
+        saved["variants"] = list(c["variants"])
+    picked = {part: {k: v for k, v in spec.items() if k in ("style", "instrument") and v} for part, spec in c["parts"].items()}
+    if any(picked.values()):                                 # quello che e' stato scelto a mano, parte per parte
+        saved["picked"] = {part: spec for part, spec in picked.items() if spec}
     if c.get("track_names"):
         saved["tracks"] = c["track_names"]
     if c["formation"]:
         saved["formation"] = c["formation"]
-    lines = [_tr("// Un brano in 60 secondi: genere {genre}, atmosfera {mood}, seme {seed}.", genre=c["genre"], mood=c["mood"], seed=c["seed"]),
+    lines = [_tr("// Un brano in 60 secondi: genere {genre}, atmosfera {mood}, seme {seed}.", genre=c["genre"], mood=c["mood"],
+                 seed=varianti.write_code(c["seed"], c["variants"])),
              "// quick: " + json.dumps(saved, ensure_ascii=False, sort_keys=True, separators=(",", ":")),
              "", header(key).rstrip("\n"), ""]
     kit = _GENRE_KIT.get(c["genre"]) if "drums" in active and options.get("kit", True) not in (False, 0, "0", "no") else None
@@ -1161,7 +1180,8 @@ def _song_result(c, options, key, bpm, meter, header, active, patterns, boxes, o
     lines.append("")
     lines += ["\n\n".join(boxes)]
     text = "\n".join(lines).rstrip("\n") + "\n"
-    return {"text": text, "name": f"{label} {mood_label}", "seed": c["seed"], "key": key, "bpm": bpm, "meter": meter,
+    return {"text": text, "name": f"{label} {mood_label}", "seed": c["seed"], "variants": list(c["variants"]),
+            "code": varianti.write_code(c["seed"], c["variants"]), "key": key, "bpm": bpm, "meter": meter,
             "bars": total_bars, "seconds": seconds, "genre": c["genre"], "mood": c["mood"], "form": form, "ensemble": c["ensemble"],
             "fallback": c["fallback"], "sections": out_sections, "loop": c["loop"], "seeds": c["seeds"],
             "parts": active, "choices": saved, "formation": c["formation"], "left_out": c["left_out"]}
@@ -1368,6 +1388,8 @@ def _song_sections(c, form: str, target: int, loops: Optional[int], short: bool,
         sections = minuet_form(target, {"a": tr("A"), "b": tr("B"), "trio": tr("Trio")})
     elif c["genre"] == "polka" and not c["chords"]:
         sections = [(tr("Trio"), role, b) if role == "bridge" else (name, role, b) for name, role, b in sections]
+    if form == GENRES_DATA[c["genre"]]["form"] or {form, GENRES_DATA[c["genre"]]["form"]} == {"canzone", "ponte"}:
+        sections = varianti.reshape(c["genre"], c["variants"][0], sections)
     return sections, staged
 
 
@@ -2209,6 +2231,12 @@ def quick_song(options: Optional[dict] = None) -> dict:
             for part in [p for p in ("comp", "comp2", "pad") if p in active and bodies.get(p) and "Guitar" not in c["instruments"][p]
                          and not (c["parts"].get(p) or {}).get("style")]:
                 bodies[part] = clear_text(bodies[part], bodies["melody"], c["instruments"][part], bars * bar_beats, high)
+        if any(c["variants"][1:3]):                          # l'altra figura e l'altra batteria (core.varianti)
+            ends = closing and idx == last and not c["loop"]
+            bodies.update(varianti.groove(c, bodies, active, role, bars, bar_beats, ends))
+            bodies["drums"] = varianti.drums(c, bodies.get("drums"), role, bars, bar_beats, ends)
+            if not bodies["drums"]:
+                bodies.pop("drums")
         if "harm" in active and c["genre"] not in _CHART_GENRES:
             from .riprese import clear_voice                     # la seconda voce non sta a un semitono da chi suona con lei
             for voice in [v for v in ("_voice", "harm") if bodies.get(v)]:

@@ -3788,5 +3788,15 @@
  "{size} MB · suona finché manca la «Base di suoni»": "{size} MB · plays while the “Sound base” is missing",
  "{size} MB · predefinito dell'app, si scarica al primo Play": "{size} MB · the app's default, downloaded at the first Play",
  "Impossibile leggere il file '{0}': {e}": "Cannot read the file '{0}': {e}",
- "Il file contiene più brani: quale importo?": "The file contains several tunes: which one should be imported?"
+ "Il file contiene più brani: quale importo?": "The file contains several tunes: which one should be imported?",
+ "codice del brano non valido: {code}": "invalid song code: {code}",
+ "Forma: l'ordine delle sezioni": "Form: the order of the sections",
+ "Accompagnamento e basso: un'altra figura": "Accompaniment and bass: another figure",
+ "Batteria: un altro ritmo": "Drums: another beat",
+ "Strumenti e giri di accordi": "Instruments and chord progressions",
+ "Riprendi dal brano": "Take from the song",
+ "Scrive qui il codice del brano appena composto: cambia un numero solo e ricomponi.": "Writes the code of the song just composed here: change a single number and compose again.",
+ "Varianti (0 = sceglie il seme):": "Variants (0 = the seed chooses):",
+ "I quattro numeri dopo il seme (12345-2-0-3-1) sono le varianti di forma, accompagnamento e basso, batteria, strumenti e accordi: 0 vuol dire quella che sceglie il seme. Cambiane uno e crea.": "The four numbers after the seed (12345-2-0-3-1) are the variants of form, accompaniment and bass, drums, instruments and chords: 0 means the one the seed chooses. Change one and create.",
+ "Il seme è un numero, da solo o seguito dai quattro numeri delle varianti: 12345-2-0-3-1.": "The seed is a number, on its own or followed by the four variant numbers: 12345-2-0-3-1."
 }

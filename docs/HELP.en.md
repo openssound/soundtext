@@ -184,11 +184,17 @@ Four bars, to see how it works:
 5. **Project → Save** (Ctrl+S): the song becomes a plain-text `.st`
    file.
 
-For a ready-made song without writing anything: **Project → New song in 60 seconds...**. Pick a genre (25), a mood
+For a ready-made song without writing anything: **Project → New song in 60 seconds...**. Pick a genre (40), a mood
 and a length, and if you like the **Lineup** (see below); **Compose and listen** writes a whole song, in sections (boxes) with chords, bass, drums, accompaniment
 and melody. **Another** changes the seed, **Surprise me** picks at random; with **Details** you also choose key, tempo,
 form, ensemble and a chord loop of your own. **Create the song** makes it the project, to edit like any other (the
 sections show in the Structure view). The same song, with the same seed, also comes out on SoundText Mobile.
+
+The **seed** at the top of the text can be followed by four numbers, for example `12345-2-0-3-1`: they are the variants of
+**form** (the order of the sections), **accompaniment and bass**, **drums**, **instruments and chord progressions**. 0 means the
+one the seed chooses: a seed on its own gives the same song as ever. New songs take four random numbers. To make a song again,
+write its code in **Details**, with the same genre, mood and length; **Take from the song** brings back the one just composed, and by changing a single number you
+change, for example, only the drums. How many variants there are depends on the genre, and in the shortest songs the form may not change.
 
 **Lineup...** opens the list of all the instruments available (drums, the 128 General MIDI ones by family, and those of
 Instrument manager), each with a box: tick the ones that should play and confirm with **Confirm lineup**. Each instrument

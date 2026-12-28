@@ -211,6 +211,9 @@ function quickBuildDetail() {
   $("quickSecondVoice").checked = !!o.second_voice;
 }
 
+// Il campo del seme: vuoto, un seme da solo, o il codice intero, «12345-2-0-3-1» (core.varianti)
+const quickSeedOk = () => /^(\d+(-\d+){0,4})?$/.test($("quickSeed").value.trim());
+
 // Le scelte a mano dai campi (vuoto = la ricetta)
 function quickReadFields() {
   const o = quick.opts;
@@ -225,12 +228,14 @@ function quickReadFields() {
   const bpm = Math.round(Number($("quickBpm").value));
   set("bpm", bpm ? Math.min(240, Math.max(40, bpm)) : "");
   set("modulation", $("quickModulation").checked);
-  o.density = Number($("quickDensity").value);
+  // il cursore va a scatti: finche' non si muove vale la ricchezza esatta del brano ripreso (quickFromDoc)
+  const density = Number($("quickDensity").value);
+  o.density = quick.recalled && quick.recalled.position === density ? quick.recalled.density : density;
   set("human", Number($("quickHuman").value) === 1 ? "" : Number($("quickHuman").value));
   set("swing", Number($("quickSwing").value) >= 50 ? Number($("quickSwing").value) : "");
   set("chords", $("quickChords").value.trim());
   const seed = $("quickSeed").value.trim();
-  set("seed", seed !== "" && Number.isFinite(Number(seed)) && Number(seed) >= 0 ? Math.floor(Number(seed)) : "");
+  set("seed", !quickSeedOk() || seed === "" ? "" : seed.includes("-") ? seed : Number(seed));
   const seconds = Math.round(Number($("quickSeconds").value));
   set("seconds", seconds > 0 ? Math.min(600, Math.max(5, seconds)) : "");
   set("bars", Number($("quickBars").value) || "");
@@ -431,6 +436,14 @@ function quickFillIdeaTracks() {
 
 // ---- generare
 
+// I quattro numeri di un brano nuovo: a caso (null), tranne quelli delle parti bloccate, che restano come sono
+function quickNewVariants() {
+  const locked = (...parts) => parts.some((p) => quick.parts[p] && quick.parts[p].locked);
+  const last = (quick.last && quick.last.variants) || [0, 0, 0, 0];
+  const keep = [false, locked("comp", "comp2", "bass"), locked("drums"), locked("progression", "comp", "comp2", "bass", "melody", "horn", "pad", "harm")];
+  return keep.map((kept, i) => kept ? last[i] : null);
+}
+
 // Le opzioni per il motore: le scelte a mano, la durata e i semi (le parti bloccate tengono il loro)
 function quickEngineOptions(seedFor) {
   const o = { ...quick.opts };
@@ -455,6 +468,10 @@ function quickEngineOptions(seedFor) {
 // "surprise" (una combinazione a caso fra quelle ammesse)
 async function quickRegenerate(mode, part) {
   if (quick.busy) return;
+  if ((mode === "new" || mode === "idea") && !quickSeedOk()) {       // un codice scritto male: lo dice, invece di fare un brano a caso
+    setQuickStatus(t("Il seme è un numero, da solo o seguito dai quattro numeri delle varianti: 12345-2-0-3-1."), true);
+    return;
+  }
   quick.busy = true;
   const resumed = unlockInGesture();               // il tocco: niente await prima (iOS)
   const tap = performance.now();
@@ -481,9 +498,9 @@ async function quickRegenerate(mode, part) {
         for (const p of ["progression", ...quick.last.parts]) {
           parts[p] = { ...(parts[p] || {}), seed: p === part ? Math.floor(Math.random() * 2 ** 31) : quick.last.seeds[p] };
         }
-        return { seed: quick.last.seed };
+        return { seed: quick.last.seed, variants: quick.last.variants };
       }
-      return fresh && quick.opts.seed === undefined ? { seed: Math.floor(Math.random() * 2 ** 31) } : {};
+      return fresh && quick.opts.seed === undefined ? { seed: Math.floor(Math.random() * 2 ** 31), variants: quickNewVariants() } : {};
     });
     // una melodia come punto di partenza: «Parti da questa melodia» (idea) e, dopo, «Un'altra» e le parti la tengono
     if (mode === "idea") quick.ideaSource = { text: state.doc.text, track: $("quickIdeaTrack").value };
@@ -516,7 +533,7 @@ async function quickRegenerate(mode, part) {
 // Il brano si salva la prima volta e poi si aggiorna: «Un'altra» non riempie la lista
 async function quickSaveSong(made) {
   let song = quick.songId ? await Songs.get(quick.songId) : null;
-  const source = "brano in 60 secondi, seme " + made.seed;
+  const source = "brano in 60 secondi, seme " + made.code;
   if (!song) {
     song = await Songs.create({ name: await Songs.freeName(made.name), text: made.text, source });
     quick.songId = song.id;
@@ -538,6 +555,7 @@ function quickShowResult(made) {
   const parts = [made.name, formatClock(made.seconds), made.key.replace(/m$/, " " + t("minore")), t("{n} BPM", { n: made.bpm }),
                  made.meter, t("{n} battute", { n: made.sections.reduce((n, s) => n + s.bars, 0) })];
   if (made.formation && made.formation.length) parts.push(made.formation.map((n) => n.replace(/_/g, " ")).join(", "));
+  parts.push(t("Seme: {seed}", { seed: made.code }));
   $("quickSummary").textContent = parts.join(" · ");
   $("quickFallback").textContent = made.fallback || "";
   $("quickFallback").hidden = !made.fallback;
@@ -571,12 +589,17 @@ async function quickFromDoc() {
   if (!saved) { setQuickStatus(t("Questo brano non è stato fatto da «Un brano in 60 secondi»."), true); return; }
   quick.opts = { genre: saved.genre, mood: saved.mood, duration: quick.opts.duration || 60, key: saved.key, bpm: saved.bpm, meter: saved.meter,
                  form: saved.form, ensemble: saved.ensemble, formation: saved.formation, melody: saved.melody, ending: saved.ending, modulation: saved.modulation,
-                 density: saved.density, chords: saved.chords || "", bars: saved.bars, loop: saved.loop, seed: saved.seed };
+                 density: saved.density, chords: saved.chords || "", bars: saved.bars, loop: saved.loop,
+                 seed: saved.variants ? [saved.seed, ...saved.variants].join("-") : saved.seed };
   quick.parts = {};
-  for (const [p, seed] of Object.entries(saved.seeds || {})) quick.parts[p] = { seed, style: (saved.styles || {})[p], locked: false };
+  for (const [p, seed] of Object.entries(saved.seeds || {})) {
+    // solo gli stili scelti a mano: con quelli della ricetta il gruppo del genere tacerebbe e uscirebbe un altro brano
+    quick.parts[p] = { seed, style: ((saved.picked || {})[p] || {}).style, locked: false };
+  }
   quick.songId = null;
   quick.simple = false;
   quickSyncControls();
+  quick.recalled = { position: Number($("quickDensity").value), density: saved.density };
   quickShowMode();
   quickSave();
   setQuickStatus(t("Le scelte del brano sono qui: cambiale e crea."));
