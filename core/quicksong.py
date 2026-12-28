@@ -1156,7 +1156,7 @@ def _song_result(c, options, key, bpm, meter, header, active, patterns, boxes, o
     saved["styles"] = {p: s for p, s in c["styles"].items() if s}
     saved["instruments"] = c["instruments"]
     if any(c["variants"]):
-        saved["variants"] = list(c["variants"])
+        saved["variants"] = varianti.shown(c["variants"])
     picked = {part: {k: v for k, v in spec.items() if k in ("style", "instrument") and v} for part, spec in c["parts"].items()}
     if any(picked.values()):                                 # quello che e' stato scelto a mano, parte per parte
         saved["picked"] = {part: spec for part, spec in picked.items() if spec}
@@ -1492,6 +1492,8 @@ def _melody_part(c, options, form, role, bars, lvl, skey, project_color, chords_
                             **({"seed": _ska_seed(c)} if c["genre"] in _SAME_THEME_GENRES else {"seed": _ska_seed(c)} if c["genre"] in ("minuetto", "valzer", "pianosolo", "corale", "rocknroll", "metal", "punk") else {}),
                             "scale_kind": c.get("scale") or _GENRE_SCALE.get(c["genre"], ""),
                             "character": _GENRE_CHARACTER.get(c["genre"], ""),
+                            # il quinto numero del codice: un altro tema, lo stesso in tutte le sezioni (core.temi)
+                            **({"theme": f"{c['seeds']['melody']}/{c['variants'][4]}"} if c["variants"][4] else {}),
                             **({"reprise": c["_turn"]} if (c["genre"] in _VARIED_GENRES or c["genre"] in _VARIED_CHORUS_GENRES and (role == "chorus" and c["genre"] != "country" or c.get("_turn", 0) > 1)) and c.get("_turn")
                                and not (c["genre"] == "marcia" and role == "bridge" or c["genre"] == "jazz" and (c.get("_again") or role in ("end", "solo"))) else {}),      # il Trio torna grandioso, ma e' lo stesso canto
                             # la big band: le sezioni del tema (il riff, il ponte, l'ultima A) le scrive core.melody_bigband

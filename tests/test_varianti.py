@@ -1,4 +1,4 @@
-"""Il codice dei brani rapidi (core.varianti): il seme e i quattro numeri di forma, accompagnamento, batteria, suoni."""
+"""Il codice dei brani rapidi (core.varianti): il seme e i cinque numeri di forma, accompagnamento, batteria, suoni, tema."""
 import json
 import os
 import re
@@ -29,15 +29,17 @@ def _boxes(song):
 
 
 def test_the_code_is_read_and_written():
-    assert V.read_code("12345") == (12345, (0, 0, 0, 0)) and V.read_code(" 12345-2-0-3-1 ") == (12345, (2, 0, 3, 1))
-    assert V.read_code("7-2") == (7, (2, 0, 0, 0))
-    assert all(V.read_code(bad) is None for bad in ("", "ciao", "1-2-3-4-5-6", "-3", "1--2"))
-    assert V.write_code(12345, (2, 0, 3, 1)) == "12345-2-0-3-1" and V.write_code(9, (0, 0, 0, 0)) == "9"
+    assert V.read_code("12345") == (12345, (0, 0, 0, 0, 0)) and V.read_code(" 12345-2-0-3-1 ") == (12345, (2, 0, 3, 1, 0))
+    assert V.read_code("12345-2-0-3-1-4") == (12345, (2, 0, 3, 1, 4))
+    assert V.read_code("7-2") == (7, (2, 0, 0, 0, 0))
+    assert all(V.read_code(bad) is None for bad in ("", "ciao", "1-2-3-4-5-6-7", "-3", "1--2"))
+    assert V.write_code(12345, (2, 0, 3, 1, 0)) == "12345-2-0-3-1" and V.write_code(9, (0, 0, 0, 0, 0)) == "9"        # i codici gia' usciti
+    assert V.write_code(12345, (0, 0, 0, 0, 4)) == "12345-0-0-0-0-4"
 
 
-def test_the_four_numbers_are_chosen_only_when_asked():
-    assert V.choose("pop", None, 5) == (0, 0, 0, 0) and V.choose("pop", (1, 2, 3, 1), 5) == (1, 2, 3, 1)
-    assert V.choose("pop", (99, -1, "x", 1), 5) == (0, 0, 0, 1)                    # un numero che il genere non ha vale zero
+def test_the_five_numbers_are_chosen_only_when_asked():
+    assert V.choose("pop", None, 5) == (0, 0, 0, 0, 0) and V.choose("pop", (1, 2, 3, 1), 5) == (1, 2, 3, 1, 0)
+    assert V.choose("pop", (99, -1, "x", 1), 5) == (0, 0, 0, 1, 0)                  # un numero che il genere non ha vale zero
     assert V.choose("pop", "new", 5) == V.choose("pop", "new", 5)
     drawn = {V.choose("pop", "new", s) for s in range(200)}
     assert len(drawn) > 80 and all(0 <= n <= top for v in drawn for n, top in zip(v, V.counts("pop")))

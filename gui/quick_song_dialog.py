@@ -130,11 +130,11 @@ class QuickSongDialog(QDialog):
         self.seed_spin.setRange(0, 2 ** 31 - 1)
         self.seed_spin.setSpecialValueText(tr("nuovo ogni volta"))
         detail.addRow(tr("Seme:"), self.seed_spin)
-        # i quattro numeri del codice (core.varianti), accanto al seme
+        # i cinque numeri del codice (core.varianti), accanto al seme
         numbers = QHBoxLayout()
         self.variant_spins = []
         for tip in (tr("Forma: l'ordine delle sezioni"), tr("Accompagnamento e basso: un'altra figura"),
-                    tr("Batteria: un altro ritmo"), tr("Strumenti e giri di accordi")):
+                    tr("Batteria: un altro ritmo"), tr("Strumenti e giri di accordi"), tr("Tema: un'altra melodia")):
             spin = QSpinBox()
             spin.setToolTip(tip)
             spin.setAccessibleName(tip)
@@ -296,7 +296,7 @@ class QuickSongDialog(QDialog):
             o["second_voice"] = True
         o["seed"] = self._seed if self._seed is not None else random.randrange(2 ** 31)
         if self._seed is None:
-            o["variants"] = "new"                        # un brano nuovo: anche i quattro numeri a caso
+            o["variants"] = "new"                        # un brano nuovo: anche i cinque numeri a caso
         if self._daily_seed is not None:                 # il brano del giorno: solo le scelte di oggi, uguali per tutti
             o = {"genre": o["genre"], "mood": o["mood"], "duration": o["duration"], "seed": self._daily_seed}
             self._daily_seed = None
@@ -399,7 +399,7 @@ class QuickSongDialog(QDialog):
         self._update_sounds()
 
     def _recall(self):
-        """Il codice del brano composto torna nei campi: il seme, i quattro numeri, e quello che a Dettagli chiusi aveva scelto il seme."""
+        """Il codice del brano composto torna nei campi: il seme, i cinque numeri, e quello che a Dettagli chiusi aveva scelto il seme."""
         if self.song:
             made = self.song["choices"]
             self.density.setValue(round(made["density"] * 100))

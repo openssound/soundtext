@@ -195,11 +195,11 @@ tonalità, tempo, forma, organico e un giro di accordi tuo. Con **Crea il brano*
 come ogni altro (le sezioni si vedono nella vista Struttura). Lo stesso brano, con lo stesso seme, esce anche su
 SoundText Mobile.
 
-Il **seme** scritto in cima al testo può essere seguito da quattro numeri, per esempio `12345-2-0-3-1`: sono le varianti di
-**forma** (l'ordine delle sezioni), **accompagnamento e basso**, **batteria**, **strumenti e giri di accordi**. 0 vuol dire quella
-che sceglie il seme: un seme da solo dà il brano di sempre. I brani nuovi prendono quattro numeri a caso. Per rifare un brano
+Il **seme** scritto in cima al testo può essere seguito da cinque numeri, per esempio `12345-2-0-3-1-4`: sono le varianti di
+**forma** (l'ordine delle sezioni), **accompagnamento e basso**, **batteria**, **strumenti e giri di accordi**, **tema** (un'altra melodia sullo stesso brano). 0 vuol dire quella
+che sceglie il seme: un seme da solo dà il brano di sempre. I brani nuovi prendono cinque numeri a caso; un codice di quattro numeri, come quelli delle versioni prima, ha il tema di sempre. Per rifare un brano
 scrivi il suo codice in **Dettagli**, con lo stesso genere, atmosfera e durata; con **Riprendi dal brano** ci torna quello appena composto, e cambiando un numero solo
-cambi, per esempio, la sola batteria. Quante varianti ci sono dipende dal genere, e nei brani più corti la forma può non cambiare.
+cambi, per esempio, la sola batteria o la sola melodia. Quante varianti ci sono dipende dal genere, e nei brani più corti la forma può non cambiare.
 
 Quattro generi prendono a modello musica ormai di tutti (forme, giri, ritmi e modo di condurre la melodia; i temi sono sempre
 nuovi): **Jazz modale** (pochi accordi tenuti a lungo, scala dorica o lidia), **Blues acustico** (la chitarra che fa basso e canto,

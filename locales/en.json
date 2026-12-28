@@ -3797,8 +3797,8 @@
  "Riprendi dal brano": "Take from the song",
  "Scrive qui il codice del brano appena composto: cambia un numero solo e ricomponi.": "Writes the code of the song just composed here: change a single number and compose again.",
  "Varianti (0 = sceglie il seme):": "Variants (0 = the seed chooses):",
- "I quattro numeri dopo il seme (12345-2-0-3-1) sono le varianti di forma, accompagnamento e basso, batteria, strumenti e accordi: 0 vuol dire quella che sceglie il seme. Cambiane uno e crea.": "The four numbers after the seed (12345-2-0-3-1) are the variants of form, accompaniment and bass, drums, instruments and chords: 0 means the one the seed chooses. Change one and create.",
- "Il seme è un numero, da solo o seguito dai quattro numeri delle varianti: 12345-2-0-3-1.": "The seed is a number, on its own or followed by the four variant numbers: 12345-2-0-3-1.",
+ "I cinque numeri dopo il seme (12345-2-0-3-1-4) sono le varianti di forma, accompagnamento e basso, batteria, strumenti e accordi, tema: 0 vuol dire quella che sceglie il seme. Cambiane uno e crea.": "The five numbers after the seed (12345-2-0-3-1-4) are the variants of form, accompaniment and bass, drums, instruments and chords, theme: 0 means the one the seed chooses. Change one and create.",
+ "Il seme è un numero, da solo o seguito dai cinque numeri delle varianti: 12345-2-0-3-1-4.": "The seed is a number, on its own or followed by the five variant numbers: 12345-2-0-3-1-4.",
  "Modale dorico fermo (im7)": "Modal, static Dorian (im7)",
  "Modale dorico, un grado su (im7-iim7-im7)": "Modal Dorian, one step up (im7-iim7-im7)",
  "Modale dorico, un grado giù (im7-bVIImaj7-im7)": "Modal Dorian, one step down (im7-bVIImaj7-im7)",
@@ -3847,5 +3847,6 @@
  "Coda": "Coda",
  "Intermezzo": "Interlude",
  "Primo tema": "First theme",
- "Secondo tema": "Second theme"
+ "Secondo tema": "Second theme",
+ "Tema: un'altra melodia": "Theme: another tune"
 }

@@ -3797,8 +3797,8 @@
  "Riprendi dal brano": "Reprendre du morceau",
  "Scrive qui il codice del brano appena composto: cambia un numero solo e ricomponi.": "Écrit ici le code du morceau qui vient d'être composé : changez un seul numéro et recomposez.",
  "Varianti (0 = sceglie il seme):": "Variantes (0 = la graine choisit) :",
- "I quattro numeri dopo il seme (12345-2-0-3-1) sono le varianti di forma, accompagnamento e basso, batteria, strumenti e accordi: 0 vuol dire quella che sceglie il seme. Cambiane uno e crea.": "Les quatre numéros après la graine (12345-2-0-3-1) sont les variantes de forme, d'accompagnement et basse, de batterie, d'instruments et d'accords : 0 est celle que choisit la graine. Changez-en un et créez.",
- "Il seme è un numero, da solo o seguito dai quattro numeri delle varianti: 12345-2-0-3-1.": "La graine est un nombre, seul ou suivi des quatre numéros des variantes : 12345-2-0-3-1.",
+ "I cinque numeri dopo il seme (12345-2-0-3-1-4) sono le varianti di forma, accompagnamento e basso, batteria, strumenti e accordi, tema: 0 vuol dire quella che sceglie il seme. Cambiane uno e crea.": "Les cinq numéros après la graine (12345-2-0-3-1-4) sont les variantes de forme, d'accompagnement et basse, de batterie, d'instruments et accords, de thème : 0 veut dire celle que choisit la graine. Changez-en un et créez.",
+ "Il seme è un numero, da solo o seguito dai cinque numeri delle varianti: 12345-2-0-3-1-4.": "La graine est un nombre, seul ou suivi des cinq numéros des variantes : 12345-2-0-3-1-4.",
  "Modale dorico fermo (im7)": "Modal dorien statique (im7)",
  "Modale dorico, un grado su (im7-iim7-im7)": "Modal dorien, un degré plus haut (im7-iim7-im7)",
  "Modale dorico, un grado giù (im7-bVIImaj7-im7)": "Modal dorien, un degré plus bas (im7-bVIImaj7-im7)",
@@ -3847,5 +3847,6 @@
  "Coda": "Coda",
  "Intermezzo": "Intermède",
  "Primo tema": "Premier thème",
- "Secondo tema": "Second thème"
+ "Secondo tema": "Second thème",
+ "Tema: un'altra melodia": "Thème : une autre mélodie"
 }

@@ -3797,8 +3797,8 @@
  "Riprendi dal brano": "Tomar de la canción",
  "Scrive qui il codice del brano appena composto: cambia un numero solo e ricomponi.": "Escribe aquí el código de la canción recién compuesta: cambia un solo número y vuelve a componer.",
  "Varianti (0 = sceglie il seme):": "Variantes (0 = elige la semilla):",
- "I quattro numeri dopo il seme (12345-2-0-3-1) sono le varianti di forma, accompagnamento e basso, batteria, strumenti e accordi: 0 vuol dire quella che sceglie il seme. Cambiane uno e crea.": "Los cuatro números después de la semilla (12345-2-0-3-1) son las variantes de forma, acompañamiento y bajo, batería, instrumentos y acordes: 0 es la que elige la semilla. Cambia uno y crea.",
- "Il seme è un numero, da solo o seguito dai quattro numeri delle varianti: 12345-2-0-3-1.": "La semilla es un número, solo o seguido de los cuatro números de las variantes: 12345-2-0-3-1.",
+ "I cinque numeri dopo il seme (12345-2-0-3-1-4) sono le varianti di forma, accompagnamento e basso, batteria, strumenti e accordi, tema: 0 vuol dire quella che sceglie il seme. Cambiane uno e crea.": "Los cinco números después de la semilla (12345-2-0-3-1-4) son las variantes de forma, acompañamiento y bajo, batería, instrumentos y acordes, tema: 0 significa la que elige la semilla. Cambia uno y crea.",
+ "Il seme è un numero, da solo o seguito dai cinque numeri delle varianti: 12345-2-0-3-1-4.": "La semilla es un número, solo o seguido de los cinco números de las variantes: 12345-2-0-3-1-4.",
  "Modale dorico fermo (im7)": "Modal dórico fijo (im7)",
  "Modale dorico, un grado su (im7-iim7-im7)": "Modal dórico, un grado arriba (im7-iim7-im7)",
  "Modale dorico, un grado giù (im7-bVIImaj7-im7)": "Modal dórico, un grado abajo (im7-bVIImaj7-im7)",
@@ -3847,5 +3847,6 @@
  "Coda": "Coda",
  "Intermezzo": "Interludio",
  "Primo tema": "Primer tema",
- "Secondo tema": "Segundo tema"
+ "Secondo tema": "Segundo tema",
+ "Tema: un'altra melodia": "Tema: otra melodía"
 }

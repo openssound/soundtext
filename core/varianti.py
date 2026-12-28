@@ -1,12 +1,13 @@
-"""Il codice di un brano rapido: il seme e quattro numeri, «12345-2-0-3-1».
+"""Il codice di un brano rapido: il seme e cinque numeri, «12345-2-0-3-1-4».
 
-I quattro numeri scelgono una variante di forma, di accompagnamento e basso, di batteria, di strumenti e giri di accordi. Zero vuol
-dire quella che sceglie il seme da solo: un seme senza numeri da' il brano di sempre. Le varianti stanno in core.varianti_dati e si
+I cinque numeri scelgono una variante di forma, di accompagnamento e basso, di batteria, di strumenti e giri di accordi, di tema. Un
+codice di quattro numeri ha il tema di sempre. Zero vuol dire quella che sceglie il seme da solo: un seme senza numeri da' il brano di sempre. Le varianti stanno in core.varianti_dati e si
 applicano dopo che il gruppo del genere ha scritto le sue parti:
 
   - la forma cambia l'ordine delle sezioni, mai quante battute dura il brano;
   - accompagnamento e basso risuonano le stesse note con un'altra figura; le battute dove il gruppo tace, si ferma o chiude restano;
-  - la batteria cambia la battuta di base e tiene gli stacchi, i fill e il piatto che il gruppo sta suonando.
+  - la batteria cambia la battuta di base e tiene gli stacchi, i fill e il piatto che il gruppo sta suonando;
+  - il tema racconta in un altro modo le figure del genere, lo stesso per tutto il brano (core.temi).
 """
 
 import random
@@ -16,39 +17,46 @@ from typing import List, Optional, Sequence, Tuple
 
 from core.i18n import tr
 
+from .temi import THEMES
 from .varianti_dati import BASS, BROKEN, CHORDS, DRUM_BARS, DRUMS, FORMS, GROOVES, RETOUCH, SOUNDS
 
-ASPECTS = ("form", "groove", "drums", "sound")
+ASPECTS = ("form", "groove", "drums", "sound", "theme")
 _TABLES = (FORMS, GROOVES, DRUMS, SOUNDS)
-_CODE = re.compile(r"\s*(\d+)((?:-\d+){0,4})\s*")
-NONE = (0, 0, 0, 0)
+_CODE = re.compile(r"\s*(\d+)((?:-\d+){0,5})\s*")
+NONE = (0, 0, 0, 0, 0)
+NO_THEME = ("preludio",)      # una figura e un'armonia, senza un tema: e' gia' la figura a cambiare
 
 
 def counts(genre: str) -> Tuple[int, ...]:
-    """Quante varianti ha il genere, per ognuno dei quattro aspetti (oltre allo zero)."""
-    return tuple(len(table.get(genre, ())) for table in _TABLES)
+    """Quante varianti ha il genere, per ognuno dei cinque aspetti (oltre allo zero)."""
+    return (*(len(table.get(genre, ())) for table in _TABLES), THEMES if genre not in NO_THEME else 0)
 
 
 def read_code(text) -> Optional[Tuple[int, Tuple[int, ...]]]:
-    """(seme, i quattro numeri) di un codice «12345-2-0-3-1» o di un seme da solo; None se non e' un codice."""
+    """(seme, i cinque numeri) di un codice «12345-2-0-3-1-4» o di un seme da solo; None se non e' un codice."""
     m = _CODE.fullmatch(str(text))
     if not m:
         return None
     numbers = [int(x) for x in m.group(2).split("-")[1:]]
-    return int(m.group(1)), tuple((numbers + [0] * 4)[:4])
+    return int(m.group(1)), tuple((numbers + [0] * 5)[:5])
 
 
 def write_code(seed: int, variants: Sequence[int]) -> str:
-    return f"{seed}" + ("-" + "-".join(map(str, variants)) if any(variants) else "")
+    return f"{seed}" + ("-" + "-".join(map(str, shown(variants))) if any(variants) else "")
+
+
+def shown(variants: Sequence[int]) -> List[int]:
+    """I numeri da scrivere: il quinto solo se c'e', cosi' i codici di quattro restano come sono."""
+    return list(variants[:4]) + [n for n in variants[4:] if n]
 
 
 def choose(genre: str, wanted, seed: int) -> Tuple[int, ...]:
-    """I quattro numeri: 'wanted' e' None (tutti zero), "new" (a caso) o quattro valori, dove None sta per «a caso». Un numero che
+    """I cinque numeri: 'wanted' e' None (tutti zero), "new" (a caso) o fino a cinque valori, dove None sta per «a caso». Un numero che
     il genere non ha vale zero. 'seed' decide quelli a caso, cosi' la stessa richiesta da' lo stesso brano."""
     top = counts(genre)
     if wanted is None or wanted == "":
         return NONE
-    values = [None] * 4 if wanted == "new" else (list(wanted) + [0] * 4)[:4]
+    values = [None] * 5 if wanted == "new" else (list(wanted) + [0] * 5)[:5]
     out = []
     for name, value, most in zip(ASPECTS, values, top):
         if value is None:

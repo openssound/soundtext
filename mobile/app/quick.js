@@ -211,8 +211,8 @@ function quickBuildDetail() {
   $("quickSecondVoice").checked = !!o.second_voice;
 }
 
-// Il campo del seme: vuoto, un seme da solo, o il codice intero, «12345-2-0-3-1» (core.varianti)
-const quickSeedOk = () => /^(\d+(-\d+){0,4})?$/.test($("quickSeed").value.trim());
+// Il campo del seme: vuoto, un seme da solo, o il codice intero, «12345-2-0-3-1-4» (core.varianti)
+const quickSeedOk = () => /^(\d+(-\d+){0,5})?$/.test($("quickSeed").value.trim());
 
 // Le scelte a mano dai campi (vuoto = la ricetta)
 function quickReadFields() {
@@ -436,12 +436,12 @@ function quickFillIdeaTracks() {
 
 // ---- generare
 
-// I quattro numeri di un brano nuovo: a caso (null), tranne quelli delle parti bloccate, che restano come sono
+// I cinque numeri di un brano nuovo: a caso (null), tranne quelli delle parti bloccate, che restano come sono
 function quickNewVariants() {
   const locked = (...parts) => parts.some((p) => quick.parts[p] && quick.parts[p].locked);
-  const last = (quick.last && quick.last.variants) || [0, 0, 0, 0];
-  const keep = [false, locked("comp", "comp2", "bass"), locked("drums"), locked("progression", "comp", "comp2", "bass", "melody", "horn", "pad", "harm")];
-  return keep.map((kept, i) => kept ? last[i] : null);
+  const last = (quick.last && quick.last.variants) || [0, 0, 0, 0, 0];
+  const keep = [false, locked("comp", "comp2", "bass"), locked("drums"), locked("progression", "comp", "comp2", "bass", "melody", "horn", "pad", "harm"), locked("melody")];
+  return keep.map((kept, i) => kept ? last[i] || 0 : null);
 }
 
 // Le opzioni per il motore: le scelte a mano, la durata e i semi (le parti bloccate tengono il loro)
@@ -469,7 +469,7 @@ function quickEngineOptions(seedFor) {
 async function quickRegenerate(mode, part) {
   if (quick.busy) return;
   if ((mode === "new" || mode === "idea") && !quickSeedOk()) {       // un codice scritto male: lo dice, invece di fare un brano a caso
-    setQuickStatus(t("Il seme è un numero, da solo o seguito dai quattro numeri delle varianti: 12345-2-0-3-1."), true);
+    setQuickStatus(t("Il seme è un numero, da solo o seguito dai cinque numeri delle varianti: 12345-2-0-3-1-4."), true);
     return;
   }
   quick.busy = true;
