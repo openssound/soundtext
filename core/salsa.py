@@ -33,37 +33,39 @@ MONTUNO = (
     ((0.0, "o"), (0.5, "i"), (1.0, "n"), (1.5, "i"), (2.5, "o"), (3.0, "i"), (3.5, "n"), (4.5, "i"), (5.0, "o"), (5.5, "i"), (6.5, "n"), (7.0, "i"), (7.5, "o")),
     ((0.0, "i"), (1.0, "i"), (1.5, "o"), (2.0, "i"), (2.5, "n"), (3.5, "o"), (4.5, "i"), (5.0, "o"), (5.5, "n"), (6.5, "i"), (7.5, "o")),
 )
-# i temi, due battute per figura, i gradi contati sulla scala (0 = la tonica): la strofa che racconta...
+# i temi, due battute per figura, i gradi contati sulla scala (0 = la tonica), mai oltre il nono: piu' su la tromba finisce e la frase si
+# schiaccia. Ogni figura ha un salto o un arpeggio e una nota lunga che entra prima del battere. La strofa che racconta...
 PREGONE = {"a": (
-    ((1, .5, 4), (1.5, .5, 4), (2, .5, 5), (2.5, 1, 4), (3.5, .5, 2), (4.5, .5, 4), (5, .5, 4), (5.5, 1, 3), (6.5, 1, 2)),
-    ((.5, .5, 7), (1, .5, 7), (1.5, 1, 7), (2.5, .5, 6), (3, .5, 5), (3.5, 1.5, 6), (5.5, .5, 5), (6, .5, 4), (6.5, 1, 5)),
-    ((1, .5, 2), (1.5, .5, 4), (2, .5, 4), (2.5, .5, 5), (3, .5, 4), (3.5, 1, 7), (5, .5, 5), (5.5, 1.5, 4)),
-    ((.5, .5, 4), (1, .5, 5), (1.5, .5, 4), (2.5, .5, 4), (3, .5, 5), (3.5, 1.5, 4), (5.5, .5, 3), (6, .5, 2), (6.5, .5, 3)),
-    ((0, .5, 7), (.5, 1, 8), (1.5, .5, 7), (2.5, .5, 5), (3, .5, 7), (3.5, 1, 5), (5, .5, 4), (5.5, .5, 5), (6, 1, 4)),
+    ((1, .5, 4), (1.5, .5, 4), (2, .5, 5), (2.5, 1, 7), (3.5, 1.5, 4), (5.5, .5, 3), (6, .5, 2), (6.5, 1, 4)),
+    ((0.5, .5, 0), (1, .5, 2), (1.5, 1, 4), (2.5, 1, 7), (3.5, 1.5, 5), (5.5, .5, 4), (6, 1.5, 2)),
+    ((0.5, .5, 7), (1, .5, 7), (1.5, 1, 9), (2.5, .5, 7), (3, .5, 5), (3.5, 2, 4), (6, .5, 2), (6.5, 1, 4)),
+    ((1, .5, 2), (1.5, .5, 4), (2, .5, 7), (2.5, .5, 7), (3, .5, 5), (3.5, 1.5, 7), (5.5, .5, 4), (6, 1.5, 5)),
+    ((0, 1.5, 7), (1.5, .5, 5), (2, .5, 4), (2.5, 1, 5), (3.5, 1.5, 2), (5.5, .5, 3), (6, 1.5, 4)),
 ), "b": (
-    ((1, .5, 5), (1.5, .5, 5), (2, .5, 4), (2.5, .5, 3), (3.5, 1.5, 4), (5.5, .5, 2), (6, .5, 3), (6.5, 1, 1)),
-    ((.5, .5, 3), (1, .5, 4), (1.5, 1, 5), (2.5, .5, 4), (3.5, .5, 3), (4.5, .5, 4), (5, .5, 3), (5.5, 1.5, 2)),
-    ((1.5, .5, 7), (2, .5, 7), (2.5, .5, 8), (3, .5, 7), (3.5, 1, 5), (5, .5, 7), (5.5, .5, 5), (6, .5, 4), (6.5, 1, 4)),
+    ((1, .5, 5), (1.5, .5, 5), (2, .5, 7), (2.5, 1, 5), (3.5, 1.5, 3), (5.5, .5, 4), (6, 1.5, 1)),
+    ((0.5, .5, 3), (1, .5, 5), (1.5, 1, 8), (2.5, 1, 7), (3.5, 1.5, 5), (5.5, .5, 3), (6, 1.5, 4)),
+    ((0, 1, 8), (1.5, .5, 7), (2, .5, 5), (2.5, 1, 7), (3.5, 1, 4), (5, .5, 5), (5.5, 2, 3)),
 ), "z": (
-    ((1, .5, 4), (1.5, .5, 5), (2, .5, 4), (2.5, .5, 3), (3.5, .5, 2), (4.5, .5, 3), (5, .5, 1), (5.5, 1.5, 0)),
-    ((.5, .5, 4), (1, .5, 4), (1.5, 1, 3), (2.5, .5, 2), (3, .5, 1), (3.5, .5, 2), (4.5, .5, 1), (5.5, 1.5, 0)),
-    ((1, .5, 2), (1.5, .5, 2), (2, .5, 3), (2.5, .5, 4), (3.5, .5, 2), (4, .5, 1), (4.5, .5, 2), (5.5, 1.5, 0)),
+    ((1, .5, 4), (1.5, .5, 5), (2, .5, 4), (2.5, 1, 2), (3.5, .5, 1), (4.5, .5, 3), (5, .5, 1), (5.5, 2, 0)),
+    ((0.5, .5, 7), (1, .5, 7), (1.5, 1, 5), (2.5, .5, 4), (3, .5, 3), (3.5, 1, 1), (4.5, .5, 2), (5.5, 2, 0)),
+    ((0.5, .5, 2), (1, .5, 4), (1.5, 1.5, 7), (3.5, .5, 5), (4, .5, 4), (4.5, .5, 2), (5, .5, 1), (5.5, 2, 0)),
 )}
 # ...il coro, due battute sempre uguali...
 CORO = (
-    ((.5, .5, 7), (1, .5, 7), (1.5, .5, 8), (2.5, .5, 7), (3.5, 1, 9), (5, .5, 8), (5.5, 1.5, 7)),
-    ((0, .5, 9), (.5, 1, 9), (1.5, .5, 8), (2.5, .5, 7), (3, .5, 8), (3.5, 1.5, 9), (5.5, .5, 8), (6, 1, 7)),
-    ((1, .5, 7), (1.5, 1, 9), (2.5, .5, 9), (3.5, .5, 8), (4, .5, 9), (4.5, .5, 8), (5.5, 1.5, 7)),
-    ((.5, .5, 9), (1, .5, 9), (1.5, .5, 9), (2.5, .5, 8), (3.5, .5, 7), (4.5, .5, 8), (5.5, 1.5, 9)),
+    ((0, 1, 4), (1.5, .5, 4), (2, .5, 5), (2.5, 1, 7), (4.5, .5, 7), (5, .5, 5), (5.5, 2, 4)),
+    ((0.5, .5, 2), (1, .5, 4), (1.5, 1.5, 7), (3.5, 1, 8), (5, .5, 7), (5.5, 2, 4)),
+    ((0, .5, 7), (0.5, 1, 7), (1.5, .5, 5), (2.5, .5, 4), (3.5, 1.5, 9), (5.5, .5, 8), (6, 1.5, 7)),
+    ((1, .5, 4), (1.5, .5, 7), (2, .5, 7), (2.5, 1, 9), (3.5, 1, 7), (5, .5, 5), (5.5, .5, 4), (6, 1.5, 2)),
+    ((0, 1.5, 9), (1.5, 1, 7), (2.5, 1, 8), (3.5, 1.5, 5), (5.5, .5, 6), (6, 1.5, 7)),
 )
-# ...e chi gli risponde, che nel montuno resta solo: figure fitte, a ottavi, sul levare
+# ...e chi gli risponde, che nel montuno resta solo
 SONEO = (
-    ((.5, .5, 11), (1, .5, 10), (1.5, .5, 9), (2, .5, 8), (2.5, .5, 9), (3.5, .5, 7), (4.5, .5, 8), (5, .5, 7), (5.5, 1.5, 5)),
-    ((1, .5, 9), (1.5, .5, 9), (2, .5, 9), (2.5, .5, 9), (3, .5, 8), (3.5, 1, 7), (5, .5, 8), (5.5, .5, 9), (6, .5, 8), (6.5, .5, 7)),
-    ((0, .5, 7), (.5, .5, 9), (1, .5, 11), (1.5, 1, 11), (2.5, .5, 10), (3, .5, 9), (3.5, .5, 8), (4.5, .5, 9), (5, .5, 8), (5.5, 1.5, 7)),
-    ((.5, .5, 9), (1.5, .5, 11), (2.5, .5, 9), (3.5, .5, 11), (4.5, .5, 9), (5, .5, 8), (5.5, .5, 9), (6, .5, 7), (6.5, .5, 8)),
-    ((0, 1.5, 11), (1.5, .5, 9), (2, .5, 10), (2.5, .5, 9), (3, .5, 8), (3.5, .5, 9), (4, .5, 7), (4.5, .5, 8), (5, .5, 6), (5.5, 1.5, 7)),
-    ((1, .5, 4), (1.5, .5, 5), (2, .5, 7), (2.5, .5, 8), (3, .5, 9), (3.5, 1, 11), (5, .5, 9), (5.5, .5, 8), (6, 1, 9)),
+    ((0.5, .5, 4), (1, .5, 5), (1.5, .5, 7), (2, .5, 9), (2.5, 1, 9), (3.5, 1, 7), (5, .5, 5), (5.5, 1.5, 4)),
+    ((0, .5, 9), (0.5, .5, 7), (1, .5, 4), (1.5, 1, 7), (2.5, .5, 5), (3, .5, 4), (3.5, 1.5, 2), (5.5, .5, 4), (6, 1.5, 5)),
+    ((0.5, .5, 0), (1, .5, 2), (1.5, .5, 4), (2, .5, 7), (2.5, .5, 9), (3, .5, 7), (3.5, 1.5, 8), (5.5, .5, 7), (6, .5, 5), (6.5, 1, 4)),
+    ((0.5, .5, 9), (1.5, .5, 9), (2.5, .5, 9), (3.5, 1.5, 7), (5.5, .5, 5), (6, .5, 7), (6.5, 1, 4)),
+    ((0, 1.5, 9), (1.5, .5, 8), (2, .5, 7), (2.5, .5, 5), (3, .5, 4), (3.5, .5, 2), (4.5, .5, 3), (5, .5, 4), (5.5, 2, 7)),
+    ((1, .5, 2), (1.5, .5, 2), (2, .5, 4), (2.5, 1, 7), (3.5, 1, 5), (5, .5, 7), (5.5, .5, 9), (6, 1.5, 9)),
 )
 
 
@@ -95,10 +97,11 @@ def salsa_notes(name: str, harmony_cls, chords, scale_pcs, tonic: int, total: fl
     else:
         tune = tale(f"{name}/salsa/strofa", PREGONE)
         plan = [tune[3] if k == cells - 1 else tune[k % 4] for k in range(cells)]
+    plan = [tuple((s, d, g - max(0, max(n[2] for n in figure) - 9)) for s, d, g in figure) for figure in plan]
     scale = _seven(scale_pcs, tonic)
     made, harmony, *rest = sing(harmony_cls, chords, scale, tonic, total, range_low, range_high, comfort_high, plan,
                                 total - 4.0 if role == "end" else total, lift, 0, role == "end", ahead=True)
-    return (led(made, harmony, scale, pull=0.9, pure=0.5), harmony, *rest)
+    return (led(made, harmony, scale, pull=2.0, pure=0.5), harmony, *rest)
 
 
 # chi tiene il tempo: la bacchetta sui timbales e la campana; il son, col bongo che martella; la campana dall'inizio; il guiro
@@ -210,13 +213,19 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
     loud = role in ("chorus", "end", "loop", "solo", "bridge")
     down = {"light": 6, "normal": 2}.get(level, 0) + (0 if loud else 4)
     line = writer(c, sung, chords, total, total - 4.0 if ring else total, 8, HITS)
+    # il fiato: pesa la nota che entra prima del battere e resta, le altre passano
+    sung = [(t, d, p, min(120, v + (12 if d >= 1.0 and t % 1 else 6 if d >= 1.0 else -4))) for t, d, p, v in sung]
     out: Dict[str, str] = {}
     near = with_octave(sung, last_chorus)
+    coro = []
     if free_part(c, "melody") and role == "chorus" and not bodies.get("harm") and _on_grid(sung, 0.5):      # il coro canta a due voci, il solista da solo
         both = [(t, d, notes if t % 16.0 < 8.0 - 1e-6 else notes[-1:], v) for t, d, notes, v in thirds(sung, chords, scale, 57)]
         out["melody"] = writer(c, [], chords, total, total, 8, ())("melody", both, None)
+        coro = [e for e in both if e[0] % 16.0 < 8.0 - 1e-6]
         sung = [(t, d, p, v) for t, d, notes, v in both for p in reversed(notes)]
         near = with_octave(sung, last_chorus)
+    elif free_part(c, "melody") and sung and _on_grid(sung, 0.5) and not ring:
+        out["melody"] = writer(c, [], chords, total, total, 8, ())("melody", [(t, d, [p], v) for t, d, p, v in sung], None)
     if free_part(c, "comp"):
         events = montuno(chords, total, turned(f"{c['seeds']['comp']}/salsa", c["variants"][1], MONTUNO), 94 - down)
         out["comp"] = line("comp", _clear(events, near), lambda span: [_at(span.root_pc, 57), *sorted(_at(pc, 62) for pc in _pcs(span)[:3])])
@@ -233,8 +242,11 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
                         d = min(d, 4.0 - t % 4.0)
                         events.append((t, d, _block(chords, t, scale, top + (2 if pair % 4 == 3 else 0)), 90 - down - (0 if d >= 1 else 5)))
         elif role != "verse" or turn:
+            if turn or last_chorus:                          # quando il coro torna, gli ottoni lo raddoppiano un'ottava sotto
+                events += [(t, d, [p - 12 for p in notes], 84 - down) for t, d, notes, _v in coro if notes[0] - 12 >= 48]
+            taken = {e[0] for e in events}
             for a, b in _gaps(sung, total, 4.0):
-                events += [(a + s, min(d, b - a - s), _block(chords, a + s, scale, 71), 86 - down) for s, d in ((0.0, .5), (0.5, .5), (1.5, .5)) if a + s < b - 0.25]
+                events += [(a + s, min(d, b - a - s), _block(chords, a + s, scale, 71), 86 - down) for s, d in ((0.0, .5), (0.5, .5), (1.5, .5)) if a + s < b - 0.25 and a + s not in taken]
         out["horn"] = line("horn", _clear(events, near), lambda span: sorted(_at(pc, 62) for pc in _pcs(span)[:3])) if events else ""
     if free_part(c, "drums"):
         out["drums"] = _write_cells(percussion(bars, role, f"{c['seeds']['drums']}/{role}/{turn + c.get('_lap', 0)}/salsa", 90 - down, loud, fill_last and bars >= 8, crash, ring,
