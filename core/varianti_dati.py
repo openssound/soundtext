@@ -278,7 +278,8 @@ FORMS = {
     "corale": ("alternata", "ritorno_doppio"), "preludio": ("alternata", "ritorno_doppio"),
     "modale": ("assolo_presto", "tema_corto", "strumentale"), "bluesacustico": ("assolo_dopo", "assolo_ultimo"), "folk": _SONG_FORMS, "sinfonica": ("centro_presto",),
     "quartetto": ("centro_presto",), "concerto": ("centro_presto",), "notturno": ("ritorno_doppio",),
-    **{g: _SONG_FORMS for g in ("reel", "tango", "napoletana", "klezmer", "gospel", "flamenco", "rumba", "salsa")},
+    **{g: _SONG_FORMS for g in ("reel", "tango", "napoletana", "klezmer", "gospel", "salsa")},
+    **{g: ("prima_ritornello", "due_strofe", "strumentale") for g in ("flamenco", "rumba")},
     "ragtime": ("prima_ritornello", "due_strofe", "centro_presto"),
 }
 

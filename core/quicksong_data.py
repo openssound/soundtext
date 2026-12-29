@@ -158,6 +158,18 @@ _MOOD_PROGS = {
                     "balkan_sirba"),
     "sensuale": ("dorian_vamp", "minor_plagal", "soul_minor", "minor_251", "standard_minor", "funk_minor", "fusion_night", "hip_night", "son_vamp_minor", "guitar_nocturne", "reggae_minor_roots", "minor_circle"),
 }
+# ragtime, klezmer, gospel, flamenco, rumba, salsa: i giri per le atmosfere accese, quelli per le raccolte, quelli per le scure
+for _moods, _names in (
+        (("allegra", "festosa", "giocosa", "energica", "avventurosa", "grintosa", "epica"),
+         ("rag_home", "rag_bright", "rag_turn", "rag_trio", "rag_minor", "klez_bright_dance", "klez_home", "klez_dance", "gospel_circle", "gospel_shout",
+          "gospel_minor_river", "flam_joy_song", "flam_home", "flam_fall", "rumba_sun", "rumba_fall", "rumba_song", "salsa_garden", "salsa_street")),
+        (("calma", "romantica", "serena", "intima", "solenne", "elegante", "nostalgica", "sognante", "sensuale"),
+         ("rag_circle", "rag_dim", "rag_trio_soft", "rag_minor_down", "klez_bright", "klez_sway", "klez_minor", "klez_light", "gospel_river", "gospel_lift",
+          "gospel_minor", "flam_joy", "flam_song", "rumba_walk", "rumba_night", "rumba_open", "salsa_sun", "salsa_harbor")),
+        (("malinconica", "tesa", "drammatica", "misteriosa", "oscura", "ipnotica"),
+         ("rag_minor_down", "rag_trio_soft", "klez_sway", "klez_minor", "gospel_minor", "flam_home", "flam_deep", "rumba_fall", "rumba_open", "salsa_harbor"))):
+    for _mood in _moods:
+        _MOOD_PROGS[_mood] += _names
 
 
 # il timbro degli strumenti della melodia (gli altri sono neutri)

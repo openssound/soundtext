@@ -264,7 +264,10 @@ def test_reggae_starts_in_the_upbeat_ska_sometimes_and_the_other_genres_do_not()
     # nel blues acustico e nel jazz modale la voce entra spesso dopo il primo tempo, sulla chitarra o sull'ostinato (12 semi: 0.23 e 0.28)
     for call in ("bluesacustico", "modale"):
         assert _group((call,), "offbeat_start") <= 0.8, call
-    others = [g for g in GENRES_DATA if g not in ("reggae", "ska", "bluesacustico", "modale")]
+    # la salsa e la rumba cantano sulla clave: una parte delle battute parte in levare (40 semi: 0.37 e 0.21)
+    for clave in ("salsa", "rumba"):
+        assert _group((clave,), "offbeat_start") <= 0.6, clave
+    others = [g for g in GENRES_DATA if g not in ("reggae", "ska", "bluesacustico", "modale", "salsa", "rumba")]
     # su otto semi la media e' 0.058 (da 0.04 a 0.08 secondo la coppia): 0.05 reggeva solo coi semi 1 e 2
     assert _group(others, "offbeat_start") <= 0.06
 

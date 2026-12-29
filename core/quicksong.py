@@ -1944,7 +1944,7 @@ def quick_song(options: Optional[dict] = None) -> dict:
             styles["solo"] = c["prog"][2]
         if staged and c["genre"] == "ragtime":               # dal trio in poi si e' in maggiore, una quarta sopra
             styles["solo"] = "rag_finish"
-            if any(role == "solo" for _n, role, _b in sections):
+            if any(one[1] == "solo" and two[1] == "end" for one, two in zip(sections, sections[1:])):
                 styles["end"] = "rag_close"
         if c["genre"] in _KEYED_GENRES and not staged:         # fuori dalla forma sonata non si cambia modo
             styles.update({role: c["prog"][0] for role in ("chorus", "bridge", "end", "loop", "solo")})
