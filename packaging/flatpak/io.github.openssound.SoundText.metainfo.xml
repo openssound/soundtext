@@ -58,14 +58,13 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
-    <release version="1.27.13" date="2026-12-28">
+    <release version="1.27.14" date="2026-12-29">
       <description>
-        <p>Four new genres and many more tunes for quick songs.</p>
+        <p>Six new genres and tunes closer to the real repertoire for quick songs.</p>
         <ul>
-          <li>New genres: modal jazz, acoustic blues, singer-songwriter folk and classical symphony</li>
-          <li>Orchestral songs can take silent-film scenes: chase, mystery, storm, love and triumph</li>
-          <li>A fifth number after the seed (12345-2-0-3-1-4) gives the same song another tune; codes made before still give the same songs</li>
-          <li>More variants for chorale, prelude and solo piano</li>
+          <li>New genres: string quartet, baroque concerto, nocturne, Irish reel, tango and Neapolitan song</li>
+          <li>27 more tunes each for bossa nova, samba, polka, waltz, mazurka, tarantella, march, minuet, Balkan and country, with proportions measured on free music collections</li>
+          <li>Better orchestration for the symphony and better verses for singer-songwriter folk: song codes of these two genres made before now give a different song</li>
         </ul>
       </description>
     </release>
