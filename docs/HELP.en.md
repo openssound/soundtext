@@ -217,6 +217,8 @@ number goes up to 36. For ragtime, klezmer, flamenco and gospel the proportions 
 little free music exists, the rhythms come from the tradition of the genre. The accompaniments follow the old ones too: the bass more often
 moves by step and chords can change halfway through a bar. For this, tango, Neapolitan song, quartet, concerto and nocturne have two more
 accompaniments and one more set of progressions, the last numbers in the second and fourth place of the code.
+For the drums (the third number) the last variants of pop, rock, funk, soul, hip hop, jazz, swing, disco, reggae, country, punk, samba,
+grunge, fusion and psychedelic rock are phrases that change from bar to bar, with soft snare touches, counted on real drummers.
 
 **Lineup...** opens the list of all the instruments available (drums, the 128 General MIDI ones by family, and those of
 Instrument manager), each with a box: tick the ones that should play and confirm with **Confirm lineup**. Each instrument

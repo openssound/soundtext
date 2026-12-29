@@ -195,8 +195,8 @@ GROOVES = {
 
 
 def _kit(kick="", snare="", time="", open_="", extra=()):
-    """Una battuta di batteria dai disegni a sedicesimi (o a ottavi, per i tempi composti): «x» forte, «o» piano. 'extra': altri
-    pezzi, (nome, disegno). La voce del tempo ("*") e' quella che il gruppo sta gia' suonando: piatto chiuso, ride, tamburello."""
+    """Una battuta di batteria dai disegni a sedicesimi (o a ottavi, per i tempi composti): «x» forte, «o» piano, «g» appena sfiorato (il
+    rullante leggero fra un colpo e l'altro). 'extra': altri pezzi, (nome, disegno). La voce del tempo ("*") e' quella che il gruppo sta gia' suonando: piatto chiuso, ride, tamburello."""
     return (("kick", kick), ("snare", snare), ("*", time), ("hihat_open", open_), *extra)
 
 
@@ -265,24 +265,86 @@ DRUM_BARS = {
     "piede_mani": _kit("x.......x.......", "", "", "", (("clap", "....x.......x..."),)),
     "piede_quarti": _kit("x...o...x...o...", "", "", "", (("tambourine", "....x.......x..."),)),
     "piede_solo": _kit("x...x...x...x...", ""),
+    # le battute delle frasi (DRUM_PHRASES)
+    "rock_1": _kit("x.......x.x.....", "....x....g..x...", _EIGHTHS),
+    "rock_2": _kit("x..x....x.x.....", "....x..g....x...", _EIGHTHS),
+    "rock_3": _kit("x.......x.x...x.", "....x..g.g..x..g", "x.o.x.o.x.o.x...", "..............x."),
+    "rock_4": _kit("x.....x...x.....", "....x.......x..g", _EIGHTHS),
+    "rock_5": _kit("x.....xx..x.....", "....x....g..x...", _EIGHTHS),
+    "rock_6": _kit("x.x...x...x..x..", "....x....g..x...", "x.o.x.o.x.o.x...", "..............x."),
+    "pop_1": _kit("x.....x...x.....", "....x.......x...", _EIGHTHS),
+    "pop_2": _kit("x.....x.x.x.....", "....x.......x..g", _EIGHTHS),
+    "pop_3": _kit("x.x...x...x.....", "....x....g..x...", "x.o.x.o.x.o.x...", "..............x."),
+    "pop_4": _kit("x.......x...o...", "....x.......x...", _EIGHTHS),
+    "pop_5": _kit("x.......x.x.....", "....x..g....x...", _EIGHTHS),
+    "funk_1": _kit("x.x.......x.....", "....x..g.g..x..g", "x.o.x.o.x...x.o.", "..........x....."),
+    "funk_2": _kit("x..x......x.....", ".g..x..g.g..x..g", _EIGHTHS),
+    "funk_3": _kit("x.x....x..xx....", "....x....g..x..g", "x.o.x.o.x...x.o.", "..........x....."),
+    "funk_4": _kit("x..x..x...x.....", ".g..x....g.gx...", _EIGHTHS),
+    "funk_5": _kit("x..x......xx....", "....x..g.g..x..g", _EIGHTHS),
+    "funk_6": _kit("x.x...x...x..x..", ".g..x..g.g..x...", "x.o.x.o.x.o.x...", "..............x."),
+    "soul_1": _kit("x.........x....o", "....x..g.g..x...", _EIGHTHS),
+    "soul_2": _kit("x.......x.x.....", "....x..g....x...", _EIGHTHS),
+    "soul_3": _kit("x.........x....o", "....x..g.g..x...", "x.o.x.o.x.o.x...", "..............x."),
+    "soul_4": _kit("x......xx.......", "....x....g..x..g", _EIGHTHS),
+    "soul_5": _kit("x..x......x.....", "....x..g.g..x...", _EIGHTHS),
+    "hh_1": _kit("x..x...x..x.....", "....x....g..x...", _EIGHTHS),
+    "hh_2": _kit("x..x...x..x....x", "....x....g..x...", _EIGHTHS),
+    "hh_3": _kit("x.....x.x.....x.", "....x..g.g..x...", "x.o.x.o.x.o.x...", "..............x."),
+    "hh_4": _kit("x.x...x...x.....", "....x.......x..g", _EIGHTHS),
+    "hh_5": _kit("x.x....xx......x", "....x.......x...", _EIGHTHS),
+    "disco_1": _kit("x..ox...x..ox...", "....x.......x..g", "xo.oxo.oxo.oxo..", "..x...x...x...x."),
+    "disco_2": _kit("x..ox...x..ox...", "....x..g....x...", "xo.oxo..xo.oxo.o", "..x...x...x...x."),
+    "reggae_1": _kit("........x.......", "", "x..ox..ox..ox...", "", (("rimshot", "........x......o"),)),
+    "reggae_2": _kit("........x.......", "", "x..ox..ox...x...", "", (("rimshot", "........x..o..o."),)),
+    "punk_1": _kit("x...xx..x...x...", "..x...x...x...x.", _EIGHTHS),
+    "punk_2": _kit("x...xx..x..x.x..", "..x...x...x...x.", _EIGHTHS),
+    "treno_1": _kit("x...x...x...x...", ".gxo.gxo.gxo.gxo", "", "", (("hihat_pedal", "..x...x...x...x."),)),
+    "treno_2": _kit("x...x...x...x...", ".gxo.gx..gxo.gxo", "", "", (("hihat_pedal", "..x...x...x...x."),)),
+    "samba_1": _kit("o..oo..oo..oo..o", "", "xox.xox.xox.xox.", "", (("rimshot", "..x....x..x....x"),)),
+    "samba_2": _kit("o..oo..oo..oo..o", "", "xox.xox.xox.xox.", "", (("rimshot", ".x..x.x...x..x.."),)),
+    # lo swing: il rullante e la cassa rispondono al solista nei buchi del piatto, sempre in punti diversi
+    "swing_1": _kit("", "..g.........", "x..x.xx..x.x", "", (("hihat_pedal", "...x.....x.."),)),
+    "swing_2": _kit("..........o.", "........g...", "x..x.xx..x.x", "", (("hihat_pedal", "...x.....x.."),)),
+    "swing_3": _kit("....o.......", "..g.....g...", "x..x..x..x.x", "", (("hihat_pedal", "...x.....x.."),)),
+    "swing_4": _kit("........o...", "....g.....g.", "x..x.xx..x..", "", (("hihat_pedal", "...x.....x.."),)),
+    "swing_5": _kit("", "........o...", "x..x..x..x.x", "", (("hihat_pedal", "...x.....x.."),)),
+}
+
+# Le frasi di piu' battute: un batterista non ripete la stessa battuta, cambia la cassa e apre il piatto alla fine della frase.
+# Il peso di ogni casella viene dalle registrazioni dei batteristi (THIRD_PARTY_NOTICES.md).
+DRUM_PHRASES = {
+    "frase_rock": ("rock_1", "rock_2", "rock_1", "rock_3"), "frase_rock_levare": ("rock_4", "rock_5", "rock_4", "rock_6"),
+    "frase_pop": ("pop_1", "pop_2", "pop_1", "pop_3"), "frase_pop_larga": ("pop_4", "pop_5", "pop_4", "pop_3"),
+    "frase_funk": ("funk_1", "funk_2", "funk_1", "funk_3"), "frase_funk_fitta": ("funk_4", "funk_5", "funk_4", "funk_6"),
+    "frase_soul": ("soul_1", "soul_2", "soul_1", "soul_3"), "frase_soul_spinta": ("soul_4", "soul_5", "soul_4", "soul_3"),
+    "frase_hiphop": ("hh_1", "hh_2", "hh_1", "hh_3"), "frase_hiphop_rada": ("hh_4", "hh_5", "hh_4", "hh_3"),
+    "frase_disco": ("disco_1", "disco_1", "disco_1", "disco_2"), "frase_reggae": ("reggae_1", "reggae_2"),
+    "frase_punk": ("punk_1", "punk_1", "punk_1", "punk_2"), "frase_treno": ("treno_1", "treno_1", "treno_1", "treno_2"),
+    "frase_samba": ("samba_1", "samba_2"),
+    "frase_swing": ("swing_1", "swing_2", "swing_5", "swing_3"), "frase_swing_fitta": ("swing_3", "swing_4", "swing_2", "swing_4"),
 }
 
 DRUMS = {
-    "pop": ("spinta", "cassa_quattro", "bordo", "sedicesimi"), "rock": ("dritta", "a_quarti", "tom"), "ballata": ("mezzo_rado", "bordo", "mezzo_tempo"),
-    "bossa": ("bossa_uno", "bordo_clave", "bordo"), "jazz": ("t_piatto", "t_spazzole", "t_quarti"), "swing": ("t_quarti", "t_piatto", "t_spazzole"),
-    "funk": ("ghost", "spezzata", "sedicesimi"), "soul": ("dritta", "a_quarti", "ghost"), "disco": ("cassa_quattro", "cassa_levare", "sedicesimi"),
-    "lofi": ("bordo", "spezzata", "mezzo_tempo"), "elettronica": ("cassa_quattro", "due_passi", "spezzata"), "orchestrale": ("timpani", "passo", "marcia_leggera"),
-    "blues": ("t_shuffle", "t_shuffle_spinto", "t_lento"), "reggae": ("one_drop", "steppers", "rockers"), "country": ("due_quarti", "bordo", "treno"),
-    "punk": ("punk_corsa", "punk_dubito", "a_quarti"), "rocknroll": ("dritta", "spinta", "due_quarti"), "samba": ("batucada", "samba_piatto", "bordo_clave"),
-    "chacha": ("campana", "timbales", "guiro"), "valzer": ("v_leggera", "v_piatto", "v_vuota"), "marcia": ("marcia_rullo", "marcia_leggera"),
-    "ballata68": ("s_lenta", "s_rada", "s_spinta"), "afro68": ("a_campana", "a_mani", "a_conga"), "balcanico78": ("b_tamburo", "b_fitta", "b_colpi"),
-    "ska": ("steppers", "dritta", "cassa_quattro"), "grunge": ("a_quarti", "tom", "mezzo_tempo"), "hiphop": ("spezzata", "battimani", "mezzo_tempo"),
+    "pop": ("spinta", "cassa_quattro", "bordo", "sedicesimi", "frase_pop", "frase_pop_larga"),
+    "rock": ("dritta", "a_quarti", "tom", "frase_rock", "frase_rock_levare"), "ballata": ("mezzo_rado", "bordo", "mezzo_tempo"),
+    "bossa": ("bossa_uno", "bordo_clave", "bordo"), "jazz": ("t_piatto", "t_spazzole", "t_quarti", "frase_swing", "frase_swing_fitta"),
+    "swing": ("t_quarti", "t_piatto", "t_spazzole", "frase_swing"), "funk": ("ghost", "spezzata", "sedicesimi", "frase_funk", "frase_funk_fitta"),
+    "soul": ("dritta", "a_quarti", "ghost", "frase_soul", "frase_soul_spinta"), "disco": ("cassa_quattro", "cassa_levare", "sedicesimi", "frase_disco"),
+    "lofi": ("bordo", "spezzata", "mezzo_tempo"), "elettronica": ("cassa_quattro", "due_passi", "spezzata"),
+    "orchestrale": ("timpani", "passo", "marcia_leggera"), "blues": ("t_shuffle", "t_shuffle_spinto", "t_lento"),
+    "reggae": ("one_drop", "steppers", "rockers", "frase_reggae"), "country": ("due_quarti", "bordo", "treno", "frase_treno"),
+    "punk": ("punk_corsa", "punk_dubito", "a_quarti", "frase_punk"), "rocknroll": ("dritta", "spinta", "due_quarti"),
+    "samba": ("batucada", "samba_piatto", "bordo_clave", "frase_samba"), "chacha": ("campana", "timbales", "guiro"),
+    "valzer": ("v_leggera", "v_piatto", "v_vuota"), "marcia": ("marcia_rullo", "marcia_leggera"), "ballata68": ("s_lenta", "s_rada", "s_spinta"),
+    "afro68": ("a_campana", "a_mani", "a_conga"), "balcanico78": ("b_tamburo", "b_fitta", "b_colpi"), "ska": ("steppers", "dritta", "cassa_quattro"),
+    "grunge": ("a_quarti", "tom", "mezzo_tempo", "frase_rock"), "hiphop": ("spezzata", "battimani", "mezzo_tempo", "frase_hiphop", "frase_hiphop_rada"),
     "polka": ("due_quarti", "marcia_leggera"), "mazurka": ("m_accento", "v_leggera", "v_vuota"), "tarantella": ("s_danza", "s_salto", "s_battimani"),
-    "bigband": ("t_quarti", "t_piatto"), "fusion": ("sedicesimi", "ghost", "due_passi"), "newwave": ("a_quarti", "cassa_quattro", "tom"),
-    "psichedelico": ("tom", "a_quarti", "spinta"), "metal": ("a_quarti", "mezzo_tempo"),
-    "modale": ("t_piatto", "t_quarti", "t_spazzole"), "bluesacustico": ("piede_mani", "piede_quarti", "piede_solo"), "folk": ("bordo", "due_quarti", "mezzo_rado"),
-    "klezmer": ("due_quarti", "treno", "marcia_leggera"), "gospel": ("t_shuffle", "t_shuffle_spinto", "t_lento"), "rumba": ("bordo_clave", "campana", "battimani"),
-    "salsa": ("campana", "timbales", "bordo_clave"),
+    "bigband": ("t_quarti", "t_piatto"), "fusion": ("sedicesimi", "ghost", "due_passi", "frase_funk_fitta"), "newwave": ("a_quarti", "cassa_quattro", "tom"),
+    "psichedelico": ("tom", "a_quarti", "spinta", "frase_rock_levare"), "metal": ("a_quarti", "mezzo_tempo"),
+    "modale": ("t_piatto", "t_quarti", "t_spazzole"), "bluesacustico": ("piede_mani", "piede_quarti", "piede_solo"),
+    "folk": ("bordo", "due_quarti", "mezzo_rado"), "klezmer": ("due_quarti", "treno", "marcia_leggera"),
+    "gospel": ("t_shuffle", "t_shuffle_spinto", "t_lento"), "rumba": ("bordo_clave", "campana", "battimani"), "salsa": ("campana", "timbales", "bordo_clave"),
 }
 
 # ---- le forme (core.varianti.reshape): il nome del cambiamento

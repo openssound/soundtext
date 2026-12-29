@@ -160,9 +160,9 @@ def test_the_tables_are_well_made():
                     assert max(s + d for s, d, _x in cell) <= beats + 1e-6, (genre, figure)
                     assert all(a[0] + a[1] <= b[0] + 1e-6 for a, b in zip(cell, cell[1:])), (genre, figure)
     for genre, names in D.DRUMS.items():
-        for name in names:
+        for name in (bar for n in names for bar in D.DRUM_PHRASES.get(n, (n,))):
             lengths = {len(d) for _p, d in D.DRUM_BARS[name] if d}
-            assert lengths == {{"4/4": 16, "3/4": 12, "6/8": 12, "7/8": 14}[q.GENRES_DATA[genre]["meter"]]} or name.startswith("t_") and lengths == {12}, name
+            assert lengths == {{"4/4": 16, "3/4": 12, "6/8": 12, "7/8": 14}[q.GENRES_DATA[genre]["meter"]]} or name.startswith(("t_", "swing_")) and lengths == {12}, name
             assert all(p == "*" or p in PERCUSSION_MAP for p, _d in D.DRUM_BARS[name]), name
     base = json.load(open(os.path.join(ROOT, "mobile", "tools", "pacchetti", "base.json"), encoding="utf-8"))
     from tests.test_mobile_orchestra import _tool
@@ -194,3 +194,18 @@ def test_the_beat_keeps_fills_crashes_and_the_cymbal():
     made = V.beat(text, "sedicesimi", 4, 4.0)
     assert "crash" in made and made.count("crash") == 1 and made.endswith("90@ [kick ride] 7r 2tom1 2tom1 2tom2 2floor") or "2floor" in made
     assert "hihat" not in made and made != text
+
+
+def test_a_drummers_phrase_changes_bar_after_bar_and_touches_the_snare():
+    """Le frasi di piu' battute: la quarta non e' la prima, e i colpi sfiorati sono molto piu' piano di quelli sul due e sul quattro."""
+    from core.arrange import _parse
+    bar = "16: 100@ [kick hihat] r 60@ hihat r 100@ [snare hihat] r 60@ hihat r 100@ [kick hihat] r 60@ hihat r 100@ [snare hihat] r 60@ hihat r"
+    made = V.beat(" ".join([bar] + [bar[4:]] * 7), "frase_funk", 8, 4.0)
+    _grid, _unit, items = _parse(made)
+    bars = [[(float(i.start) - 4 * k, i.body, i.velocity) for i in items if 4 * k <= i.start < 4 * (k + 1) and not i.rest] for k in range(8)]
+    assert bars[0] == bars[2] == bars[4] and bars[1] == bars[5] and len({str(b) for b in bars}) == 3
+    soft = [v for b in bars for _t, body, v in b if body == "snare"]
+    loud = [v for b in bars for _t, body, v in b if "snare" in body and "hihat" in body]
+    assert soft and loud and max(soft) <= 0.45 * min(loud)
+    used = {n for names in D.DRUMS.values() for n in names}
+    assert set(D.DRUM_PHRASES) <= used and all(set(p) <= set(D.DRUM_BARS) for p in D.DRUM_PHRASES.values())

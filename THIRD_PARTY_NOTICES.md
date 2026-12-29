@@ -121,6 +121,8 @@ melodia, partitura o registrazione:
 - [PDMX](https://zenodo.org/records/15571083), Long, Novack, Berg-Kirkpatrick e McAuley (CC BY 4.0): solo brani tradizionali o di
   autori di pubblico dominio.
 - [MPB Corpus](https://zenodo.org/records/22737013), de Lemos Almada, de Carvalho e Martins (CC BY 4.0).
+- [Groove MIDI Dataset](https://magenta.tensorflow.org/datasets/groove), Google LLC (CC BY 4.0): i colpi, gli accenti e le frasi dei
+  batteristi, contati per genere.
 - Partiture del [Fryderyk Chopin Institute](https://github.com/pl-wnifc/humdrum-chopin-first-editions) (CC BY 4.0).
 - Partiture e canti di pubblico dominio distribuiti con [music21](https://github.com/cuthbertLab/music21) (libreria BSD).
 

@@ -221,6 +221,9 @@ cinquième nombre va jusqu'à 36. Pour ragtime, klezmer, flamenco et gospel, les
 rumba et salsa, où elle est rare, les rythmes viennent de la tradition du genre. Les accompagnements suivent eux aussi les anciens : la basse
 avance plus souvent par degrés et les accords peuvent changer au milieu de la mesure. Tango, chanson napolitaine, quatuor, concerto et
 nocturne ont ainsi deux accompagnements et un groupe de progressions de plus, les derniers numéros de la deuxième et de la quatrième place du code.
+Pour la batterie (le troisième numéro), les dernières variantes de pop, rock, funk, soul, hip hop, jazz, swing, disco, reggae, country, punk,
+samba, grunge, fusion et rock psychédélique sont des phrases qui changent d'une mesure à l'autre, avec des coups légers de caisse claire,
+comptées sur de vrais batteurs.
 
 **Formation...** ouvre la liste de tous les instruments disponibles (la batterie, les 128 General MIDI par famille et ceux de
 la Gestion des instruments), chacun avec une case : cochez ceux qui doivent jouer et validez avec **Confirmer la formation**.

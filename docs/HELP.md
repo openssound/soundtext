@@ -222,6 +222,8 @@ numero arriva a 36. Per ragtime, klezmer, flamenco e gospel le proporzioni sono 
 libera ce n'è poca, i ritmi vengono dalla tradizione del genere. Anche gli accompagnamenti seguono quelli antichi: il basso cammina più spesso
 per gradi e gli accordi possono cambiare a metà battuta. Tango, canzone napoletana, quartetto, concerto e notturno hanno per questo due
 accompagnamenti e un gruppo di giri in più, gli ultimi numeri del secondo e del quarto posto del codice.
+Nella batteria (il terzo numero) le ultime varianti di pop, rock, funk, soul, hip hop, jazz, swing, disco, reggae, country, punk, samba,
+grunge, fusion e rock psichedelico sono frasi che cambiano battuta dopo battuta, con i colpi leggeri di rullante, contate su batteristi veri.
 
 **Formazione...** apre l'elenco di tutti gli strumenti disponibili (la batteria, i 128 General MIDI per famiglia e quelli di
 Gestione strumenti), ognuno con una casella: spunti quelli che devono suonare e confermi con **Conferma formazione**. Ogni

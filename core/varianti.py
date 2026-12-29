@@ -18,7 +18,7 @@ from typing import List, Optional, Sequence, Tuple
 from core.i18n import tr
 
 from .temi import MORE_THEMES, THEMES
-from .varianti_dati import BASS, BROKEN, CHORDS, DRUM_BARS, DRUMS, FORMS, GROOVES, RETOUCH, SOUNDS
+from .varianti_dati import BASS, BROKEN, CHORDS, DRUM_BARS, DRUM_PHRASES, DRUMS, FORMS, GROOVES, RETOUCH, SOUNDS
 
 ASPECTS = ("form", "groove", "drums", "sound", "theme")
 _TABLES = (FORMS, GROOVES, DRUMS, SOUNDS)
@@ -440,7 +440,7 @@ def _new_bar(cell, length: int, time: str, loud: int) -> dict:
             if mark == ".":
                 continue
             piece = time if name == "*" else name
-            force = _LOUD.get(name, 0.8) * (1.0 if mark == "x" else 0.62 if name in ("snare", "kick") else 0.8)
+            force = _LOUD.get(name, 0.8) * (1.0 if mark == "x" else 0.36 if mark == "g" else 0.62 if name in ("snare", "kick") else 0.8)
             names, best = out.get(slot, ([], 0.0))
             if piece not in names:
                 out[slot] = (names + [piece], max(best, force))
@@ -448,10 +448,11 @@ def _new_bar(cell, length: int, time: str, loud: int) -> dict:
 
 
 def beat(text: str, bar_name: str, bars: int, bar_beats: float, tail: int = 0) -> str:
-    """La batteria con un'altra battuta di base. Restano i fill, gli stacchi, le battute vuote e i piatti d'apertura."""
+    """La batteria con un'altra battuta di base (o un'altra frase, DRUM_PHRASES). Restano i fill, gli stacchi, le
+    battute vuote e i piatti d'apertura."""
     from .arrange import _Item, _emit, _parse
-    cell = DRUM_BARS[bar_name]
-    length = max(len(drawing) for _name, drawing in cell)
+    cells = [DRUM_BARS[name] for name in DRUM_PHRASES.get(bar_name, (bar_name,))]      # una battuta, o una frase che gira
+    length = max(len(drawing) for _name, drawing in cells[0])
     unit = Fraction(bar_beats).limit_denominator(8) / length
     try:
         grid, own_unit, items = _parse(text)
@@ -491,7 +492,7 @@ def beat(text: str, bar_name: str, bars: int, bar_beats: float, tail: int = 0) -
         if time == "hihat_open":
             time = "hihat"
         loud = max(i.velocity or 90 for i in own if not i.rest)
-        hits = _new_bar(cell, length, time, min(loud, 112))
+        hits = _new_bar(cells[k % len(cells)], length, time, min(loud, 112))
         if any("crash" in _names(i.body) for i in own if i.start == a):
             names, force = hits.get(0, ([], loud))
             hits[0] = (names + ["crash"] if "crash" not in names else names, force)
