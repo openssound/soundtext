@@ -189,7 +189,7 @@ Quatre mesures, pour voir comment ça marche :
 5. **Projet → Enregistrer** (Ctrl+S) : le morceau devient un fichier
    `.st` de texte.
 
-Pour un morceau déjà complet, sans rien écrire : **Projet → Nouveau morceau en 60 secondes...**. Choisissez un genre (56),
+Pour un morceau déjà complet, sans rien écrire : **Projet → Nouveau morceau en 60 secondes...**. Choisissez un genre (57),
 une ambiance et une durée, et si vous voulez la **Formation** (voir plus bas) ; **Composer et écouter** écrit un morceau entier, en sections (boîtes) avec accords, basse, batterie,
 accompagnement et mélodie. **Un autre** change la graine, **Surprenez-moi** choisit au hasard ; avec **Détails** vous choisissez aussi
 tonalité, tempo, forme, effectif et une grille d'accords à vous. **Créer le morceau** en fait le projet, à modifier comme les autres
@@ -202,8 +202,9 @@ refaire un morceau, écrivez son code dans **Détails**, avec les mêmes genre, 
 changeant un seul numéro vous changez, par exemple, la seule batterie ou la seule mélodie. Le nombre de variantes dépend du genre, et dans les morceaux
 les plus courts la forme peut ne pas changer.
 
-Quatre genres prennent pour modèle une musique désormais du domaine public (formes, grilles, rythmes et façon de mener la mélodie ;
-les thèmes sont toujours nouveaux) : **Jazz modal**, **Blues acoustique**, **Folk d'auteur** et **Symphonie classique**. Dans
+Cinq genres prennent pour modèle une musique désormais du domaine public (formes, grilles, rythmes et façon de mener la mélodie ;
+les thèmes sont toujours nouveaux) : **Jazz modal**, **Blues acoustique** (l'harmonica aux notes tirées, la guitare qui répond, le pied sur
+le plancher), **Folk rural** (les mêmes grilles, plus chantantes), **Folk d'auteur** et **Symphonie classique**. Dans
 l'orchestral, les cinq dernières variantes d'instruments et d'accords sont des scènes de cinéma muet : poursuite, mystère, tempête, amour, triomphe.
 
 Six autres genres suivent la même règle : **Quatuor à cordes** (quatre voix qui se passent le thème), **Concerto baroque** (le refrain de

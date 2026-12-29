@@ -4051,5 +4051,14 @@
  "Napoletana: serenata (I-VI7-ii-V7-I-iv-I-V7-I)": "Neapolitan: serenade (I-VI7-ii-V7-I-iv-I-V7-I)",
  "Napoletana: acuto (IV-iv-I-VI7-II7-V7-I)": "Neapolitan: high note (IV-iv-I-VI7-II7-V7-I)",
  "Napoletana: luna (i-iv-V7-i-bII-i-V7-i)": "Neapolitan: moon (i-iv-V7-i-bII-i-V7-i)",
- "Flamenco: lamento (V-VI-V-i-VII-VI-V)": "Flamenco: lament (V-VI-V-i-VII-VI-V)"
+ "Flamenco: lamento (V-VI-V-i-VII-VI-V)": "Flamenco: lament (V-VI-V-i-VII-VI-V)",
+ "Folk rurale": "Rural folk",
+ "Blues acustico di 12 battute, tutto di settime": "Acoustic blues, 12 bars, all sevenths",
+ "Blues acustico di 12 battute, col IV alla seconda": "Acoustic blues, 12 bars, IV in the second bar",
+ "Blues acustico di 12 battute, fermo sulla tonica": "Acoustic blues, 12 bars, staying on the tonic",
+ "Blues acustico di 8 battute, tutto di settime": "Acoustic blues, 8 bars, all sevenths",
+ "Blues acustico, introduzione sulla tonica (I7)": "Acoustic blues, intro on the tonic (I7)",
+ "Blues acustico minore di 12 battute (col VI e il V)": "Minor acoustic blues, 12 bars (with VI and V)",
+ "Blues acustico minore di 8 battute, con le settime": "Minor acoustic blues, 8 bars, with sevenths",
+ "Blues acustico minore, introduzione sulla tonica (im7)": "Minor acoustic blues, intro on the tonic (im7)"
 }

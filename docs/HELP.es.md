@@ -200,8 +200,9 @@ la que elige la semilla: una semilla sola da la canción de siempre. Las cancion
 una canción escribe su código en **Detalles**, con el mismo género, ambiente y duración; con **Tomar de la canción** vuelve el de la recién compuesta, y cambiando un solo
 número cambias, por ejemplo, solo la batería o solo la melodía. Cuántas variantes hay depende del género, y en las más cortas la forma puede no cambiar.
 
-Cuatro géneros toman como modelo música que ya es de dominio público (formas, progresiones, ritmos y manera de llevar la melodía;
-los temas son siempre nuevos): **Jazz modal**, **Blues acústico**, **Folk de autor** y **Sinfonía clásica**. En la orquestal las
+Cinco géneros toman como modelo música que ya es de dominio público (formas, progresiones, ritmos y manera de llevar la melodía;
+los temas son siempre nuevos): **Jazz modal**, **Blues acústico** (la armónica con las notas estiradas, la guitarra que responde, el pie sobre
+las tablas), **Folk rural** (las mismas progresiones, más cantables), **Folk de autor** y **Sinfonía clásica**. En la orquestal las
 últimas cinco variantes de instrumentos y acordes son escenas de cine mudo: persecución, misterio, tormenta, amor, triunfo.
 
 Otros seis géneros siguen la misma regla: **Cuarteto de cuerda** (cuatro voces que se pasan el tema), **Concierto barroco** (el estribillo de

@@ -66,6 +66,7 @@ from .notturno import nocturne_notes
 from .reel import reel_notes
 from .tango import tango_notes
 from .napoletana import neapolitan_notes
+from .blues_delta import delta_notes
 from .flamenco import falseta_notes, rumba_notes
 from .salsa import salsa_notes
 from .brasile import brazilian_notes
@@ -615,6 +616,7 @@ MELODY_CHARACTERS: Dict[str, dict] = {
     "ragtime": {"form": "period", "rhythm": "mixed", "step": 0.45, "leap": 0.18, "ragtime": True},                  # core.ragtime
     "klezmer": {"form": "period", "rhythm": "mixed", "step": 0.6, "repeat": 0.17, "klezmer": True},                 # core.klezmer
     "gospel": {"form": "call", "rhythm": "mixed", "step": 0.4, "repeat": 0.25, "gospel": True},                     # core.gospel
+    "delta": {"form": "call", "rhythm": "mixed", "step": 0.5, "repeat": 0.3, "delta": True},                          # core.blues_delta
     "flamenco": {"form": "period", "rhythm": "mixed", "step": 0.5, "repeat": 0.2, "flamenco": True},                # core.flamenco
     "rumba": {"form": "period", "rhythm": "mixed", "step": 0.5, "repeat": 0.25, "rumba": True},                     # core.flamenco
     "salsa": {"form": "call", "rhythm": "mixed", "step": 0.45, "repeat": 0.28, "salsa": True},                      # core.salsa
@@ -1355,7 +1357,7 @@ _OLD_TUNES = {"balkan": "balcanico78", "minuet": "minuetto", "waltzer": "valzer"
 # ...e quelli che le usano sempre: ogni seme compone il suo tema
 _COMPOSED = ("ragtime", "klezmer", "gospel")
 # ...e chi compone ogni tema con le figure del suo stile: il numero del tema ne fa uno nuovo, non racconta in un altro modo quello di prima
-_OWN_TUNES = {"tango": tango_notes, "napoletana": neapolitan_notes, "flamenco": falseta_notes, "rumba": rumba_notes, "salsa": salsa_notes}
+_OWN_TUNES = {"tango": tango_notes, "napoletana": neapolitan_notes, "flamenco": falseta_notes, "rumba": rumba_notes, "salsa": salsa_notes, "delta": delta_notes}
 
 
 def generate_phrase_melody(chords: List[ChordSpan], style: str, octave: int, range_low: int, range_high: int,
@@ -1453,7 +1455,7 @@ def generate_phrase_melody(chords: List[ChordSpan], style: str, octave: int, ran
         harmony.bass = sorted(bass_notes or ())
         return _finish_phrase_melody(notes, harmony, bar_beats, False, amount, 0.0, seed, free, phrase_beats, starts, scale,
                                      range_low, range_high, "", repeats, tonic, harmony.high, total, random.Random(seed))
-    if (ch.get("hymn") or ch.get("bossa") or ch.get("standard") or ch.get("rocknroll") or ch.get("punk") or ch.get("metal") or ch.get("ska") or ch.get("blues") or ch.get("chacha") or ch.get("psychedelic") or ch.get("newwave") or ch.get("grunge") or ch.get("rock") or ch.get("soul") or ch.get("fusion") or ch.get("guitar") or ch.get("reggae") or ch.get("hiphop") or ch.get("marcia") or ch.get("orchestrale") or ch.get("elettronica") or ch.get("lofi") or ch.get("disco") or ch.get("funk") or ch.get("samba") or ch.get("country") or ch.get("pop") or ch.get("evening") or ch.get("recital") or ch.get("modale") or ch.get("rustico") or ch.get("folk") or ch.get("sinfonica") or ch.get("quartetto") or ch.get("concerto") or ch.get("notturno") or ch.get("reel") or own or dance in _COMPOSED) and not compound_meter and abs(bar_beats - (3.0 if ch.get("flamenco") else 4.0)) < 1e-6:
+    if (ch.get("hymn") or ch.get("delta") or ch.get("bossa") or ch.get("standard") or ch.get("rocknroll") or ch.get("punk") or ch.get("metal") or ch.get("ska") or ch.get("blues") or ch.get("chacha") or ch.get("psychedelic") or ch.get("newwave") or ch.get("grunge") or ch.get("rock") or ch.get("soul") or ch.get("fusion") or ch.get("guitar") or ch.get("reggae") or ch.get("hiphop") or ch.get("marcia") or ch.get("orchestrale") or ch.get("elettronica") or ch.get("lofi") or ch.get("disco") or ch.get("funk") or ch.get("samba") or ch.get("country") or ch.get("pop") or ch.get("evening") or ch.get("recital") or ch.get("modale") or ch.get("rustico") or ch.get("folk") or ch.get("sinfonica") or ch.get("quartetto") or ch.get("concerto") or ch.get("notturno") or ch.get("reel") or own or dance in _COMPOSED) and not compound_meter and abs(bar_beats - (3.0 if ch.get("flamenco") else 4.0)) < 1e-6:
         # le anticipazioni e gli approcci sono gia' nelle cellule: niente figure aggiunte, la sequenza resta riconoscibile
         write = (bossa_notes if ch.get("bossa") else jazz_notes if ch.get("standard") else rocknroll_notes if ch.get("rocknroll")
                  else metal_notes if ch.get("metal") else ska_notes if ch.get("ska") else blues_notes if ch.get("blues")
@@ -1475,7 +1477,7 @@ def generate_phrase_melody(chords: List[ChordSpan], style: str, octave: int, ran
         notes = varied(retold(notes, harmony, scale, theme, 2 * bar_beats), harmony, scale, reprise, total, 2 * bar_beats, harmony.low, harmony.high)
         harmony.bass = sorted(bass_notes or ())
         return _finish_phrase_melody(notes, harmony, bar_beats, False, amount, 0.0, seed, free, phrase_beats, [0.0], scale,
-                                     range_low, range_high, "blue_bend" if (ch.get("rocknroll") or ch.get("metal") or ch.get("blues") or ch.get("psychedelic") or ch.get("grunge") or ch.get("rock") or ch.get("soul")) and "blue_bend" in (figure or "") else
+                                     range_low, range_high, "blue_slide" if ch.get("delta") and "blue_slide" in (figure or "") else "blue_bend" if (ch.get("rocknroll") or ch.get("metal") or ch.get("blues") or ch.get("psychedelic") or ch.get("grunge") or ch.get("rock") or ch.get("soul")) and "blue_bend" in (figure or "") else
                                      ",".join(f for f in (figure or "").split(",") if f.startswith("grace")) if (ch.get("country") or ch.get("samba") or ch.get("recital")) else "",
                                      repeats, tonic, harmony.high, total, random.Random(seed),
                                      close_bar=True, triplets=bool(ch.get("flamenco")))
@@ -1609,8 +1611,10 @@ def _add_pickups(notes, phrase_starts, scale, probability: float, rng: random.Ra
     return sorted(notes)
 
 
-FIGURES = ("approach", "approach_below", "enclosure", "grace_above", "grace_below", "blue_bend")
-ORNAMENT_PROBABILITY = {"grace_above": 0.15, "grace_below": 0.15, "blue_bend": 0.3}
+FIGURES = ("approach", "approach_below", "enclosure", "grace_above", "grace_below", "blue_bend", "blue_slide")
+ORNAMENT_PROBABILITY = {"grace_above": 0.15, "grace_below": 0.15, "blue_bend": 0.3, "blue_slide": 1.0}
+# blue_slide, il blues acustico: {semitoni sopra la tonica: (quante volte su uno, da quanti semitoni sotto)}
+BLUE_SLIDES = {4: (0.95, 1), 7: (0.5, 1), 10: (0.45, 2), 3: (0.35, 1), 0: (0.25, 2), 5: (0.35, 2)}
 BEND_MIN_BEATS = 1.5          # il bend solo sulle note lunghe: poche, e che si sentono
 
 
@@ -1625,7 +1629,7 @@ def _ornaments(notes, figures, scale, tonic: int, seed: str, phrase_beats: float
     if not wanted:
         return out
     for start, duration, pitch, _b in notes:
-        if duration < 1.0 - 1e-6 or abs(start - round(start)) > 1e-6:
+        if duration < 1.0 - 1e-6 or abs(start - round(start)) > 1e-6 and "blue_slide" not in wanted:
             continue
         for kind in wanted:
             if kind == "blue_bend" and duration < BEND_MIN_BEATS - 1e-6:
@@ -1633,6 +1637,11 @@ def _ornaments(notes, figures, scale, tonic: int, seed: str, phrase_beats: float
             rng = random.Random(f"{seed}/{kind}/{pitch}/{round((start % phrase_beats) * 2)}")
             if rng.random() >= ORNAMENT_PROBABILITY[kind]:
                 continue
+            if kind == "blue_slide":
+                often, below = BLUE_SLIDES.get((pitch - tonic) % 12, (0, 0))
+                if rng.random() < often and pitch - below >= range_low:
+                    out[start] = ("bend", pitch - below)
+                break
             if kind == "blue_bend":
                 if (pitch - tonic) % 12 not in (4, 7) or pitch - 1 < range_low:
                     continue

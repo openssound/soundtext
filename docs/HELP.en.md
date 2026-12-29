@@ -184,7 +184,7 @@ Four bars, to see how it works:
 5. **Project → Save** (Ctrl+S): the song becomes a plain-text `.st`
    file.
 
-For a ready-made song without writing anything: **Project → New song in 60 seconds...**. Pick a genre (56), a mood
+For a ready-made song without writing anything: **Project → New song in 60 seconds...**. Pick a genre (57), a mood
 and a length, and if you like the **Lineup** (see below); **Compose and listen** writes a whole song, in sections (boxes) with chords, bass, drums, accompaniment
 and melody. **Another** changes the seed, **Surprise me** picks at random; with **Details** you also choose key, tempo,
 form, ensemble and a chord loop of your own. **Create the song** makes it the project, to edit like any other (the
@@ -196,9 +196,9 @@ one the seed chooses: a seed on its own gives the same song as ever. New songs t
 write its code in **Details**, with the same genre, mood and length; **Take from the song** brings back the one just composed, and by changing a single number you
 change, for example, only the drums or only the tune. How many variants there are depends on the genre, and in the shortest songs the form may not change.
 
-Four genres are modelled on music now in the public domain (forms, progressions, rhythms and the way a melody moves; the tunes are
-always new): **Modal jazz** (few chords held for long, Dorian or Lydian scale), **Acoustic blues** (the guitar playing both bass
-and lead, in 12 or 8 bars), **Singer-songwriter folk** (verses and chorus over a fingerpicked guitar) and **Classical symphony**
+Five genres are modelled on music now in the public domain (forms, progressions, rhythms and the way a melody moves; the tunes are
+always new): **Modal jazz** (few chords held for long, Dorian or Lydian scale), **Acoustic blues** (a harmonica singing with bent
+notes, a guitar that answers, a foot on the boards, in 12 or 8 bars), **Rural folk** (the same progressions, more tuneful, on a fingerpicked guitar), **Singer-songwriter folk** (verses and chorus over a fingerpicked guitar) and **Classical symphony**
 (two themes in different keys, development, recapitulation and coda). In **Orchestral** the last five variants of instruments and
 chords are silent-film scenes: chase, mystery, storm, love, triumph.
 

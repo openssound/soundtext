@@ -188,7 +188,7 @@ Quattro battute, per vedere come funziona:
 5. **Progetto → Salva** (Ctrl+S): il brano diventa un file `.st` di
    testo.
 
-Per un brano già completo, senza scrivere niente: **Progetto → Nuovo brano in 60 secondi...**. Scegli un genere (56),
+Per un brano già completo, senza scrivere niente: **Progetto → Nuovo brano in 60 secondi...**. Scegli un genere (57),
 un'atmosfera e una durata, e se vuoi la **Formazione** (vedi sotto); **Componi e ascolta** scrive un brano intero, in sezioni (box) con accordi, basso, batteria,
 accompagnamento e melodia. **Un'altra** cambia il seme, **Sorprendimi** sceglie a caso; con **Dettagli** scegli anche
 tonalità, tempo, forma, organico e un giro di accordi tuo. Con **Crea il brano** diventa il progetto, da modificare
@@ -201,9 +201,9 @@ che sceglie il seme: un seme da solo dà il brano di sempre. I brani nuovi prend
 scrivi il suo codice in **Dettagli**, con lo stesso genere, atmosfera e durata; con **Riprendi dal brano** ci torna quello appena composto, e cambiando un numero solo
 cambi, per esempio, la sola batteria o la sola melodia. Quante varianti ci sono dipende dal genere, e nei brani più corti la forma può non cambiare.
 
-Quattro generi prendono a modello musica ormai di tutti (forme, giri, ritmi e modo di condurre la melodia; i temi sono sempre
-nuovi): **Jazz modale** (pochi accordi tenuti a lungo, scala dorica o lidia), **Blues acustico** (la chitarra che fa basso e canto,
-in 12 o 8 battute), **Folk d'autore** (strofe e ritornello sull'arpeggio della chitarra) e **Sinfonica classica** (due temi in
+Cinque generi prendono a modello musica ormai di tutti (forme, giri, ritmi e modo di condurre la melodia; i temi sono sempre
+nuovi): **Jazz modale** (pochi accordi tenuti a lungo, scala dorica o lidia), **Blues acustico** (l'armonica che canta con le
+note tirate, la chitarra che risponde, il piede sulle assi, in 12 o 8 battute), **Folk rurale** (gli stessi giri, più cantabili, con la chitarra a dita), **Folk d'autore** (strofe e ritornello sull'arpeggio della chitarra) e **Sinfonica classica** (due temi in
 tonalità diverse, sviluppo, ripresa e coda). Nell'**Orchestrale** le ultime cinque varianti di strumenti e accordi sono scene da
 cinema muto: inseguimento, mistero, tempesta, amore, trionfo.
 
