@@ -2768,7 +2768,7 @@ PROGRESSION_STYLES: Dict[str, dict] = {
     "reel_lift": {"mode": "major", "chords": [(0, "", 2), (2, "m", 1), (7, "", 1), (0, "", 1), (5, "", 1), (7, "", 1), (0, "", 1)]},
     "reel_dorian": {"mode": "minor", "chords": [(0, "m", 2), (10, "", 2), (0, "m", 2), (10, "", 1), (0, "m", 1)]},
     "reel_dark": {"mode": "minor", "chords": [(0, "m", 1), (10, "", 1), (0, "m", 1), (10, "", 1), (0, "m", 1), (3, "", 1), (10, "", 1), (0, "m", 1)]},
-    "reel_minor_high": {"mode": "minor", "chords": [(3, "", 2), (10, "", 2), (0, "m", 1), (3, "", 1), (10, "", 1), (0, "m", 1)]},
+    "reel_minor_high": {"mode": "minor", "chords": [(0, "m", 1), (3, "", 2), (10, "", 1), (0, "m", 2), (10, "", 1), (0, "m", 1)]},
     "reel_close": {"mode": "major", "chords": [(0, "", 1), (5, "", 1), (7, "", 1), (0, "", 1)]},
     "reel_minor_close": {"mode": "minor", "chords": [(0, "m", 1), (10, "", 2), (0, "m", 1)]},
     "tango_first": {"mode": "minor", "chords": [(0, "m", 2), (7, "7", 2), (0, "7", 1), (5, "m", 1), (7, "7", 1), (0, "m", 1)]},

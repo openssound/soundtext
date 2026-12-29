@@ -605,9 +605,9 @@ MELODY_CHARACTERS: Dict[str, dict] = {
     "songwriter": {"form": "period", "rhythm": "mixed", "step": 0.65, "leap": 0.12, "folk": True},                  # core.folk
     "symphony": {"form": "period", "rhythm": "mixed", "step": 0.6, "leap": 0.18, "sinfonica": True},                # core.sinfonica
     "quartet": {"form": "period", "rhythm": "mixed", "step": 0.55, "repeat": 0.1, "quartetto": True},               # core.quartetto
-    "concerto": {"form": "period", "rhythm": "busy", "step": 0.55, "leap": 0.2, "concerto": True},                  # core.concerto
+    "concerto": {"form": "period", "rhythm": "straight", "step": 0.55, "leap": 0.2, "concerto": True},                  # core.concerto
     "nocturne": {"form": "period", "rhythm": "mixed", "step": 0.55, "leap": 0.2, "notturno": True},                 # core.notturno
-    "reel": {"form": "period", "rhythm": "busy", "step": 0.5, "leap": 0.13, "reel": True},                          # core.reel
+    "reel": {"form": "period", "rhythm": "straight", "step": 0.5, "leap": 0.13, "reel": True},                          # core.reel
     "tango": {"form": "period", "rhythm": "mixed", "step": 0.6, "leap": 0.18, "tango": True},                       # core.tango
     "naples": {"form": "period", "rhythm": "mixed", "step": 0.58, "repeat": 0.18, "napoletana": True},              # core.napoletana
     "baroque": {"form": "sequence", "rhythm": "straight", "step": 0.75, "leap": 0.05},

@@ -162,7 +162,7 @@ GROOVES = {
     "concerto": ({"comp": ("ottavi", "quarti")}, {"comp": ("levare", "quarti")}, {"comp": ("quarti", "due_quattro"), "bass": "quarti"}),
     "notturno": ({"comp": ("arp_largo", "arp_onda")}, {"comp": ("arp_onda", "arp_rada")}, {"comp": ("arp_rada", "arp_largo")}),
     "reel": ({"comp": "due_quattro", "bass": "quarti"}, {"comp": ("ottavi", "due_quattro"), "bass": "meta"}, {"comp": "levare", "bass": ("quarti", "scala")}),
-    "tango": ({"comp": "tre_tre_due", "bass": "tre_tre_due"}, {"comp": ("puntato", "quarti"), "bass": "puntato"}, {"comp": ("quarti", "tre_tre_due"), "bass": ("quarti", "tre_tre_due")}),
+    "tango": ({"comp": "tre_tre_due", "bass": "tre_tre_due"}, {"comp": ("due_quattro", "quarti"), "bass": "puntato"}, {"comp": ("quarti", "tre_tre_due"), "bass": ("quarti", "tre_tre_due")}),
     "napoletana": ({"comp": ("arp_dito", "arp_onda")}, {"comp": ("arp_onda", "due_quattro"), "bass": ("meta", "puntato")}, {"comp": ("due_quattro", "arp_dito"), "bass": "meta"}),
 }
 
@@ -269,7 +269,7 @@ FORMS = {
     "minuetto": ("da_capo_corto", "trio_presto"),
     "corale": ("alternata", "ritorno_doppio"), "preludio": ("alternata", "ritorno_doppio"),
     "modale": ("assolo_presto", "tema_corto", "strumentale"), "bluesacustico": ("assolo_dopo", "assolo_ultimo"), "folk": _SONG_FORMS, "sinfonica": ("centro_presto",),
-    "quartetto": ("centro_presto",), "concerto": ("centro_presto",), "notturno": ("alternata", "ritorno_doppio"),
+    "quartetto": ("centro_presto",), "concerto": ("centro_presto",), "notturno": ("ritorno_doppio",),
     **{g: _SONG_FORMS for g in ("reel", "tango", "napoletana")},
 }
 

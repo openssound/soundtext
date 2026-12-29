@@ -294,7 +294,7 @@ def generator_labels() -> dict:
         ("reel_lift", tr("Reel: seconda parte che sale (I-ii-V-I-IV-V-I)")),
         ("reel_dorian", tr("Reel: dorico (i-VII-i-VII-i)")),
         ("reel_dark", tr("Reel: minore (i-VII-i-VII-i-III-VII-i)")),
-        ("reel_minor_high", tr("Reel: seconda parte minore (III-VII-i-III-VII-i)")),
+        ("reel_minor_high", tr("Reel: seconda parte minore (i-III-VII-i-VII-i)")),
         ("reel_close", tr("Reel: chiusa (I-IV-V-I)")),
         ("reel_minor_close", tr("Reel: chiusa minore (i-VII-i)")),
         ("tango_first", tr("Tango: prima parte (i-V7-I7-iv-V7-i)")),
