@@ -58,13 +58,16 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
-    <release version="1.27.14" date="2026-12-29">
+    <release version="1.27.15" date="2026-12-29">
       <description>
-        <p>Six new genres and tunes closer to the real repertoire for quick songs.</p>
+        <p>Six new genres, a real mandolin and livelier drums and accompaniments for quick songs.</p>
         <ul>
-          <li>New genres: string quartet, baroque concerto, nocturne, Irish reel, tango and Neapolitan song</li>
-          <li>27 more tunes each for bossa nova, samba, polka, waltz, mazurka, tarantella, march, minuet, Balkan and country, with proportions measured on free music collections</li>
-          <li>Better orchestration for the symphony and better verses for singer-songwriter folk: song codes of these two genres made before now give a different song</li>
+          <li>New genres: ragtime, klezmer, gospel, flamenco, gypsy rumba and salsa</li>
+          <li>New instrument: the mandolin of MuseScore General, with a natural tremolo, also used in Neapolitan songs</li>
+          <li>Drum phrases several bars long with ghost notes, counted on recordings of real drummers</li>
+          <li>New accompaniments and chord progressions for solo piano, ballad, waltz, polka, mazurka, march, minuet, country, Balkan and tarantella</li>
+          <li>Quick songs start with balanced volumes, and Balance volumes measures loudness as the ear hears it: trumpet and flute no longer cover the band</li>
+          <li>Tango and Neapolitan song rewritten: song codes of these two genres made before now give a different song</li>
         </ul>
       </description>
     </release>

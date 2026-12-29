@@ -1,6 +1,6 @@
 """
 Bilancia i volumi: ogni traccia suonata da sola, col suono vero del brano (il SoundFont scelto, quelli per traccia, gli
-effetti), se ne misura il volume dove suona; dal ruolo della traccia (melodia, basso, batteria, accompagnamento, tappeto...)
+effetti), se ne misura il volume dove suona, come lo sente l'orecchio; dal ruolo della traccia (melodia, basso, batteria, accompagnamento, tappeto...)
 si ricava il livello che deve avere rispetto alla melodia, e il volume della traccia (Mixer, 0-200) si porta li'.
 
 La misura la fa chi sa suonare il brano: il computer (core.playback.render_project_mix, measure_levels qui sotto) o il
@@ -30,12 +30,40 @@ SILENCE_DB = -60.0         # una finestra sotto questa soglia non suona: non con
 WINDOW_SECONDS = 0.1
 
 
+def ear_filters(rate: int) -> List[Tuple[float, float, float, float, float]]:
+    """I due filtri della pesatura K (ITU-R BS.1770) a questa frequenza di campionamento, (b0, b1, b2, a1, a2): l'orecchio sente
+    piu' forti gli acuti (tromba, flauto) e meno i bassi. Uguali in mobile/app/balance.js."""
+    k = math.tan(math.pi * 1681.974450955533 / rate)
+    q, high, band = 0.7071752369554196, 10 ** (3.999843853973347 / 20), (10 ** (3.999843853973347 / 20)) ** 0.4996667741545416
+    d = 1 + k / q + k * k
+    shelf = ((high + band * k / q + k * k) / d, 2 * (k * k - high) / d, (high - band * k / q + k * k) / d, 2 * (k * k - 1) / d,
+             (1 - k / q + k * k) / d)
+    k = math.tan(math.pi * 38.13547087602444 / rate)
+    q = 0.5003270373238773
+    d = 1 + k / q + k * k
+    return [shelf, (1.0, -2.0, 1.0, 2 * (k * k - 1) / d, (1 - k / q + k * k) / d)]
+
+
+def as_heard(x, rate: int):
+    """I campioni (mono) pesati come li sente l'orecchio (ear_filters), con la trasformata di Fourier."""
+    import numpy as np
+    if not len(x):
+        return x
+    z = np.exp(-2j * np.pi * np.fft.rfftfreq(len(x)))
+    spectrum = np.fft.rfft(x)
+    for b0, b1, b2, a1, a2 in ear_filters(rate):
+        spectrum = spectrum * (b0 + b1 * z + b2 * z * z) / (1 + a1 * z + a2 * z * z)
+    return np.fft.irfft(spectrum, len(x))
+
+
 def level_db(samples, rate: int) -> Optional[float]:
-    """Il volume (dB, RMS) dove la traccia suona: le finestre di WINDOW_SECONDS sopra SILENCE_DB. None se non suona mai."""
+    """Il volume (dB, come lo sente l'orecchio: as_heard) dove la traccia suona: le finestre di WINDOW_SECONDS sopra SILENCE_DB.
+    None se non suona mai."""
     import numpy as np
     x = np.asarray(samples, dtype=np.float32)
     if x.ndim == 2:
         x = x.mean(axis=1)
+    x = as_heard(x, rate)
     win = max(1, int(rate * WINDOW_SECONDS))
     n = len(x) // win
     if n == 0:
@@ -140,22 +168,21 @@ def _slope(track) -> float:
 
 
 def target_volumes(project, levels: Dict[str, Optional[float]], roles: Dict[str, str]) -> Dict[str, int]:
-    """I volumi nuovi (0-200) delle tracce misurate: ognuna al livello del suo ruolo (ROLE_OFFSETS) rispetto alla melodia,
-    che resta com'e'. Se una traccia non ci arriva nemmeno a MAX_VOLUME (un contrabbasso campionato e' piano) scendono
-    tutte, melodia compresa, di quanto le manca (fino a MAX_CUT_DB): le distanze restano quelle. Senza melodia il riferimento e' la traccia che ci si avvicina di piu' (il primo accompagnamento...)."""
+    """I volumi nuovi (0-200) delle tracce misurate: ognuna al livello del suo ruolo (ROLE_OFFSETS) rispetto alla melodia. Il
+    brano resta forte com'era nell'insieme (il riferimento e' la media): una tromba che copre gli altri scende, e non sono solo
+    gli altri a salire. Se una traccia non ci arriva nemmeno a MAX_VOLUME (un contrabbasso campionato e' piano) scendono
+    tutte, melodia compresa, di quanto le manca (fino a MAX_CUT_DB): le distanze restano quelle."""
     measured = {n: l for n, l in levels.items() if l is not None and n in roles}
     if not measured:
         return {}
-    ref_name = next((n for n in measured if roles[n] == "melody"), None)
-    if ref_name is None:
-        ref_name = min(measured, key=lambda n: -ROLE_OFFSETS.get(roles[n], -6.0))
-    reference = measured[ref_name] - ROLE_OFFSETS.get(roles[ref_name], -6.0)
+    offsets = {n: ROLE_OFFSETS.get(roles[n], ROLE_OFFSETS["other"]) for n in measured}
+    reference = sum(level - offsets[n] for n, level in measured.items()) / len(measured)
     gains, cut = {}, 0.0
     for name, level in measured.items():
         track = project.find_track(name)
         if track is None:
             continue
-        gains[name] = reference + ROLE_OFFSETS.get(roles[name], ROLE_OFFSETS["other"]) - level
+        gains[name] = reference + offsets[name] - level
         headroom = _slope(track) * math.log10(MAX_VOLUME / max(1, track.volume))
         cut = max(cut, gains[name] - headroom)
     cut = min(cut, MAX_CUT_DB) if cut > CUT_FROM_DB else 0.0

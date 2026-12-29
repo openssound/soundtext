@@ -51,17 +51,35 @@ def test_roles_of_a_generated_song_are_its_parts():
     assert ab.quick_parts("// niente\nPiano:\n") is None
 
 
-def test_volumes_bring_each_role_to_its_level_and_leave_the_melody():
+def _mean_offset(roles):
+    return sum(ab.ROLE_OFFSETS[r] for r in roles.values()) / len(roles)
+
+
+def test_volumes_bring_each_role_to_its_level_and_keep_the_song_as_loud():
     project = parse_project_text(HAND, "x")
     roles = ab.track_roles(project, HAND)
-    # tutti allo stesso livello: la melodia resta a 100, il tappeto scende di 10 dB, il basso di 2
+    # tutti allo stesso livello: ognuno va al suo ruolo, e nell'insieme il brano resta forte com'era
     volumes = ab.target_volumes(project, {name: -30.0 for name in roles}, roles)
-    assert "Flute" not in volumes or volumes["Flute"] == 100
-    assert volumes["Strings"] == round(100 * 10 ** (-10 / ab.SLOPE_DB))
-    assert volumes["Bass"] == round(100 * 10 ** (-2 / ab.SLOPE_DB))
+    base = -_mean_offset(roles)
+    for name, role in roles.items():
+        assert volumes[name] == round(100 * 10 ** ((base + ab.ROLE_OFFSETS[role]) / ab.SLOPE_DB)), name
+    # una melodia che copre tutti scende, non sono solo gli altri a salire
+    right = {name: -30.0 + ab.ROLE_OFFSETS[role] for name, role in roles.items()}
+    volumes = ab.target_volumes(project, {**right, "Flute": -22.0}, roles)
+    assert volumes["Flute"] < 85 and all(100 < volumes[name] < 110 for name in roles if name != "Flute")
     # una traccia che non suona (None) non si tocca; il volume resta fra MIN_VOLUME e MAX_VOLUME
-    loud = ab.target_volumes(project, {"Flute": -30.0, "Bass": None, "Strings": +60.0}, roles)
+    loud = ab.target_volumes(project, {"Flute": -30.0, "Bass": None, "Strings": +200.0}, roles)
     assert "Bass" not in loud and loud["Strings"] == ab.MIN_VOLUME
+
+
+def test_the_level_is_what_the_ear_hears():
+    """Alla stessa energia un suono acuto (tromba, flauto) si sente piu' forte di uno grave: la pesatura K della norma BS.1770."""
+    np = pytest.importorskip("numpy")
+    for rate in (11025, 44100, 48000):
+        t = np.arange(rate * 2) / rate
+        low, mid, high = (ab.level_db(0.1 * np.sin(2 * np.pi * f * t), rate) for f in (60, 1000, 3000))
+        assert abs(mid - (-23.0 + 0.7)) < 0.3, (rate, mid)
+        assert 2.5 < high - mid < 3.8 and 1.0 < mid - low < 4.0, (rate, low, mid, high)
 
 
 def test_volumes_are_written_in_the_mixer_blocks_without_touching_the_rest():
@@ -147,11 +165,11 @@ def test_a_track_that_cannot_reach_its_level_brings_the_others_down():
     project = parse_project_text(HAND, "x")
     roles = ab.track_roles(project, HAND)
     project.find_track("Bass").volume = ab.MAX_VOLUME
-    levels = {name: -30.0 for name in roles}
-    levels["Bass"] = -40.0                                   # vorrebbe -32: 8 dB oltre il massimo
-    volumes = ab.target_volumes(project, levels, roles)
+    right = {name: -30.0 + ab.ROLE_OFFSETS[role] for name, role in roles.items()}
+    volumes = ab.target_volumes(project, {**right, "Bass": right["Bass"] - 8}, roles)      # vorrebbe 8 dB oltre il massimo
     assert volumes["Bass"] == ab.MAX_VOLUME
-    assert volumes["Flute"] == round(100 * 10 ** (-8 / ab.SLOPE_DB))
-    assert volumes["Strings"] == round(100 * 10 ** (-18 / ab.SLOPE_DB))
-    levels["Bass"] = -90.0                                   # irraggiungibile: non si ammutolisce il brano
-    assert ab.target_volumes(project, levels, roles)["Flute"] == round(100 * 10 ** (-ab.MAX_CUT_DB / ab.SLOPE_DB))
+    for name in ("Flute", "Strings", "Piano"):
+        assert volumes[name] == round(100 * 10 ** (-8 / ab.SLOPE_DB)), name
+    # irraggiungibile: non si ammutolisce il brano
+    far = ab.target_volumes(project, {**right, "Bass": right["Bass"] - 60}, roles)
+    assert far["Flute"] == round(100 * 10 ** ((-60 / len(roles) - ab.MAX_CUT_DB) / ab.SLOPE_DB))
