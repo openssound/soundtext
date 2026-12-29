@@ -83,3 +83,32 @@ def test_the_minuet_layouts_stay_near_the_length_asked():
     for target in (16, 32, 48, 64, 80, 96, 120):
         sections = minuetto.layout(target, names)
         assert abs(sum(b for _n, _r, b in sections) - target) <= 8 and sections[-1][1] == "end"
+
+
+@pytest.mark.parametrize("variant", range(4))
+def test_the_guitar_of_the_swing_moves_by_step_and_the_bass_walks(variant):
+    song = q.quick_song({"genre": "swing", "mood": "romantica", "seed": 41, "bars": 72, "variants": [0, variant, 0, 0, 0], "instruments": {"comp": "Jazz_Guitar"}})
+    project = parse_project_text(song["text"], "x")
+    track = next(t for t in project.tracks if t.name == song["choices"]["instruments"]["comp"])
+    if track.name == "Jazz_Guitar":
+        tops = [max(resolve_event_notes(e, track.instrument)[0]) for e in track.parsed_events(project.patterns, meter=project.meter()) if e.kind in ("block", "chord")]
+        leaps = [abs(a - b) for a, b in zip(tops, tops[1:]) if a != b]
+        assert sum(leaps) / len(leaps) <= 5
+    walking = 0
+    for index, section in enumerate(song["sections"]):
+        if section["role"] != "break":
+            walking += sum(4 * bar <= t < 4 * bar + 4 for bar in range(section["bars"]) for t, _d, _n in _section(song, project, "bass", index)) >= 3.5 * section["bars"]
+    assert walking >= len([s for s in song["sections"] if s["role"] != "break"]) - 2                 # in due solo il primo tema, e il primo ponte
+
+
+def test_a_chord_symbol_is_read_in_the_octave_of_its_instrument():
+    from core.instruments import get_instrument
+    from core.notation import parse_track_text
+    from core.riprese import clear_text
+    from core.varianti import _notes_of
+    guitar = get_instrument("Guitar")
+    assert guitar.default_octave == 3
+    heard = sorted(resolve_event_notes(parse_track_text("8: 2Am", {}, default_octave=3)[0], guitar)[0])
+    assert _notes_of("8: 70@ 2Am", "Guitar")[0][2] == heard and min(heard) < 60
+    cleared = _notes_of(clear_text("8: 70@ 2Am 2[a*3 c*4 f*4] 4r", "8: 80@ 2r 2e*4 4r", "Guitar", 4.0), "Guitar")
+    assert cleared[0][2] == heard and 65 not in cleared[1][2]                                     # il fa contro il mi scende, la sigla resta dov'era

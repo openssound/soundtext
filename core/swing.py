@@ -1,6 +1,6 @@
 """Il gruppo dello swing e la ritmica della big band: il basso che cammina, la chitarra in quattro, il pianoforte che punteggia.
 
-- la prima A respira in due (fondamentale e quinta), poi il contrabbasso cammina: note dell'accordo, e un passo verso l'accordo dopo;
+- la prima A respira in due (fondamentale e quinta), poi, anche sotto gli assoli, il contrabbasso cammina: note dell'accordo, e un passo verso l'accordo dopo;
 - la chitarra batte i quattro tempi, corta e piano, con l'accento sul due e sul quattro; il pianoforte mette pochi accordi senza
   fondamentale, con una figura di due battute che cambia a ogni giro;
 - i fiati dello swing tacciono la prima volta, poi rispondono al tema; sotto l'assolo ripetono un riff corto.
@@ -11,7 +11,7 @@ Prima il pianoforte suonava basso e accordo a crome come in una marcia e ogni A 
 import random
 from typing import Dict, List
 
-from .insieme import free_part, writer
+from .insieme import free_part, led_grip, writer
 from .newwave import _at, _pcs
 from .rock import _span_at
 from .soul import _clear, _seven, _voicing
@@ -57,8 +57,16 @@ def walk(chords, total: float, scale, seed, velocity: int, two: bool = False, su
 
 
 def four(chords, total: float, velocity: int) -> list:
-    """La chitarra ritmica: quattro accordi corti per battuta, tre note strette."""
-    return [(float(b), 0.5, _voicing(_span_at(chords, float(b)), 50)[:3], velocity + (6 if b % 2 else 0)) for b in range(int(round(total)))]
+    """La chitarra ritmica: quattro accordi corti per battuta, tre note strette nel rivolto piu' vicino a quello di prima; il due e
+    il quattro piu' forti."""
+    out, grip, before = [], None, None
+    for b in range(int(round(total))):
+        span = _span_at(chords, float(b))
+        if span is not before:
+            pcs = _pcs(span)
+            grip, before = led_grip(span, grip, 50, 67, pcs[1:4] if len(pcs) > 3 else None), span
+        out.append((float(b), 0.5, grip, velocity + (6 if b % 2 else 0)))
+    return out
 
 
 def punctuate(chords, total: float, figure, velocity: int, low: int = 55) -> list:
@@ -92,7 +100,8 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
     start = lambda part, pool: pool[(random.Random(f"{c['seeds'][part]}/swing").randrange(len(pool)) + lap) % len(pool)]
 
     if free_part(c, "bass"):
-        two = not big and role == "verse" and not turn
+        # il primo tema in due, poi si cammina; con la terza variante dell'accompagnamento anche il primo ponte resta in due
+        two = not big and not turn and (role == "verse" or role == "bridge" and (c.get("variants") or (0, 0))[1] == 3)
         out["bass"] = line("bass", walk(chords, total, scale, f"{c['seeds']['bass']}/{role}/{turn}", 98 - down, two, sung), lambda span: [_at(span.root_pc, 28)])
     if free_part(c, "comp") and not (role == "solo" and not big):
         if "Guitar" in c["instruments"]["comp"]:
@@ -107,6 +116,9 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
         else:
             events = punctuate(chords, total, start("comp2", PIANO), 78 - down, 60)
         out["comp2"] = line("comp2", _clear(events, sung), lambda span: _voicing(span, 57)) if events else ""
+    if c["genre"] == "swing" and bodies.get("melody"):       # il canto respira: gli accenti piu' lontani dalla media
+        from .reggae import with_accents
+        out["melody"] = with_accents(bodies["melody"], 1.9)
     if free_part(c, "horn") and not big:
         events: List[tuple] = []
         if role == "solo":
