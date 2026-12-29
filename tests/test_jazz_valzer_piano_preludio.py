@@ -5,7 +5,7 @@ import pytest
 from core import harmony_check, preludio
 from core import quicksong as q
 from core.project_io import parse_project_text
-from st_language.midi import resolve_event_notes
+from st_language.midi import resolve_event_notes, sounding_events
 
 GENRES = ("jazz", "valzer", "pianosolo")
 
@@ -79,3 +79,23 @@ def test_the_prelude_layouts_stay_near_the_length_asked():
     names = {"a": "A", "growth": "Sviluppo", "end": "Finale"}
     for target in (12, 20, 24, 32, 40, 56, 64):
         assert abs(sum(b for _n, _r, b in preludio.layout(target, names)) - target) <= 8
+
+
+@pytest.mark.parametrize("figure", range(5))
+def test_the_prelude_waits_on_the_dominant_and_changes_the_pedal_with_the_bass(figure):
+    song = q.quick_song({"genre": "preludio", "mood": "serena", "seed": 350644837, "bars": 32, "key": "Bb", "variants": [0, figure, 0, 0, 0]})
+    project = parse_project_text(song["text"], "x")
+    track = project.tracks[0]
+    growth = next(s for s in song["sections"] if s["name"] == "Sviluppo")
+    end = 4.0 * (growth["start_bar"] + growth["bars"])
+    events = [(e.start, sorted(resolve_event_notes(e, track.instrument)[0])) for e in sounding_events(track.parsed_events(project.patterns, meter=project.meter()))
+              if e.kind in ("note", "block", "chord")]
+    last = [n for t, n in events if end - 4.0 <= t < end]
+    assert last[0][0] % 12 == 5 and {p % 12 for n in last for p in n} <= {5, 9, 0, 3}                     # fa settima, prima del ritorno in si bemolle
+    assert not any(b - a == 1 for _t, n in events for a, b in zip(n, n[1:]))
+    piano = song["choices"]["instruments"]["comp"] == "Piano"
+    assert bool(song["text"].count("SON ")) == piano and song["text"].count("SON ") == song["text"].count("SOFF")
+
+
+def test_the_pedal_goes_before_the_velocity_and_is_up_before_a_pattern():
+    assert preludio.pedalled("16: 75@ 8c*2 70@ 8[e*3 g*3] | %Figura |") == "16: SON 75@ 8c*2 SOFF SON 70@ 8[e*3 g*3] | SOFF %Figura |"

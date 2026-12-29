@@ -92,9 +92,9 @@ LED = {
 
 # il preludio (core.preludio), per mezza battuta: (inizio, durata, voci): 0 il basso, 1-4 le voci dalla piu' bassa alla piu' alta
 PRELUDE = {
-    "p_respiro": ((0, .5, (0,)), (.5, .25, (2,)), (.75, .25, (3,)), (1, .5, (4,)), (1.5, .25, (3,)), (1.75, .25, (2,))),
-    "p_accordi": ((0, .5, (0,)), (.5, .5, (2, 3, 4)), (1, .5, (2, 3, 4)), (1.5, .5, (2, 3, 4))),
-    "p_ottavi": ((0, .5, (0,)), (.5, .5, (2,)), (1, .5, (4,)), (1.5, .5, (3,))),
+    "p_respiro": ((0, .5, (0,)), (.5, .25, (1,)), (.75, .25, (3,)), (1, .5, (4,)), (1.5, .25, (3,)), (1.75, .25, (2,))),
+    "p_accordi": ((0, .5, (0,)), (.5, .5, (1,)), (1, .5, (2, 4)), (1.5, .5, (2, 3))),
+    "p_ottavi": ((0, .5, (0,)), (.5, .5, (1,)), (1, .5, (4,)), (1.5, .5, (3,))),
     "p_canto": ((0, .75, (0, 4)), (.75, .25, (2,)), (1, .25, (3,)), (1.25, .25, (2,)), (1.5, .25, (1,)), (1.75, .25, (2,))),
 }
 
@@ -169,7 +169,7 @@ GROOVES = {
     "orchestrale": ({"comp": "tenuto", "comp2": "arp_onda", "bass": "meta"}, {"comp": ("quarti", "tre_tre_due"), "bass": ("puntato", "quarti")},
                     {"comp": ("levare", "meta"), "comp2": "arp_rada", "bass": ("tenuto", "puntato")}),
     "blues": ({"comp": "charleston", "bass": "scala"}, {"comp": "due_quattro"}, {"comp": "ottavi", "bass": "quarti"}),
-    "reggae": ({"bass": "dub"}, {"bass": "dub_levare"}, {"comp": "due_quattro", "bass": "tre_tre_due"}),
+    "reggae": ({"comp": OWN, "bass": OWN},) * 3,
     "country": ({"comp": "plettro_folk", "bass": "meta"}, {"comp": "levare", "bass": "marcia_quarti"}, {"comp": ("arp_dito", "plettro"), "bass": ("puntato", "scala")},
                 {"comp": ("voci_salto", "voci_quarti"), "bass": ("c_passi", "cammina")}, {"comp": ("p_voci_fitte", "voci_salto"), "bass": ("vicino_quarti", "c_passi")}),
     "punk": ({"comp": ("discesa", "ottavi"), "bass": ("puntato", "ottavi_salto")}, {"comp": ("tre_tre_due", "plettro"), "bass": ("tre_tre_due", "ottavi")},
@@ -187,8 +187,7 @@ GROOVES = {
     "balcanico78": ({"comp": "b_tutti", "bass": "b_salto"}, {"comp": "b_levare", "bass": "b_tutti"}, {"comp": ("b_arp", "b_fitto"), "bass": "b_salto"},
                     {"comp": ("b_voci", "b_voci_piene"), "bass": ("b_vicino", "b_passo")}, {"comp": ("b_voci_levare", "b_voci"), "bass": ("b_passo", "b_vicino")}),
     "ska": ({"comp2": "due_quattro", "bass": "scala"}, {"bass": "ottavi_salto"}, {"bass": "tre_tre_due"}),
-    "grunge": ({"comp": "discesa", "comp2": "arp_rada", "bass": ("puntato", "ottavi")}, {"comp": "anticipo", "comp2": "arp_scende", "bass": ("tre_tre_due", "ottavi_salto")},
-               {"comp": "tre_tre_due", "comp2": "arp_dito", "bass": ("meta", "galoppo")}),
+    "grunge": ({"comp": OWN, "comp2": OWN, "bass": OWN},) * 3,
     "hiphop": ({"comp": "charleston", "bass": "profondo"}, {"comp": ("arp_rada", "tre_tre_due"), "bass": "sincopato"}, {"comp": "meta", "bass": "molleggiato"}),
     "polka": ({"comp": "due_quattro", "bass": "quarti"}, {"comp": "levare", "bass": "scala"},
               {"comp": ("p_voci", "p_voci_fitte"), "bass": ("p_vicino", "p_passo")}, {"comp": ("p_voci_fitte", "p_voci"), "bass": ("p_passo", "p_vicino")}),
@@ -207,7 +206,7 @@ GROOVES = {
                  {"comp": ("v_voci_larghe", "v_voci_onda"), "bass": ("v_cammina", "v_vicino_passo")}, {"comp": ("v_voci_onda", "v_voci_larghe"), "bass": ("v_vicino_passo", "v_cammina")}),
     "newwave": ({"comp": ("arp_scende", "plettro"), "bass": ("puntato", "ottavi_salto")}, {"comp": ("arp_dito", "levare"), "bass": "tre_tre_due"},
                 {"comp": ("arp_tre", "anticipo"), "bass": "ottave"}),
-    "fusion": ({"comp": "charleston", "bass": "molleggiato"}, {"comp": "colpi", "bass": "sincopato"}, {"comp": "bossa_rovescia", "bass": "puntato"}),
+    "fusion": ({"comp": OWN, "bass": OWN},) * 3,
     "psichedelico": ({"comp2": "arp_onda", "bass": "ottavi_salto"}, {"comp2": "arp_scende", "bass": "tre_tre_due"}, {"comp2": "arp_tre", "bass": "sincopato"}),
     "modale": ({"comp": "charleston"}, {"comp": ("meta", "charleston_levare"), "bass": ("meta", None)}, {"comp": "due_quattro", "bass": ("puntato", None)}),
     "bluesacustico": ({"comp": OWN},) * 3, "rurale": ({"comp": "arp_dito"}, {"comp": "plettro_folk"}, {"comp": ("arp_rada", "charleston")}),

@@ -1228,7 +1228,7 @@ def _section_drums(c, active, bars, beats_per_bar, role, form, idx, last, sectio
             drum_texts[dkey] = E.generate(base, "drums", {
                 "seed": (c["seeds"]["drums"] * 1000 + idx * 17 + 5 + variant) % (2 ** 31), "bars": bars, "intensity": lvl, "variability": variability,
                 "style": c["styles"]["drums"], "ending": closing and c["ending"] != "sfumato",
-                "fill_every": 1 if brk_kind == "fill" else _fill_every(c.get("drum_fill", 4), beats_per_bar, c["bpm"]),
+                "fill_every": 1 if brk_kind == "fill" else _fill_every(max(4, c.get("drum_fill", 4)) if c["genre"] == "blues" and c.get("drum_fill", 4) > 0 else c.get("drum_fill", 4), beats_per_bar, c["bpm"]),
                 "fill_last": fill_last, "crash_first": crash_first, "keep_hat": c.get("keep_hat", False)})["text"]
         bodies["drums"] = drum_texts[dkey]
         if closing and c["ending"] != "sfumato" and c["genre"] in _FINAL_HITS:
@@ -1526,6 +1526,8 @@ def _melody_part(c, options, form, role, bars, lvl, skey, project_color, chords_
     comfort = _COMFORT_HIGH.get(c["instruments"]["melody"])
     if comfort and lvl == "full" and role != "verse" and not a_section:
         comfort += _SCREAM                                     # il ritornello piu' intenso: il grido del sax
+        if c["genre"] == "fusion" and c["instruments"]["melody"] == "Vibraphone":
+            comfort = _COMFORT_HIGH["Vibraphone"]              # il vibrafono non grida: sopra il fa non ha lamelle
     melody_call = lambda lift, degrees=0: E._quick_melody(project_color, chords_track, c["instruments"]["melody"], mstyle, skey, bars,
                            # lo ska: il seme del tema e la volta della strofa (vedi core.ska), uguali in tutto il brano
                            _ska_seed(c) if c["genre"] in _SAME_THEME_GENRES
@@ -1777,6 +1779,8 @@ def _write_part(c, active, auto_voice, bar_beats, bars, beats_per_bar, boxes, bp
         hot *= _VILLAGE_ROOM                               # un solista a corde pizzicate: la band sta un passo indietro
     if c["genre"] in _CHART_GENRES and part == "horn" and role == "end":
         hot = max(hot, 0.85)                           # lo shout: gli ottoni a piena voce sopra la sezione (con 0,61 restavano sotto il contralto)
+    if c["genre"] == "grunge" and part == "melody":           # la chitarra solista forte, ma con gli accenti: niente tutto al massimo
+        hot = min(hot, 122.0 / max([int(v) for v in re.findall(r"(\d+)@", body)] or [90]))
     if hot != 1:                                       # gli strumenti che a pari velocity coprono le altre parti suonano piu' piano
         body = _scale_velocity(body, hot)
     if fading and role == "end":
@@ -1804,6 +1808,12 @@ def _write_part(c, active, auto_voice, bar_beats, bars, beats_per_bar, boxes, bp
         body = humanize_drums(body, c["styles"]["drums"], human)
     elif part in ("bass", "comp"):
         body = humanize_part(body, part, c["genre"], human)
+    if c["genre"] == "preludio" and part == "comp" and c["instruments"]["comp"] == "Piano" and c["meter"] == "4/4" and bodies.get("_chords") \
+            and not (c["parts"].get("comp") or {}).get("style") and role != "fade":
+        from .preludio import pedalled                     # il pedale di risonanza: per ultimo, sul testo gia' con le stanghette
+        body = pedalled(body)
+        if compact_on:
+            patterns.update({n: pedalled(b) for n, b in made_text["patterns"].items()})
     if part == "melody" and c["genre"] in _TRIPLET_GENRES and c["meter"] in ("4/4", "3/4") \
             and not any(bodies.get(v) for v in ("harm", "bari", "_voice")) and not (       # la seconda voce canta le note del tema: due contro tre stonerebbe
                 "harm" in active and (role == "chorus" or c["genre"] in _CHART_GENRES and role in _CHART_MELODY_ROLE    # e se entra solo ai ritorni,
@@ -1838,7 +1848,8 @@ def _write_part(c, active, auto_voice, bar_beats, bars, beats_per_bar, boxes, bp
             # strumento suona bene (l'armonica arrivava al sol6, stridula)
             ceiling = min(get_instrument(c["instruments"]["melody"]).range_high,
                           _OCTAVE_LIFT_HIGH.get(c["instruments"]["melody"], 127),
-                          (_COMFORT_HIGH.get(c["instruments"]["melody"]) or 127) + _SCREAM)
+                          (_COMFORT_HIGH.get(c["instruments"]["melody"]) or 127)
+                          + (0 if c["genre"] == "fusion" and c["instruments"]["melody"] == "Vibraphone" else _SCREAM))
             # la seconda voce a terze (.thirds) sta sopra la melodia: la sua nota piu' alta deve stare dentro l'estensione
             low_voice = c["genre"] in ("grunge", "marcia", "folk") or c["genre"] == "newwave" and skey.endswith("m")        # la voce resta bassa
             if top is not None and not low_voice and top + 12 + (4 if "harm" in active else 0) <= ceiling:
@@ -2161,6 +2172,7 @@ def quick_song(options: Optional[dict] = None) -> dict:
         c["_lap"] = idx if form == "loop" else 0             # in un loop solo la batteria cambia da un giro all'altro
         # il blues: l'ultimo giro si ferma all'undicesima battuta (non se sfuma)
         c["_stop"] = c["genre"] == "blues" and closing and c["ending"] != "sfumato" and bars == 12
+        c["_before_growth"] = c["genre"] == "sinfonica" and role != "bridge" and idx < last and sections[idx + 1][1] == "bridge"
         cache = ("loop" if form == "loop" else sname, role, bars, skey, closing, lvl, bass_style, tonic_bass, solo_turn, c["_turn"])
         if cache not in harmony:
             bodies, verse_mean = _section_bodies(c, options, form, key, bars, role, beats_per_bar, bar_beats, active, styles, variability, verse_melody,
@@ -2334,6 +2346,13 @@ def quick_song(options: Optional[dict] = None) -> dict:
             from .blues import band                              # le risposte, il turnaround, lo stop
             bodies.update(band(c, bodies, bodies["_chords"], role, sorted(bodies["_scale"]), parse_key_now(skey)[0],
                                closing and c["ending"] != "sfumato", seed_of("comp"), bars))
+        if c["genre"] == "blues" and c["meter"] == "4/4":
+            from .blues import solo_pickup
+            if role == "break" and "melody" in active and "melody" not in bodies and idx < last and sections[idx + 1][1] == "solo":
+                from .instruments import get_instrument
+                voice = get_instrument(c["instruments"]["melody"])
+                bodies["melody"] = solo_pickup(parse_key_now(skey)[0], bars, bar_beats, voice.range_low,
+                                               min(voice.range_high, _COMFORT_HIGH.get(c["instruments"]["melody"]) or 127), c["seeds"]["melody"])
         if c["genre"] == "metal" and bodies.get("_chords") and role != "break":            # il metal: riff, basso e batteria scritti insieme
             from .metal import rhythm_section
             made = rhythm_section(c, bodies["_chords"], bars, role, bodies["_scale"], parse_key_now(skey), closing and c["ending"] != "sfumato",
@@ -2379,6 +2398,10 @@ def quick_song(options: Optional[dict] = None) -> dict:
             bodies["drums"] = varianti.drums(c, bodies.get("drums"), role, bars, bar_beats, ends)
             if not bodies["drums"]:
                 bodies.pop("drums")
+        if c["genre"] == "blues" and c["meter"] == "4/4" and role not in ("break", "fade") and bodies.get("bass") and bodies.get("_chords") \
+                and not (c["parts"].get("bass") or {}).get("style"):
+            from .blues import on_the_one                    # nessuna battuta comincia senza il basso (lo stop finale resta)
+            bodies["bass"] = on_the_one(bodies["bass"], bodies["_chords"], bars, bars - 2 if closing else bars)
         if "harm" in active and c["genre"] not in _CHART_GENRES:
             from .riprese import clear_voice                     # la seconda voce non sta a un semitono da chi suona con lei
             for voice in [v for v in ("_voice", "harm") if bodies.get(v)]:

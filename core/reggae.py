@@ -7,6 +7,7 @@ batteria cambiava stile a meta' sezione.
 """
 
 import random
+import re
 from typing import Dict, List, Optional, Tuple
 
 from .newwave import _at, _degree, _pcs, _scale_on, _settle
@@ -22,6 +23,9 @@ VERSE = (
     ((1.5, 0.5, 4), (2.0, 0.5, 3), (2.5, 0.5, 2), (3.0, 0.5, 1), (3.5, 0.5, 2), (4.5, 1.0, 0)),
     ((0.5, 1.0, 4), (1.5, 0.5, 6), (2.5, 1.0, 4), (3.5, 0.5, 3), (4.5, 1.0, 2)),
     ((0.5, 0.5, 0), (1.0, 0.5, 2), (1.5, 1.0, 4), (3.5, 0.5, 4), (4.5, 0.5, 5), (5.0, 1.0, 4)),
+    ((0.0, 1.5, 4), (1.5, 0.5, 5), (2.0, 0.5, 4), (3.0, 0.5, 2), (3.5, 1.5, 0)),                     # sul battere, larga
+    ((2.0, 0.5, 2), (2.5, 0.5, 4), (3.0, 0.5, 5), (3.5, 1.0, 6), (4.5, 0.5, 5), (5.0, 1.5, 4)),      # aspetta mezza battuta
+    ((0.0, 0.5, 6), (0.5, 0.5, 5), (1.0, 1.0, 4), (2.5, 0.5, 2), (3.0, 0.5, 4), (4.0, 2.0, 2)),
 )
 VERSE_CLOSE = (
     ((0.5, 0.5, 4), (1.0, 0.5, 5), (1.5, 1.0, 6), (2.5, 0.5, 5), (3.0, 0.5, 4), (3.5, 1.5, 4)),
@@ -37,6 +41,10 @@ CHORUS = (
      ((0.5, 0.5, 9), (1.0, 1.0, 8), (2.5, 0.5, 7), (3.0, 0.5, 6), (3.5, 1.0, 4), (4.5, 0.5, 5), (5.0, 1.5, 4))),
     (((0.5, 0.5, 2), (1.0, 0.5, 4), (1.5, 0.5, 4), (2.5, 1.0, 7), (3.5, 1.5, 6), (5.5, 1.0, 4)),
      ((0.5, 0.5, 2), (1.0, 0.5, 4), (1.5, 0.5, 4), (2.5, 1.0, 7), (3.5, 0.5, 8), (4.5, 1.5, 7))),
+    (((0.0, 1.5, 7), (1.5, 0.5, 8), (2.0, 1.0, 9), (3.5, 0.5, 8), (4.0, 1.0, 7), (5.5, 0.5, 5), (6.0, 1.0, 4)),
+     ((0.0, 1.5, 7), (1.5, 0.5, 8), (2.0, 1.0, 9), (3.5, 0.5, 11), (4.0, 2.0, 9))),
+    (((0.0, 1.0, 4), (1.5, 0.5, 4), (2.0, 1.5, 9), (4.0, 0.5, 8), (4.5, 0.5, 7), (5.0, 1.5, 6)),
+     ((0.0, 1.0, 4), (1.5, 0.5, 4), (2.0, 1.5, 9), (4.0, 0.5, 8), (4.5, 0.5, 6), (5.0, 1.5, 7))),
 )
 CHORUS_CLOSE = (
     ((0.5, 1.0, 9), (1.5, 0.5, 8), (2.5, 0.5, 7), (3.0, 0.5, 6), (3.5, 0.5, 4), (4.5, 2.0, 7)),
@@ -45,11 +53,16 @@ CHORUS_CLOSE = (
 
 # il riddim: (sedicesimo, durata, passo) su due battute, con le sue pause; "3" la terza, "a" l'approccio all'accordo che arriva
 BASS = {
-    "radice": ((0, 3, 0), (4, 2, 0), (6, 2, "3"), (8, 4, 7), (16, 3, 0), (20, 2, 7), (22, 2, "3"), (24, 3, 0)),
+    "radice": ((0, 3, 0), (4, 2, 0), (6, 2, "3"), (8, 4, 7), (18, 2, 0), (20, 2, 7), (22, 2, "3"), (24, 4, 0)),
     "vuoto": ((4, 2, 0), (6, 2, 0), (8, 4, 7), (20, 2, 0), (22, 2, "3"), (24, 3, 7), (28, 2, 0)),
     "scala": ((0, 2, 0), (2, 2, 0), (6, 2, "3"), (8, 4, 7), (14, 2, "a"), (16, 4, 0), (24, 2, 7), (26, 2, "3"), (28, 2, 0)),
     "sospeso": ((0, 2, 0), (3, 3, 0), (8, 2, 7), (10, 2, "3"), (12, 2, 0), (18, 2, 0), (20, 2, 7), (24, 4, 0)),
-    "passi": ((0, 3, 0), (4, 2, 7), (6, 2, 12), (8, 3, 7), (16, 3, 0), (20, 2, "3"), (22, 2, 7), (24, 4, 0)),
+    "passi": ((0, 3, 0), (4, 2, 7), (6, 2, 12), (8, 3, 7), (16, 2, 0), (19, 2, "3"), (22, 2, 7), (24, 4, 0)),
+}
+# altri due giri, che escono con le varianti
+MORE_BASS = {
+    "ottava": ((0, 3, 0), (6, 2, 12), (8, 3, 7), (12, 2, "3"), (18, 2, 0), (20, 2, 7), (22, 2, 12), (24, 3, 7), (30, 2, "a")),
+    "attesa": ((2, 2, 0), (4, 2, "3"), (6, 4, 7), (16, 4, 12), (22, 2, 7), (24, 2, "3"), (26, 4, 0)),
 }
 # la chitarra: i levare secchi, o col colpo doppio
 SKANKS = {"levare": ((2, 1), (6, 1), (10, 1), (14, 1)), "doppio": ((2, 1), (6, 1), (7, 1), (10, 1), (14, 1), (15, 1)),
@@ -66,6 +79,8 @@ RIFFS = (
 ANSWERS = (((22, 1, 4), (24, 1, 4), (26, 4, 6)), ((22, 2, 7), (24, 2, 6), (26, 4, 4)), ((24, 1, 4), (26, 2, 5), (28, 2, 4)))
 # l'eco del dub: il colpo torna ogni tre sedicesimi, sempre piu' piano
 ECHO = (0, 3, 6, 9, 12)
+# il cenno a meta' sezione, piu' leggero della rullata
+_NODS = ({13: "timbale_hi", 14: "timbale_low"}, {13: "snare", 14: "tom1"}, {12: "timbale_hi", 14: "timbale_hi"})
 _FILLS = ({12: "snare", 13: "snare", 14: "tom1", 15: "floor"}, {10: "timbale_hi", 12: "timbale_hi", 13: "timbale_low", 15: "timbale_low"},
           {11: "snare", 12: "tom1", 14: "tom2", 15: "floor"})
 
@@ -155,6 +170,23 @@ def kind_of(c: dict) -> str:
     return random.Random(f"{c['seeds']['drums']}/reggae").choice(pool)
 
 
+def riddim_of(seed: int, number: int = 0) -> tuple:
+    """Il giro di basso del brano; 'number': la variante, un altro giro."""
+    names = [*sorted(BASS), *sorted(MORE_BASS)]
+    first = random.Random(f"{seed}/reggae").choice(names[:len(BASS)])
+    name = names[(names.index(first) + 3 * number) % len(names)]
+    return {**BASS, **MORE_BASS}[name]
+
+
+def with_accents(text: str, wide: float = 2.4, low: int = 48, high: int = 118) -> str:
+    """Il canto con gli accenti piu' marcati: le velocity si allontanano dalla loro media."""
+    found = [int(v) for v in re.findall(r"(\d+)@", text)]
+    if len(found) < 3:
+        return text
+    middle = sum(found) / len(found)
+    return re.sub(r"(\d+)@", lambda m: f"{max(low, min(high, round(middle + wide * (int(m[1]) - middle))))}@", text)
+
+
 def bass_line(chords, total: float, figure, velocity: int) -> list:
     out = []
     for at0 in range(0, int(round(4 * total)), 32):
@@ -219,17 +251,17 @@ def horns(role: str, chords, total: float, scale, tonic: int, seed, turn: int, v
 
 def drums(bars: int, role: str, kind: str, seed: int, down: int, fill_last: bool, crash: bool, turn: int = 0, ring: bool = False) -> dict:
     song, rng = random.Random(f"{seed}/reggae/batteria"), random.Random(f"{seed}/{role}/{bars}/{turn}/reggae")
-    launch, loud, cells = song.choice(_FILLS), role in ("chorus", "end", "loop", "fade"), {}
+    launch, nod, loud, cells = song.sample(_FILLS, len(_FILLS))[turn % len(_FILLS)], song.choice(_NODS), role in ("chorus", "end", "loop", "fade"), {}
     for bar in range(bars):
         if ring and bar == bars - 1:
             cells[16 * bar] = (16, "[crash kick]", 98)
             break
-        fill = launch if fill_last and bar == bars - 1 else {}
+        fill = launch if fill_last and bar == bars - 1 else nod if bar % 8 == 3 and bars > 4 and role != "solo" else {}
         start = min(fill, default=16)
         for i in range(16):
             names, velocity = [], 60
             if i >= start:
-                names, velocity = fill.get(i, "").split(), 92
+                names, velocity = fill.get(i, "").split(), 92 if fill is launch else 78
             else:
                 if i in KICKS[kind]:
                     names.append("kick")
@@ -261,7 +293,8 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
     scale, bars, kind = _seven(scale_pcs, tonic), int(round(total / 4.0)), kind_of(c)
     sung, dub = _melody_notes(bodies.get("melody") or "") or [], role == "solo"
     down = ({"light": 6, "normal": 3}.get(level, 0) if role in ("chorus", "end", "loop", "fade", "solo") else 8) + (6 if role == "intro" else 0)
-    pick = lambda part, pool: pool[random.Random(f"{c['seeds'][part]}/reggae").choice(sorted(pool))]
+    number = (c.get("variants") or (0, 0))[1]              # la variante: un altro giro di basso, un altro levare
+    skanks = sorted(SKANKS)
     out: Dict[str, str] = {}
 
     def line(events: list, low: Optional[int] = None) -> str:
@@ -272,18 +305,20 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
         return _write(events, total, 16) if events else ""
 
     if free("bass"):
-        out["bass"] = line(bass_line(chords, total, pick("bass", BASS), 104 - down // 2))
+        out["bass"] = line(bass_line(chords, total, riddim_of(c["seeds"]["bass"], number), 104 - down // 2))
     if free("comp"):
         if dub:                                            # un accordo ogni due battute, e i suoi echi
             events = [e for bar in range(0, bars, 2) for e in echoes(chords, 4.0 * bar + 0.5, total, _voicing(_span_at(chords, 4.0 * bar + 0.5), 60), 96)]
         else:
-            events = skank(chords, total, pick("comp", SKANKS), 94 - down)
+            events = skank(chords, total, SKANKS[skanks[(skanks.index(random.Random(f"{c['seeds']['comp']}/reggae").choice(skanks)) + number) % len(skanks)]], 94 - down)
         out["comp"] = line(_clear(events, sung), 60)
     if free("comp2"):                                      # l'organo: nel dub torna solo alla fine
         events = bubble(chords, total, 84 - down)
         if dub:
             events = [e for e in events if e[0] >= total - 4.0 * max(1, bars // 4) - 1e-6]
         out["comp2"] = line(_clear(events, sung), 48) if role != "intro" else ""
+    if bodies.get("melody"):
+        out["melody"] = with_accents(bodies["melody"])
     if free("horn"):
         events = horns(role, chords, total, scale, tonic, c["seeds"]["horn"], turn, 92 - down) if role != "fade" else []
         out["horn"] = line(_clear(events, sung), 62) if events else ""
