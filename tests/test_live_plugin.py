@@ -127,7 +127,7 @@ class _FakeSynth:
     def description(self):
         return f"Audio: prova ({self.name})"
 
-    def set_program(self, channel, program):
+    def set_program(self, channel, program, bank=0):
         self.calls.append(("program", channel, program))
 
     def note_on(self, channel, pitch, velocity=100):
