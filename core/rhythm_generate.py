@@ -2863,6 +2863,27 @@ PROGRESSION_STYLES: Dict[str, dict] = {
     "concerto_winter": {"mode": "minor", "chords": [(0, "m", _HALF), (7, "7", _HALF), (0, "m", 1), (5, "m", _HALF), (10, "7", _HALF), (3, "", _HALF), (8, "", _HALF), (2, "dim", _HALF), (7, "7", _HALF), (0, "m", 1), (5, "m", _HALF), (7, "7", _HALF), (0, "m", 1)]},
     "quartet_dialogue": {"mode": "major", "chords": [(0, "", 1), (7, "7", 1), (0, "", 1), (7, "7", 1), (0, "", _HALF), (0, "7", _HALF), (5, "", _HALF), (2, "m", _HALF), (0, "", _HALF), (7, "7", _HALF), (0, "", 1)]},
     "quartet_veil": {"mode": "minor", "chords": [(0, "m", 1), (7, "7", 1), (0, "m", _HALF), (5, "m", _HALF), (7, "7", 1), (0, "m", 1), (8, "", _HALF), (5, "m", _HALF), (0, "m", _HALF), (7, "7", _HALF), (0, "m", 1)]},
+    # contati sui pezzi per pianoforte e sui canti con pianoforte dell'Ottocento: dominanti di passaggio e cambi a mezza battuta
+    "piano_album": {"mode": "major", "plain": True, "chords": [(0, "", 1), (7, "7", 1), (0, "", 1), (0, "7", _HALF), (5, "", _HALF), (2, "7", 1), (7, "7", 1), (5, "", _HALF), (7, "7", _HALF), (0, "", 1)]},
+    "piano_evening": {"mode": "major", "plain": True, "chords": [(0, "", _HALF), (9, "7", _HALF), (2, "m", 1), (7, "7", 1), (0, "", 1), (5, "", _HALF), (5, "m", _HALF), (0, "", _HALF), (9, "7", _HALF), (2, "m", _HALF), (7, "7", _HALF), (0, "", 1)]},
+    "piano_letter": {"mode": "minor", "plain": True, "chords": [(0, "m", 1), (5, "m", _HALF), (7, "7", _HALF), (0, "m", 1), (0, "7", _HALF), (5, "m", _HALF), (10, "7", 1), (3, "", 1), (5, "m", _HALF), (7, "7", _HALF), (0, "m", 1)]},
+    "piano_rain": {"mode": "minor", "plain": True, "chords": [(0, "m", 1), (8, "", _HALF), (5, "m", _HALF), (0, "m", _HALF), (7, "7", _HALF), (0, "m", 1), (5, "m", 1), (10, "7", _HALF), (3, "", _HALF), (2, "m7b5", _HALF), (7, "7", _HALF), (0, "m", 1)]},
+    "ballad_window": {"mode": "major", "plain": True, "chords": [(0, "", _HALF), (7, "", _HALF), (9, "m", _HALF), (0, "7", _HALF), (5, "", 1), (7, "7", 1), (4, "7", 1), (9, "m", 1), (2, "m", _HALF), (7, "7", _HALF), (0, "", 1)]},
+    "ballad_promise": {"mode": "major", "plain": True, "chords": [(0, "", 1), (4, "7", 1), (9, "m", _HALF), (0, "7", _HALF), (5, "", 1), (5, "m", 1), (0, "", _HALF), (9, "7", _HALF), (2, "m", _HALF), (7, "7", _HALF), (0, "", 1)]},
+    "ballad_harbour": {"mode": "minor", "plain": True, "chords": [(0, "m", 1), (7, "7", 1), (0, "m", _HALF), (0, "7", _HALF), (5, "m", 1), (10, "7", 1), (3, "", 1), (8, "", _HALF), (7, "7", _HALF), (0, "m", 1)]},
+    "ballad_farewell": {"mode": "minor", "plain": True, "chords": [(0, "m", _HALF), (8, "", _HALF), (5, "m", 1), (7, "7", 1), (0, "m", 1), (0, "7", _HALF), (5, "m", _HALF), (10, "7", _HALF), (3, "", _HALF), (7, "7", 1), (0, "m", 1)]},
+    # contati sui balli antichi, sulle marce e sulle canzoni tradizionali americane
+    "country_dust": {"mode": "minor", "plain": True, "chords": [(0, "m", 1), (10, "", _HALF), (0, "m", _HALF), (0, "m", 1), (7, "7", 1), (0, "m", _HALF), (0, "7", _HALF), (5, "m", 1), (0, "m", _HALF), (7, "7", _HALF), (0, "m", 1)]},
+    "country_porch": {"mode": "major", "plain": True, "chords": [(0, "", 1), (5, "", _HALF), (0, "", _HALF), (2, "7", 1), (7, "7", 1), (0, "", _HALF), (0, "7", _HALF), (5, "", 1), (0, "", _HALF), (7, "7", _HALF), (0, "", 1)]},
+    "country_rails": {"mode": "major", "plain": True, "chords": [(0, "", 1), (0, "7", 1), (5, "", 1), (0, "", 1), (9, "7", 1), (2, "7", _HALF), (7, "7", _HALF), (0, "", _HALF), (5, "", _HALF), (0, "", 1)]},
+    "march_dusk": {"mode": "minor", "plain": True, "chords": [(0, "m", 1), (7, "7", _HALF), (0, "m", _HALF), (5, "m", _HALF), (7, "7", _HALF), (0, "m", 1), (10, "7", 1), (3, "", 1), (5, "m", _HALF), (7, "7", _HALF), (0, "m", 1)]},
+    "march_parade": {"mode": "major", "plain": True, "chords": [(0, "", 1), (5, "", _HALF), (0, "", _HALF), (7, "7", 1), (0, "", 1), (0, "7", _HALF), (5, "", _HALF), (2, "7", _HALF), (7, "7", _HALF), (0, "", _HALF), (7, "7", _HALF), (0, "", 1)]},
+    "minuet_garden": {"mode": "major", "plain": True, "chords": [(0, "", 1), (7, "7", 1), (0, "", 1), (5, "", 1), (0, "", 1), (2, "7", 1), (7, "7", 1), (0, "", 1)]},
+    "minuet_mirror": {"mode": "minor", "plain": True, "chords": [(0, "m", 1), (7, "7", 1), (0, "m", 1), (5, "m", 1), (10, "7", 1), (3, "", 1), (7, "7", 1), (0, "m", 1)]},
+    "waltz_garland": {"mode": "major", "plain": True, "chords": [(0, "", 1), (0, "7", 1), (5, "", 1), (0, "", 1), (9, "7", 1), (2, "7", 1), (7, "7", 1), (0, "", 1)]},
+    "waltz_lamp": {"mode": "major", "plain": True, "chords": [(0, "", 1), (7, "7", 1), (7, "7", 1), (0, "", 1), (0, "7", 1), (5, "", 1), (7, "7", 1), (0, "", 1)]},
+    "waltz_river": {"mode": "minor", "plain": True, "chords": [(0, "m", 1), (10, "7", 1), (3, "", 1), (3, "7", 1), (8, "", 1), (5, "m", 1), (7, "7", 1), (0, "m", 1)]},
+    "waltz_veil": {"mode": "minor", "plain": True, "chords": [(0, "m", 1), (7, "7", 1), (0, "m", 1), (0, "7", 1), (5, "m", 1), (0, "m", 1), (7, "7", 1), (0, "m", 1)]},
 }
 
 # Con la variabilita', un accordo puo' "colorarsi" (settima, nona, sus...)
@@ -3088,6 +3109,8 @@ def generate_chord_progression(key: str, style: str, bars: int = 0, chord_bars: 
     cycle = [(offset, quality, bar * scale * length) for offset, quality, length in spec["chords"]]
     total = bar * bars if bars else sum(dur for _, _, dur in cycle)
 
+    if spec.get("plain"):                                    # i giri contati sulla musica antica restano come sono: niente sostituti da jazz
+        variability = 0.0
     seq = []  # [semitoni sopra la tonica, qualita', durata in beat, cromatico]
     cursor = Fraction(0)
     i = 0

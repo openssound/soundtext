@@ -154,6 +154,9 @@ def test_the_tables_are_well_made():
                 for figure in figures if isinstance(figures, tuple) else (figures,):
                     if figure is None:
                         continue
+                    if figure in D.LED and part != "bass":
+                        assert max(x + d for x, d, _w in D.LED[figure]) <= beats + 1e-6, (genre, figure)
+                        continue
                     if figure in D.RETOUCH or figure in D.PRELUDE:
                         continue
                     cell = D.BASS[figure] if part == "bass" else D.CHORDS.get(figure) or D.BROKEN[figure]
@@ -209,3 +212,60 @@ def test_a_drummers_phrase_changes_bar_after_bar_and_touches_the_snare():
     assert soft and loud and max(soft) <= 0.45 * min(loud)
     used = {n for names in D.DRUMS.values() for n in names}
     assert set(D.DRUM_PHRASES) <= used and all(set(p) <= set(D.DRUM_BARS) for p in D.DRUM_PHRASES.values())
+
+
+@pytest.mark.parametrize("genre", ["pianosolo", "ballata"])
+def test_the_hand_that_leads_moves_the_bass_near_and_ends_on_the_root(genre):
+    """Contato sui pezzi antichi per pianoforte: il basso non e' sempre la fondamentale, le voci si spostano poco e la settima si sente."""
+    from types import SimpleNamespace
+    spans = [SimpleNamespace(root_pc=r, third=t, fifth=7, seventh=s, has_fifth=True, start_beat=4.0 * k, duration_beats=4.0)
+             for k, (r, t, s) in enumerate(((0, 4, None), (7, 4, 10), (0, 4, None), (5, 4, None), (2, 3, None), (7, 4, 10), (0, 4, None)))]
+    names = {f for entry in D.GROOVES[genre] for f in entry["comp"] if f in D.LED}
+    assert len(names) == 4
+    for name in sorted(names):
+        hand, bass, before = {}, [], None
+        for bar, span in enumerate(spans):
+            events = V._led_bar(D.LED[name], [(4.0 * bar, 4.0, [48, 55, 64], 70)], spans, 4.0 * bar, 4.0 * bar + 4, hand, 65)
+            assert events and all(4.0 * bar <= t and t + d <= 4.0 * bar + 4 + 1e-6 and 36 <= min(n) and max(n) <= 65 for t, d, n, _v in events), (name, events)
+            heard = {p % 12 for _t, _d, n, _v in events for p in n}
+            assert heard <= {pc % 12 for pc in (span.root_pc, span.root_pc + span.third, span.root_pc + 7, *([span.root_pc + 10] if span.seventh else []))}
+            if span.seventh:
+                assert (span.root_pc + 10) % 12 in heard, name
+            if before:
+                assert sum(abs(x - y) for x, y in zip(before, hand["grip"])) <= 10, (name, before, hand["grip"])
+            bass.append(hand["bass"])
+            before = hand["grip"]
+        assert bass[-1] % 12 == 0 and max(abs(x - y) for x, y in zip(bass, bass[1:])) <= 7, (name, bass)
+        assert any(b % 12 != s.root_pc for b, s in zip(bass, spans)), (name, bass)
+
+
+def test_the_progressions_counted_on_old_music_keep_their_chords():
+    """I giri «plain» non prendono sostituti di tritono ne' altri colori, a nessuna variabilita'."""
+    from core.rhythm_generate import PROGRESSION_STYLES, generate_chord_progression
+    plain = [name for name, spec in PROGRESSION_STYLES.items() if spec.get("plain")]
+    assert len(plain) >= 19
+    for name in plain:
+        key = "C" if PROGRESSION_STYLES[name]["mode"] == "major" else "Am"
+        first = generate_chord_progression(key, name, bars=8, variability=0.0, seed=1)
+        assert all(generate_chord_progression(key, name, bars=8, variability=1.0, seed=s) == first for s in range(12)), name
+
+
+@pytest.mark.parametrize("genre", ["valzer", "polka", "mazurka", "marcia", "minuetto", "country"])
+def test_the_dances_have_a_bass_that_stays_near(genre):
+    """Nei balli antichi il basso resta sulla nota comune o va vicino; la frase di quattro battute si chiude sulla fondamentale."""
+    from types import SimpleNamespace
+    beats = _BEATS[q.GENRES_DATA[genre]["meter"]]
+    spans = [SimpleNamespace(root_pc=r, third=4, fifth=7, seventh=s, has_fifth=True, start_beat=beats * k, duration_beats=beats)
+             for k, (r, s) in enumerate(((0, None), (7, 10), (0, None), (7, 10), (0, None), (7, 10), (5, None), (0, None)))]
+    names = {f for entry in D.GROOVES[genre] for f in entry.get("bass", ()) if isinstance(entry.get("bass"), tuple) and any(g == "vicino" for *_x, g in D.BASS[f])}
+    assert names
+    for name in names:
+        hand, downs = {}, []
+        for bar in range(8):
+            made = V._bass_bar(D.BASS[name], [(beats * bar, beats, [36 + spans[bar].root_pc], 80)], spans, beats * bar, beats * (bar + 1), 28, 60, hand)
+            assert made and all(28 <= n[0] <= 60 for _t, _d, n, _v in made)
+            downs.append(made[0][2][0])
+        assert downs[0] % 12 == 0 and downs[3] % 12 == 7 and downs[7] % 12 == 0, (name, downs)
+        assert max(abs(x - y) for x, y in zip(downs, downs[1:])) <= 9, (name, downs)
+        walks = any(g == "passo" for *_x, g in D.BASS[name])
+        assert walks or any(d % 12 != s.root_pc for d, s in zip(downs, spans)), (name, downs)

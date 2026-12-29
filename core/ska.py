@@ -147,9 +147,10 @@ def _harmonized(notes, chords, high: int, scale):
     return out
 
 
-def steady_bass(body: str, melody_body: Optional[str], chords, section=(), total: Optional[float] = None) -> str:
+def steady_bass(body: str, melody_body: Optional[str], chords, section=(), total: Optional[float] = None, reach: int = 5) -> str:
     """Il basso che cammina senza tritoni sotto il canto: il passo cromatico che ne farebbe uno prende la nota dell'accordo piu' vicina.
-    'section': le note delle altre voci del tema (la sezione dei sassofoni), da scansare finche' si puo'; il tema viene prima."""
+    'section': le note delle altre voci del tema (la sezione dei sassofoni), da scansare finche' si puo'; il tema viene prima.
+    'reach': quanti semitoni lontano puo' andare la nota nuova."""
     from .bigband import _chord_at, _melody_notes, _on_grid, _write
     from .melody_generate import _chord_pcs
     low, sung = _melody_notes(body), _melody_notes(melody_body or "")
@@ -164,7 +165,11 @@ def steady_bass(body: str, melody_body: Optional[str], chords, section=(), total
         rough = lambda m: sum((s - m) % 12 in (6, 1) for s in inner) + (m in beside)      # e non si ferma sulla nota accanto
         if clash(p) or inner and rough(p):
             pcs = {pc % 12 for pc in _chord_pcs(_chord_at(chords, t))}
-            pool = [m for m in range(max(28, p - 5), p + 6) if m % 12 in pcs and not clash(m)]
+            near = range(max(28, p - reach), p + reach + 1)
+            pool = [m for m in near if m % 12 in pcs and not clash(m)]
+            if not pool and reach > 5:                       # il canto corre sull'accordo: conta la nota che suona insieme al basso
+                now = {n[2] for n in sung if n[0] <= t + 1e-6 < n[0] + n[1]}
+                pool = [m for m in near if m % 12 in pcs and not any((s - m) % 12 in (6, 1) for s in now)]
             best = min(pool, key=lambda m: (rough(m), abs(m - p), m)) if pool else p
             if pool and (clash(p) or rough(best) < rough(p)):
                 p, changed = best, True
