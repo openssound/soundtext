@@ -17,7 +17,7 @@ from typing import List, Optional, Sequence, Tuple
 
 from core.i18n import tr
 
-from .temi import THEMES
+from .temi import MORE_THEMES, THEMES
 from .varianti_dati import BASS, BROKEN, CHORDS, DRUM_BARS, DRUMS, FORMS, GROOVES, RETOUCH, SOUNDS
 
 ASPECTS = ("form", "groove", "drums", "sound", "theme")
@@ -29,7 +29,7 @@ NO_THEME = ("preludio",)      # una figura e un'armonia, senza un tema: e' gia' 
 
 def counts(genre: str) -> Tuple[int, ...]:
     """Quante varianti ha il genere, per ognuno dei cinque aspetti (oltre allo zero)."""
-    return (*(len(table.get(genre, ())) for table in _TABLES), THEMES if genre not in NO_THEME else 0)
+    return (*(len(table.get(genre, ())) for table in _TABLES), THEMES + MORE_THEMES.get(genre, 0) if genre not in NO_THEME else 0)
 
 
 def read_code(text) -> Optional[Tuple[int, Tuple[int, ...]]]:

@@ -14,7 +14,7 @@ I gradi si contano sulla scala (0 = la tonica, 7 = l'ottava); ogni figura dura d
 import random
 from typing import Dict, List, Optional
 
-from .insieme import free_part, kindred, led, until_change, writer
+from .insieme import free_part, guests, kindred, led, until_change, writer
 from .notturno import flowers
 from .newwave import _at, _pcs, _scale_on
 from .reggae import sing
@@ -75,7 +75,8 @@ def journey(sections: list, idx: int, minor: bool) -> tuple:
 
 def ends_bright(sections: list, minor: bool) -> bool:
     """La coda e' in maggiore?"""
-    return not minor or len(sections) > 1 and sections[-2][1] == "chorus"
+    last = next((k for k, s in enumerate(sections) if s[1] == "end"), len(sections))
+    return not minor or last > 0 and sections[last - 1][1] == "chorus"
 
 
 def turn_figures(theme: int) -> bool:
@@ -243,4 +244,4 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
         out[part] = line(part, sorted(own + _clear([e for e in events if not silent(part, e[0])], tune), key=lambda e: e[0]), ends[part])
     if spoken:
         out["melody"] = _write(sorted(lead, key=lambda e: e[0]), total, 16)
-    return out
+    return guests(c, out, line, chords, sung, total, 60 - down)

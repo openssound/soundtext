@@ -13,7 +13,7 @@ I gradi si contano sulla scala (0 = la tonica, 7 = l'ottava); ogni figura dura d
 import random
 from typing import Dict, List, Optional
 
-from .insieme import free_part, kindred, led, writer
+from .insieme import free_part, guests, kindred, led, writer
 from .newwave import _at, _pcs
 from .reggae import sing
 from .rock import _span_at
@@ -158,4 +158,5 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
             swell = 4 if bar % 4 == 2 else 0
             low = k == 0 or fresh
             events.append((t, 0.5, [tones[0 if fresh else min(rung, len(tones) - 1)]], 72 - down + swell - (0 if low else 12)))
-    return {**out, "comp": line("comp", _clear(events, sung), lambda span: opened_chord(span)[:4])}
+    out["comp"] = line("comp", _clear(events, sung), lambda span: opened_chord(span)[:4])
+    return guests(c, out, line, chords, sung, total, 62 - down)

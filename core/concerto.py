@@ -13,7 +13,7 @@ I gradi si contano sulla scala (0 = la tonica, 7 = l'ottava).
 import random
 from typing import Dict, List, Optional
 
-from .insieme import free_part, led, until_change
+from .insieme import free_part, guests, led, until_change
 from .marcia import within
 from .newwave import _at, _pcs, _scale_on
 from .orchestrale import _grip
@@ -171,4 +171,4 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
             else:
                 events.append((t, 0.5, grip if k % 4 == 0 else [grip[(k % 4) % len(grip)]], 66 - down - (0 if k % 8 == 0 else 7)))
         out["comp2"] = line("comp2", _clear(events, sung), lambda span: _grip(span, scale, 57))
-    return out
+    return guests(c, out, line, chords, sung, total, 60 - down)
