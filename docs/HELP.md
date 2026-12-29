@@ -224,6 +224,8 @@ per gradi e gli accordi possono cambiare a metà battuta. Tango, canzone napolet
 accompagnamenti e un gruppo di giri in più, gli ultimi numeri del secondo e del quarto posto del codice.
 Nella batteria (il terzo numero) le ultime varianti di pop, rock, funk, soul, hip hop, jazz, swing, disco, reggae, country, punk, samba,
 grunge, fusion e rock psichedelico sono frasi che cambiano battuta dopo battuta, con i colpi leggeri di rullante, contate su batteristi veri.
+Pianoforte solo e ballata hanno due accompagnamenti e un gruppo di giri in più, contati sui pezzi per pianoforte e sui canti dell'Ottocento:
+il basso va alla nota dell'accordo più vicina e le altre voci si spostano il meno possibile.
 
 **Formazione...** apre l'elenco di tutti gli strumenti disponibili (la batteria, i 128 General MIDI per famiglia e quelli di
 Gestione strumenti), ognuno con una casella: spunti quelli che devono suonare e confermi con **Conferma formazione**. Ogni

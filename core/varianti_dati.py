@@ -69,6 +69,20 @@ BROKEN = {
     "arp_notte": _broken(.5, (0, 2, 3, 2, 1, 2, 3, 2)),
 }
 
+# La mano che conduce le voci, contata sugli accompagnamenti dei canti e dei pezzi per pianoforte dell'Ottocento: il basso va alla nota
+# dell'accordo piu' vicina (la fondamentale nelle cadenze), le voci sopra si spostano il meno possibile. (inizio, durata, che cosa):
+# "B" il basso, "A" l'accordo, "K" tutti e due, 1-3 le voci sopra il basso dalla piu' bassa.
+LED = {
+    "mano_larga": ((0, 1, "B"), (1, .5, 2), (1.5, .5, 3), (2, 1, "A"), (3, 1, "A")),
+    "mano_ribattuta": ((0, .5, "B"), *((k / 2, .5, "A") for k in range(1, 8))),
+    "mano_culla": tuple((k / 2, .5, v) for k, v in enumerate(("B", 2, 3, 2, "B", 2, 3, 1))),
+    "mano_piena": ((0, 2, "K"), (2, 1, "A"), (3, .5, "A"), (3.5, .5, 2)),
+    "voci_culla": tuple((k / 2, .5, v) for k, v in enumerate((1, 2, 3, 2, 1, 2, 3, 2))),
+    "voci_tenute": ((0, 1.5, "A"), (1.5, .5, 2), (2, 2, "A")),
+    "voci_ribattute": ((0, 1, "A"), (1, .5, "A"), (1.5, .5, "A"), (2, 1, "A"), (3, 1, "A")),
+    "voci_onda": ((0, 1, "A"), (1, .5, 2), (1.5, .5, 3), (2, 1, "A"), (3, .5, 2), (3.5, .5, 1)),
+}
+
 # il preludio (core.preludio), per mezza battuta: (inizio, durata, voci): 0 il basso, 1-4 le voci dalla piu' bassa alla piu' alta
 PRELUDE = {
     "p_respiro": ((0, .5, (0,)), (.5, .25, (2,)), (.75, .25, (3,)), (1, .5, (4,)), (1.5, .25, (3,)), (1.75, .25, (2,))),
@@ -114,6 +128,7 @@ BASS = {
     "habanera_passo": ((0, 1.5, 1), (1.5, .5, 1), (2, 1, 5), (3, 1, "passo")),
     "cammina": ((0, 1, 1), (1, 1, 3), (2, 1, 5), (3, 1, "passo")),
     "passi": ((0, 2, 1), (2, 1, 5), (3, 1, "passo")),
+    "largo": ((0, 2, 1), (2, 1.5, 3), (3.5, .5, "passo")),
     "continuo": tuple((k / 2, .5, g) for k, g in enumerate((1, 1, 3, 3, 5, 5, 1, "passo"))),
 }
 
@@ -124,7 +139,8 @@ GROOVES = {
     "rock": ({"comp": ("ottavi_spinti", "plettro"), "bass": ("ottavi", "ottavi_salto")}, {"comp": ("anticipo", "tre_tre_due"), "bass": ("tre_tre_due", "ottavi")},
              {"comp": ("discesa", "ottavi"), "bass": ("puntato", "galoppo")}),
     "ballata": ({"comp": ("arp_rada", "meta"), "bass": ("meta", "puntato")}, {"comp": ("arp_alberti", "arp_onda"), "bass": ("puntato", "meta")},
-                {"comp": ("meta", "quarti"), "bass": ("profondo", "puntato")}),
+                {"comp": ("meta", "quarti"), "bass": ("profondo", "puntato")},
+                {"comp": ("voci_culla", "voci_ribattute"), "bass": ("largo", "passi")}, {"comp": ("voci_tenute", "voci_onda"), "bass": ("passi", "largo")}),
     "bossa": ({"comp": "bossa_larga", "bass": "bossa_larga"}, {"comp": "bossa_rovescia", "bass": "puntato"}, {"comp": ("arp_rada", "bossa_larga"), "bass": "meta"}),
     "jazz": ({"comp": "charleston"}, {"comp": "charleston_levare"}, {"comp": ("charleston", "due_quattro"), "bass": ("meta", None)}),
     "swing": ({"comp": "charleston"}, {"comp": "due_quattro"}, {"comp": "quarti", "bass": ("meta", None)}),
@@ -160,7 +176,8 @@ GROOVES = {
     "mazurka": ({"comp": "v_leggero", "bass": "v_due"}, {"comp": "v_dondolo", "bass": "v_tenuto"}, {"comp": ("v_arp", "v_leggero"), "bass": "v_scala"}),
     "tarantella": ({"comp": "s_salto", "bass": "s_salto"}, {"comp": "s_dondolo", "bass": "s_due"}, {"comp": ("s_arp", "s_levare"), "bass": "s_cammina"}),
     "pianosolo": ({"comp": ("arp_onda", "arp_rada")}, {"comp": ("arp_largo", "arp_alberti")}, {"comp": ("arp_alberti", "arp_scende")},
-                  {"comp": ("arp_sincope", "arp_onda")}, {"comp": ("arp_pausa", "arp_salto")}, {"comp": ("arp_salto", "arp_dito")}),
+                  {"comp": ("arp_sincope", "arp_onda")}, {"comp": ("arp_pausa", "arp_salto")}, {"comp": ("arp_salto", "arp_dito")},
+                  {"comp": ("mano_larga", "mano_ribattuta")}, {"comp": ("mano_culla", "mano_piena")}),
     "preludio": ({"comp": "p_respiro"}, {"comp": "p_accordi"}, {"comp": "p_ottavi"}, {"comp": "p_canto"}),
     "corale": ({"comp": "legate", "bass": "passaggio", "melody": "passaggio"}, {"comp": "ribattute", "bass": "legate", "melody": "legate"},
                {"comp": "legate", "bass": "ribattute", "melody": "ribattute"}, {"comp": "passaggio", "bass": "legate", "melody": "passaggio"},
@@ -376,7 +393,8 @@ SOUNDS = {
              {"instruments": {"melody": _G[::-1], "comp2": ("Piano",)}, "prog": {"major": ("sus_rock", "borrowed_flat6", "mixolydian"), "minor": ("rock_stay", "minor_pop", "phrygian")}},
              {"instruments": {"melody": ("Harmonica",)}, "prog": {"major": ("rock", "plagal", "psych_climb"), "minor": ("minor_three", "wave_fall", "minor_plagal")}}),
     "ballata": ({"instruments": {"melody": ("Violin",), "comp": ("Electric_Piano_1",)}, "prog": {"major": ("borrowed_iv", "canon", "half_cadence"), "minor": ("line_cliche", "minor_epic", "minor_plagal")}},
-                {"instruments": {"melody": ("Alto_Sax",), "comp": ("Nylon_Guitar",)}, "prog": {"major": ("deceptive", "royal_road", "plagal"), "minor": ("minor_circle", "minor_deceptive", "andalusian")}}),
+                {"instruments": {"melody": ("Alto_Sax",), "comp": ("Nylon_Guitar",)}, "prog": {"major": ("deceptive", "royal_road", "plagal"), "minor": ("minor_circle", "minor_deceptive", "andalusian")}},
+                {"instruments": {"melody": ("Cello",), "comp": ("Piano",)}, "prog": {"major": ("ballad_window", "ballad_promise", "ballad_promise"), "minor": ("ballad_harbour", "ballad_farewell", "ballad_harbour")}}),
     "bossa": ({"instruments": {"melody": ("Nylon_Guitar", "Vibraphone"), "comp": ("Piano",)}, "prog": {"major": ("standard_chain", "standard_fourth", "bridge_fourth"), "minor": ("standard_descent", "standard_minor", "bridge_relative")}},
               {"instruments": {"melody": ("Clarinet",)}, "prog": {"major": ("circle", "soul_plagal", "turnaround"), "minor": ("dorian_vamp", "minor_circle", "minor_251")}}),
     "jazz": ({"instruments": {"melody": ("Vibraphone",)}, "prog": {"major": ("standard_fourth", "standard_fourth", "bridge_dominants"), "minor": ("standard_descent", "standard_descent", "bridge_relative")}},
@@ -449,7 +467,8 @@ SOUNDS = {
                    {"instruments": {"melody": ("Oboe",)}, "prog": {"minor": ("minor_plagal", "andalusian", "liscio_fourth")}}),
     "pianosolo": ({"prog": {"major": ("borrowed_iv", "canon", "half_cadence"), "minor": ("line_cliche", "minor_circle", "andalusian")}},
                   {"prog": {"major": ("royal_road", "plagal", "circle"), "minor": ("minor_plagal", "minor_epic", "minor_deceptive")}},
-                  {"prog": {"major": ("deceptive", "ballad", "soul_plagal"), "minor": ("standard_descent", "minor_pop", "minor_circle")}}),
+                  {"prog": {"major": ("deceptive", "ballad", "soul_plagal"), "minor": ("standard_descent", "minor_pop", "minor_circle")}},
+                  {"prog": {"major": ("piano_album", "piano_evening", "piano_evening"), "minor": ("piano_letter", "piano_rain", "piano_letter")}}),
     "chitarrasola": ({"prog": {"major": ("canon", "guitar_morning", "guitar_shadow"), "minor": ("andalusian", "guitar_farewell", "guitar_descent")}},
                      {"prog": {"major": ("circle", "guitar_serenade", "guitar_shadow"), "minor": ("minor_circle", "guitar_lament", "guitar_morning")}},
                      {"prog": {"major": ("borrowed_iv", "guitar_descent", "guitar_shadow"), "minor": ("line_cliche", "guitar_nocturne", "guitar_serenade")}}),

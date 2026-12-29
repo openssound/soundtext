@@ -63,10 +63,11 @@ def approach(chords, t: float, total: float, here: int, scale, low: int, high: i
     return next((m for m in way if m % 12 in scale and low <= m <= high and m != here), None)
 
 
-def led_grip(span, before, low: int, high: int) -> List[int]:
-    """Le tre voci dell'accordo nel rivolto piu' vicino a quello di prima: chi puo' resta ferma, le altre fanno un passo."""
+def led_grip(span, before, low: int, high: int, only=None) -> List[int]:
+    """Le tre voci dell'accordo nel rivolto piu' vicino a quello di prima: chi puo' resta ferma, le altre fanno un passo.
+    'only': le tre note da suonare, se non sono fondamentale, terza e quinta."""
     from .newwave import _pcs
-    pcs = _pcs(span)[:3]
+    pcs = list(only or _pcs(span)[:3])
     grips = []
     for bottom in range(low, high - 5):
         if bottom % 12 in pcs:

@@ -18,7 +18,7 @@ from typing import List, Optional, Sequence, Tuple
 from core.i18n import tr
 
 from .temi import MORE_THEMES, THEMES
-from .varianti_dati import BASS, BROKEN, CHORDS, DRUM_BARS, DRUM_PHRASES, DRUMS, FORMS, GROOVES, RETOUCH, SOUNDS
+from .varianti_dati import BASS, BROKEN, CHORDS, DRUM_BARS, DRUM_PHRASES, DRUMS, FORMS, GROOVES, LED, RETOUCH, SOUNDS
 
 ASPECTS = ("form", "groove", "drums", "sound", "theme")
 _TABLES = (FORMS, GROOVES, DRUMS, SOUNDS)
@@ -258,6 +258,35 @@ def _chord_bar(cell, broken: bool, heard, chords, a: float, b: float) -> list:
     return out
 
 
+def _led_bar(cell, heard, chords, a: float, b: float, hand: dict, top: int) -> list:
+    """Una battuta della mano che conduce le voci (LED). 'hand' ricorda il basso e la presa di prima; 'top': la nota piu' alta permessa."""
+    from .insieme import led_grip
+    from .newwave import _pcs
+    base, out = sum(v for *_x, v in heard) / len(heard), []
+    deep = any(what in ("B", "K") for _s, _d, what in cell)
+    for lo, hi, span in _spans(chords, a, b):
+        moves = [x for x in cell if lo - 1e-6 <= a + x[0] < hi - 1e-6] or [(lo - a, hi - lo, "B" if deep else "A")]
+        if a + moves[0][0] > lo + 1e-6:
+            moves = [(lo - a, moves[0][0] - lo + a, "B" if deep else "A"), *moves]
+        pcs, before, root = _pcs(span), hand.get("bass"), span.root_pc % 12
+        fresh = hand.get("root") != root
+        home = before is None or a <= 1e-6 or fresh and (hand.get("root", root) - root) % 12 == 7      # dalla dominante si arriva sulla fondamentale
+        if fresh or before is None:
+            weight = {root: 0, **({} if home else {pc: 1.0 if (pc - root) % 12 in (3, 4) else 3.5 for pc in pcs[1:3]})}
+            hand["bass"] = min((n for n in range(36, 56) if n % 12 in weight), key=lambda n: (abs(n - (before or 45)) + weight[n % 12] + 0.4 * abs(n - 44), n))
+        hand["root"] = root
+        spare = hand["bass"] % 12 if deep and hand["bass"] % 12 in pcs else (pcs[2:3] or [None])[0]
+        voices = [pc for pc in pcs[:4] if pc != spare] if len(pcs) > 3 else None                 # la settima si sente: tace la nota del basso, o la quinta
+        hand["grip"] = grip = led_grip(span, hand.get("grip"), min(hand["bass"] + 3 if deep else 50, top - 12), top, voices)
+        for k, (start, long, what) in enumerate(moves):
+            if deep and k == 0 and lo > a + 1e-6 and what not in ("B", "K"):
+                what = "B"                                   # l'accordo che arriva a meta' battuta comincia dal basso
+            t, low = a + start, [hand["bass"]]
+            notes = low if what == "B" else grip if what == "A" else low + grip if what == "K" else [grip[(what - 1) % len(grip)]]
+            out.append((t, min(long, hi - t), sorted(set(notes)), int(round(base + (5 if what in ("B", "K") or k == 0 else -4 if what != "A" else -6)))))
+    return out
+
+
 def _bass_bar(cell, heard, chords, a: float, b: float, low: int, high: int) -> list:
     from .newwave import _pcs
     base, out = max(v for *_x, v in heard), []
@@ -325,12 +354,13 @@ def replay(body: str, part: str, instrument_name: str, figure: str, chords, tota
     heard = _notes_of(body, instrument_name)
     if not heard or not chords or not _on_grid([(t, d, 0, 0) for t, d, _n, _v in heard], 0.25):
         return body
-    broken = part != "bass" and figure in BROKEN
-    cell = BASS[figure] if part == "bass" else BROKEN[figure] if broken else CHORDS[figure]
+    broken, led, hand = part != "bass" and figure in BROKEN, part != "bass" and figure in LED, {}
+    cell = BASS[figure] if part == "bass" else LED[figure] if led else BROKEN[figure] if broken else CHORDS[figure]
     instrument, bars, out = get_instrument(instrument_name), int(round(total / bar_beats)), []
     low, high = instrument.range_low, instrument.range_high
     if part == "bass":                                       # la tuba suona il basso vero, sotto l'estensione del catalogo
         low, high = (28, 60) if instrument_name == "Tuba" else (max(low, 28), min(high, 60))
+    top = max(62, min(67, max(n for *_x, notes, _v in heard for n in notes)))      # le voci stanno sotto il canto
     attacks = [tuple(round(t - bar * bar_beats, 3) for t, *_x in heard if bar * bar_beats - 1e-6 <= t < (bar + 1) * bar_beats - 1e-6) for bar in range(bars)]
     usual = max(attacks, key=lambda x: attacks.count(x))     # il passo della sezione: se e' un colpo solo per battuta non e' una fermata
     if attacks.count(usual) * 2 <= bars or not usual:
@@ -343,6 +373,8 @@ def replay(body: str, part: str, instrument_name: str, figure: str, chords, tota
             out += [(max(t, a), min(t + d, b) - max(t, a), n, v) for t, d, n, v in own]       # com'era, tagliata sulla battuta
         elif part == "bass":
             out += _bass_bar(cell, own, chords, a, b, low, high)
+        elif led:
+            out += _led_bar(cell, own, chords, a, b, hand, top)
         else:
             out += _chord_bar(cell, broken, own, chords, a, b)
     made = [(t, d, [n for n in notes if low <= n <= high] or notes, max(30, min(127, v))) for t, d, notes, v in out if d > 1e-6]
@@ -411,7 +443,7 @@ def groove(c: dict, bodies: dict, active, role: str, bars: int, bar_beats: float
         if figure in RETOUCH:
             made[part] = retouch(bodies[part], c["instruments"][part], figure, chords, total, bar_beats, tail=2 if last else 0)
             continue
-        if figure not in (BASS if part == "bass" else CHORDS) and figure not in BROKEN:
+        if figure not in (BASS if part == "bass" else CHORDS) and figure not in BROKEN and figure not in LED:
             continue                                         # una figura che il genere suona da se' (il preludio)
         text = replay(bodies[part], part, c["instruments"][part], figure, chords, total, bar_beats, tail=2 if last else 0)
         if part == "bass":

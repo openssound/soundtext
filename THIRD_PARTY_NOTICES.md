@@ -123,6 +123,7 @@ melodia, partitura o registrazione:
 - [MPB Corpus](https://zenodo.org/records/22737013), de Lemos Almada, de Carvalho e Martins (CC BY 4.0).
 - [Groove MIDI Dataset](https://magenta.tensorflow.org/datasets/groove), Google LLC (CC BY 4.0): i colpi, gli accenti e le frasi dei
   batteristi, contati per genere.
+- [OpenScore Lieder Corpus](https://github.com/OpenScore/Lieder) (CC0): gli accompagnamenti di pianoforte dei canti dell'Ottocento.
 - Partiture del [Fryderyk Chopin Institute](https://github.com/pl-wnifc/humdrum-chopin-first-editions) (CC BY 4.0).
 - Partiture e canti di pubblico dominio distribuiti con [music21](https://github.com/cuthbertLab/music21) (libreria BSD).
 

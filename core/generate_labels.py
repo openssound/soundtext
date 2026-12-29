@@ -386,6 +386,14 @@ def generator_labels() -> dict:
         ("concerto_winter", tr("Concerto: inverno (i-V7-i-iv-VII7-III-VI-ii°-V7-i-iv-V7-i)")),
         ("quartet_dialogue", tr("Quartetto: dialogo (I-V7-I-V7-I-I7-IV-ii-I-V7-I)")),
         ("quartet_veil", tr("Quartetto: velo (i-V7-i-iv-V7-i-VI-iv-i-V7-i)")),
+        ("piano_album", tr("Pianoforte: album (I-V7-I-I7-IV-II7-V7-IV-V7-I)")),
+        ("piano_evening", tr("Pianoforte: sera (I-VI7-ii-V7-I-IV-iv-I-VI7-ii-V7-I)")),
+        ("piano_letter", tr("Pianoforte: lettera (i-iv-V7-i-I7-iv-VII7-III-iv-V7-i)")),
+        ("piano_rain", tr("Pianoforte: pioggia (i-VI-iv-i-V7-i-iv-VII7-III-ii7b5-V7-i)")),
+        ("ballad_window", tr("Ballata: finestra (I-V-vi-I7-IV-V7-III7-vi-ii-V7-I)")),
+        ("ballad_promise", tr("Ballata: promessa (I-III7-vi-I7-IV-iv-I-VI7-ii-V7-I)")),
+        ("ballad_harbour", tr("Ballata: porto (i-V7-i-I7-iv-VII7-III-VI-V7-i)")),
+        ("ballad_farewell", tr("Ballata: addio (i-VI-iv-V7-i-I7-iv-VII7-III-V7-i)")),
     ]
     intensity_labels = [
         ("light", tr("Leggera (strofa, intro)")),

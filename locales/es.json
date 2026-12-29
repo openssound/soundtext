@@ -4007,5 +4007,13 @@
  "Concerto: primavera (I-V-I-IV-V-I7-IV-II7-V-I-V7-I)": "Concierto: primavera (I-V-I-IV-V-I7-IV-II7-V-I-V7-I)",
  "Concerto: inverno (i-V7-i-iv-VII7-III-VI-ii°-V7-i-iv-V7-i)": "Concierto: invierno (i-V7-i-iv-VII7-III-VI-ii°-V7-i-iv-V7-i)",
  "Quartetto: dialogo (I-V7-I-V7-I-I7-IV-ii-I-V7-I)": "Cuarteto: diálogo (I-V7-I-V7-I-I7-IV-ii-I-V7-I)",
- "Quartetto: velo (i-V7-i-iv-V7-i-VI-iv-i-V7-i)": "Cuarteto: velo (i-V7-i-iv-V7-i-VI-iv-i-V7-i)"
+ "Quartetto: velo (i-V7-i-iv-V7-i-VI-iv-i-V7-i)": "Cuarteto: velo (i-V7-i-iv-V7-i-VI-iv-i-V7-i)",
+ "Pianoforte: album (I-V7-I-I7-IV-II7-V7-IV-V7-I)": "Piano: álbum (I-V7-I-I7-IV-II7-V7-IV-V7-I)",
+ "Pianoforte: sera (I-VI7-ii-V7-I-IV-iv-I-VI7-ii-V7-I)": "Piano: tarde (I-VI7-ii-V7-I-IV-iv-I-VI7-ii-V7-I)",
+ "Pianoforte: lettera (i-iv-V7-i-I7-iv-VII7-III-iv-V7-i)": "Piano: carta (i-iv-V7-i-I7-iv-VII7-III-iv-V7-i)",
+ "Pianoforte: pioggia (i-VI-iv-i-V7-i-iv-VII7-III-ii7b5-V7-i)": "Piano: lluvia (i-VI-iv-i-V7-i-iv-VII7-III-ii7b5-V7-i)",
+ "Ballata: finestra (I-V-vi-I7-IV-V7-III7-vi-ii-V7-I)": "Balada: ventana (I-V-vi-I7-IV-V7-III7-vi-ii-V7-I)",
+ "Ballata: promessa (I-III7-vi-I7-IV-iv-I-VI7-ii-V7-I)": "Balada: promesa (I-III7-vi-I7-IV-iv-I-VI7-ii-V7-I)",
+ "Ballata: porto (i-V7-i-I7-iv-VII7-III-VI-V7-i)": "Balada: puerto (i-V7-i-I7-iv-VII7-III-VI-V7-i)",
+ "Ballata: addio (i-VI-iv-V7-i-I7-iv-VII7-III-V7-i)": "Balada: despedida (i-VI-iv-V7-i-I7-iv-VII7-III-V7-i)"
 }
