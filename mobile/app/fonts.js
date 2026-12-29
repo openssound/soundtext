@@ -458,7 +458,7 @@ const PACK_FOR_GENRE = {
   ska: "elettrico", grunge: "elettrico", hiphop: "elettronico", polka: "acustico", mazurka: "acustico", tarantella: "acustico",
   pianosolo: "acustico", chitarrasola: "acustico", minuetto: "orchestra", preludio: "acustico", corale: "orchestra",
   bigband: "acustico", fusion: "elettrico", newwave: "elettronico", psichedelico: "elettrico",
-  modale: "acustico", bluesacustico: "acustico", folk: "acustico", sinfonica: "orchestra",
+  modale: "acustico", bluesacustico: "acustico", rurale: "acustico", folk: "acustico", sinfonica: "orchestra",
   quartetto: "orchestra", concerto: "orchestra", notturno: "acustico", reel: "acustico", tango: "acustico", napoletana: "acustico",
   ragtime: "acustico", klezmer: "acustico", gospel: "acustico", flamenco: "acustico", rumba: "acustico", salsa: "acustico",
 };

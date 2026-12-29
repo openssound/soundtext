@@ -1338,7 +1338,7 @@ QUICK_GENRES = ("pop", "rock", "ballata", "bossa", "jazz", "swing", "funk", "sou
                 "orchestrale", "blues", "reggae", "country", "punk", "metal", "rocknroll", "samba", "chacha", "valzer",
                 "marcia", "ballata68", "afro68", "balcanico78", "ska", "grunge", "hiphop", "polka", "mazurka", "tarantella",
                 "pianosolo", "chitarrasola", "minuetto", "preludio", "corale", "bigband", "fusion", "newwave",
-                "psichedelico", "modale", "bluesacustico", "folk", "sinfonica", "quartetto", "concerto", "notturno",
+                "psichedelico", "modale", "bluesacustico", "rurale", "folk", "sinfonica", "quartetto", "concerto", "notturno",
                 "reel", "tango", "napoletana", "ragtime", "klezmer", "gospel", "flamenco", "rumba", "salsa")
 QUICK_MOODS = ("allegra", "malinconica", "tesa", "epica", "calma", "sognante", "misteriosa", "romantica", "nostalgica",
                "festosa", "oscura")

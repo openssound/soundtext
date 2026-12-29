@@ -13,7 +13,7 @@ from typing import List, Tuple
 THEMES = 9                    # quante varianti del tema ha ogni genere con una melodia
 # oltre i nove, i temi composti da capo (core.brasile, core.antichi)
 MORE_THEMES = dict.fromkeys(("bossa", "samba", "polka", "valzer", "mazurka", "tarantella", "marcia", "minuetto", "balcanico78", "country",
-                             "ragtime", "klezmer", "gospel", "flamenco", "rumba", "salsa"), 27)
+                             "ragtime", "klezmer", "gospel", "flamenco", "rumba", "salsa", "bluesacustico"), 27)
 SHAPES = ("attacco", "rovescio", "giro", "gradino", "piega", "arco")
 RHYTHMS = ("puntato", "pari", "doppio", "fiorito", "unito", "stretto")
 

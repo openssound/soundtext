@@ -1,4 +1,4 @@
-"""Il blues acustico dei brani rapidi: una chitarra che fa da basso, da ritmo e da seconda voce, e chi canta.
+"""Il folk rurale dei brani rapidi, il blues prima del blues (quello acustico vero e' core.blues_delta): una chitarra che fa da basso, da ritmo e da seconda voce, e chi canta.
 
 I modelli sono i blues piu' vecchi, quelli tramandati e stampati nei primi decenni del Novecento, ormai di tutti: se ne prendono le
 forme (il giro di dodici battute, quello di otto, quello del ragtime con le dominanti in fila), i modi di suonare e il dialogo fra
@@ -21,7 +21,7 @@ from .rock import _span_at
 from .soul import _clear
 
 CELL = 8.0
-SHORT_FORMS = ("country_eight", "ragtime_eight", "minor_eight")        # i giri di otto battute
+SHORT_FORMS = ("country_eight", "ragtime_eight", "minor_eight", "delta_eight", "delta_minor_eight")        # i giri di otto battute
 
 CALLS = (
     ((0, 1, 7), (1, .5, 7), (1.5, .5, 9), (2, 1, 7), (3, .5, 4), (3.5, .5, 3), (4, 2.5, 0)),

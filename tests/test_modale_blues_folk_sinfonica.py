@@ -11,7 +11,7 @@ from core.varianti import counts, sound
 from st_language.midi import resolve_event_notes, sounding_events
 from tests.test_quicksong import _valid
 
-GENRES = ("modale", "bluesacustico", "folk", "sinfonica")
+GENRES = ("modale", "bluesacustico", "rurale", "folk", "sinfonica")
 
 
 def _song(genre, mood=None, seed=1, duration=60, **more):
@@ -71,6 +71,15 @@ def test_two_songs_of_a_genre_have_different_tunes():
 def test_the_tunes_move_by_step(genre):
     """Su dodici semi: per grado da 0.52 a 0.65, salti da 0.07 a 0.11. Prima di core.insieme.led: grado 0.25-0.4, salti fino a 0.4."""
     from core.melody_generate import melody_measures
+    if genre == "bluesacustico":                             # la scala del blues e' a cinque note: il suo grado arriva a tre semitoni
+        near = far = moves = 0
+        for seed in range(1, 7):
+            song, project = _song(genre, seed=seed)
+            line = [p[-1] for _s, _d, p in _notes(project, _track(song, "melody"))]
+            gaps = [abs(b - a) for a, b in zip(line, line[1:]) if a != b]
+            near, far, moves = near + sum(g <= 3 for g in gaps), far + sum(g > 7 for g in gaps), moves + len(gaps)
+        assert near / moves >= 0.65 and far / moves <= 0.08
+        return
     found = []
     for seed in range(1, 7):
         song, project = _song(genre, seed=seed)
@@ -86,12 +95,31 @@ def test_modal_jazz_stays_long_on_a_chord():
         assert any(s["name"] == "Tema" for s in song["sections"])
 
 
-def test_the_acoustic_blues_goes_round_in_twelve_or_eight_bars():
+@pytest.mark.parametrize("genre", ["bluesacustico", "rurale"])
+def test_the_acoustic_blues_goes_round_in_twelve_or_eight_bars(genre):
     for seed in range(6):
-        song, project = _song("bluesacustico", seed=seed)
+        song, project = _song(genre, seed=seed)
         assert all(s["bars"] % 12 == 0 or s["bars"] % 8 == 0 for s in song["sections"] if s["name"].startswith("Giro")), song["sections"]
         guitar = _notes(project, _track(song, "comp"))
         assert min(p[0] for _s, _d, p in guitar) < 50 < max(p[-1] for _s, _d, p in guitar)       # il pollice e le dita
+
+
+def test_the_acoustic_blues_bends_its_notes_and_the_guitar_answers():
+    """Misure su 48 semi: quinta bemolle 0.10 del canto, sensibile mai, battute senza canto 0.26 (dove la chitarra suona la sua frase)."""
+    blue = tones = 0
+    for seed in range(8):
+        song, project = _song("bluesacustico", seed=seed)
+        root = parse_key(song["choices"]["key"])[0]
+        sung = _notes(project, _track(song, "melody"))
+        assert not [p for _s, _d, p in sung if (p[-1] - root) % 12 == 11], seed
+        blue, tones = blue + sum((p[-1] - root) % 12 == 6 for _s, _d, p in sung), tones + len(sung)
+        assert ">" in "".join(song["text"].split("Box " + _track(song, "melody"))[1:]), seed                    # la nota tirata
+        guitar = _notes(project, _track(song, "comp"))
+        for bar in set(range(song["bars"])) - {int(s // 4) for s, _d, _p in sung}:
+            assert sum(1 for s, _d, p in guitar if bar <= s / 4 < bar + 1) >= 3, (seed, bar)            # nessun vuoto senza risposta
+        heard = {(p[0] - root) % 12 for _s, _d, p in guitar} | {(m - root) % 12 for _s, _d, p in guitar for m in p}
+        assert {5, 11} <= heard and 10 in heard, seed                                              # le settime del V e della tonica
+    assert blue / tones >= 0.05
 
 
 def test_the_symphony_goes_to_another_key_and_comes_back():
@@ -103,7 +131,7 @@ def test_the_symphony_goes_to_another_key_and_comes_back():
 def test_the_slowdown_of_a_two_hand_part_does_not_cut_the_hands():
     """Il tempo si scrive a inizio battuta, mai dentro le due voci."""
     import re
-    for genre in ("bluesacustico", "folk"):
+    for genre in ("bluesacustico", "rurale", "folk"):
         for seed in range(4):
             song, _project = _song(genre, seed=seed, ending="rallentando")
             for hands in re.findall(r"\{[^}]*;[^}]*\}", song["text"]):
