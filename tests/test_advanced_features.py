@@ -1924,7 +1924,7 @@ def test_instrument_list_groups_similar_instruments_together():
         # Archi (Cello) precede Ottoni (Trumpet) che precede Ance (Sax) in
         # GM_FAMILIES; le percussioni (Congas, Drums) restano in fondo,
         # in ordine alfabetico tra loro.
-        assert names == ["Piano", "Guitar", "Bass", "Cello", "Trumpet", "Sax", "Congas", "Drums"]
+        assert names == ["Piano", "Guitar", "Mandolin", "Bass", "Cello", "Trumpet", "Sax", "Congas", "Drums"]
     finally:
         remove_custom_instrument("Sax")
         remove_custom_instrument("Cello")
