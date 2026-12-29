@@ -158,6 +158,12 @@ _MOOD_PROGS = {
                     "balkan_sirba"),
     "sensuale": ("dorian_vamp", "minor_plagal", "soul_minor", "minor_251", "standard_minor", "funk_minor", "fusion_night", "hip_night", "son_vamp_minor", "guitar_nocturne", "reggae_minor_roots", "minor_circle"),
 }
+# il blues acustico: il giro veloce per chi ride, quello fermo per chi rimugina, le otto battute per chi racconta (core.blues_delta)
+for _mood, _progs in {"allegra": ("delta_quick",), "giocosa": ("delta_quick", "delta_eight"), "serena": ("delta_eight",), "sensuale": ("delta_still", "delta_minor_eight"),
+                      "malinconica": ("delta_twelve", "delta_minor_twelve"), "nostalgica": ("delta_eight", "delta_minor_eight"), "calma": ("delta_twelve",),
+                      "intima": ("delta_eight", "delta_minor_eight"), "oscura": ("delta_still", "delta_minor_twelve"), "tesa": ("delta_still", "delta_minor_eight")}.items():
+    _MOOD_PROGS[_mood] = (*_MOOD_PROGS[_mood], *_progs)
+
 # ragtime, klezmer, gospel, flamenco, rumba, salsa: i giri per le atmosfere accese, quelli per le raccolte, quelli per le scure
 for _moods, _names in (
         (("allegra", "festosa", "giocosa", "energica", "avventurosa", "grintosa", "epica"),
