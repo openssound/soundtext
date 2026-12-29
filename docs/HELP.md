@@ -228,6 +228,8 @@ Pianoforte solo e ballata hanno due accompagnamenti e un gruppo di giri in più,
 il basso va alla nota dell'accordo più vicina e le altre voci si spostano il meno possibile.
 Lo stesso vale per valzer, polka, mazurka, marcia, minuetto e country, con due accompagnamenti in più contati sui balli e sulle canzoni
 tradizionali; valzer, marcia, minuetto e country hanno anche un gruppo di giri in più.
+Balcanico e tarantella hanno due accompagnamenti e due gruppi di giri in più, contati sulle danze antiche con gli accordi scritti: nel
+balcanico tornano il VII grado e il V minore, nella tarantella il basso batte i due tempi e gli accordi rispondono.
 
 **Formazione...** apre l'elenco di tutti gli strumenti disponibili (la batteria, i 128 General MIDI per famiglia e quelli di
 Gestione strumenti), ognuno con una casella: spunti quelli che devono suonare e confermi con **Conferma formazione**. Ogni

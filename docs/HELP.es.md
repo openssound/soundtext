@@ -225,6 +225,8 @@ Piano solo y balada tienen dos acompañamientos y un grupo de progresiones más,
 el bajo va a la nota más cercana del acorde y las otras voces se mueven lo menos posible.
 Lo mismo vale para vals, polca, mazurca, marcha, minueto y country, con dos acompañamientos más contados en danzas antiguas y canciones
 tradicionales; vals, marcha, minueto y country tienen también un grupo de progresiones más.
+Balcánico y tarantela tienen dos acompañamientos y dos grupos de progresiones más, contados en danzas antiguas con los acordes escritos: en
+el balcánico vuelven el VII grado y el V menor, en la tarantela el bajo marca los dos tiempos y los acordes responden.
 
 **Formación...** abre la lista de todos los instrumentos disponibles (la batería, los 128 General MIDI por familia y los de
 la Gestión de instrumentos), cada uno con una casilla: marca los que deben sonar y confirma con **Confirmar formación**. Cada
