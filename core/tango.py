@@ -17,7 +17,7 @@ I gradi si contano sulla scala (0 = la tonica, 7 = l'ottava); ogni figura dura d
 import random
 from typing import Dict, List, Optional
 
-from .insieme import free_part, guests, kindred, led, writer
+from .insieme import free_part, guests, kindred, led, writer, with_octave
 from .marcia import within
 from .newwave import _at, _pcs, _settle
 from .reggae import sing
@@ -151,6 +151,7 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
     pause = bars - 2 if role in ("verse", "chorus") and bars >= 8 and rng.random() < 0.6 else -1       # la battuta in cui il tema resta solo
     line = writer(c, sung, chords, total, total - 4.0 if ring else total, 16, ((1.0, 0.5, 104), (2.0, 0.5, 66)))
     out: Dict[str, str] = {}
+    near = with_octave(sung, last_chorus)
 
     def beats():
         for bar in range(bars):
@@ -181,7 +182,7 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
                 goal = _at(_span_at(chords, min(total - 0.5, 4.0 * bar + 4.0)).root_pc, 52)
                 steps = [m for m in range(goal - 8, goal) if m % 12 in scale][-2:]
                 events = [e for e in events if not (4.0 * bar + 3.0 - 1e-6 <= e[0] < 4.0 * bar + 4.0)] + [(4.0 * bar + 3.0 + k / 2.0, 0.5, [m, m + 12], 80 - down) for k, m in enumerate(steps)]
-        out["comp"] = line("comp", sorted(_clear(dragged(sorted(events, key=lambda e: e[0]), 28), sung), key=lambda e: e[0]), lambda span: [_at(span.root_pc, 40), *_hand(span, 54)])
+        out["comp"] = line("comp", sorted(_clear(dragged(sorted(events, key=lambda e: e[0]), 28), near), key=lambda e: e[0]), lambda span: [_at(span.root_pc, 40), *_hand(span, 54)])
     if free_part(c, "bass"):
         events = []
         for t, d, less in beats():
@@ -210,7 +211,7 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
             if b - a >= 1.0 and a % 8 >= 4 and not events:
                 top = _settle(74, _pcs(_span_at(chords, a)), scale, 62, 84, True)
                 events.append((a, min(1.0, b - a), [top], 70 - down))
-        out["comp2"] = line("comp2", _clear(events, sung), lambda span: [_at(span.root_pc, 67)]) if events else ""
+        out["comp2"] = line("comp2", _clear(events, near), lambda span: [_at(span.root_pc, 67)]) if events else ""
     if free_part(c, "melody") and sung and ring and _on_grid(sung, 0.25):
         stop = total - 4.0                                   # il tema chiude coi due colpi
         top = lambda low: _at(_span_at(chords, stop).root_pc, low)

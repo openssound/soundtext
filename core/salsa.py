@@ -12,7 +12,7 @@ frase che finisce prima del battere, il coro sempre uguale e il solista che ogni
 import random
 from typing import Dict, List, Optional
 
-from .insieme import cell_text, free_part, guests, kindred, led, tale, thirds, turned, writer
+from .insieme import cell_text, free_part, guests, kindred, led, tale, thirds, turned, writer, with_octave
 from .newwave import _at, _pcs, _settle
 from .reggae import sing
 from .rock import _span_at
@@ -85,10 +85,10 @@ def salsa_notes(name: str, harmony_cls, chords, scale_pcs, tonic: int, total: fl
                 comfort_high: Optional[int], role: str, seed, lift: int = 0):
     """Il tema: la strofa in quattro figure; nel coro la stessa frase torna e il solista le risponde; nel montuno il solista da solo."""
     role, cells = role.partition("/")[0], max(1, int(round(total / 8.0)))
-    rng, turn = random.Random(f"{name}/salsa/coro"), int(seed) % 8
+    rng, turn = random.Random(f"{name}/salsa/coro"), int(seed) % 8                 # il coro torna uguale, il montuno no
     if role in ("chorus", "loop", "end", "bridge"):
         coro, *calls = kindred([rng.choice(CORO), *rng.sample(SONEO, 3)], f"{name}/salsa/coro")
-        plan = [coro if k % 2 == 0 else calls[(k // 2 + turn) % 3] for k in range(cells)]
+        plan = [coro if k % 2 == 0 else calls[(k // 2) % 3] for k in range(cells)]
     elif role == "solo":
         calls = kindred(rng.sample(SONEO, 5), f"{name}/salsa/{turn}")
         plan = [calls[(k + turn) % 5] for k in range(cells)]
@@ -211,13 +211,15 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
     down = {"light": 6, "normal": 2}.get(level, 0) + (0 if loud else 4)
     line = writer(c, sung, chords, total, total - 4.0 if ring else total, 8, HITS)
     out: Dict[str, str] = {}
+    near = with_octave(sung, last_chorus)
     if free_part(c, "melody") and role == "chorus" and not bodies.get("harm") and _on_grid(sung, 0.5):      # il coro canta a due voci, il solista da solo
         both = [(t, d, notes if t % 16.0 < 8.0 - 1e-6 else notes[-1:], v) for t, d, notes, v in thirds(sung, chords, scale, 57)]
         out["melody"] = writer(c, [], chords, total, total, 8, ())("melody", both, None)
         sung = [(t, d, p, v) for t, d, notes, v in both for p in reversed(notes)]
+        near = with_octave(sung, last_chorus)
     if free_part(c, "comp"):
         events = montuno(chords, total, turned(f"{c['seeds']['comp']}/salsa", c["variants"][1], MONTUNO), 94 - down)
-        out["comp"] = line("comp", _clear(events, sung), lambda span: [_at(span.root_pc, 57), *sorted(_at(pc, 62) for pc in _pcs(span)[:3])])
+        out["comp"] = line("comp", _clear(events, near), lambda span: [_at(span.root_pc, 57), *sorted(_at(pc, 62) for pc in _pcs(span)[:3])])
     if free_part(c, "bass"):
         out["bass"] = line("bass", tumbao(chords, total, sung, 96 - down, not crash and role != "solo"), lambda span: [_at(span.root_pc, 31)])
     if free_part(c, "horn"):                                 # gli ottoni: il mambo, e le risposte nei buchi del canto
@@ -233,7 +235,7 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
         elif role != "verse" or turn:
             for a, b in _gaps(sung, total, 4.0):
                 events += [(a + s, min(d, b - a - s), _block(chords, a + s, scale, 71), 86 - down) for s, d in ((0.0, .5), (0.5, .5), (1.5, .5)) if a + s < b - 0.25]
-        out["horn"] = line("horn", _clear(events, sung), lambda span: sorted(_at(pc, 62) for pc in _pcs(span)[:3])) if events else ""
+        out["horn"] = line("horn", _clear(events, near), lambda span: sorted(_at(pc, 62) for pc in _pcs(span)[:3])) if events else ""
     if free_part(c, "drums"):
         out["drums"] = _write_cells(percussion(bars, role, f"{c['seeds']['drums']}/{role}/{turn + c.get('_lap', 0)}/salsa", 90 - down, loud, fill_last and bars >= 8, crash, ring,
                                               BEATS[c["variants"][2] % len(BEATS)]), bars)

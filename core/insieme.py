@@ -22,6 +22,11 @@ def tale(name: str, bank: dict, rungs: Sequence[int] = tuple(range(-3, 13))) -> 
     return (*kindred(plan, name, rungs), close)
 
 
+def with_octave(sung: list, lifted: bool) -> list:
+    """Il canto da scansare: nell'ultimo ritornello sale di un'ottava, e chi accompagna non deve stare a un semitono nemmeno da li'."""
+    return [*sung, *((t, d, p + 12, v) for t, d, p, v in sung)] if lifted else sung
+
+
 def turned(name: str, number: int, table: Sequence):
     """La voce di 'table' che il seme 'name' sceglie; il numero della variante ne fa sentire un'altra."""
     return table[(random.Random(name).randrange(len(table)) + number) % len(table)]

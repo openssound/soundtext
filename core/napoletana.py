@@ -15,7 +15,7 @@ I gradi si contano sulla scala (0 = la tonica, 7 = l'ottava); ogni figura dura d
 import random
 from typing import Dict, List, Optional
 
-from .insieme import free_part, guests, kindred, led, until_change, writer
+from .insieme import free_part, guests, kindred, led, until_change, writer, with_octave
 from .newwave import _at, _pcs
 from .reggae import sing
 from .rock import _span_at
@@ -167,6 +167,7 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
     down = {"light": 6, "normal": 2}.get(level, 0) + (0 if loud else 5)
     line = writer(c, sung, chords, total, total - 4.0 if ring else total, 16, ((0.0, 4.0, 84),))
     out: Dict[str, str] = {}
+    near = with_octave(sung, last_chorus)
     if free_part(c, "comp"):                                 # la chitarra: l'habanera o l'arpeggio nella strofa, piu' piena nel ritornello
         song = random.Random(f"{c['seeds']['comp']}/napoletana")
         soft, full = (GUITAR[song.choice(pair)] for pair in PLAYING[c["variants"][1] % len(PLAYING)])
@@ -180,13 +181,13 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
                 low = _at(fifth, 40) if what == "q" and fifth in _pcs(span) else _at(span.root_pc, 40)
                 notes = [low] if what in ("b", "q") else hand if what == "a" else [hand[what]]
                 events.append((t, min(d, until_change(chords, t, total) - t), notes, 84 - down - (0 if what in ("b", "q") else 9)))
-        out["comp"] = line("comp", _clear(events, sung), lambda span: [_at(span.root_pc, 40), *_fingers(span)])
+        out["comp"] = line("comp", _clear(events, near), lambda span: [_at(span.root_pc, 40), *_fingers(span)])
     lead = "Guitar" in c["instruments"].get("melody", "")    # il mandolino ha il tema
     if free_part(c, "melody") and sung and _on_grid(sung, 0.25):
         out["melody"] = _write(within(plucked(sung) if lead else leaning(sung, scale), c["instruments"]["melody"], []), total, 16)
     if free_part(c, "comp2") and lead and role != "intro":   # e il violino canta sotto
         events = countersong(chords, sung, total, 62 - down) if turn or loud else []
-        out["comp2"] = line("comp2", _clear(events, sung), lambda span: [_at(span.root_pc, 67)]) if events else ""
+        out["comp2"] = line("comp2", _clear(events, near), lambda span: [_at(span.root_pc, 67)]) if events else ""
     elif free_part(c, "comp2"):                              # il mandolino, o chi annuncia il ritornello
         events = tremolo(chords, sung, total, scale, loud, 74 - down, role == "intro") if turn or loud else []
         if role == "intro":                                  # annuncia il ritornello
@@ -202,7 +203,7 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
                 pitch = min((m for m in range(60, 87) if m % 12 in (pcs if d >= 1 or s % 4 == 0 else scale)), key=lambda m: abs(m - pitch))
                 shake = ("$trem",) if d >= 1 and "Guitar" in c["instruments"]["comp2"] else ()
                 events.append((s, d, [pitch], 80 - down, *shake))
-        out["comp2"] = line("comp2", _clear(events, sung), lambda span: [_at(span.root_pc, 67)]) if events else ""
+        out["comp2"] = line("comp2", _clear(events, near), lambda span: [_at(span.root_pc, 67)]) if events else ""
     if free_part(c, "bass"):
         events = []
         for t in range(0, int(round(total)), 2):
@@ -217,5 +218,5 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
             stop = min(until_change(chords, t, total), t + 4.0)
             events.append((t, stop - t, sorted(_at(pc, 57) for pc in _pcs(_span_at(chords, t))[:3]), 60 - down))
             t = stop
-        out["horn"] = line("horn", _clear(events, sung), lambda span: sorted(_at(pc, 57) for pc in _pcs(span)[:3])) if events else ""
+        out["horn"] = line("horn", _clear(events, near), lambda span: sorted(_at(pc, 57) for pc in _pcs(span)[:3])) if events else ""
     return guests(c, out, line, chords, sung, total, 60 - down)

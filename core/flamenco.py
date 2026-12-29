@@ -15,7 +15,7 @@ I gradi dei temi si contano sulla scala dalla casa (0 = la casa, 7 = la sua otta
 import random
 from typing import Dict, List, Optional, Tuple
 
-from .insieme import cell_text, free_part, guests, kindred, led, spliced, tale, thirds, turned, writer
+from .insieme import cell_text, free_part, guests, kindred, led, spliced, tale, thirds, turned, writer, with_octave
 from .newwave import _at, _pcs
 from .reggae import sing
 from .rock import _span_at
@@ -139,10 +139,13 @@ def _sung(harmony_cls, chords, scale, tonic, total, range_low, range_high, comfo
 def falseta_notes(name: str, harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_beats: float, range_low: int, range_high: int,
                   comfort_high: Optional[int], role: str, seed, lift: int = 0):
     """Il tema del flamenco: il canto nel ritornello, la falseta altrove. 'name' decide il tema; 'seed' per otto e' la ripresa."""
-    role, turn, voice = role.partition("/")[0], int(seed) % 8, "canto" if role in ("chorus", "loop") else "falseta"
+    role = role.partition("/")[0]
+    voice = "canto" if role in ("chorus", "loop") else "falseta"
+    turn = int(seed) % 8 if voice == "falseta" else 0        # il ritornello torna uguale, la falseta no
     asks, falls = (CANTE, CANTE_FALL) if voice == "canto" else (FALSETA, FALL)
     rng, cells = random.Random(f"{name}/{voice}"), max(1, int(round(total / COMPAS)))
-    asks = kindred([spliced(a, b, 6.0) for a, b in zip(rng.sample(asks, 3), rng.sample(asks, 3))], f"{name}/{voice}")
+    heads, hearts, tails = (rng.sample(asks, 3) for _k in range(3))
+    asks = kindred([spliced(spliced(a, b, 3.0), z, 6.0) for a, b, z in zip(heads, hearts, tails)], f"{name}/{voice}")
     fall = rng.sample(falls, 2)
     first = turn + (1 if role == "solo" else 0)              # chitarra sola: un'altra falseta
     plan = [fall[(turn + (role == "solo")) % 2] if k == cells - 1 else asks[(first + k) % 3] for k in range(cells)]
@@ -276,10 +279,11 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
     down = {"light": 6, "normal": 2}.get(level, 0) + (0 if loud else 8)
     line = writer(c, sung, chords, total, total - 3.0 if ring else total, 48, ((1.0, 0.5, 112),))
     out: Dict[str, str] = {}
+    near = with_octave(sung, last_chorus)
     if free_part(c, "comp"):
         soft, full = turned(f"{c['seeds']['comp']}/flamenco", c["variants"][1], PLAYING)
         how = "seco" if role == "solo" else full if loud else "rasgueado" if role == "intro" else soft
-        out["comp"] = line("comp", _clear(_strokes(how, chords, total, _home(tonic, scale), down, loud), sung), _grip)
+        out["comp"] = line("comp", _clear(_strokes(how, chords, total, _home(tonic, scale), down, loud), near), _grip)
     if free_part(c, "bass"):                                 # sugli accenti del compas: due passi di tre, tre passi di due
         steps = ((0.0, 2.5, False), (3.0, 2.5, False), (6.0, 2.0, False), (8.0, 2.0, True), (10.0, 1.5, False)) if loud else ((0.0, 2.5, False), (6.0, 1.5, False), (8.0, 1.5, True), (10.0, 1.5, False))
         out["bass"] = line("bass", _bass(chords, total, sung, steps, COMPAS, 86 - down), lambda span: [_at(span.root_pc, 31)]) if role != "intro" else ""
@@ -298,10 +302,12 @@ def rumba_band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, to
     down = {"light": 6, "normal": 2}.get(level, 0) + (0 if loud else 6)
     line = writer(c, sung, chords, total, total - 4.0 if ring else total, 16, ((0.0, 0.5, 110),))
     out: Dict[str, str] = {}
+    near = with_octave(sung, last_chorus)
     if free_part(c, "melody") and role == "chorus" and "Guitar" in c["instruments"].get("melody", "") and not bodies.get("harm") and _on_grid(sung, 0.25):
         both = thirds(sung, chords, scale)                   # il ritornello in terze: chi accompagna scansa anche la seconda voce
         out["melody"] = writer(c, [], chords, total, total, 16, ())("melody", both, None)
         sung = [(t, d, p, v) for t, d, notes, v in both for p in reversed(notes)]
+        near = with_octave(sung, last_chorus)
     if free_part(c, "comp"):                                 # il ventaglio non si ferma mai: nella strofa e' solo piu' leggero
         fan, events = turned(f"{c['seeds']['comp']}/rumba", c["variants"][1], FANS), []
         slots = [k for k, how in enumerate(fan) if how != "."]
@@ -311,7 +317,7 @@ def rumba_band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, to
                 grip, size = _grip(_span_at(chords, t), home), ((slots[k + 1] if k + 1 < len(slots) else 16) - slot) / 4.0
                 notes = grip if how == "D" else grip[:1] if how == "B" else grip[:3] if how in "xX" else grip[-3:] if how in "uU" else grip[1:5]
                 events.append((t, size, notes, 100 - down - _STROKES[how]))
-        out["comp"] = line("comp", _clear(events, sung), _grip)
+        out["comp"] = line("comp", _clear(events, near), _grip)
     if free_part(c, "comp2"):                                # la seconda chitarra: nei silenzi corre giu' per la scala, all'inizio annuncia la chiusa
         events, pool = [], [m for m in range(55, 86) if m % 12 in scale]
         spaces = [(8.0 * k + 5.0, 8.0 * k + 7.5) for k in range(bars // 2)] if role == "intro" else _gaps(sung, total, 4.0) if turn or loud else []
@@ -323,7 +329,7 @@ def rumba_band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, to
             at = min(range(len(pool)), key=lambda k: abs(pool[k] - goal))
             events += [(a + k / 4.0, 0.25, [pool[min(len(pool) - 1, at + n - 1 - k)]], 84 - down) for k in range(n - 1)]
             events.append((a + (n - 1) / 4.0, max(0.25, min(1.0, b - a - (n - 1) / 4.0)), [goal], 88 - down))
-        out["comp2"] = line("comp2", _clear(events, sung), lambda span: [_at(span.root_pc, 64)]) if events else ""
+        out["comp2"] = line("comp2", _clear(events, near), lambda span: [_at(span.root_pc, 64)]) if events else ""
     if free_part(c, "bass"):
         figure = random.Random(f"{c['seeds']['bass']}/rumba").choice((((0.0, 1.5, False), (1.5, 1.5, True), (3.0, 1.0, False)), ((0.0, 1.5, False), (1.5, 0.5, True), (2.0, 1.0, False), (3.0, 1.0, True))))
         out["bass"] = line("bass", _bass(chords, total, sung, figure, 4.0, 92 - down), lambda span: [_at(span.root_pc, 31)]) if role != "intro" else ""
