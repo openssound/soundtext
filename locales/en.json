@@ -3990,5 +3990,22 @@
  "Falseta": "Falseta",
  "Coro": "Coro",
  "Montuno": "Montuno",
- "Mambo": "Mambo"
+ "Mambo": "Mambo",
+ "Ragtime: passeggiata (I-V7-I-I7-IV-I-VI7-II7-V7-I)": "Ragtime: stroll (I-V7-I-I7-IV-I-VI7-II7-V7-I)",
+ "Ragtime: risposta (V7-I-V7-I-I7-IV-#iv°7-I-VI7-II7-V7-I)": "Ragtime: answer (V7-I-V7-I-I7-IV-#iv°7-I-VI7-II7-V7-I)",
+ "Ragtime: trio cantato (I-I7-IV-I-IV-iv-I-VI7-II7-V7-I)": "Ragtime: singing trio (I-I7-IV-I-IV-iv-I-VI7-II7-V7-I)",
+ "Gospel: casa (I-IV-I-vi-V7-I-I7-IV-#iv°7-I-V7-I)": "Gospel: home (I-IV-I-vi-V7-I-I7-IV-#iv°7-I-V7-I)",
+ "Gospel: supplica (IV-I-vi-IV-I-IV-#iv°7-I-VI7-II7-V7-I)": "Gospel: plea (IV-I-vi-IV-I-IV-#iv°7-I-VI7-II7-V7-I)",
+ "Gospel: cammino minore (i-iv-i-iv-i-VI-iv-i-V7-i)": "Gospel: minor walk (i-iv-i-iv-i-VI-iv-i-V7-i)",
+ "Klezmer: giri di danza (i-V-i-iv-i-iv-i-iv-i-V)": "Klezmer: dance turns (i-V-i-iv-i-iv-i-iv-i-V)",
+ "Tango: angolo (i-V7-i-I7-iv-i-VII7-III-V7-i)": "Tango: corner (i-V7-i-I7-iv-i-VII7-III-V7-i)",
+ "Tango: sorriso (I-V7-I-V7-I-I7-IV-iv-I-V7-I)": "Tango: smile (I-V7-I-V7-I-I7-IV-iv-I-V7-I)",
+ "Napoletana: ninna nanna (I-V7-I-ii-I-V7-IV-I-V7-I)": "Neapolitan: lullaby (I-V7-I-ii-I-V7-IV-I-V7-I)",
+ "Napoletana: marea (i-iv-i-iv-i-VII7-III-iv-i-V7-i)": "Neapolitan: tide (i-iv-i-iv-i-VII7-III-iv-i-V7-i)",
+ "Notturno: nostalgia (I-VI7-ii-V7-III7-vi-ii-V7-I)": "Nocturne: longing (I-VI7-ii-V7-III7-vi-ii-V7-I)",
+ "Notturno: crepuscolo (i-V7-I7-iv-III7-VI-iv-V7-i)": "Nocturne: dusk (i-V7-I7-iv-III7-VI-iv-V7-i)",
+ "Concerto: primavera (I-V-I-IV-V-I7-IV-II7-V-I-V7-I)": "Concerto: spring (I-V-I-IV-V-I7-IV-II7-V-I-V7-I)",
+ "Concerto: inverno (i-V7-i-iv-VII7-III-VI-ii°-V7-i-iv-V7-i)": "Concerto: winter (i-V7-i-iv-VII7-III-VI-ii°-V7-i-iv-V7-i)",
+ "Quartetto: dialogo (I-V7-I-V7-I-I7-IV-ii-I-V7-I)": "Quartet: dialogue (I-V7-I-V7-I-I7-IV-ii-I-V7-I)",
+ "Quartetto: velo (i-V7-i-iv-V7-i-VI-iv-i-V7-i)": "Quartet: veil (i-V7-i-iv-V7-i-VI-iv-i-V7-i)"
 }

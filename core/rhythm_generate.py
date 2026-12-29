@@ -2516,6 +2516,7 @@ def _voice_lead(pcs: List[int], prev: List[int], low: int, high: int, anchor: fl
 # Ogni stile: modo della tonalita' e sequenza di accordi come (semitoni sopra
 # la tonica, qualita' di core.chords.CHORD_QUALITIES, durata in battute).
 # Progressioni generiche di genere, come i pattern di batteria qui sopra.
+_HALF = Fraction(1, 2)      # mezza battuta
 PROGRESSION_STYLES: Dict[str, dict] = {
     "pop": {"mode": "major", "chords": [(0, "", 1), (7, "", 1), (9, "m", 1), (5, "", 1)]},        # I-V-vi-IV
     "doo_wop": {"mode": "major", "chords": [(0, "", 1), (9, "m", 1), (5, "", 1), (7, "", 1)]},    # I-vi-IV-V
@@ -2844,6 +2845,24 @@ PROGRESSION_STYLES: Dict[str, dict] = {
     "salsa_minor_coro": {"mode": "minor", "chords": [(5, "m7", 1), (10, "7", 1), (3, "maj7", 1), (8, "maj7", 1), (5, "m7", 1), (7, "7", 1), (0, "m7", 2)]},
     "salsa_minor_vamp": {"mode": "minor", "chords": [(0, "m7", 1), (5, "m7", 1), (7, "7", 1), (5, "m7", 1)]},
     "salsa_minor_close": {"mode": "minor", "chords": [(0, "m7", 1), (5, "m7", 1), (7, "7", 1), (0, "m7", 1)]},
+    # i giri col passo dei brani antichi, che cambiano accordo anche a meta' battuta
+    "rag_stroll": {"mode": "major", "chords": [(0, "", 1), (7, "7", 1), (0, "", _HALF), (0, "7", _HALF), (5, "", 1), (0, "", _HALF), (9, "7", _HALF), (2, "7", _HALF), (7, "7", _HALF), (0, "", 2)]},
+    "rag_answer": {"mode": "major", "chords": [(7, "7", 1), (0, "", 1), (7, "7", 1), (0, "", _HALF), (0, "7", _HALF), (5, "", _HALF), (6, "dim7", _HALF), (0, "", _HALF), (9, "7", _HALF), (2, "7", _HALF), (7, "7", _HALF), (0, "", 1)]},
+    "rag_trio_song": {"mode": "major", "chords": [(0, "", 1), (0, "", _HALF), (0, "7", _HALF), (5, "", 1), (0, "", 1), (5, "", _HALF), (5, "m", _HALF), (0, "", _HALF), (9, "7", _HALF), (2, "7", _HALF), (7, "7", _HALF), (0, "", 1)]},
+    "gospel_home": {"mode": "major", "chords": [(0, "", _HALF), (5, "", _HALF), (0, "", 1), (0, "", _HALF), (9, "m", _HALF), (7, "7", 1), (0, "", _HALF), (0, "7", _HALF), (5, "", _HALF), (6, "dim7", _HALF), (0, "", _HALF), (7, "7", _HALF), (0, "", 1)]},
+    "gospel_plea": {"mode": "major", "chords": [(5, "", 1), (0, "", _HALF), (9, "m", _HALF), (5, "", 1), (0, "", 1), (5, "", _HALF), (6, "dim7", _HALF), (0, "", _HALF), (9, "7", _HALF), (2, "7", _HALF), (7, "7", _HALF), (0, "", 1)]},
+    "gospel_minor_walk": {"mode": "minor", "chords": [(0, "m", _HALF), (5, "m", _HALF), (0, "m", 1), (5, "m", 1), (0, "m", 1), (8, "", _HALF), (5, "m", _HALF), (0, "m", 1), (7, "7", 1), (0, "m", 1)]},
+    "klez_turns": {"mode": "minor", "chords": [(0, "m", 1), (7, "", 1), (0, "m", 1), (5, "m", 1), (0, "m", _HALF), (5, "m", _HALF), (0, "m", 1), (5, "m", _HALF), (0, "m", _HALF), (7, "", 1)]},
+    "tango_corner": {"mode": "minor", "chords": [(0, "m", 1), (7, "7", 1), (0, "m", _HALF), (0, "7", _HALF), (5, "m", 1), (0, "m", 1), (10, "7", _HALF), (3, "", _HALF), (7, "7", 1), (0, "m", 1)]},
+    "tango_smile": {"mode": "major", "chords": [(0, "", 1), (7, "7", 1), (0, "", 1), (7, "7", 1), (0, "", _HALF), (0, "7", _HALF), (5, "", _HALF), (5, "m", _HALF), (0, "", _HALF), (7, "7", _HALF), (0, "", 1)]},
+    "naples_lull": {"mode": "major", "chords": [(0, "", 1), (7, "7", 1), (0, "", _HALF), (2, "m", _HALF), (0, "", _HALF), (7, "7", _HALF), (5, "", 1), (0, "", 1), (7, "7", 1), (0, "", 1)]},
+    "naples_tide": {"mode": "minor", "chords": [(0, "m", 1), (5, "m", 1), (0, "m", 1), (5, "m", _HALF), (0, "m", _HALF), (10, "7", _HALF), (3, "", _HALF), (5, "m", _HALF), (0, "m", _HALF), (7, "7", 1), (0, "m", 1)]},
+    "nocturne_longing": {"mode": "major", "chords": [(0, "", 1), (9, "7", 1), (2, "m", 1), (7, "7", 1), (4, "7", 1), (9, "m", 1), (2, "m", _HALF), (7, "7", _HALF), (0, "", 1)]},
+    "nocturne_dusk": {"mode": "minor", "chords": [(0, "m", 1), (7, "7", 1), (0, "7", 1), (5, "m", 1), (3, "7", _HALF), (8, "", _HALF), (5, "m", 1), (7, "7", 1), (0, "m", 1)]},
+    "concerto_spring": {"mode": "major", "chords": [(0, "", _HALF), (7, "", _HALF), (0, "", 1), (0, "", _HALF), (5, "", _HALF), (7, "", 1), (0, "7", _HALF), (5, "", _HALF), (2, "7", _HALF), (7, "", _HALF), (0, "", _HALF), (7, "7", _HALF), (0, "", 1)]},
+    "concerto_winter": {"mode": "minor", "chords": [(0, "m", _HALF), (7, "7", _HALF), (0, "m", 1), (5, "m", _HALF), (10, "7", _HALF), (3, "", _HALF), (8, "", _HALF), (2, "dim", _HALF), (7, "7", _HALF), (0, "m", 1), (5, "m", _HALF), (7, "7", _HALF), (0, "m", 1)]},
+    "quartet_dialogue": {"mode": "major", "chords": [(0, "", 1), (7, "7", 1), (0, "", 1), (7, "7", 1), (0, "", _HALF), (0, "7", _HALF), (5, "", _HALF), (2, "m", _HALF), (0, "", _HALF), (7, "7", _HALF), (0, "", 1)]},
+    "quartet_veil": {"mode": "minor", "chords": [(0, "m", 1), (7, "7", 1), (0, "m", _HALF), (5, "m", _HALF), (7, "7", 1), (0, "m", 1), (8, "", _HALF), (5, "m", _HALF), (0, "m", _HALF), (7, "7", _HALF), (0, "m", 1)]},
 }
 
 # Con la variabilita', un accordo puo' "colorarsi" (settima, nona, sus...)

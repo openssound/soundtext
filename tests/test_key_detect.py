@@ -28,7 +28,7 @@ BRIDGES = {"bridge_fourth": "standard_turn", "bridge_dominants": "standard_turn"
            "folk_dark_refrain": "folk_lament",               # il ritornello minore del folk comincia dalla relativa maggiore
            "guitar_shadow": "guitar_descent",                # il ponte della chitarra sola comincia dalla relativa minore
            # le seconde parti e i ritornelli che partono lontano dalla tonica
-           "rag_turn": "rag_home", "rag_minor_turn": "rag_minor", "gospel_lift": "gospel_walk", "klez_bright_third": "klez_bright", "klez_light": "klez_dance",
+           "rag_turn": "rag_home", "rag_answer": "rag_home", "rag_minor_turn": "rag_minor", "gospel_lift": "gospel_walk", "klez_bright_third": "klez_bright", "klez_light": "klez_dance",
            "rumba_song": "rumba_fall", "rumba_open": "rumba_fall", "flam_song": "flam_fall", "flam_deep": "flam_fall", "flam_close": "flam_fall",
            # il modo frigio di dominante riposa sul quinto grado: da solo il giro sembra nella tonalita' della dominante
            "klez_home": "klez_dance", "klez_sway": "klez_dance", "flam_home": "flam_fall"}

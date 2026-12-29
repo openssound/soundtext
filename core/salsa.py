@@ -5,6 +5,7 @@ I temi nascono qui.
 
   - la prima parte canta strofe e coro; poi il montuno, un giro corto che si ripete mentre il solista improvvisa, e il mambo degli ottoni;
   - il basso salta il primo tempo: suona sul levare del due e sul quattro, gia' sull'accordo che arriva;
+  - la prima strofa puo' avere il basso del son, coi tre colpi della habanera, contato su una ventina di danze e canzoni cubane antiche;
   - la clave due-tre tiene insieme tutto; nella strofa la bacchetta sul fianco dei timbales, nel coro la campana.
 """
 
@@ -101,6 +102,20 @@ def tumbao(chords, total: float, sung, velocity: int) -> list:
     return out
 
 
+def tresillo(chords, total: float, sung, velocity: int) -> list:
+    """Il basso del son, piu' antico: tre colpi per battuta, la fondamentale sull'uno, la quinta sul levare del due, il quattro che torna."""
+    out = []
+    for bar in range(int(round(total / 4.0))):
+        for s, d, fifth in ((0.0, 1.5, False), (1.5, 1.5, True), (3.0, 1.0, False)):
+            t = 4.0 * bar + s
+            span = _span_at(chords, t)
+            low, high = _at(span.root_pc, 31), (span.root_pc + 7) % 12
+            if fifth and high in _pcs(span) and not any((p - high) % 12 == 6 for a, b, p, _v in sung if a < t + d and t < a + b):
+                low = min((m for m in range(28, 46) if m % 12 == high), key=lambda m: (abs(m - low), m))
+            out.append((t, d, [low], velocity - (0 if s == 0 else 6)))
+    return out
+
+
 def _block(chords, t: float, scale, top: int) -> List[int]:
     pcs = _pcs(_span_at(chords, t))
     lead = _settle(top, pcs, scale, 60, 79, True)
@@ -123,7 +138,8 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
         events = montuno(chords, total, full if loud or turn else light, (92 - down) / 100.0)
         out["comp"] = line("comp", _clear(events, sung), lambda span: [_at(span.root_pc, 57), *sorted(_at(pc, 62) for pc in _pcs(span)[:3])])
     if free_part(c, "bass"):
-        out["bass"] = line("bass", tumbao(chords, total, sung, 96 - down), lambda span: [_at(span.root_pc, 31)])
+        old = random.Random(f"{c['seeds']['bass']}/salsa/son").random() < 0.5      # la prima strofa come nel son
+        out["bass"] = line("bass", (tresillo if old and role == "verse" and not turn else tumbao)(chords, total, sung, 96 - down), lambda span: [_at(span.root_pc, 31)])
     if free_part(c, "horn"):                                 # gli ottoni: il mambo, e le risposte nei buchi del canto
         rng, events = random.Random(f"{c['seeds']['horn']}/salsa"), []
         riff, shape = rng.choice(MAMBO), [rng.choice((67, 70, 72, 74)) for _k in range(8)]

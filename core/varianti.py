@@ -270,9 +270,17 @@ def _bass_bar(cell, heard, chords, a: float, b: float, low: int, high: int) -> l
         fifth = next((pc for pc in pcs if (pc - root) % 12 in (6, 7, 8)), root % 12)
         third = next((pc for pc in pcs if (pc - root) % 12 in (3, 4)), root % 12)
 
-        def step(grade: int) -> int:
+        def step(grade) -> int:
             if still or grade == 1:
                 return root
+            if grade == "passo":                             # il gradino prima dell'accordo che arriva; se resta quello, la quinta
+                goal = next((s for s in chords if s.start_beat >= hi - 1e-6), None)
+                near = min((n for n in range(low, high + 1) if goal and n % 12 == goal.root_pc), key=lambda n: (abs(n - root), n), default=root)
+                if near == root:
+                    return step(5)
+                tones = {pc for s in chords for pc in _pcs(s)}
+                way = (near - 1, near - 2) if root < near else (near + 1, near + 2)
+                return next((n for n in way if n % 12 in tones and low <= n <= high and n != root), root)
             if grade == 8:
                 return root + 12 if root + 12 <= high else root
             pc = fifth if grade == 5 else third

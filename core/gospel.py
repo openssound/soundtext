@@ -4,13 +4,15 @@ I passi dei temi sono contati su una sessantina di spiritual tradizionali (core.
 
   - il solista lascia il posto in fondo a ogni frase, e li' il coro risponde; nel ritornello il coro sta sotto tutto il canto;
   - gli accordi passano dal quarto grado e dal diminuito; l'ultimo ritornello sale di un semitono; in fondo la cadenza del quarto grado;
+  - il coro e l'organo muovono le voci il meno possibile, come negli spiritual a quattro parti; nei ritornelli che tornano il coro puo'
+    cantare le parole insieme al solista;
   - le crome sono terzinate: la batteria scrive le terzine, le mani battono sul due e sul quattro.
 """
 
 import random
 from typing import Dict, List
 
-from .insieme import cell_text, free_part, guests, until_change, writer
+from .insieme import cell_text, free_part, guests, led_grip, until_change, writer
 from .newwave import _at, _pcs
 from .rock import _span_at
 from .soul import _clear, _seven
@@ -91,10 +93,11 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
                 events.append((t, 0.5 if s % 1 or s + 0.5 in figure else 1.0, [root, *hand] if s in (0, 2) else hand, 84 - down - (0 if s % 2 else 4)))
         out["comp"] = line("comp", _clear(events, sung), lambda span: [_at(span.root_pc, 38), *_hand(span)])
     if free_part(c, "comp2"):                                # l'organo: tiene, e nel ritornello sale di un'ottava
-        events, t = [], 0.0
+        events, t, grip, high = [], 0.0, None, 64 if loud and turn else 53
         while t < total - 1e-6:
             stop = min(until_change(chords, t, total), t + 4.0)
-            events.append((t, stop - t, _hand(_span_at(chords, t), 64 if loud and turn else 55), 62 - down))
+            grip = led_grip(_span_at(chords, t), grip, high, high + 17)
+            events.append((t, stop - t, grip, 62 - down))
             t = stop
         out["comp2"] = line("comp2", _clear(events, sung), _hand) if role != "verse" or turn else ""
     if free_part(c, "pad"):                                  # il coro: risponde dove il solista tace; nel ritornello canta sotto
@@ -104,7 +107,11 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
             for s, d in answer:
                 if a + s < b - 0.25:
                     events.append((a + s, min(d, b - a - s), _hand(_span_at(chords, a + s), 60), 88 - down))
-        if loud:
+        together = role == "chorus" and turn and random.Random(f"{c['seeds']['comp']}/gospel/insieme").random() < 0.6
+        if together and sung:                                # tutti insieme: il coro dice le parole col solista, sui tempi
+            starts = sorted({t for t, *_x in sung if t % 1 < 1e-6} | {s.start_beat for s in chords if s.start_beat < total - 1e-6} | {0.0})
+            events = [(t, min(after - t, 2.0), _hand(_span_at(chords, t), 60), 80 - down) for t, after in zip(starts, [*starts[1:], total])]
+        elif loud:
             busy = [(t, t + d) for t, d, _n, _v in events]
             for half in range(2 * bars):
                 t = 2.0 * half
@@ -115,6 +122,11 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
                     else:
                         events.append((t, 2.0, _hand(_span_at(chords, t), 60), 74 - down))
         events.sort(key=lambda e: e[0])
+        grip, led = None, []
+        for t, d, _notes, v in events:                       # ogni voce resta dov'e' o fa un passo
+            grip = led_grip(_span_at(chords, t), grip, 57, 76)
+            led.append((t, d, grip, v))
+        events = led
         out["pad"] = line("pad", _clear(events, sung), lambda span: _hand(span, 60)) if events else ""
     if free_part(c, "bass"):
         events = []
@@ -122,7 +134,12 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
             for s in (0, 2):
                 t = 4.0 * bar + s
                 span = _span_at(chords, t)
-                events.append((t, 1.5 if s == 0 else 1.0, [_at(span.root_pc, 28)], 94 - down))
+                low = _at(span.root_pc, 28)
+                if s and span is _span_at(chords, t - 2.0) and rng.random() < 0.45:      # l'accordo resta: il basso va alla terza o alla quinta
+                    other = rng.choice(_pcs(span)[1:3])
+                    if not any((p - other) % 12 == 6 for a, b, p, _v in sung if a < t + 1.0 and t < a + b):
+                        low = min((m for m in range(28, 46) if m % 12 == other), key=lambda m: (abs(m - low), m))
+                events.append((t, 1.5 if s == 0 else 1.0, [low], 94 - down))
             after = _at(_span_at(chords, min(total - 0.25, 4.0 * bar + 4.0)).root_pc, 28)
             here = _at(_span_at(chords, 4.0 * bar + 3.0).root_pc, 28)
             if after != here and bar < bars - 1:             # sale (o scende) per gradi verso l'accordo che arriva

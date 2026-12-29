@@ -219,7 +219,9 @@ Gli ultimi sei generi: **Ragtime** (il pianoforte da solo: la sinistra marcia, l
 mani, l'ultimo ritornello un semitono sopra), **Flamenco** (dodici tempi su quattro battute di 3/4, cadenza andalusa, falseta di chitarra),
 **Rumba gitana** (il ventaglio della chitarra e le mani in 4/4) e **Salsa** (clave, montuno, coro e mambo degli ottoni). Anche qui il quinto
 numero arriva a 36. Per ragtime, klezmer, flamenco e gospel le proporzioni sono contate su musica libera; per rumba e salsa, dove di musica
-libera ce n'è poca, i ritmi vengono dalla tradizione del genere.
+libera ce n'è poca, i ritmi vengono dalla tradizione del genere. Anche gli accompagnamenti seguono quelli antichi: il basso cammina più spesso
+per gradi e gli accordi possono cambiare a metà battuta. Tango, canzone napoletana, quartetto, concerto e notturno hanno per questo due
+accompagnamenti e un gruppo di giri in più, gli ultimi numeri del secondo e del quarto posto del codice.
 
 **Formazione...** apre l'elenco di tutti gli strumenti disponibili (la batteria, i 128 General MIDI per famiglia e quelli di
 Gestione strumenti), ognuno con una casella: spunti quelli che devono suonare e confermi con **Conferma formazione**. Ogni

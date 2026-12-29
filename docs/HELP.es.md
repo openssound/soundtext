@@ -216,7 +216,9 @@ Los últimos seis géneros: **Ragtime** (piano solo: la izquierda marcha, la der
 las palmas, el último estribillo un semitono más alto), **Flamenco** (doce tiempos en cuatro compases de 3/4, cadencia andaluza, falseta de
 guitarra), **Rumba gitana** (el abanico de la guitarra y las palmas en 4/4) y **Salsa** (clave, montuno, coro y mambo de los metales).
 También aquí el quinto número llega a 36. Para ragtime, klezmer, flamenco y gospel las proporciones se han contado en música libre; para
-rumba y salsa, donde hay poca, los ritmos vienen de la tradición del género.
+rumba y salsa, donde hay poca, los ritmos vienen de la tradición del género. También los acompañamientos siguen a los antiguos: el bajo
+camina más a menudo por grados y los acordes pueden cambiar a mitad de compás. Tango, canción napolitana, cuarteto, concierto y nocturno
+tienen por eso dos acompañamientos y un grupo de progresiones más, los últimos números del segundo y del cuarto lugar del código.
 
 **Formación...** abre la lista de todos los instrumentos disponibles (la batería, los 128 General MIDI por familia y los de
 la Gestión de instrumentos), cada uno con una casilla: marca los que deben sonar y confirma con **Confirmar formación**. Cada

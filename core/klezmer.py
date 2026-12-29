@@ -4,13 +4,14 @@ Le proporzioni dei temi (ritmi, passi, ritorni) sono contate su circa 135 danze 
 
   - il modo e' quello frigio di dominante: la casa e' l'accordo maggiore di dominante della tonalita' minore, col passo di un tono e
     mezzo fra il secondo e il terzo grado; la terza parte si apre alla relativa maggiore;
+  - il basso batte i quarti e l'ultimo della battuta sale o scende per gradi verso l'accordo che arriva;
   - il tamburo batte tre, tre e due; la fisarmonica sta in levare; il brano chiude coi tre colpi.
 """
 
 import random
 from typing import Dict, List
 
-from .insieme import cell_text, free_part, guests, until_change, writer
+from .insieme import approach, cell_text, free_part, guests, until_change, writer
 from .newwave import _at, _pcs, _settle
 from .rock import _span_at
 from .soul import _clear, _seven
@@ -81,10 +82,14 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
         out["comp"] = line("comp", _clear(events, sung), _hand)
     if free_part(c, "bass"):
         events = []
+        rng = random.Random(f"{c['seeds']['bass']}/klezmer/{role}")
+        turns = rng.choice(((0, 0, 1, 0), (0, 1, 0, 1), (0, 0, 0, 1)))       # in quali battute il terzo tempo va alla quinta
         for t in range(0, int(round(total)), 1 if loud else 2):
             span = _span_at(chords, float(t))
             fifth = (span.root_pc + 7) % 12
-            low = _at(fifth if t % 4 >= 2 and fifth in _pcs(span) else span.root_pc, 31)
+            low = _at(fifth if t % 4 == 2 and turns[t // 4 % 4] and fifth in _pcs(span) else span.root_pc, 31)
+            if t % 4 == 3 and events:                        # l'ultimo tempo porta per gradi all'accordo che arriva
+                low = approach(chords, t + 1.0, total, events[-1][2][0], scale, 28, 48) or (_at(fifth, 31) if fifth in _pcs(span) else low)
             if any((p - low) % 12 == 6 for a, b, p, _v in sung if a < t + 1 and t < a + b):
                 low = _at(span.root_pc, 31)
             events.append((float(t), 0.75, [low], 94 - down - (8 if t % 2 else 0)))

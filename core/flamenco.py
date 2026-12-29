@@ -1,7 +1,7 @@
 """Il flamenco e la rumba dei brani rapidi: la chitarra che rasguea, quella che canta, le mani, la cassa di legno.
 
 I passi dei temi del flamenco sono contati su una ventina di fandanghi e malaguene liberi (core.antichi); i ritmi del compas e della
-rumba sono quelli della tradizione. I temi nascono qui.
+rumba sono quelli della tradizione; due ventagli della rumba vengono dai tangos flamencos trascritti. I temi nascono qui.
 
   - il modo e' quello frigio: la casa e' l'accordo maggiore di dominante della tonalita' minore, dove scende la cadenza andalusa;
   - il flamenco gira su dodici tempi, quattro battute di tre quarti, con gli accenti sul primo, quarto, settimo, nono e undicesimo;
@@ -11,7 +11,7 @@ rumba sono quelli della tradizione. I temi nascono qui.
 import random
 from typing import Dict, List, Tuple
 
-from .insieme import cell_text, free_part, guests, writer
+from .insieme import approach, cell_text, free_part, guests, writer
 from .newwave import _at, _pcs
 from .rock import _span_at
 from .soul import _clear, _seven
@@ -20,7 +20,10 @@ ACCENTS = (0, 3, 6, 8, 10)                                   # dentro i dodici t
 # il ventaglio della rumba: (sedicesimo, forza) su una battuta
 FANS = (((0, 0), (2, 16), (3, 2), (5, 18), (6, 4), (8, 14), (10, 2), (11, 18), (12, 4), (14, 14)),
         ((0, 0), (3, 4), (4, 16), (6, 2), (8, 14), (10, 4), (12, 2), (13, 18), (14, 12)),
-        ((0, 0), (2, 14), (4, 6), (6, 2), (7, 18), (8, 14), (10, 4), (12, 6), (14, 2), (15, 18)))
+        ((0, 0), (2, 14), (4, 6), (6, 2), (7, 18), (8, 14), (10, 4), (12, 6), (14, 2), (15, 18)),
+        # il passo dei tangos flamencos: il basso da solo sull'uno, due colpi vicini, l'accento sul quattro
+        ((0, 20), (2, 4), (3, 14), (4, 2), (6, 4), (7, 14), (8, 2), (12, 0)),
+        ((0, 20), (2, 6), (3, 14), (4, 20), (6, 6), (7, 14), (8, 20), (10, 6), (11, 14), (12, 0), (14, 14)))
 
 
 def layout(target: int, names: dict) -> list:
@@ -85,7 +88,7 @@ def compas(bars: int, role: str, seed: str, velocity: int, full: bool, ring: boo
 def palms(bars: int, role: str, seed: str, velocity: int, full: bool, fill: bool, ring: bool) -> dict:
     """La rumba: la cassa di legno sul tre-tre-due, le mani in contrattempo, le conga nel ritornello."""
     rng, cells = random.Random(seed), {}
-    hands = rng.choice(((4, 7, 12, 15), (2, 4, 10, 12), (4, 6, 12, 14)))
+    hands = rng.choice(((4, 7, 12, 15), (2, 4, 10, 12), (4, 6, 12, 14), (4, 8, 12, 14)))
     for bar in range(bars):
         if ring and bar == bars - 1:
             cells[16 * bar] = (2, "[kick clap]", velocity + 8)
@@ -127,7 +130,7 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
     """Chi accompagna il flamenco. 'ring': il brano finisce qui, sul colpo secco all'undicesimo tempo."""
     from .bigband import _melody_notes
     from .metal import _write as _write_cells
-    sung, bars = _melody_notes(bodies.get("melody") or "") or [], int(round(total / 3.0))
+    sung, bars, scale = _melody_notes(bodies.get("melody") or "") or [], int(round(total / 3.0)), _seven(scale_pcs, tonic)
     loud = role in ("chorus", "end", "loop")
     down = {"light": 6, "normal": 2}.get(level, 0) + (0 if loud else 5)
     line = writer(c, sung, chords, total, total - 3.0 if ring else total, 16, ((1.0, 0.5, 112),))
@@ -140,6 +143,9 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
             if role == "verse" and bar % 4 != 3:
                 grip = _grip(_span_at(chords, t0))
                 events += [(t0 + k / 2.0, 0.5, [_grip(_span_at(chords, t0 + k / 2.0))[min(i, len(grip) - 1)]], 78 - down - (0 if k == 0 else 8)) for k, i in enumerate(roll)]
+                step = approach(chords, t0 + 3.0, total, grip[0], scale, 40, 57)      # il pollice canta: un passo basso verso l'accordo che arriva
+                if step is not None and not any((p - step) % 12 in (1, 6, 11) for a, b, p, _v in sung if a < t0 + 3.0 - 1e-6 and t0 + 2.5 < a + b - 1e-6):
+                    events[-1] = (t0 + 2.5, 0.5, [step], 78 - down)
                 continue
             for beat in range(3):
                 t, strong = t0 + beat, first + beat in ACCENTS
@@ -171,11 +177,14 @@ def rumba_band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, to
     line = writer(c, sung, chords, total, total - 4.0 if ring else total, 16, ((0.0, 0.5, 110),))
     out: Dict[str, str] = {}
     if free_part(c, "comp"):                                 # il ventaglio: i colpi pieni e quelli leggeri della mano che torna
-        fan, events = FANS[(random.Random(f"{c['seeds']['comp']}/rumba").randrange(3) + (turn if loud else 0)) % 3], []
+        fan, events = FANS[(random.Random(f"{c['seeds']['comp']}/rumba").randrange(len(FANS)) + (turn if loud else 0)) % len(FANS)], []
         for bar in range(bars):
             for k, (slot, less) in enumerate(fan):
                 t = 4.0 * bar + slot / 4.0
                 after = fan[k + 1][0] if k + 1 < len(fan) else 16
+                if less == 20:                               # il pollice sulla corda bassa
+                    events.append((t, (after - slot) / 4.0, _grip(_span_at(chords, t))[:1], 86 - down))
+                    continue
                 events.append((t, (after - slot) / 4.0 if less < 10 else 0.25, _grip(_span_at(chords, t), less < 10), 92 - down - less))
         out["comp"] = line("comp", _clear(events, sung), _grip)
     if free_part(c, "comp2"):                                # la seconda voce della chitarra: risponde nei silenzi con una scaletta

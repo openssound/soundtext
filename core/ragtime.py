@@ -4,7 +4,8 @@ Le proporzioni della destra (che ritmi ha una battuta, che passi ci sono fra una
 liberi da ogni diritto (core.antichi); i temi nascono qui. Una battuta di 4/4 vale due battute di rag in 2/4.
 
   - la forma dei rag da salotto: due parti ripetute in casa, poi il trio una quarta sopra e l'ultima parte che resta li';
-  - la sinistra alterna l'ottava bassa e l'accordo, e in fondo alle frasi cammina in ottave; la destra raddoppia le note che pesano.
+  - la sinistra alterna il basso e l'accordo; il basso va alla nota vicina piu' spesso che alla fondamentale (contato su ventidue rag con
+    la mano sinistra scritta) e in fondo alle frasi cammina in ottave; la destra raddoppia le note che pesano.
 """
 
 import random
@@ -39,28 +40,44 @@ def _hand(span) -> List[int]:
     return sorted(_at(pc, 52) for pc in _pcs(span)[-3:])
 
 
-def stride(chords, total: float, scale, seed: str, velocity: int, held: bool) -> list:
-    """La sinistra: ottava bassa e accordo a crome. 'held': la parte col passo spezzato, dove ogni due battute la sinistra si ferma."""
+def _low(span, before: int, fresh: bool, rng) -> int:
+    """Il basso di un tempo forte: la fondamentale dove l'accordo arriva (non sempre), poi la nota dell'accordo piu' vicina a quella di prima."""
+    tones = [m for m in range(29, 46) if m % 12 in _pcs(span)[:3] and m != before]
+    root = min((m for m in range(29, 46) if m % 12 == span.root_pc), key=lambda m: (abs(m - before), m))
+    if fresh and (rng.random() < 0.72 or root == before):
+        return root
+    near = [m for m in tones if abs(m - before) <= 7] or tones
+    return min(near, key=lambda m: (abs(m - before), m)) if fresh else rng.choice(sorted(near, key=lambda m: (abs(m - before), m))[:2])
+
+
+def stride(chords, total: float, scale, seed: str, velocity: int, held: bool, full: bool = True) -> list:
+    """La sinistra: il basso e l'accordo a crome. Il basso si muove vicino, sulle note dell'accordo; in fondo alle frasi cammina in
+    ottave, o ribatte due ottave verso la frase che arriva. 'held': la parte col passo spezzato, dove ogni due battute la sinistra si
+    ferma. 'full': il basso in ottave, se no la nota sola."""
     rng, out, bars = random.Random(seed), [], int(round(total / 4.0))
-    walk = rng.choice(((3, 7), (7,), (1, 7)))
+    walk, knock = rng.choice(((3, 7), (7,), (1, 7), (3, 5))), rng.choice(((3,), (1, 5), (5,), ()))
+    low, seen = 36, None
     for bar in range(bars):
         for k in range(8):
             t = 4.0 * bar + k / 2.0
             span = _span_at(chords, t)
-            root = _at(span.root_pc, 33)
             if bar % 8 in walk and k >= 4 and bar < bars - 1:   # la sinistra cammina in ottave verso l'accordo che arriva
                 goal = _at(_span_at(chords, 4.0 * bar + 4.0).root_pc, 33)
                 path = [m for m in range(goal - 9, goal) if m % 12 in scale][-4:]
-                out.append((t, 0.5, [path[k - 4], path[k - 4] + 12], velocity - 4 + k))
+                low = path[k - 4]
+                out.append((t, 0.5, [low, low + 12], velocity - 4 + k))
                 continue
             if held and bar % 2 and k > 2:
                 continue
-            if k % 2:
+            if bar % 8 in knock and k == 7 and bar < bars - 1:   # la seconda ottava di fila, sotto l'accordo che arriva
+                low = _low(span, low, False, rng)
+                out.append((t, 0.5, [low, low + 12], velocity - 4))
+            elif k % 2:
                 out.append((t, 0.5, _hand(span), velocity - 14))
             else:
-                fifth = (span.root_pc + 7) % 12
-                low = _at(fifth, 31) if k % 4 == 2 and fifth in _pcs(span) else root
-                out.append((t, 0.5, [low, low + 12], velocity - (0 if k % 4 == 0 else 4)))
+                low = _at(span.root_pc, 33) if t == 0 else _low(span, low, span is not seen, rng)
+                seen = span
+                out.append((t, 0.5, [low, low + 12] if full or k == 0 else [low + 12 if low < 34 else low], velocity - (0 if k % 4 == 0 else 4)))
     return out
 
 
@@ -74,7 +91,7 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
     out: Dict[str, str] = {}
     if free_part(c, "comp"):
         held = role == "bridge" and random.Random(f"{c['seeds']['comp']}/ragtime/trio").random() < 0.4
-        events = stride(chords, total, scale, f"{c['seeds']['comp']}/ragtime/{role}", 88 - down, held)
+        events = stride(chords, total, scale, f"{c['seeds']['comp']}/ragtime/{role}", 88 - down, held, role != "verse" or turn > 0)
         out["comp"] = line("comp", _clear(events, sung), lambda span: [_at(span.root_pc, 33), _at(span.root_pc, 45), *_hand(span)])
     if free_part(c, "melody") and sung and all(abs(4 * x - round(4 * x)) < 1e-6 for n in sung for x in n[:2]):
         stop, notes = total - 4.0 if ring else total, []     # la destra: le note che pesano hanno sotto l'ottava o una nota dell'accordo

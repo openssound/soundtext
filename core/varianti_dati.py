@@ -35,6 +35,12 @@ CHORDS = {
     # sette ottavi, 3+2+2
     "b_tutti": ((0, 1.5, 1), (1.5, 1, 1), (2.5, 1, 1)), "b_levare": ((1, .5, 1), (2, .5, 0), (3, .5, 1)),
     "b_fitto": ((0, .5, 1), (.5, .5, 0), (1, .5, 0), (1.5, .5, 1), (2, .5, 0), (2.5, .5, 1), (3, .5, 0)),
+    # contate sugli accompagnamenti antichi di tango, canzone napoletana, quartetto e concerto
+    "habanera": ((0, 1.5, 1), (1.5, .5, 0), (2, 1, 1), (3, 1, 0)),
+    "campo": ((0, .5, 1), (1.5, .5, 0), (2, .5, 1), (3, .5, 0), (3.5, .5, 0)),
+    "chitarrata": tuple((k / 2, .5, k in (2, 6)) for k in (1, 2, 3, 5, 6, 7)),
+    "arco": ((0, 1.5, 1), (2, 1.5, 1)),
+    "fitto": tuple(x for k in range(4) for x in ((k, .5, 1), (k + .5, .25, 0), (k + .75, .25, 0))),
 }
 
 
@@ -57,6 +63,10 @@ BROKEN = {
     "v_arp": _broken(.5, (0, 1, 2, 3, 2, 1)), "v_arp_scende": _broken(.5, (0, 3, 2, 1, 2, 3)), "v_arp_rada": _broken(1, (0, 2, 3)),
     "s_arp": _broken(.5, (0, 1, 2, 3, 2, 1)), "s_arp_scende": _broken(.5, (0, 3, 2, 1, 2, 1)), "s_arp_rada": ((0, 1, 0), (1, .5, 2), (1.5, 1, 3), (2.5, .5, 1)),
     "b_arp": _broken(.5, (0, 1, 2, 3, 1, 2, 1)),
+    # contate sui quartetti e sui notturni antichi
+    "arp_altalena": _broken(.5, (0, 2, 0, 2, 0, 2, 0, 2)),
+    "arp_sospeso": _broken(.5, (0, 2, 3, 0, 2, 3, 1, 3)),
+    "arp_notte": _broken(.5, (0, 2, 3, 2, 1, 2, 3, 2)),
 }
 
 # il preludio (core.preludio), per mezza battuta: (inizio, durata, voci): 0 il basso, 1-4 le voci dalla piu' bassa alla piu' alta
@@ -99,6 +109,12 @@ BASS = {
     "s_cammina": ((0, 1, 1), (1, .5, 3), (1.5, 1, 5), (2.5, .5, 3)),
     # sette ottavi
     "b_tutti": ((0, 1.5, 1), (1.5, 1, 1), (2.5, 1, 5)), "b_salto": ((0, 1, 1), (1, .5, 5), (1.5, 1, 1), (2.5, 1, 8)),
+    # "passo" e' il gradino che porta all'accordo dopo: contate sui bassi antichi, che camminano piu' di quanto saltano
+    "habanera": ((0, 1.5, 1), (1.5, .5, 5), (2, 1, 1), (3, 1, 5)),
+    "habanera_passo": ((0, 1.5, 1), (1.5, .5, 1), (2, 1, 5), (3, 1, "passo")),
+    "cammina": ((0, 1, 1), (1, 1, 3), (2, 1, 5), (3, 1, "passo")),
+    "passi": ((0, 2, 1), (2, 1, 5), (3, 1, "passo")),
+    "continuo": tuple((k / 2, .5, g) for k, g in enumerate((1, 1, 3, 3, 5, 5, 1, "passo"))),
 }
 
 # ---- l'accompagnamento e il basso di ogni genere: {parte: figura} o {parte: (figura delle strofe, figura dei ritornelli)}
@@ -158,12 +174,17 @@ GROOVES = {
     "bluesacustico": ({"comp": "arp_dito"}, {"comp": "plettro_folk"}, {"comp": ("arp_rada", "charleston")}),
     "folk": ({"comp": ("arp_onda", "plettro_folk"), "bass": "puntato"}, {"comp": ("arp_rada", "plettro"), "bass": ("tenuto", "meta")}, {"comp": ("arp_salto", "tre_tre_due"), "bass": ("meta", "tre_tre_due")}),
     "sinfonica": ({"comp": ("arp_alberti", "ottavi"), "bass": "quarti"}, {"comp": ("quarti", "arp_onda"), "bass": ("meta", "scala")}, {"comp": ("levare", "arp_rada"), "bass": ("marcia_quarti", "meta")}),
-    "quartetto": ({"comp": ("ottavi", "arp_alberti"), "bass": "quarti"}, {"comp": ("arp_onda", "quarti"), "bass": ("meta", "scala")}, {"comp": ("levare", "ottavi"), "bass": ("quarti", "meta")}),
-    "concerto": ({"comp": ("ottavi", "quarti")}, {"comp": ("levare", "quarti")}, {"comp": ("quarti", "due_quattro"), "bass": "quarti"}),
-    "notturno": ({"comp": ("arp_largo", "arp_onda")}, {"comp": ("arp_onda", "arp_rada")}, {"comp": ("arp_rada", "arp_largo")}),
+    "quartetto": ({"comp": ("ottavi", "arp_alberti"), "bass": "quarti"}, {"comp": ("arp_onda", "quarti"), "bass": ("meta", "scala")}, {"comp": ("levare", "ottavi"), "bass": ("quarti", "meta")},
+                  {"comp": ("arp_altalena", "arco"), "bass": ("passi", "cammina")}, {"comp": ("arco", "arp_altalena"), "bass": ("meta", "cammina")}),
+    "concerto": ({"comp": ("ottavi", "quarti")}, {"comp": ("levare", "quarti")}, {"comp": ("quarti", "due_quattro"), "bass": "quarti"},
+                 {"comp": ("arco", "fitto"), "bass": "continuo"}, {"comp": ("fitto", "quarti"), "bass": ("cammina", "continuo")}),
+    "notturno": ({"comp": ("arp_largo", "arp_onda")}, {"comp": ("arp_onda", "arp_rada")}, {"comp": ("arp_rada", "arp_largo")},
+                 {"comp": ("arp_sospeso", "arp_notte")}, {"comp": ("arp_notte", "arp_sospeso")}),
     "reel": ({"comp": "due_quattro", "bass": "quarti"}, {"comp": ("ottavi", "due_quattro"), "bass": "meta"}, {"comp": "levare", "bass": ("quarti", "scala")}),
-    "tango": ({"comp": "tre_tre_due", "bass": "tre_tre_due"}, {"comp": ("due_quattro", "quarti"), "bass": "puntato"}, {"comp": ("quarti", "tre_tre_due"), "bass": ("quarti", "tre_tre_due")}),
-    "napoletana": ({"comp": ("arp_dito", "arp_onda")}, {"comp": ("arp_onda", "due_quattro"), "bass": ("meta", "puntato")}, {"comp": ("due_quattro", "arp_dito"), "bass": "meta"}),
+    "tango": ({"comp": "tre_tre_due", "bass": "tre_tre_due"}, {"comp": ("due_quattro", "quarti"), "bass": "puntato"}, {"comp": ("quarti", "tre_tre_due"), "bass": ("quarti", "tre_tre_due")},
+              {"comp": ("habanera", "campo"), "bass": "habanera_passo"}, {"comp": ("quarti", "habanera"), "bass": ("cammina", "habanera")}),
+    "napoletana": ({"comp": ("arp_dito", "arp_onda")}, {"comp": ("arp_onda", "due_quattro"), "bass": ("meta", "puntato")}, {"comp": ("due_quattro", "arp_dito"), "bass": "meta"},
+                   {"comp": "chitarrata", "bass": ("passi", "cammina")}, {"comp": ("arp_onda", "chitarrata"), "bass": ("habanera", "passi")}),
     "ragtime": ({"comp": ("due_quattro", "ottavi")}, {"comp": ("levare", "ottavi")}, {"comp": ("ottavi", "tre_tre_due")}),
     "klezmer": ({"comp": "levare", "bass": "quarti"}, {"comp": ("tre_tre_due", "due_quattro"), "bass": "tre_tre_due"}, {"comp": ("due_quattro", "ottavi"), "bass": "meta"}),
     "gospel": ({"comp": ("quarti", "anticipo"), "bass": "quarti"}, {"comp": ("arp_onda", "meta"), "bass": "meta"}, {"comp": ("anticipo", "charleston"), "bass": ("puntato", "scala")}),
@@ -402,21 +423,26 @@ SOUNDS = {
     "quartetto": ({"prog": {"major": ("quartet_gallant", "quartet_grace", "quartet_talk"), "minor": ("quartet_sigh", "quartet_grace", "symph_sequence")}},
                   {"prog": {"major": ("quartet_hunt", "quartet_song", "symph_sequence"), "minor": ("quartet_shade", "quartet_grace", "quartet_talk")}},
                   {"instruments": {"melody": ("Flute",)}, "prog": {"major": ("quartet_period", "quartet_grace", "symph_sequence"), "minor": ("quartet_sigh", "quartet_song", "quartet_talk")}},
-                  {"instruments": {"melody": ("Oboe",)}, "prog": {"major": ("quartet_gallant", "quartet_song", "quartet_talk"), "minor": ("quartet_shade", "quartet_song", "symph_sequence")}}),
+                  {"instruments": {"melody": ("Oboe",)}, "prog": {"major": ("quartet_gallant", "quartet_song", "quartet_talk"), "minor": ("quartet_shade", "quartet_song", "symph_sequence")}},
+                  {"prog": {"major": ("quartet_dialogue", "quartet_song", "quartet_veil"), "minor": ("quartet_veil", "quartet_dialogue", "quartet_talk")}}),
     "concerto": ({"instruments": {"melody": ("Oboe",)}, "prog": {"major": ("concerto_chain", "concerto_steps", "concerto_dark"), "minor": ("concerto_dark_chain", "concerto_dark", "concerto_light")}},
                  {"instruments": {"melody": ("Flute",)}, "prog": {"major": ("concerto_solo", "concerto_steps", "concerto_dark_chain"), "minor": ("concerto_minor_solo", "concerto_dark", "concerto_chain")}},
-                 {"instruments": {"comp2": ("Church_Organ",)}, "prog": {"major": ("concerto_chain", "concerto_tutti", "concerto_dark_chain"), "minor": ("concerto_dark_chain", "concerto_minor_tutti", "concerto_chain")}}),
+                 {"instruments": {"comp2": ("Church_Organ",)}, "prog": {"major": ("concerto_chain", "concerto_tutti", "concerto_dark_chain"), "minor": ("concerto_dark_chain", "concerto_minor_tutti", "concerto_chain")}},
+                 {"prog": {"major": ("concerto_spring", "concerto_tutti", "concerto_winter"), "minor": ("concerto_winter", "concerto_dark", "concerto_spring")}}),
     "notturno": ({"prog": {"major": ("nocturne_moon", "nocturne_song", "nocturne_night"), "minor": ("nocturne_shadow", "nocturne_night", "nocturne_moon")}},
-                 {"prog": {"major": ("nocturne_lake", "nocturne_song", "nocturne_veil"), "minor": ("nocturne_veil", "nocturne_night", "nocturne_dawn")}}),
+                 {"prog": {"major": ("nocturne_lake", "nocturne_song", "nocturne_veil"), "minor": ("nocturne_veil", "nocturne_night", "nocturne_dawn")}},
+                 {"prog": {"major": ("nocturne_longing", "nocturne_song", "nocturne_dusk"), "minor": ("nocturne_dusk", "nocturne_night", "nocturne_longing")}}),
     "reel": ({"instruments": {"melody": ("Flute",), "horn": ("Fiddle", "Violin")}, "prog": {"major": ("reel_swing", "reel_lift", "reel_home"), "minor": ("reel_dark", "reel_minor_high", "reel_dorian")}},
              {"instruments": {"melody": ("Accordion",), "comp2": ("Banjo",)}, "prog": {"major": ("reel_down", "reel_high", "reel_swing"), "minor": ("reel_dorian", "reel_dark", "reel_dark")}},
              {"instruments": {"melody": ("Banjo",), "comp": ("Nylon_Guitar",)}, "prog": {"major": ("reel_home", "reel_lift", "reel_swing"), "minor": ("reel_dark", "reel_dark", "reel_dorian")}}),
     "tango": ({"instruments": {"melody": ("Violin",), "comp2": ("Accordion",)}, "prog": {"major": ("tango_bright", "tango_bright_song", "tango_trio_soft"), "minor": ("tango_descent", "tango_light", "tango_trio")}},
               {"instruments": {"melody": ("Clarinet",)}, "prog": {"major": ("tango_bright", "tango_bright_song", "tango_trio"), "minor": ("tango_first", "tango_light", "tango_trio_soft")}},
-              {"instruments": {"melody": ("Flute",), "comp": ("Nylon_Guitar",)}, "prog": {"major": ("tango_bright", "tango_bright_song", "tango_trio_soft"), "minor": ("tango_descent", "tango_song", "tango_trio_soft")}}),
+              {"instruments": {"melody": ("Flute",), "comp": ("Nylon_Guitar",)}, "prog": {"major": ("tango_bright", "tango_bright_song", "tango_trio_soft"), "minor": ("tango_descent", "tango_song", "tango_trio_soft")}},
+              {"prog": {"major": ("tango_smile", "tango_bright_song", "tango_trio"), "minor": ("tango_corner", "tango_song", "tango_smile")}}),
     "napoletana": ({"instruments": {"melody": ("Violin",)}, "prog": {"major": ("naples_boat", "naples_open", "naples_sea"), "minor": ("naples_sigh", "naples_open", "naples_verse")}},
                    {"instruments": {"melody": ("Accordion",), "horn": ("Clarinet",)}, "prog": {"major": ("naples_sea", "naples_open", "naples_sea"), "minor": ("naples_verse", "naples_open", "naples_verse")}},
-                   {"instruments": {"melody": ("Flute",)}, "prog": {"major": ("naples_boat", "naples_refrain", "naples_sea"), "minor": ("naples_sigh", "naples_refrain", "naples_verse")}}),
+                   {"instruments": {"melody": ("Flute",)}, "prog": {"major": ("naples_boat", "naples_refrain", "naples_sea"), "minor": ("naples_sigh", "naples_refrain", "naples_verse")}},
+                   {"prog": {"major": ("naples_lull", "naples_refrain", "naples_sea"), "minor": ("naples_tide", "naples_lull", "naples_verse")}}),
     "ragtime": ({"prog": {"major": ("rag_circle", "rag_dim", "rag_trio_soft"), "minor": ("rag_minor_down", "rag_minor_turn", "rag_trio_soft")}},
                 {"instruments": {"melody": ("Clarinet",)}, "prog": {"major": ("rag_bright", "rag_turn", "rag_trio"), "minor": ("rag_minor", "rag_minor_turn", "rag_trio_soft")}},
                 {"instruments": {"melody": ("Banjo",)}, "prog": {"major": ("rag_circle", "rag_turn", "rag_trio"), "minor": ("rag_minor_down", "rag_minor_turn", "rag_trio")}}),

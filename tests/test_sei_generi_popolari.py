@@ -85,3 +85,38 @@ def test_the_last_gospel_refrain_rises_a_semitone():
     song, _project = _song("gospel", "festosa", seed=2, duration=240, key="C")
     keys = [s["key"] for s in song["sections"] if s["role"] == "chorus"]
     assert keys[0] == "C" and parse_key(keys[-1])[0] == 1, keys
+
+
+def test_the_ragtime_bass_moves_near_and_not_only_on_the_root():
+    """Nei rag veri il basso del primo quarto e' la fondamentale sei volte su dieci, non sempre."""
+    from types import SimpleNamespace
+    from core.ragtime import stride
+    chords = [SimpleNamespace(root_pc=pc, third=4, fifth=7, seventh=None, has_fifth=True, start_beat=4.0 * k, duration_beats=4.0) for k, pc in enumerate((0, 5, 0, 7) * 2)]
+    roots = total = 0
+    for seed in range(20):
+        for t, _d, notes, _v in stride(chords, 32.0, [0, 2, 4, 5, 7, 9, 11], str(seed), 88, False):
+            if t % 4 == 0:
+                roots, total = roots + (min(notes) % 12 == chords[int(t // 4)].root_pc), total + 1
+            assert 24 <= min(notes) and len(notes) <= 4
+    assert 0.6 <= roots / total <= 0.95, roots / total
+
+
+def test_the_choir_moves_its_voices_as_little_as_it_can():
+    from types import SimpleNamespace
+    from core.insieme import led_grip
+    span = lambda pc, third=4: SimpleNamespace(root_pc=pc, third=third, fifth=7, seventh=None, has_fifth=True)
+    grip = led_grip(span(0), None, 57, 76)
+    for chord in (span(5), span(0), span(7), span(9, 3), span(2, 3), span(7), span(0)):
+        after = led_grip(chord, grip, 57, 76)
+        assert len(after) == 3 and 57 <= after[0] and after[-1] <= 76 and sum(abs(a - b) for a, b in zip(grip, after)) <= 9, (grip, after)
+        grip = after
+
+
+@pytest.mark.parametrize("genre", ["tango", "napoletana", "quartetto", "concerto", "notturno"])
+def test_the_figures_counted_on_old_music_have_no_clashes(genre):
+    """Le due ultime figure e l'ultimo gruppo di giri di ogni genere."""
+    top = counts(genre)
+    for number, seed in ((top[1] - 1, 4), (top[1], 5)):
+        song, project = _song(genre, seed=seed, variants=[0, number, 0, top[3], 0])
+        _valid(q, song, 60)
+        assert not harmony_check.check_project(project, melody_tracks=[_track(song, "melody")]), number

@@ -214,7 +214,9 @@ The last six genres: **Ragtime** (solo piano: the left hand marches, the right h
 claps, the last refrain a semitone higher), **Flamenco** (twelve beats over four bars of 3/4, Andalusian cadence, guitar falseta),
 **Gypsy rumba** (the guitar's fan strum and hand claps in 4/4) and **Salsa** (clave, montuno, coro and brass mambo). Here too the fifth
 number goes up to 36. For ragtime, klezmer, flamenco and gospel the proportions are counted on free music; for rumba and salsa, where
-little free music exists, the rhythms come from the tradition of the genre.
+little free music exists, the rhythms come from the tradition of the genre. The accompaniments follow the old ones too: the bass more often
+moves by step and chords can change halfway through a bar. For this, tango, Neapolitan song, quartet, concerto and nocturne have two more
+accompaniments and one more set of progressions, the last numbers in the second and fourth place of the code.
 
 **Lineup...** opens the list of all the instruments available (drums, the 128 General MIDI ones by family, and those of
 Instrument manager), each with a box: tick the ones that should play and confirm with **Confirm lineup**. Each instrument
