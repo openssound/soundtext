@@ -1422,19 +1422,25 @@ def quick_formation_describe(names: list) -> dict:
     return {"text": quick_formation.describe(parts), "left_out": left_out}
 
 
+def _with_volumes(song: dict) -> dict:
+    """Il brano generato coi volumi di partenza (core.stima_volumi): equilibrato dal primo istante, prima che il telefono lo misuri."""
+    from core.stima_volumi import with_starting_volumes
+    return {**song, "text": with_starting_volumes(song["text"])}
+
+
 def quick_song(options: Optional[dict] = None) -> dict:
     from core import quicksong
-    return quicksong.quick_song(options)
+    return _with_volumes(quicksong.quick_song(options))
 
 
 def quick_surprise(seed: Optional[int] = None) -> dict:
     from core import quicksong
-    return quicksong.quick_surprise(seed)
+    return _with_volumes(quicksong.quick_surprise(seed))
 
 
 def quick_daily(day: Optional[str] = None) -> dict:
     from core import quicksong
-    return quicksong.quick_daily(day)
+    return _with_volumes(quicksong.quick_daily(day))
 
 
 def install_user_styles(json_text: str = "") -> dict:
@@ -1511,7 +1517,7 @@ def quick_from_melody(text: str, track: str, options: Optional[dict] = None) -> 
     box = _box_header(name, tr("Idea"), start_beat) + "\n" + _indent(source.text.strip("\n"))
     made["text"] = made["text"].rstrip("\n") + "\n\n" + header + box + "\n"
     made["idea"] = {"track": track, "key": key, "chords": " ".join(chords), "melody_track": name}
-    return made
+    return _with_volumes(made)
 
 
 def quick_read(text: str) -> Optional[dict]:

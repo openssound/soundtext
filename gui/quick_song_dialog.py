@@ -336,7 +336,8 @@ class QuickSongDialog(QDialog):
         """Il progetto del brano composto, con gli strumenti campionati se la spunta c'e' (None senza brano)."""
         if not self.song:
             return None
-        project = parse_project_text(self.song["text"], self.song["name"])
+        from core.stima_volumi import with_starting_volumes
+        project = parse_project_text(with_starting_volumes(self.song["text"]), self.song["name"])      # equilibrato gia' nell'ascolto
         if self.sfz_check.isChecked() and self._advice is not None:
             from core.sound_advice import apply_sfz
             apply_sfz(project, self._advice)
