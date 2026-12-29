@@ -188,7 +188,7 @@ Quattro battute, per vedere come funziona:
 5. **Progetto → Salva** (Ctrl+S): il brano diventa un file `.st` di
    testo.
 
-Per un brano già completo, senza scrivere niente: **Progetto → Nuovo brano in 60 secondi...**. Scegli un genere (50),
+Per un brano già completo, senza scrivere niente: **Progetto → Nuovo brano in 60 secondi...**. Scegli un genere (56),
 un'atmosfera e una durata, e se vuoi la **Formazione** (vedi sotto); **Componi e ascolta** scrive un brano intero, in sezioni (box) con accordi, basso, batteria,
 accompagnamento e melodia. **Un'altra** cambia il seme, **Sorprendimi** sceglie a caso; con **Dettagli** scegli anche
 tonalità, tempo, forma, organico e un giro di accordi tuo. Con **Crea il brano** diventa il progetto, da modificare
@@ -213,6 +213,17 @@ ritornello dell'orchestra e gli episodi del solista), **Notturno** (la mano sini
 napoletana** (strofa in minore, ritornello in maggiore, mandolino). In bossa nova, samba, polka, valzer, mazurka, tarantella, marcia,
 minuetto, balcanico e country il quinto numero del codice arriva a 36: dal 10 in su i temi sono composti con le proporzioni (ritmi, passi,
 ritorni) contate su musica libera. Di quella musica SoundText non contiene melodie.
+
+Gli ultimi sei generi: **Ragtime** (il pianoforte da solo: la sinistra marcia, la destra sincopa, il trio passa alla quarta), **Klezmer**
+(clarinetto, fisarmonica in levare, il modo con la seconda abbassata, tre colpi finali), **Gospel** (il solista, il coro che risponde, le
+mani, l'ultimo ritornello un semitono sopra), **Flamenco** (dodici tempi su quattro battute di 3/4, cadenza andalusa, falseta di chitarra),
+**Rumba gitana** (il ventaglio della chitarra e le mani in 4/4) e **Salsa** (clave, montuno, coro e mambo degli ottoni). Anche qui il quinto
+numero arriva a 36. Per ragtime, klezmer, flamenco e gospel le proporzioni sono contate su musica libera; per rumba e salsa, dove di musica
+libera ce n'è poca, i ritmi vengono dalla tradizione del genere. Anche gli accompagnamenti seguono quelli antichi: il basso cammina più spesso
+per gradi e gli accordi possono cambiare a metà battuta. Tango, canzone napoletana, quartetto, concerto e notturno hanno per questo due
+accompagnamenti e un gruppo di giri in più, gli ultimi numeri del secondo e del quarto posto del codice.
+Nella batteria (il terzo numero) le ultime varianti di pop, rock, funk, soul, hip hop, jazz, swing, disco, reggae, country, punk, samba,
+grunge, fusion e rock psichedelico sono frasi che cambiano battuta dopo battuta, con i colpi leggeri di rullante, contate su batteristi veri.
 
 **Formazione...** apre l'elenco di tutti gli strumenti disponibili (la batteria, i 128 General MIDI per famiglia e quelli di
 Gestione strumenti), ognuno con una casella: spunti quelli che devono suonare e confermi con **Conferma formazione**. Ogni

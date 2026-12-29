@@ -49,6 +49,39 @@ def until_change(chords, t: float, total: float) -> float:
     return min([s.start_beat for s in chords if s.start_beat > t + 1e-6] or [total])
 
 
+def approach(chords, t: float, total: float, here: int, scale, low: int, high: int):
+    """Il passo che porta il basso all'accordo di 't': il gradino della scala vicino alla sua fondamentale, dalla parte di 'here'. None
+    se il basso e' gia' li' o il brano finisce."""
+    from .newwave import _at
+    from .rock import _span_at
+    if t >= total - 1e-6:
+        return None
+    goal = min((m for m in range(low, high + 1) if m % 12 == _span_at(chords, t).root_pc), key=lambda m: (abs(m - here), m), default=_at(_span_at(chords, t).root_pc, low))
+    if goal == here:
+        return None
+    way = range(goal - 1, goal - 3, -1) if here < goal else range(goal + 1, goal + 3)
+    return next((m for m in way if m % 12 in scale and low <= m <= high and m != here), None)
+
+
+def led_grip(span, before, low: int, high: int) -> List[int]:
+    """Le tre voci dell'accordo nel rivolto piu' vicino a quello di prima: chi puo' resta ferma, le altre fanno un passo."""
+    from .newwave import _pcs
+    pcs = _pcs(span)[:3]
+    grips = []
+    for bottom in range(low, high - 5):
+        if bottom % 12 in pcs:
+            grip = [bottom]
+            while len(grip) < len(pcs):
+                grip.append(next(m for m in range(grip[-1] + 1, grip[-1] + 13) if m % 12 in pcs))
+            if grip[-1] <= high:
+                grips.append(grip)
+    if not grips:
+        return sorted(next(m for m in range(low, low + 12) if m % 12 == pc) for pc in pcs)
+    if not before:
+        return min(grips, key=lambda g: abs(sum(g) / len(g) - (low + high) / 2))
+    return min(grips, key=lambda g: (sum(min(abs(m - b) for b in before) for m in g) + abs(g[-1] - before[-1]) + 0.2 * abs(sum(g) / len(g) - (low + high) / 2), g))
+
+
 def cell_text(names: List[str]) -> str:
     return names[0] if len(names) == 1 else "[" + " ".join(names) + "]"
 
