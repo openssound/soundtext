@@ -95,12 +95,12 @@ def within(events: list, name: str, sung) -> list:
     if name == "Tuba":
         return events
     low, high, out = get_instrument(name).range_low, get_instrument(name).range_high, []
-    for t, d, notes, velocity in events:
+    for t, d, notes, velocity, *marks in events:
         voice = {p for a, b, p, _v in sung if a < t + d - 1e-6 and t < a + b - 1e-6}
         kept = {p if low <= p <= high else p + 12 * (-((p - low) // 12) if p < low else -((p - high + 11) // 12)) for p in notes}
         kept = sorted(p for p in kept if low <= p <= high and (p in notes or not any(abs(p - v) == 1 for v in voice)))
         if kept:
-            out.append((t, d, kept, velocity))
+            out.append((t, d, kept, velocity, *marks))
     return out
 
 

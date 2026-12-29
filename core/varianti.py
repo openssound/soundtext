@@ -18,7 +18,7 @@ from typing import List, Optional, Sequence, Tuple
 from core.i18n import tr
 
 from .temi import MORE_THEMES, THEMES
-from .varianti_dati import BASS, BROKEN, CHORDS, DRUM_BARS, DRUM_PHRASES, DRUMS, FORMS, GROOVES, LED, RETOUCH, SOUNDS
+from .varianti_dati import BASS, BROKEN, CHORDS, DRUM_BARS, DRUM_PHRASES, DRUMS, FORMS, GROOVES, LED, OWN, RETOUCH, SOUNDS
 
 ASPECTS = ("form", "groove", "drums", "sound", "theme")
 _TABLES = (FORMS, GROOVES, DRUMS, SOUNDS)
@@ -455,6 +455,8 @@ def groove(c: dict, bodies: dict, active, role: str, bars: int, bar_beats: float
         figure = _figure(c["genre"], number, part, role)
         if not figure or part not in active or not bodies.get(part) or not free_part(c, part):
             continue
+        if figure == OWN:
+            continue
         if figure in RETOUCH:
             made[part] = retouch(bodies[part], c["instruments"][part], figure, chords, total, bar_beats, tail=2 if last else 0)
             continue
@@ -562,6 +564,6 @@ def drums(c: dict, text: Optional[str], role: str, bars: int, bar_beats: float, 
     """La batteria della sezione nella variante scelta (quella di prima se la batteria e' stata scelta a mano)."""
     from .insieme import free_part
     number = c["variants"][2]
-    if not number or not text or role == "break" or not free_part(c, "drums"):
+    if not number or not text or role == "break" or not free_part(c, "drums") or DRUMS[c["genre"]][number - 1] == OWN:
         return text
     return beat(text, DRUMS[c["genre"]][number - 1], bars, bar_beats, tail=1 if last else 0)

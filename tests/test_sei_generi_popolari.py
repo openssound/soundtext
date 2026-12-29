@@ -120,3 +120,44 @@ def test_the_figures_counted_on_old_music_have_no_clashes(genre):
         song, project = _song(genre, seed=seed, variants=[0, number, 0, top[3], 0])
         _valid(q, song, 60)
         assert not harmony_check.check_project(project, melody_tracks=[_track(song, "melody")]), number
+
+
+@pytest.mark.parametrize("genre", ["tango", "napoletana", "flamenco", "rumba", "salsa"])
+def test_the_genres_that_play_their_own_variants_have_no_clashes(genre):
+    """Ogni numero delle varianti, con un tema composto ogni volta da capo."""
+    top = counts(genre)
+    for n in range(1, max(top[:4]) + 1):
+        mood = q.GENRES_DATA[genre]["moods"][n]
+        song, project = _song(genre, mood, seed=30 + n, variants=[min(n, t) for t in top[:4]] + [2 * n])
+        _valid(q, song, 60)
+        assert not harmony_check.check_project(project, melody_tracks=[_track(song, "melody")]), (genre, n)
+        assert "maj7" not in song["text"].split("\n\n", 1)[1] or genre == "salsa"
+
+
+def test_the_salsa_bass_jumps_over_the_downbeat_and_the_piano_never_stops():
+    """Il tumbao: dopo la prima battuta il basso attacca sul levare del due e sul quattro; il montuno suona in ogni battuta."""
+    song, project = _song("salsa", "festosa", seed=4)
+    section = next(s for s in song["sections"] if s["role"] == "chorus")
+    first = 4.0 * sum(s["bars"] for s in song["sections"][:song["sections"].index(section)])
+    bass = [s - first for s, _d, _p in _notes(project, _track(song, "bass")) if first + 4 <= s < first + 4.0 * section["bars"]]
+    piano = [s - first for s, _d, _p in _notes(project, _track(song, "comp")) if first <= s < first + 4.0 * section["bars"]]
+    assert sum(s % 4 in (1.5, 3.0) for s in bass) >= 0.75 * len(bass), bass
+    assert all(sum(4 * b <= s < 4 * b + 4 for s in piano) >= 4 for b in range(section["bars"]))
+
+
+def test_the_flamenco_guitar_leans_on_the_accents_of_the_twelve_beats():
+    from core.flamenco import ACCENTS, MARKS
+    for name, marks in MARKS.items():
+        strong = {beat for beat, how in marks if how in "DB"}
+        assert set(ACCENTS) <= {int(b) for b in strong}, name
+        assert all(a < b for (a, _x), (b, _y) in zip(marks, marks[1:]))
+
+
+def test_the_rumba_fan_has_sixteen_strokes_and_keeps_moving():
+    from core.flamenco import FANS, _STROKES
+    assert all(len(fan) == 16 and set(fan) - {"."} <= set(_STROKES) and fan.count(".") <= 2 for fan in FANS)
+
+
+def test_the_mandolin_shakes_the_long_notes_of_the_neapolitan_song():
+    song, _project = _song("napoletana", "romantica", seed=2)
+    assert song["choices"]["instruments"]["melody"] == "Acoustic_Guitar_Steel" and "$trem" in song["text"]

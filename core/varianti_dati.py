@@ -146,6 +146,7 @@ BASS = {
 }
 
 # ---- l'accompagnamento e il basso di ogni genere: {parte: figura} o {parte: (figura delle strofe, figura dei ritornelli)}
+OWN = "proprio"               # la variante la suona il modulo del genere
 GROOVES = {
     "pop": ({"comp": ("arp_rada", "plettro"), "bass": ("puntato", "ottavi_salto")}, {"comp": ("arp_dito", "tre_tre_due"), "bass": ("tre_tre_due", "tre_tre_due")},
             {"comp": ("meta", "anticipo"), "bass": ("meta", "sincopato")}, {"comp": ("quarti", "plettro_folk"), "bass": ("profondo", "ottavi")}),
@@ -219,16 +220,11 @@ GROOVES = {
     "notturno": ({"comp": ("arp_largo", "arp_onda")}, {"comp": ("arp_onda", "arp_rada")}, {"comp": ("arp_rada", "arp_largo")},
                  {"comp": ("arp_sospeso", "arp_notte")}, {"comp": ("arp_notte", "arp_sospeso")}),
     "reel": ({"comp": "due_quattro", "bass": "quarti"}, {"comp": ("ottavi", "due_quattro"), "bass": "meta"}, {"comp": "levare", "bass": ("quarti", "scala")}),
-    "tango": ({"comp": "tre_tre_due", "bass": "tre_tre_due"}, {"comp": ("due_quattro", "quarti"), "bass": "puntato"}, {"comp": ("quarti", "tre_tre_due"), "bass": ("quarti", "tre_tre_due")},
-              {"comp": ("habanera", "campo"), "bass": "habanera_passo"}, {"comp": ("quarti", "habanera"), "bass": ("cammina", "habanera")}),
-    "napoletana": ({"comp": ("arp_dito", "arp_onda")}, {"comp": ("arp_onda", "due_quattro"), "bass": ("meta", "puntato")}, {"comp": ("due_quattro", "arp_dito"), "bass": "meta"},
-                   {"comp": "chitarrata", "bass": ("passi", "cammina")}, {"comp": ("arp_onda", "chitarrata"), "bass": ("habanera", "passi")}),
+    # questi suonano le varianti da se' (il modulo del genere legge il numero): una figura generica ne romperebbe lo stile
+    "tango": ({"comp": OWN},) * 5, "napoletana": ({"comp": OWN},) * 5, "flamenco": ({"comp": OWN},) * 3, "rumba": ({"comp": OWN},) * 3, "salsa": ({"comp": OWN},) * 3,
     "ragtime": ({"comp": ("due_quattro", "ottavi")}, {"comp": ("levare", "ottavi")}, {"comp": ("ottavi", "tre_tre_due")}),
     "klezmer": ({"comp": "levare", "bass": "quarti"}, {"comp": ("tre_tre_due", "due_quattro"), "bass": "tre_tre_due"}, {"comp": ("due_quattro", "ottavi"), "bass": "meta"}),
     "gospel": ({"comp": ("quarti", "anticipo"), "bass": "quarti"}, {"comp": ("arp_onda", "meta"), "bass": "meta"}, {"comp": ("anticipo", "charleston"), "bass": ("puntato", "scala")}),
-    "flamenco": ({"comp": ("v_leggero", "v_dondolo")}, {"comp": ("v_dondolo", "v_secondo")}, {"comp": ("v_due", "v_leggero")}),
-    "rumba": ({"comp": ("sincopato", "tre_tre_due"), "bass": "tre_tre_due"}, {"comp": ("arp_dito", "ottavi_spinti"), "bass": "puntato"}, {"comp": ("tre_tre_due", "plettro"), "bass": ("meta", "tre_tre_due")}),
-    "salsa": ({"comp": ("charleston_levare", "ottavi_spinti")}, {"comp": ("anticipo", "sincopato"), "bass": "tre_tre_due"}, {"comp": ("ottavi_spinti", "anticipo"), "bass": "bossa_larga"}),
 }
 
 
@@ -382,7 +378,7 @@ DRUMS = {
     "psichedelico": ("tom", "a_quarti", "spinta", "frase_rock_levare"), "metal": ("a_quarti", "mezzo_tempo"),
     "modale": ("t_piatto", "t_quarti", "t_spazzole"), "bluesacustico": ("piede_mani", "piede_quarti", "piede_solo"),
     "folk": ("bordo", "due_quarti", "mezzo_rado"), "klezmer": ("due_quarti", "treno", "marcia_leggera"),
-    "gospel": ("t_shuffle", "t_shuffle_spinto", "t_lento"), "rumba": ("bordo_clave", "campana", "battimani"), "salsa": ("campana", "timbales", "bordo_clave"),
+    "gospel": ("t_shuffle", "t_shuffle_spinto", "t_lento"), "rumba": (OWN,) * 3, "salsa": (OWN,) * 3,
 }
 
 # ---- le forme (core.varianti.reshape): il nome del cambiamento
@@ -546,12 +542,12 @@ SOUNDS = {
              {"instruments": {"melody": ("Accordion",), "comp2": ("Banjo",)}, "prog": {"major": ("reel_down", "reel_high", "reel_swing"), "minor": ("reel_dorian", "reel_dark", "reel_dark")}},
              {"instruments": {"melody": ("Banjo",), "comp": ("Nylon_Guitar",)}, "prog": {"major": ("reel_home", "reel_lift", "reel_swing"), "minor": ("reel_dark", "reel_dark", "reel_dorian")}}),
     "tango": ({"instruments": {"melody": ("Violin",), "comp2": ("Accordion",)}, "prog": {"major": ("tango_bright", "tango_bright_song", "tango_trio_soft"), "minor": ("tango_descent", "tango_light", "tango_trio")}},
-              {"instruments": {"melody": ("Clarinet",)}, "prog": {"major": ("tango_bright", "tango_bright_song", "tango_trio"), "minor": ("tango_first", "tango_light", "tango_trio_soft")}},
-              {"instruments": {"melody": ("Flute",), "comp": ("Nylon_Guitar",)}, "prog": {"major": ("tango_bright", "tango_bright_song", "tango_trio_soft"), "minor": ("tango_descent", "tango_song", "tango_trio_soft")}},
+              {"prog": {"major": ("tango_bright", "tango_bright_song", "tango_trio"), "minor": ("tango_fate", "tango_light", "tango_trio_soft")}},
+              {"instruments": {"comp2": ("Cello",)}, "prog": {"major": ("tango_bright", "tango_bright_song", "tango_trio_soft"), "minor": ("tango_shade", "tango_song", "tango_trio_soft")}},
               {"prog": {"major": ("tango_smile", "tango_bright_song", "tango_trio"), "minor": ("tango_corner", "tango_song", "tango_smile")}}),
-    "napoletana": ({"instruments": {"melody": ("Violin",)}, "prog": {"major": ("naples_boat", "naples_open", "naples_sea"), "minor": ("naples_sigh", "naples_open", "naples_verse")}},
-                   {"instruments": {"melody": ("Accordion",), "horn": ("Clarinet",)}, "prog": {"major": ("naples_sea", "naples_open", "naples_sea"), "minor": ("naples_verse", "naples_open", "naples_verse")}},
-                   {"instruments": {"melody": ("Flute",)}, "prog": {"major": ("naples_boat", "naples_refrain", "naples_sea"), "minor": ("naples_sigh", "naples_refrain", "naples_verse")}},
+    "napoletana": ({"instruments": {"melody": ("Violin",), "comp2": ("Acoustic_Guitar_Steel",)}, "prog": {"major": ("naples_boat", "naples_open", "naples_sea"), "minor": ("naples_sigh", "naples_high", "naples_verse")}},
+                   {"instruments": {"melody": ("Acoustic_Guitar_Steel",), "comp2": ("Violin",)}, "prog": {"major": ("naples_serenade", "naples_high", "naples_sea"), "minor": ("naples_moon", "naples_refrain", "naples_verse")}},
+                   {"instruments": {"melody": ("Clarinet",), "comp2": ("Acoustic_Guitar_Steel",)}, "prog": {"major": ("naples_boat", "naples_refrain", "naples_sea"), "minor": ("naples_sigh", "naples_serenade", "naples_verse")}},
                    {"prog": {"major": ("naples_lull", "naples_refrain", "naples_sea"), "minor": ("naples_tide", "naples_lull", "naples_verse")}}),
     "ragtime": ({"prog": {"major": ("rag_circle", "rag_dim", "rag_trio_soft"), "minor": ("rag_minor_down", "rag_minor_turn", "rag_trio_soft")}},
                 {"instruments": {"melody": ("Clarinet",)}, "prog": {"major": ("rag_bright", "rag_turn", "rag_trio"), "minor": ("rag_minor", "rag_minor_turn", "rag_trio_soft")}},
@@ -562,13 +558,13 @@ SOUNDS = {
     "gospel": ({"instruments": {"melody": ("Trumpet",)}, "prog": {"major": ("gospel_circle", "gospel_shout", "gospel_walk"), "minor": ("gospel_minor_river", "gospel_minor_lift", "gospel_minor")}},
                {"instruments": {"melody": ("Harmonica",)}, "prog": {"major": ("gospel_river", "gospel_lift", "gospel_circle"), "minor": ("gospel_minor", "gospel_minor_river", "gospel_minor")}},
                {"instruments": {"melody": ("Tenor_Sax",), "comp": ("Electric_Piano_1",)}, "prog": {"major": ("gospel_river", "gospel_shout", "gospel_walk"), "minor": ("gospel_minor_river", "gospel_minor_lift", "gospel_minor")}}),
-    "flamenco": ({"instruments": {"melody": ("Flute",)}, "prog": {"major": ("flam_joy_song", "flam_joy", "flam_joy"), "minor": ("flam_home", "flam_deep", "flam_song")}},
-                 {"instruments": {"melody": ("Violin",)}, "prog": {"major": ("flam_joy", "flam_joy_song", "flam_joy"), "minor": ("flam_song", "flam_fall", "flam_deep")}},
-                 {"instruments": {"melody": ("Harmonica",)}, "prog": {"major": ("flam_joy_song", "flam_joy", "flam_joy_song"), "minor": ("flam_deep", "flam_song", "flam_fall")}}),
-    "rumba": ({"instruments": {"melody": ("Trumpet",)}, "prog": {"major": ("rumba_walk", "rumba_party", "rumba_sun"), "minor": ("rumba_night", "rumba_open", "rumba_fall")}},
-              {"instruments": {"melody": ("Flute",)}, "prog": {"major": ("rumba_sun", "rumba_party", "rumba_walk"), "minor": ("rumba_fall", "rumba_open", "rumba_night")}},
-              {"instruments": {"melody": ("Accordion",), "comp2": ("Flute",)}, "prog": {"major": ("rumba_walk", "rumba_party", "rumba_walk"), "minor": ("rumba_night", "rumba_song", "rumba_fall")}}),
+    "flamenco": ({"prog": {"major": ("flam_joy_song", "flam_joy", "flam_joy"), "minor": ("flam_lament", "flam_deep", "flam_song")}},
+                 {"prog": {"major": ("flam_joy", "flam_joy_song", "flam_joy"), "minor": ("flam_song", "flam_fall", "flam_deep")}},
+                 {"prog": {"major": ("flam_joy_song", "flam_joy", "flam_joy_song"), "minor": ("flam_deep", "flam_lament", "flam_fall")}}),
+    "rumba": ({"prog": {"major": ("rumba_walk", "rumba_party", "rumba_sun"), "minor": ("rumba_night", "rumba_open", "rumba_fall")}},
+              {"instruments": {"comp2": ("Violin",)}, "prog": {"major": ("rumba_sun", "rumba_party", "rumba_walk"), "minor": ("rumba_fall", "rumba_open", "rumba_night")}},
+              {"prog": {"major": ("rumba_walk", "rumba_party", "rumba_walk"), "minor": ("rumba_night", "rumba_song", "rumba_fall")}}),
     "salsa": ({"instruments": {"melody": ("Flute",)}, "prog": {"major": ("salsa_garden", "salsa_coro", "guajira"), "minor": ("salsa_harbor", "salsa_minor_coro", "salsa_minor_vamp")}},
               {"instruments": {"melody": ("Trombone",)}, "prog": {"major": ("salsa_sun", "salsa_garden", "guajira"), "minor": ("salsa_street", "salsa_harbor", "salsa_minor_vamp")}},
-              {"instruments": {"melody": ("Alto_Sax",), "comp": ("Electric_Piano_1",)}, "prog": {"major": ("salsa_garden", "salsa_sun", "guajira"), "minor": ("salsa_harbor", "salsa_street", "salsa_minor_vamp")}}),
+              {"instruments": {"melody": ("Trumpet",)}, "prog": {"major": ("salsa_garden", "salsa_sun", "guajira"), "minor": ("salsa_harbor", "salsa_street", "salsa_minor_vamp")}}),
 }

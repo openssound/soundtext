@@ -415,6 +415,12 @@ def generator_labels() -> dict:
         ("taranta_wharf", tr("Tarantella: molo (i-iv-V7-i-III-VII7-V7-i)")),
         ("taranta_square", tr("Tarantella: piazza (I-V7-I-IV-I-V7-I)")),
         ("taranta_feast", tr("Tarantella: festa (I-V7-I-I7-IV-I-V7-I)")),
+        ("tango_fate", tr("Tango: destino (i-VI7-V7-i-iv-i-II7-V7-i)")),
+        ("tango_shade", tr("Tango: ombra (i-I7-iv-bII-i-iv-V7-i)")),
+        ("naples_serenade", tr("Napoletana: serenata (I-VI7-ii-V7-I-iv-I-V7-I)")),
+        ("naples_high", tr("Napoletana: acuto (IV-iv-I-VI7-II7-V7-I)")),
+        ("naples_moon", tr("Napoletana: luna (i-iv-V7-i-bII-i-V7-i)")),
+        ("flam_lament", tr("Flamenco: lamento (V-VI-V-i-VII-VI-V)")),
     ]
     intensity_labels = [
         ("light", tr("Leggera (strofa, intro)")),

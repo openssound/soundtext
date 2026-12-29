@@ -128,10 +128,11 @@ def _melody_notes(body: str) -> Optional[List[Tuple[float, float, int, int]]]:
 
 
 def _write(events: Sequence[Tuple[float, float, Sequence[int], int]], total: float, grid: int = 8) -> str:
-    """Il testo [N:] di accordi/note [(inizio, durata, note, velocity)] sulla griglia 'grid' (8 = ottavi); le pause fra uno e l'altro."""
+    """Il testo [N:] di accordi/note [(inizio, durata, note, velocity)] sulla griglia 'grid' (8 = ottavi); le pause fra uno e l'altro.
+    Un quinto elemento e' l'abbellimento della nota ("$trem", "$arp")."""
     unit = 4.0 / grid
     tokens, cursor = [f"{grid}:"], 0.0
-    for start, dur, notes, vel in sorted(events, key=lambda e: e[0]):
+    for start, dur, notes, vel, *marks in sorted(events, key=lambda e: e[0]):
         if start < cursor - 1e-6:
             continue
         slots_gap = int(round((start - cursor) / unit))
@@ -140,7 +141,7 @@ def _write(events: Sequence[Tuple[float, float, Sequence[int], int]], total: flo
         n = max(1, int(round(dur / unit)))
         names = [_note_token(p % 12, p // 12 - 1) for p in sorted(set(notes))]
         body = names[0] if len(names) == 1 else "[" + " ".join(names) + "]"
-        tokens.append(f"{max(1, min(127, vel))}@ {n if n > 1 else ''}{body}")
+        tokens.append(f"{max(1, min(127, vel))}@ {n if n > 1 else ''}{body}{''.join(marks)}")
         cursor = start + n * unit
     rest = int(round((total - cursor) / unit))
     if rest > 0:
@@ -324,7 +325,7 @@ def freddie_green(chords, total: float, bar_beats: float, low: int = 50, high: i
 
 
 _UNITS = {"2:": 2.0, "4:": 1.0, "8:": 0.5, "16:": 0.25, "32:": 0.125, "4T:": 2 / 3.0, "8T:": 1 / 3.0, "16T:": 1 / 6.0}
-_TOKEN = re.compile(r"\d*\[[^\]]*\]~?|\S+")
+_TOKEN = re.compile(r"\d*\[[^\]]*\](?:\$\w+)*~?|\S+")
 _VEL = re.compile(r"\d+@$")
 _REST = re.compile(r"\d*r~?$")
 _PLINKS = {"major": (-5, -3, 0), "minor": (-5, -2, 0)}      # sol la do (in minore sol sib do): le tre note acute del pianoforte

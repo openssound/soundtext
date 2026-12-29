@@ -152,7 +152,7 @@ def test_the_tables_are_well_made():
         for entry in entries:
             for part, figures in entry.items():
                 for figure in figures if isinstance(figures, tuple) else (figures,):
-                    if figure is None:
+                    if figure is None or figure == D.OWN:            # la suona il modulo del genere
                         continue
                     if figure in D.LED and part != "bass":
                         assert max(x + d for x, d, _w in D.LED[figure]) <= beats + 1e-6, (genre, figure)
@@ -163,7 +163,7 @@ def test_the_tables_are_well_made():
                     assert max(s + d for s, d, _x in cell) <= beats + 1e-6, (genre, figure)
                     assert all(a[0] + a[1] <= b[0] + 1e-6 for a, b in zip(cell, cell[1:])), (genre, figure)
     for genre, names in D.DRUMS.items():
-        for name in (bar for n in names for bar in D.DRUM_PHRASES.get(n, (n,))):
+        for name in (bar for n in names for bar in D.DRUM_PHRASES.get(n, (n,)) if bar != D.OWN):
             lengths = {len(d) for _p, d in D.DRUM_BARS[name] if d}
             assert lengths == {{"4/4": 16, "3/4": 12, "6/8": 12, "7/8": 14}[q.GENRES_DATA[genre]["meter"]]} or name.startswith(("t_", "swing_")) and lengths == {12}, name
             assert all(p == "*" or p in PERCUSSION_MAP for p, _d in D.DRUM_BARS[name]), name

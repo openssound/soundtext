@@ -213,9 +213,8 @@ The last six genres: **Ragtime** (solo piano: the left hand marches, the right h
 (clarinet, off-beat accordion, the mode with the lowered second, three final hits), **Gospel** (the soloist, the choir answering, hand
 claps, the last refrain a semitone higher), **Flamenco** (twelve beats over four bars of 3/4, Andalusian cadence, guitar falseta),
 **Gypsy rumba** (the guitar's fan strum and hand claps in 4/4) and **Salsa** (clave, montuno, coro and brass mambo). Here too the fifth
-number goes up to 36. For ragtime, klezmer, flamenco and gospel the proportions are counted on free music; for rumba and salsa, where
-little free music exists, the rhythms come from the tradition of the genre. The accompaniments follow the old ones too: the bass more often
-moves by step and chords can change halfway through a bar. For this, tango, Neapolitan song, quartet, concerto and nocturne have two more
+number goes up to 36. For ragtime, klezmer and gospel the proportions are counted on free music. The accompaniments follow the old ones too: the bass more often
+moves by step and chords can change halfway through a bar. For this, quartet, concerto and nocturne have two more
 accompaniments and one more set of progressions, the last numbers in the second and fourth place of the code.
 For the drums (the third number) the last variants of pop, rock, funk, soul, hip hop, jazz, swing, disco, reggae, country, punk, samba,
 grunge, fusion and psychedelic rock are phrases that change from bar to bar, with soft snare touches, counted on real drummers.
@@ -225,6 +224,12 @@ The same goes for waltz, polka, mazurka, march, minuet and country, with two mor
 songs; waltz, march, minuet and country also have one more set of progressions.
 Balkan and tarantella have two more accompaniments and two more sets of progressions, counted on old dances with written chords: in the
 Balkan one the VII degree and the minor V come back, in the tarantella the bass marks the two beats and the chords answer.
+
+Tango, Neapolitan song, flamenco, Gypsy rumba and salsa compose every tune with the figures of their own style, and the numbers of the code
+choose only ways of playing that belong to the genre: in **tango** the marcato, the síncopa, the three-three-two or the habanera, with the bass
+sliding into the downbeat; in the **Neapolitan song** the mandolin tremolo, or violin and clarinet singing over the guitar; in **flamenco** the
+twelve-beat compás with accents on 1, 4, 7, 9 and 11 and the fan strums; in **rumba** the right hand that never stops; in **salsa** the piano
+montuno and the bass that anticipates the chord.
 
 **Lineup...** opens the list of all the instruments available (drums, the 128 General MIDI ones by family, and those of
 Instrument manager), each with a box: tick the ones that should play and confirm with **Confirm lineup**. Each instrument
