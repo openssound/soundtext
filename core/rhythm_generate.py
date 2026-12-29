@@ -2884,6 +2884,17 @@ PROGRESSION_STYLES: Dict[str, dict] = {
     "waltz_lamp": {"mode": "major", "plain": True, "chords": [(0, "", 1), (7, "7", 1), (7, "7", 1), (0, "", 1), (0, "7", 1), (5, "", 1), (7, "7", 1), (0, "", 1)]},
     "waltz_river": {"mode": "minor", "plain": True, "chords": [(0, "m", 1), (10, "7", 1), (3, "", 1), (3, "7", 1), (8, "", 1), (5, "m", 1), (7, "7", 1), (0, "m", 1)]},
     "waltz_veil": {"mode": "minor", "plain": True, "chords": [(0, "m", 1), (7, "7", 1), (0, "m", 1), (0, "7", 1), (5, "m", 1), (0, "m", 1), (7, "7", 1), (0, "m", 1)]},
+    # contati sulle danze balcaniche con gli accordi scritti (il VII grado, il V minore) e sulle tarantelle antiche
+    "balkan_lantern": {"mode": "major", "plain": True, "flats": True, "chords": [(0, "", 2), (10, "m", 1), (0, "", 2), (5, "m", 1), (10, "m", 1), (0, "", 1)]},
+    "balkan_bridge": {"mode": "major", "plain": True, "flats": True, "chords": [(0, "", 1), (10, "m", 1), (0, "", 1), (10, "m", 1), (5, "m", 2), (10, "m", 1), (0, "", 1)]},
+    "balkan_well": {"mode": "major", "plain": True, "flats": True, "chords": [(5, "m", 1), (0, "", 1), (5, "m", 1), (0, "", 1), (10, "m", 2), (0, "", 2)]},
+    "balkan_meadow": {"mode": "minor", "plain": True, "flats": True, "chords": [(0, "m", 2), (10, "", 1), (0, "m", 1), (5, "m", 1), (0, "m", 1), (10, "", 1), (0, "m", 1)]},
+    "balkan_mill": {"mode": "minor", "plain": True, "flats": True, "chords": [(0, "m", 1), (7, "m", 1), (0, "m", 1), (7, "m", 1), (3, "", 1), (10, "", 1), (7, "7", 1), (0, "m", 1)]},
+    "balkan_candle": {"mode": "minor", "plain": True, "flats": True, "chords": [(0, "m", 2), (0, "7", 1), (5, "m", 1), (7, "7", 2), (0, "m", 2)]},
+    "taranta_sun": {"mode": "minor", "plain": True, "chords": [(0, "m", 2), (7, "7", 1), (0, "m", 1), (7, "7", 1), (0, "m", 1), (7, "7", 1), (0, "m", 1)]},
+    "taranta_wharf": {"mode": "minor", "plain": True, "chords": [(0, "m", 1), (5, "m", 1), (7, "7", 1), (0, "m", 1), (3, "", 1), (10, "7", 1), (7, "7", 1), (0, "m", 1)]},
+    "taranta_square": {"mode": "major", "plain": True, "chords": [(0, "", 2), (7, "7", 1), (0, "", 1), (5, "", 1), (0, "", 1), (7, "7", 1), (0, "", 1)]},
+    "taranta_feast": {"mode": "major", "plain": True, "chords": [(0, "", 1), (7, "7", 1), (0, "", 1), (0, "7", 1), (5, "", 1), (0, "", 1), (7, "7", 1), (0, "", 1)]},
 }
 
 # Con la variabilita', un accordo puo' "colorarsi" (settima, nona, sus...)

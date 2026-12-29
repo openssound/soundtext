@@ -243,14 +243,14 @@ def test_the_progressions_counted_on_old_music_keep_their_chords():
     """I giri «plain» non prendono sostituti di tritono ne' altri colori, a nessuna variabilita'."""
     from core.rhythm_generate import PROGRESSION_STYLES, generate_chord_progression
     plain = [name for name, spec in PROGRESSION_STYLES.items() if spec.get("plain")]
-    assert len(plain) >= 19
+    assert len(plain) >= 29
     for name in plain:
         key = "C" if PROGRESSION_STYLES[name]["mode"] == "major" else "Am"
         first = generate_chord_progression(key, name, bars=8, variability=0.0, seed=1)
         assert all(generate_chord_progression(key, name, bars=8, variability=1.0, seed=s) == first for s in range(12)), name
 
 
-@pytest.mark.parametrize("genre", ["valzer", "polka", "mazurka", "marcia", "minuetto", "country"])
+@pytest.mark.parametrize("genre", ["valzer", "polka", "mazurka", "marcia", "minuetto", "country", "balcanico78", "tarantella"])
 def test_the_dances_have_a_bass_that_stays_near(genre):
     """Nei balli antichi il basso resta sulla nota comune o va vicino; la frase di quattro battute si chiude sulla fondamentale."""
     from types import SimpleNamespace

@@ -4035,5 +4035,15 @@
  "Minuetto: specchio (i-V7-i-iv-VII7-III-V7-i)": "Minueto: espejo (i-V7-i-iv-VII7-III-V7-i)",
  "Country: veranda (I-IV-I-II7-V7-I-I7-IV-I-V7-I)": "Country: porche (I-IV-I-II7-V7-I-I7-IV-I-V7-I)",
  "Country: binari (I-I7-IV-I-VI7-II7-V7-I-IV-I)": "Country: raíles (I-I7-IV-I-VI7-II7-V7-I-IV-I)",
- "Country: polvere (i-VII-i-V7-i-I7-iv-i-V7-i)": "Country: polvo (i-VII-i-V7-i-I7-iv-i-V7-i)"
+ "Country: polvere (i-VII-i-V7-i-I7-iv-i-V7-i)": "Country: polvo (i-VII-i-V7-i-I7-iv-i-V7-i)",
+ "Balcanico: lanterna (I-bvii-I-iv-bvii-I)": "Balcánico: linterna (I-bvii-I-iv-bvii-I)",
+ "Balcanico: ponte di pietra (I-bvii-I-bvii-iv-bvii-I)": "Balcánico: puente de piedra (I-bvii-I-bvii-iv-bvii-I)",
+ "Balcanico: pozzo (iv-I-iv-I-bvii-I)": "Balcánico: pozo (iv-I-iv-I-bvii-I)",
+ "Balcanico: prato (i-VII-i-iv-i-VII-i)": "Balcánico: prado (i-VII-i-iv-i-VII-i)",
+ "Balcanico: mulino (i-v-i-v-III-VII-V7-i)": "Balcánico: molino (i-v-i-v-III-VII-V7-i)",
+ "Balcanico: candela (i-I7-iv-V7-i)": "Balcánico: vela (i-I7-iv-V7-i)",
+ "Tarantella: sole (i-V7-i-V7-i-V7-i)": "Tarantela: sol (i-V7-i-V7-i-V7-i)",
+ "Tarantella: molo (i-iv-V7-i-III-VII7-V7-i)": "Tarantela: muelle (i-iv-V7-i-III-VII7-V7-i)",
+ "Tarantella: piazza (I-V7-I-IV-I-V7-I)": "Tarantela: plaza (I-V7-I-IV-I-V7-I)",
+ "Tarantella: festa (I-V7-I-I7-IV-I-V7-I)": "Tarantela: fiesta (I-V7-I-I7-IV-I-V7-I)"
 }

@@ -405,6 +405,16 @@ def generator_labels() -> dict:
         ("country_porch", tr("Country: veranda (I-IV-I-II7-V7-I-I7-IV-I-V7-I)")),
         ("country_rails", tr("Country: binari (I-I7-IV-I-VI7-II7-V7-I-IV-I)")),
         ("country_dust", tr("Country: polvere (i-VII-i-V7-i-I7-iv-i-V7-i)")),
+        ("balkan_lantern", tr("Balcanico: lanterna (I-bvii-I-iv-bvii-I)")),
+        ("balkan_bridge", tr("Balcanico: ponte di pietra (I-bvii-I-bvii-iv-bvii-I)")),
+        ("balkan_well", tr("Balcanico: pozzo (iv-I-iv-I-bvii-I)")),
+        ("balkan_meadow", tr("Balcanico: prato (i-VII-i-iv-i-VII-i)")),
+        ("balkan_mill", tr("Balcanico: mulino (i-v-i-v-III-VII-V7-i)")),
+        ("balkan_candle", tr("Balcanico: candela (i-I7-iv-V7-i)")),
+        ("taranta_sun", tr("Tarantella: sole (i-V7-i-V7-i-V7-i)")),
+        ("taranta_wharf", tr("Tarantella: molo (i-iv-V7-i-III-VII7-V7-i)")),
+        ("taranta_square", tr("Tarantella: piazza (I-V7-I-IV-I-V7-I)")),
+        ("taranta_feast", tr("Tarantella: festa (I-V7-I-I7-IV-I-V7-I)")),
     ]
     intensity_labels = [
         ("light", tr("Leggera (strofa, intro)")),

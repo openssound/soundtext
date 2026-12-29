@@ -223,6 +223,8 @@ Solo piano and ballad have two more accompaniments and one more set of progressi
 the bass goes to the nearest note of the chord and the other voices move as little as possible.
 The same goes for waltz, polka, mazurka, march, minuet and country, with two more accompaniments counted on old dances and traditional
 songs; waltz, march, minuet and country also have one more set of progressions.
+Balkan and tarantella have two more accompaniments and two more sets of progressions, counted on old dances with written chords: in the
+Balkan one the VII degree and the minor V come back, in the tarantella the bass marks the two beats and the chords answer.
 
 **Lineup...** opens the list of all the instruments available (drums, the 128 General MIDI ones by family, and those of
 Instrument manager), each with a box: tick the ones that should play and confirm with **Confirm lineup**. Each instrument

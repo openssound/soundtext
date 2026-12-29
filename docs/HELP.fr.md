@@ -228,6 +228,8 @@ Piano seul et ballade ont deux accompagnements et un groupe de progressions de p
 XIXe siècle : la basse va à la note de l'accord la plus proche et les autres voix bougent le moins possible.
 De même pour valse, polka, mazurka, marche, menuet et country, avec deux accompagnements de plus comptés sur les danses anciennes et les
 chansons traditionnelles ; valse, marche, menuet et country ont aussi un groupe de progressions de plus.
+Balkanique et tarentelle ont deux accompagnements et deux groupes de progressions de plus, comptés sur les danses anciennes aux accords
+écrits : dans le balkanique reviennent le VIIe degré et le V mineur, dans la tarentelle la basse marque les deux temps et les accords répondent.
 
 **Formation...** ouvre la liste de tous les instruments disponibles (la batterie, les 128 General MIDI par famille et ceux de
 la Gestion des instruments), chacun avec une case : cochez ceux qui doivent jouer et validez avec **Confirmer la formation**.
