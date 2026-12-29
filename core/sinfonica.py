@@ -7,7 +7,10 @@ la forma, le frasi di quattro battute, i gesti dell'orchestra e le cadenze; i te
     lo sviluppo che passa per tonalita' vicine, la ripresa con tutti e due i temi a casa, la coda;
   - il primo tema e' un gesto (l'arpeggio che sale, le note ribattute, la domanda e la risposta), il secondo canta;
   - il piano e il forte si alternano a frasi intere: gli archi da soli, poi tutti, coi corni e i timpani sulla tonica e la dominante;
-  - gli archi accompagnano con le note ribattute, l'arpeggio spezzato o le sincopi; i legni riprendono la coda delle frasi.
+  - gli archi accompagnano con le note ribattute, l'arpeggio spezzato o le sincopi; i legni riprendono la coda delle frasi;
+  - quanto suona ogni famiglia viene dalle partiture di fine Settecento e primo Ottocento (misurate battuta per battuta): nel forte ci sono
+    quasi tutti, ma i timpani e gli ottoni solo in una battuta su due o tre; nel piano pochi fiati a turno; il flauto raddoppia il tema
+    all'ottava, il secondo tema passa ai legni, e alle cadenze tutta l'orchestra tace.
 
 I gradi si contano sulla scala (0 = la tonica, 7 = l'ottava); ogni figura dura due battute.
 """
@@ -128,13 +131,25 @@ def symphony_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar
 ENGINES = {"galante": ("ribattute", "spezzato"), "festoso": ("ribattute", "colpi"), "tempesta": ("sincope", "ribattute"), "cantabile": ("spezzato", "tenute")}
 
 
+def seats(taken) -> Dict[str, str]:
+    """I fiati che si aggiungono a quelli gia' scelti {parte: strumento}: l'altro legno, il legno grave, la tromba."""
+    out: Dict[str, str] = {}
+    for part, names in (("reed", ("Oboe", "Clarinet", "Flute")), ("low_reed", ("Bassoon", "Flute", "Clarinet")), ("trumpet", ("Trumpet",))):
+        name = next((n for n in names if n not in taken and n not in out.values()), None)
+        if name:
+            out[part] = name
+    return out
+
+
 def strings(chords, total: float, scale, engine: str, velocity, low: int = 53) -> list:
-    """I secondi violini e le viole. 'velocity': la forza a ogni battito."""
+    """I secondi violini e le viole. 'velocity': la forza a ogni battito. Nel piano le note ribattute lasciano respirare la battuta."""
     out = []
     for k in range(int(round(2 * total))):
         t = k / 2.0
         grip = _grip(_span_at(chords, t), scale, low)
         v = velocity(t)
+        if engine == "ribattute" and v < 84 and k % 8 in (0, 4):
+            continue
         if engine == "ribattute":
             out.append((t, 0.5, grip, v - (0 if k % 8 == 0 else 6 if k % 2 == 0 else 10)))
         elif engine == "spezzato":
@@ -160,17 +175,22 @@ def basses(chords, total: float, engine: str, velocity) -> list:
         v = velocity(float(beat))
         if engine in ("ribattute", "colpi", "sincope"):
             low = root if beat % 4 != 2 or v < 84 else third
-            if v >= 84 or beat % 2 == 0:
-                out.append((float(beat), 1.0 if v >= 84 else 1.0, [low], v - (0 if beat % 4 == 0 else 6)))
+            if v >= 84 and beat % 8 >= 4 and engine != "colpi":         # nel forte la seconda battuta a crome
+                out += [(beat + h, 0.5, [low], v - (0 if beat % 4 == 0 and not h else 8)) for h in (0.0, 0.5)]
+            elif v >= 84 or beat % 2 == 0 or beat % 8 == 7:
+                out.append((float(beat), 1.0, [low], v - (0 if beat % 4 == 0 else 6)))
         elif beat % 2 == 0:
             out.append((float(beat), 2.0, [root if beat % 4 == 0 or _span_at(chords, beat - 2.0) is not span else third], v))
     return out
 
 
-def brass_and_drums(chords, bars: int, tonic: int, low: int, forte, velocity: int, figure) -> list:
-    """I corni o i timpani: solo tonica e dominante, solo dove l'orchestra suona forte e l'accordo le contiene."""
+def brass_and_drums(chords, bars: int, tonic: int, low: int, forte, velocity: int, figure, rest=()) -> list:
+    """I corni, le trombe o i timpani: solo tonica e dominante, solo dove l'orchestra suona forte e l'accordo le contiene.
+    'rest': le battute su quattro in cui tacciono."""
     out = []
     for bar in range(bars):
+        if bar % 4 in rest:
+            continue
         for s, d in figure[bar % len(figure)]:
             t = 4.0 * bar + s
             if not forte(t):
@@ -193,7 +213,9 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
 
     def forte(t: float) -> bool:
         """Dove suonano tutti: la seconda meta' del primo tema, la ripresa, la fine dello sviluppo, la chiusa del secondo tema, la coda."""
-        return role in ("intro", "end") or role == "verse" and (t >= total / 2 or turn > 0 and not slow) \
+        if slow:                                             # il tempo lento e' quasi tutto piano
+            return role == "end" or role == "verse" and turn > 0 and t >= total / 2 or role == "bridge" and t >= total / 2
+        return role in ("intro", "end") or role == "verse" and (t >= total / 2 or turn > 0) \
             or role == "bridge" and t >= total / 2 or role in ("chorus", "loop") and t >= total * 3 / 4
 
     def force(t: float) -> int:
@@ -201,9 +223,12 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
             return int(76 + 22 * t / total) - down
         return (92 if forte(t) else 76) - down - (6 if slow else 0)
     stop, out = total - 4.0 if ring else total, {}
+    ends = max((t + d for t, d, _p, _v in sung), default=total - 2.0)
+    hush = max(ends, total - 2.0) if not ring and role in ("intro", "verse", "bridge") and ends <= total - 1.0 + 1e-6 else total       # la pausa di tutti
     hits = ((0.0, 1.0, 100), (1.0, 1.0, 96), (2.0, 2.0, 102)) if not slow else ((0.0, 4.0, 84),)
 
     def line(part: str, events: list, final) -> str:
+        events = [(t, min(d, hush - t), n, v) for t, d, n, v in events if t < hush - 1e-6]
         if ring:
             events = [(t, min(d, stop - t), n, v) for t, d, n, v in events if t < stop - 1e-6] + [(stop + s, d, final(_span_at(chords, stop)), v - down) for s, d, v in hits]
         events = within(events, c["instruments"][part], sung)
@@ -215,30 +240,68 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
     if role == "intro":                                      # gli accordi che aprono, poi il motore da solo
         blows = [(4.0 * b + s, d) for b in range(0, bars, 2) for s, d in ((0.0, 1.0), (1.5, 0.5), (2.0, 1.0))]
         rest = [e for e in strings(chords, total, scale, engine, force) if e[0] % 8 >= 4]
-        comp = [(t, d, _grip(_span_at(chords, t), scale, 55), 96 - down - (8 if slow else 0)) for t, d in blows] + rest
-        bass = [(t, d, [_at(_span_at(chords, t).root_pc, 36)], 96 - down - (8 if slow else 0)) for t, d in blows] + [e for e in basses(chords, total, engine, force) if e[0] % 8 >= 4]
+        comp = [(t, d, _grip(_span_at(chords, t), scale, 55), 96 - down - (20 if slow else 0)) for t, d in blows] + rest
+        bass = [(t, d, [_at(_span_at(chords, t).root_pc, 36)], 96 - down - (20 if slow else 0)) for t, d in blows] + [e for e in basses(chords, total, engine, force) if e[0] % 8 >= 4]
     else:
         comp, bass = strings(chords, total, scale, engine, force), basses(chords, total, engine, force)
     if free_part(c, "comp"):
         out["comp"] = line("comp", _clear(sorted(comp, key=lambda e: e[0]), sung), lambda span: _grip(span, scale, 55))
     if free_part(c, "bass"):
         out["bass"] = line("bass", sorted(bass, key=lambda e: e[0]), lambda span: [_at(span.root_pc, 36)])
-    if free_part(c, "comp2"):                                # i legni: tengono l'armonia nel forte, nel piano rispondono alla voce
-        held, t = [], 0.0
+    lead, theme = c["instruments"].get("melody"), sung
+    if role in ("chorus", "loop") and c["instruments"].get("reed") and lead not in ("Flute", "Oboe", "Clarinet") and sung:
+        first = [n for n in sung if n[0] < total / 2 - 1e-6]                  # il secondo tema: la prima frase ai legni, la seconda ai violini
+        own = [n for n in sung if n[0] >= total / 2 - 1e-6]
+        if first and own and all(abs(2 * t - round(2 * t)) < 1e-6 and abs(2 * d - round(2 * d)) < 1e-6 for t, d, _p, _v in sung):
+            out["melody"], theme = _write([(t, d, [p], v) for t, d, p, v in own], total, 8), first
+            out["reed"] = _write(within([(t, d, [p], v) for t, d, p, v in first], c["instruments"]["reed"], ()), total, 8)
+
+    def chords_held(low: int, voices: slice, where, velocity: int) -> list:
+        """Le note tenute di due strumenti uguali, dove 'where' lo dice, fino al cambio d'accordo."""
+        events, t = [], 0.0
         while t < total - 1e-6:
-            end = min(until_change(chords, t, total), t + 4.0)
-            if forte(t):
-                held.append((t, end - t, _grip(_span_at(chords, t), scale, 64), 74 - down))
+            end = min(until_change(chords, t, total), (t // 4 + 1) * 4)
+            if where(t):
+                events.append((t, end - t, _grip(_span_at(chords, t), scale, low)[voices], velocity + (6 if forte(t) else 0)))
             t = end
+        return events
+
+    def struck(events: list) -> list:
+        """Nell'introduzione i fiati battono gli accordi con gli archi."""
+        if role != "intro":
+            return events
+        return [(4.0 * b + s, d, _grip(_span_at(chords, 4.0 * b), scale, 64)[:2], 78 - down) for b in range(0, bars, 2) for s, d in ((0.0, 1.0), (1.5, 0.5), (2.0, 1.0))]
+    # se il legno scelto e' il fagotto, fa lui il grave e il flauto aggiunto il primo legno
+    top, deep = ("low_reed", "comp2") if c["instruments"].get("comp2") == "Bassoon" else ("comp2", "low_reed")
+    if free_part(c, top):                                    # il primo legno: raddoppia il tema nel forte, nel piano risponde alla voce
+        name = c["instruments"][top]
+        double = [(t, d, [p + (12 if name == "Flute" and p + 12 <= 91 else 0)], 74 - down) for t, d, p, _v in sung if forte(t) and t % 16 < 8 or role == "end"] \
+            if name in ("Flute", "Oboe") else []
+        busy = {int(t // 4) for t, *_rest in double}
+        held = struck(chords_held(64, slice(None), lambda t: forte(t) and int(t // 4) not in busy, 68 - down))
         talk = [e for e in answers(chords, sung, total, scale, 64, 86, 78 - down) if not forte(e[0])] if role in ("verse", "chorus", "bridge") else []
-        events = sorted(held + talk, key=lambda e: e[0])
-        out["comp2"] = line("comp2", _clear(events, sung), lambda span: _grip(span, scale, 64)) if events or ring else ""
-    if free_part(c, "horn"):
-        long = (((0.0, 2.0), (2.0, 2.0)), ((0.0, 4.0),)) if slow else (((0.0, 1.0), (1.0, 0.5), (1.5, 0.5), (2.0, 2.0)), ((0.0, 2.0), (2.0, 2.0)))
-        events = brass_and_drums(chords, bars, tonic, 55, forte, 84 - down, long)
+        events = sorted(double + held + talk, key=lambda e: e[0])
+        out[top] = line(top, _clear(events, sung), lambda span: _grip(span, scale, 64)) if events or ring else ""
+    if "reed" in c["instruments"] and "reed" not in out:     # l'altro legno: tiene l'armonia, nel piano solo in fondo alle frasi
+        events = struck(chords_held(67, slice(0, 2), lambda t: forte(t) or t % 16 >= 8, 54 - down))
+        out["reed"] = line("reed", _clear(events, sung), lambda span: _grip(span, scale, 67)[:2])
+    if free_part(c, deep):                                   # i fagotti: nel forte coi bassi, nel piano due note tenute a turno coi legni
+        low = [(t, d, [n[0] + 12], v - 16) for t, d, n, v in bass if forte(t)]
+        soft = [] if role == "intro" else chords_held(48, slice(0, 2), lambda t: not forte(t) and (t % 16 < 8 if role != "chorus" else True), 58 - down)
+        out[deep] = line(deep, _clear(sorted(low + soft, key=lambda e: e[0]), theme), lambda span: _grip(span, scale, 48)[:2])
+    if free_part(c, "horn"):                                 # i corni: nel piano una nota tenuta in fondo alla frase
+        long = (((0.0, 2.0), (2.0, 2.0)), ((0.0, 4.0),)) if slow else (((0.0, 1.0), (1.0, 0.5), (1.5, 0.5), (2.0, 2.0)), ((0.0, 4.0),))
+        events = brass_and_drums(chords, bars, tonic, 55, forte, 84 - down, long, () if role in ("intro", "end") else (2,))
+        if role != "intro":
+            events += brass_and_drums(chords, bars, tonic, 55, lambda t: not forte(t), 66 - down, (((0.0, 4.0),),), (0, 1, 2) if not slow else (0, 1))
+        events = sorted(events, key=lambda e: e[0])
         out["horn"] = line("horn", _clear(events, sung), lambda span: [_at(span.root_pc, 53), _at(span.root_pc, 53) + (span.third or 4)]) if events or ring else ""
+    beats = (((0.0, 1.0),), ()) if slow else (((0.0, 1.0), (2.0, 0.5), (2.5, 0.5), (3.0, 1.0)), ((0.0, 1.0),))
+    closes = lambda t: forte(t) and role != "chorus" or role == "chorus" and not slow and t >= total - 8.0
+    if "trumpet" in c["instruments"]:                        # le trombe: coi timpani, la tonica e la dominante
+        events = brass_and_drums(chords, bars, tonic, 67, closes, 78 - down, beats, () if role in ("intro", "end") else (1,))
+        out["trumpet"] = line("trumpet", _clear(events, sung), lambda span: [_at(span.root_pc, 67)]) if events or ring else ""
     if free_part(c, "pad") and c["instruments"]["pad"] == "Timpani":
-        beats = (((0.0, 1.0),), ()) if slow else (((0.0, 1.0), (2.0, 0.5), (2.5, 0.5), (3.0, 1.0)), ((0.0, 1.0),))
-        events = brass_and_drums(chords, bars, tonic, 41, lambda t: forte(t) and role != "chorus" or role == "chorus" and t >= total - 8.0, 86 - down, beats)
+        events = brass_and_drums(chords, bars, tonic, 41, closes, 86 - down, beats, () if role in ("intro", "end") else (1, 2))
         out["pad"] = line("pad", events, lambda span: [_at(span.root_pc, 41)]) if events or ring else ""
     return out

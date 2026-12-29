@@ -12,7 +12,7 @@ import sys
 
 import pytest
 
-_GENRE_COUNT = 44
+_GENRE_COUNT = 50
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MOBILE = os.path.join(ROOT, "mobile")
@@ -52,7 +52,7 @@ def _valid(q, song, duration=None):
 
 
 def test_the_values_of_the_document_are_all_there(q):
-    assert len(q.GENRES) == 44 and set(q.GENRES) == set(q.GENRES_DATA)
+    assert len(q.GENRES) == 50 and set(q.GENRES) == set(q.GENRES_DATA)
     assert len(q.MOODS) == 22 and set(q.MOODS) == set(q.MOODS_DATA)
     assert q.DURATIONS == (15, 30, 45, 60, 90, 120, 180, 240, 300, 360, 420, 480, 540, 600)
     assert set(q.FORMS) == {"loop", "canzone", "aaba", "blues", "ponte", "binaria"} and len(q.ENSEMBLES) == 5

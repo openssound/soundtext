@@ -26,6 +26,24 @@ def writer(c: dict, sung, chords, total: float, stop: float, grid: int, hits: Se
     return line
 
 
+def guests(c: dict, out: dict, line, chords, sung, total: float, velocity: int) -> dict:
+    """Gli strumenti che il genere non ha (un altro organico, una scelta a mano): accordi tenuti sotto il tema, mai a un semitono da lui."""
+    from .newwave import _at, _pcs
+    from .rock import _span_at
+    from .soul import _clear
+    hand = lambda span, low=57: sorted(_at(pc, low) for pc in _pcs(span)[:3])
+    for part in ("comp2", "horn", "pad"):
+        if part in out or not free_part(c, part):
+            continue
+        events, t = [], 0.0
+        while t < total - 1e-6:
+            stop = min(until_change(chords, t, total), (t // 4 + 1) * 4)
+            events.append((t, stop - t, hand(_span_at(chords, t)), velocity))
+            t = stop
+        out[part] = line(part, _clear(events, sung), hand)
+    return out
+
+
 def until_change(chords, t: float, total: float) -> float:
     """Dove cambia l'accordo dopo 't'."""
     return min([s.start_beat for s in chords if s.start_beat > t + 1e-6] or [total])

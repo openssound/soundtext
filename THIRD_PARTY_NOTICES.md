@@ -113,6 +113,17 @@ lilv: la carica dal sistema con ctypes, se c'è.
 - I **plugin VST3 e LV2** e i **SoundFont** scelti dall'utente hanno
   ciascuno la propria licenza: SoundText li carica ma non li include.
 
+## Raccolte misurate per i generatori (non incluse)
+
+Alcuni generatori usano proporzioni (ritmi, passi, forme) contate su raccolte libere. SoundText contiene solo quei conti, nessuna
+melodia, partitura o registrazione:
+
+- [PDMX](https://zenodo.org/records/15571083), Long, Novack, Berg-Kirkpatrick e McAuley (CC BY 4.0): solo brani tradizionali o di
+  autori di pubblico dominio.
+- [MPB Corpus](https://zenodo.org/records/22737013), de Lemos Almada, de Carvalho e Martins (CC BY 4.0).
+- Partiture del [Fryderyk Chopin Institute](https://github.com/pl-wnifc/humdrum-chopin-first-editions) (CC BY 4.0).
+- Partiture e canti di pubblico dominio distribuiti con [music21](https://github.com/cuthbertLab/music21) (libreria BSD).
+
 ## Marchi
 
 VST è un marchio registrato di Steinberg Media Technologies GmbH. Qt è un

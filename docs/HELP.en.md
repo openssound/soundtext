@@ -184,7 +184,7 @@ Four bars, to see how it works:
 5. **Project → Save** (Ctrl+S): the song becomes a plain-text `.st`
    file.
 
-For a ready-made song without writing anything: **Project → New song in 60 seconds...**. Pick a genre (44), a mood
+For a ready-made song without writing anything: **Project → New song in 60 seconds...**. Pick a genre (50), a mood
 and a length, and if you like the **Lineup** (see below); **Compose and listen** writes a whole song, in sections (boxes) with chords, bass, drums, accompaniment
 and melody. **Another** changes the seed, **Surprise me** picks at random; with **Details** you also choose key, tempo,
 form, ensemble and a chord loop of your own. **Create the song** makes it the project, to edit like any other (the
@@ -201,6 +201,13 @@ always new): **Modal jazz** (few chords held for long, Dorian or Lydian scale), 
 and lead, in 12 or 8 bars), **Singer-songwriter folk** (verses and chorus over a fingerpicked guitar) and **Classical symphony**
 (two themes in different keys, development, recapitulation and coda). In **Orchestral** the last five variants of instruments and
 chords are silent-film scenes: chase, mystery, storm, love, triumph.
+
+Six more genres follow the same rule: **String quartet** (four voices passing the theme around), **Baroque concerto** (the orchestra's
+refrain and the soloist's episodes), **Nocturne** (a wide left hand under a singing, ornamented right hand), **Irish reel** (two
+repeated eight-bar parts, then a second reel), **Tango** (marcato, syncopation, a major-key trio and two final hits) and **Neapolitan
+song** (minor verse, major refrain, mandolin). In bossa nova, samba, polka, waltz, mazurka, tarantella, march, minuet, Balkan and country
+the fifth number of the code goes up to 36: from 10 on the tunes are composed with proportions (rhythms, steps, returns) counted on free
+music. SoundText contains no melody from that music.
 
 **Lineup...** opens the list of all the instruments available (drums, the 128 General MIDI ones by family, and those of
 Instrument manager), each with a box: tick the ones that should play and confirm with **Confirm lineup**. Each instrument

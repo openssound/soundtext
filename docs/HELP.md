@@ -188,7 +188,7 @@ Quattro battute, per vedere come funziona:
 5. **Progetto → Salva** (Ctrl+S): il brano diventa un file `.st` di
    testo.
 
-Per un brano già completo, senza scrivere niente: **Progetto → Nuovo brano in 60 secondi...**. Scegli un genere (44),
+Per un brano già completo, senza scrivere niente: **Progetto → Nuovo brano in 60 secondi...**. Scegli un genere (50),
 un'atmosfera e una durata, e se vuoi la **Formazione** (vedi sotto); **Componi e ascolta** scrive un brano intero, in sezioni (box) con accordi, basso, batteria,
 accompagnamento e melodia. **Un'altra** cambia il seme, **Sorprendimi** sceglie a caso; con **Dettagli** scegli anche
 tonalità, tempo, forma, organico e un giro di accordi tuo. Con **Crea il brano** diventa il progetto, da modificare
@@ -206,6 +206,13 @@ nuovi): **Jazz modale** (pochi accordi tenuti a lungo, scala dorica o lidia), **
 in 12 o 8 battute), **Folk d'autore** (strofe e ritornello sull'arpeggio della chitarra) e **Sinfonica classica** (due temi in
 tonalità diverse, sviluppo, ripresa e coda). Nell'**Orchestrale** le ultime cinque varianti di strumenti e accordi sono scene da
 cinema muto: inseguimento, mistero, tempesta, amore, trionfo.
+
+Altri sei generi seguono la stessa regola: **Quartetto d'archi** (quattro voci che si passano il tema), **Concerto barocco** (il
+ritornello dell'orchestra e gli episodi del solista), **Notturno** (la mano sinistra larga, la destra che canta e fiorisce), **Reel irlandese**
+(due parti di otto battute ripetute, poi un secondo reel), **Tango** (marcato, sincope, trio in maggiore e due colpi finali) e **Canzone
+napoletana** (strofa in minore, ritornello in maggiore, mandolino). In bossa nova, samba, polka, valzer, mazurka, tarantella, marcia,
+minuetto, balcanico e country il quinto numero del codice arriva a 36: dal 10 in su i temi sono composti con le proporzioni (ritmi, passi,
+ritorni) contate su musica libera. Di quella musica SoundText non contiene melodie.
 
 **Formazione...** apre l'elenco di tutti gli strumenti disponibili (la batteria, i 128 General MIDI per famiglia e quelli di
 Gestione strumenti), ognuno con una casella: spunti quelli che devono suonare e confermi con **Conferma formazione**. Ogni
