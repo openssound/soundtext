@@ -526,7 +526,7 @@ _GENRE_CHARACTER = {
 _GENRE_INSTRUMENT_VELOCITY = {
     ("afro68", "pad", "Pan_Flute"): 0.9, ("afro68", "pad", "Ocarina"): 0.75, ("afro68", "pad", "Shakuhachi"): 0.88,
     ("afro68", "pad", "Kalimba"): 1.07, ("afro68", "pad", "Koto"): 1.15, ("afro68", "pad", "Dulcimer"): 1.3,
-    ("salsa", "melody", "Trombone"): 0.78, ("salsa", "melody", "Flute"): 0.88, ("napoletana", "comp2", "Mandolin"): 1.3, ("napoletana", "melody", "Mandolin"): 1.3,
+    ("salsa", "melody", "Trombone"): 0.78, ("salsa", "melody", "Flute"): 0.88, ("napoletana", "comp2", "Mandolin"): 1.25, ("napoletana", "melody", "Mandolin"): 1.25,
     ("bluesacustico", "comp", "Nylon_Guitar"): 0.8, ("sinfonica", "comp2", "Bassoon"): 0.64, ("sinfonica", "low_reed", "Flute"): 0.62, ("folk", "comp2", "Accordion"): 0.95,
     ("jazz", "comp", "Jazz_Guitar"): 0.88, ("swing", "comp", "Jazz_Guitar"): 0.88,
 }

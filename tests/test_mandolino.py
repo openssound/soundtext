@@ -99,3 +99,26 @@ def test_the_engine_of_the_app_tells_the_bank():
     assert [(t["program"], t["bank"]) for t in info["tracks"]] == [(25, 16), (25, 0)]
     track = next(t for t in mido.MidiFile(file=io.BytesIO(e.midi_bytes(0))).tracks if t.name == "Tremolo")
     assert [m.value for m in track if m.type == "control_change" and m.control == 0] == [16]
+
+
+def test_the_tremolo_of_the_mandolin_is_a_hand_and_not_a_machine():
+    from core.midi_export import MANDOLIN_PICKS_PER_SECOND, TICKS_PER_BEAT, mandolin_tremolo
+    for bpm in (60, 90, 140):                                                # la mano va uguale a ogni tempo
+        picks = mandolin_tremolo(0, 4 * TICKS_PER_BEAT, 74, 100, bpm)
+        assert abs(len(picks) / (4 * 60 / bpm) - MANDOLIN_PICKS_PER_SECOND) < 0.5
+        assert picks[0][0] == 0 and picks[-1][1] == 4 * TICKS_PER_BEAT and all(a[1] == b[0] and a[0] < a[1] for a, b in zip(picks, picks[1:]))
+        assert picks[0][3] == 100 and all(60 <= v < 95 for _a, _b, _n, v in picks[1:]) and len({v for *_x, v in picks}) > 5
+        assert picks == mandolin_tremolo(0, 4 * TICKS_PER_BEAT, 74, 100, bpm)
+    assert mandolin_tremolo(0, 60, 74, 100, 120) == [(0, 60, 74, 100)]       # una nota troppo breve si pizzica e basta
+
+
+def test_only_the_mandolin_shakes_that_way(tmp_path):
+    from core.midi_export import export_project_to_midi
+    from core.project_io import parse_project_text
+    notes = {}
+    for name in ("Mandolino", "Guitar"):
+        path = str(tmp_path / "t.mid")
+        export_project_to_midi(parse_project_text(f"ST: 2.6\nTempo: 60 BPM\n\nTraccia Tremolo [{name}]:\n4: 100@ 4a*4$trem\n", "x"), path)
+        notes[name] = [m.velocity for t in mido.MidiFile(path).tracks for m in t if m.type == "note_on" and m.velocity]
+    assert len(notes["Guitar"]) == 32 and len(set(notes["Guitar"])) == 1
+    assert len(notes["Mandolino"]) == 46 and len(set(notes["Mandolino"])) > 5

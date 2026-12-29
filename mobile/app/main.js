@@ -74,7 +74,7 @@ async function main() {
   // da quale costruzione viene l'app: in Informazioni, per capire se il telefono ha l'ultima versione
   try {
     const build = await (await fetch("bundle/build.json")).json();
-    $("buildInfo").textContent = t("Versione {v}, costruzione {c} del {d}", { v: build.version, c: build.commit || "?", d: build.built || "?" });
+    $("buildInfo").textContent = t("Versione {v}, costruzione {c} del {d}", { v: build.app ? `${build.version} (app ${build.app})` : build.version, c: build.commit || "?", d: build.built || "?" });
   } catch (e) { /* senza il file non si dice nulla */ }
   state.examples = files.examples;
   voice.models = files.voice || [];
