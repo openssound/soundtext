@@ -86,12 +86,24 @@ BASS = {
 BASS_FILLS = (((8, 1, 12), (9, 1, 14), (10, 1, "3+"), (11, 2, 19), (13, 1, "3+"), (14, 2, "a")),
               ((8, 2, 19), (10, 1, "3+"), (11, 1, 14), (12, 1, 12), (13, 1, "7"), (14, 2, "a")))
 
-# il piano elettrico (sedicesimo, durata)
+# il piano elettrico (sedicesimo, durata): i modi di accompagnare, ognuno con le sue figure di una battuta. Il primo e' il passo del
+# modo, gli altri sono le sue varianti; il numero del codice sceglie il modo
 COMP = {
-    "funk": (((0, 1), (3, 2), (10, 1), (13, 2)), ((2, 1), (3, 2), (7, 1), (10, 3)), ((0, 2), (6, 1), (7, 2), (14, 2)),
-             ((3, 1), (6, 2), (11, 1), (14, 2))),
-    "sospeso": (((0, 6), (7, 8)), ((0, 10), (11, 4)), ((2, 5), (10, 5))),
+    "funk": (
+        (((0, 1), (3, 2), (10, 1), (13, 2)), ((3, 1), (6, 2), (11, 1), (14, 2)), ((0, 1), (3, 3), (8, 1), (10, 2)), ((2, 1), (3, 2), (7, 1), (10, 3))),
+        (((0, 2), (6, 1), (7, 2), (14, 2)), ((0, 2), (3, 1), (7, 3), (12, 1)), ((6, 1), (7, 3), (11, 1), (14, 2)), ((0, 3), (6, 2), (10, 1), (13, 1))),
+        (((2, 1), (6, 3), (14, 2)), ((0, 1), (7, 2), (10, 4)), ((3, 3), (10, 1), (11, 2)), ((2, 2), (6, 1), (10, 2), (15, 1))),       # rado, sul levare
+        (((0, 5), (6, 1), (10, 4)), ((0, 3), (3, 1), (6, 6), (14, 2)), ((2, 4), (7, 1), (8, 5)), ((0, 6), (7, 1), (10, 1), (12, 3))),    # tenuto e colpi
+    ),
+    "sospeso": (
+        (((0, 6), (7, 8)), ((0, 9), (10, 5)), ((2, 5), (8, 7))),
+        (((0, 10), (11, 4)), ((0, 6), (8, 7)), ((3, 6), (11, 4))),
+        (((2, 5), (10, 5)), ((0, 7), (10, 6)), ((2, 11), (14, 2))),
+        (((0, 3), (4, 10)), ((0, 13),), ((4, 5), (10, 6))),
+    ),
 }
+# in che ordine tornano le figure in otto battute: il passo si riconosce, la quarta e l'ottava battuta rispondono
+ORDER = ((0, 1, 0, 2, 0, 1, 3, 2), (0, 0, 1, 3, 0, 1, 2, 3), (0, 1, 2, 1, 0, 3, 1, 2))
 _KICK = {"funk": ((0, 3, 6, 10), (0, 2, 6, 10, 11), (0, 3, 7, 10), (0, 6, 7, 11)), "sospeso": ((0, 6, 10), (0, 11), (0, 3, 10))}
 
 
@@ -183,10 +195,10 @@ def _solo(chords, total: float, scale, tonic: int, home: int, low: int, high: in
         goal = min(high - 2, center + int(round(9 * rise)))
         if bar == bars - 1:
             rhythm = ((0, 12),)                                         # in cima: la nota tenuta
-        elif bar % 4 in (0, 1) and bar < bars / 2 + 1:
-            rhythm = idea
+        elif bar < 2 or bar % 4 == 0 and bar < bars / 2 + 1:
+            rhythm = idea                                               # l'idea si dice due volte e torna una volta a meta'
         else:
-            dense = min(2, int(rise * 2.4) + min(1, turn)) if kind == "funk" else min(1, int(rise * 2))
+            dense = min(2, int(rise * 2.4 + 0.5) + min(1, turn)) if kind == "funk" else min(1, int(rise * 2 + 0.3))
             rhythm = rng.choice(CELLS[dense])
             steps = [rng.choice((1, 1, 1, -1, 2, -2)) for _ in range(16)] if bar % 4 == 2 else [-s for s in steps]
         climb = bar >= bars - 2
@@ -290,6 +302,24 @@ def voicing(span, tonic: int, minor: bool, low: int = 52) -> List[int]:
     return out
 
 
+def pad(span, tonic: int, minor: bool, before: Optional[List[int]] = None, low: int = 64, high: int = 81) -> List[int]:
+    """Il tappeto: la terza, la settima e la nona (o la quinta) aperte, senza note attaccate, il piu' vicino possibile alla presa di prima."""
+    mode = mode_of(span, tonic, minor)
+    third = (span.root_pc + (span.third or 5)) % 12
+    seventh = (span.root_pc + (span.seventh if span.seventh is not None else 9)) % 12
+    colors = [pc for pc in ((span.root_pc + 2) % 12, (span.root_pc + (7 if span.has_fifth else 6)) % 12) if pc in mode]
+    grips = []
+    for rank, color in enumerate(colors):
+        pcs = {third, seventh, color}
+        pool = [m for m in range(low, high + 1) if m % 12 in pcs]
+        grips += [(rank, [x, y, z]) for i, x in enumerate(pool) for j, y in enumerate(pool[i + 1:], i + 1) for z in pool[j + 1:]
+                  if len({x % 12, y % 12, z % 12}) == 3 and y - x >= 2 and z - y >= 2 and z - x <= 14]
+    if not grips:
+        return [m + 12 for m in voicing(span, tonic, minor)][-3:]
+    still = before or [67, 71, 76]
+    return min(grips, key=lambda g: (sum(abs(a - b) for a, b in zip(g[1], still)) + 1.5 * g[0], g[1]))[1]
+
+
 def _fold(pitch: int, low: int, high: int) -> int:
     while pitch > high:
         pitch -= 12
@@ -322,6 +352,8 @@ def _bass(chords, total: float, figures, velocity: int, sung, rng, tonic: int, m
                 note = root + step
             if not isinstance(step, str) and note % 12 not in mode_of(span, tonic, minor):
                 note = _place(note, mode_of(span, tonic, minor), 28, 60)
+            if step not in ("x", 0) and any((note - n[2]) % 12 == 6 and n[0] < t + dur / 4.0 - 1e-6 and t < n[0] + n[1] - 1e-6 for n in sung):
+                note = root                                              # il passo del basso scansa il tritono col tema
             out.append((t, dur / 4.0, [_fold(note, 28, 57)], loud))
     return out
 
@@ -441,24 +473,37 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
             events.append((end_at, 4.0, root(end_at) if part == "bass" else chord(end_at), 84))
         return _write(events, total, 16) if events else ""
 
+    groove = (c.get("variants") or (0, 0))[1]                            # la variante: un altro passo di piano e basso, non una figura fissa
     if free("bass"):
         rng = random.Random(f"{c['seeds']['bass']}/fusion")
         names = rng.sample(sorted(BASS[kind]), len(BASS[kind]))
-        shift = 1 if role in ("chorus", "end", "loop", "fade") else 2 if role == "solo" else 0
-        pair = [BASS[kind][names[(shift + turn) % len(names)]]]
-        if role != "verse":
-            pair.append(BASS[kind][names[(shift + turn + 1) % len(names)]])
-        groove = [] if role == "break" else _bass(chords, total, pair, 102 - down, sung, rng, tonic, minor, role in ("verse", "solo", "chorus"))
-        out["bass"] = finish("bass", groove)
+        shift = groove + (1 if role in ("chorus", "end", "loop", "fade") else 2 if role == "solo" else 0)
+        first, second = (BASS[kind][names[(shift + turn + k) % len(names)]] for k in (0, 1))
+        pair = [first, second] if role != "verse" else [first, first, second, first]
+        line = [] if role == "break" else _bass(chords, total, pair, 102 - down, sung, rng, tonic, minor, role in ("verse", "solo", "chorus"))
+        out["bass"] = finish("bass", line)
     if free("comp"):
         rng = random.Random(f"{c['seeds']['comp']}/fusion")
         pool = rng.sample(COMP[kind], len(COMP[kind]))
-        mine = pool[(turn + (role in ("chorus", "end", "loop", "fade")) + 2 * (role == "solo")) % len(pool)]
-        events = [] if role == "break" else [(4.0 * b + s / 4.0, d / 4.0, chord(4.0 * b + s / 4.0), 92 - down - (0 if s % 4 else 4))
-                                              for b in range(bars) for s, d in mine]
+        mine = pool[(groove + (role in ("chorus", "end", "loop", "fade")) + 2 * (role == "solo")) % len(pool)]
+        order = ORDER[(rng.randrange(len(ORDER)) + turn) % len(ORDER)]
+        starts = {round(4 * n[0]) for n in sung}
+
+        def figure_at(b: int) -> tuple:
+            """La figura della battuta; sotto l'assolo quella che lascia piu' spazio a chi suona e riempie le sue pause."""
+            if role != "solo" or not sung:
+                return mine[order[b % 8] % len(mine)]
+            return min(mine, key=lambda f: (sum(16 * b + s in starts for s, _d in f) + (1.5 if f is before[0] else 0), mine.index(f)))
+        before, events = [None], []
+        for b in range(0 if role != "break" else bars, bars):
+            before[0] = figure_at(b)
+            events += [(4.0 * b + s / 4.0, d / 4.0, chord(4.0 * b + s / 4.0), 92 - down - (0 if s % 4 else 4)) for s, d in before[0]]
         out["comp"] = finish("comp", _clear(events, sung))
     changes = sorted({4.0 * b for b in range(bars)} | {s.start_beat for s in chords if s.start_beat < total})
-    held = [(a, b - a, [m + 12 for m in chord(a)][-3:], 78 - down) for a, b in zip(changes, changes[1:] + [total])]
+    held, hand = [], None
+    for a, b in zip(changes, changes[1:] + [total]):
+        hand = pad(_span_at(chords, a + 1e-6), tonic, minor, hand)
+        held.append((a, b - a, hand, 78 - down))
     for part in ("comp2", "pad"):
         if free(part):                                                   # il tappeto: nel funk entra dal ritornello e nella ripresa
             silent = role == "break" or part == "pad" and "comp2" in c["instruments"] and not last_chorus or funk and (role == "intro" or role == "verse" and not turn)

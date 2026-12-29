@@ -1526,6 +1526,8 @@ def _melody_part(c, options, form, role, bars, lvl, skey, project_color, chords_
     comfort = _COMFORT_HIGH.get(c["instruments"]["melody"])
     if comfort and lvl == "full" and role != "verse" and not a_section:
         comfort += _SCREAM                                     # il ritornello piu' intenso: il grido del sax
+        if c["genre"] == "fusion" and c["instruments"]["melody"] == "Vibraphone":
+            comfort = _COMFORT_HIGH["Vibraphone"]              # il vibrafono non grida: sopra il fa non ha lamelle
     melody_call = lambda lift, degrees=0: E._quick_melody(project_color, chords_track, c["instruments"]["melody"], mstyle, skey, bars,
                            # lo ska: il seme del tema e la volta della strofa (vedi core.ska), uguali in tutto il brano
                            _ska_seed(c) if c["genre"] in _SAME_THEME_GENRES
@@ -1838,7 +1840,8 @@ def _write_part(c, active, auto_voice, bar_beats, bars, beats_per_bar, boxes, bp
             # strumento suona bene (l'armonica arrivava al sol6, stridula)
             ceiling = min(get_instrument(c["instruments"]["melody"]).range_high,
                           _OCTAVE_LIFT_HIGH.get(c["instruments"]["melody"], 127),
-                          (_COMFORT_HIGH.get(c["instruments"]["melody"]) or 127) + _SCREAM)
+                          (_COMFORT_HIGH.get(c["instruments"]["melody"]) or 127)
+                          + (0 if c["genre"] == "fusion" and c["instruments"]["melody"] == "Vibraphone" else _SCREAM))
             # la seconda voce a terze (.thirds) sta sopra la melodia: la sua nota piu' alta deve stare dentro l'estensione
             low_voice = c["genre"] in ("grunge", "marcia", "folk") or c["genre"] == "newwave" and skey.endswith("m")        # la voce resta bassa
             if top is not None and not low_voice and top + 12 + (4 if "harm" in active else 0) <= ceiling:

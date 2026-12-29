@@ -207,7 +207,7 @@ GROOVES = {
                  {"comp": ("v_voci_larghe", "v_voci_onda"), "bass": ("v_cammina", "v_vicino_passo")}, {"comp": ("v_voci_onda", "v_voci_larghe"), "bass": ("v_vicino_passo", "v_cammina")}),
     "newwave": ({"comp": ("arp_scende", "plettro"), "bass": ("puntato", "ottavi_salto")}, {"comp": ("arp_dito", "levare"), "bass": "tre_tre_due"},
                 {"comp": ("arp_tre", "anticipo"), "bass": "ottave"}),
-    "fusion": ({"comp": "charleston", "bass": "molleggiato"}, {"comp": "colpi", "bass": "sincopato"}, {"comp": "bossa_rovescia", "bass": "puntato"}),
+    "fusion": ({"comp": OWN, "bass": OWN},) * 3,
     "psichedelico": ({"comp2": "arp_onda", "bass": "ottavi_salto"}, {"comp2": "arp_scende", "bass": "tre_tre_due"}, {"comp2": "arp_tre", "bass": "sincopato"}),
     "modale": ({"comp": "charleston"}, {"comp": ("meta", "charleston_levare"), "bass": ("meta", None)}, {"comp": "due_quattro", "bass": ("puntato", None)}),
     "bluesacustico": ({"comp": OWN},) * 3, "rurale": ({"comp": "arp_dito"}, {"comp": "plettro_folk"}, {"comp": ("arp_rada", "charleston")}),

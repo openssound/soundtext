@@ -104,3 +104,23 @@ def test_the_song_has_a_solo_that_changes_key_and_everyone_stops_together(mood):
         for track in project.tracks:
             events = track.parsed_events(project.patterns, meter=project.meter())
             assert max(e.start + e.duration for e in events) <= total + 1e-6, track.name
+
+
+@pytest.mark.parametrize("variant", (0, 1, 2, 3))
+def test_the_electric_piano_never_loops_one_bar_and_the_vibraphone_stays_on_its_bars(variant):
+    from st_language.midi import resolve_event_notes, sounding_events
+    song = q.quick_song({"genre": "fusion", "mood": "allegra", "seed": 1155793412, "bars": 48, "variants": [2, variant, 4, 2, 5]})
+    project, parts = parse_project_text(song["text"], "x"), song["choices"]["instruments"]
+
+    def played(part):
+        track = project.find_track(parts[part])
+        return [(e.start, sorted(resolve_event_notes(e, track.instrument)[0])) for e in sounding_events(track.parsed_events(project.patterns, meter=project.meter()))
+                if e.kind not in ("control", "sustain", "tempo_marker", "rest")]
+    bars = {}
+    for start, _notes in played("comp"):
+        bars.setdefault(int(start // 4), []).append(round(start % 4, 2))
+    shapes = [tuple(b) for b in bars.values()]
+    assert len(set(shapes)) >= 6 and max(shapes.count(s) for s in shapes) <= 0.4 * len(shapes)
+    assert all(b - a > 1 for _t, notes in played("comp2") for a, b in zip(notes, notes[1:]))
+    if parts["melody"] == "Vibraphone":
+        assert max(max(notes) for _t, notes in played("melody")) <= 89
