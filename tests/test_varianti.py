@@ -237,3 +237,14 @@ def test_the_hand_that_leads_moves_the_bass_near_and_ends_on_the_root(genre):
             before = hand["grip"]
         assert bass[-1] % 12 == 0 and max(abs(x - y) for x, y in zip(bass, bass[1:])) <= 7, (name, bass)
         assert any(b % 12 != s.root_pc for b, s in zip(bass, spans)), (name, bass)
+
+
+def test_the_progressions_counted_on_old_music_keep_their_chords():
+    """I giri «plain» non prendono sostituti di tritono ne' altri colori, a nessuna variabilita'."""
+    from core.rhythm_generate import PROGRESSION_STYLES, generate_chord_progression
+    plain = [name for name, spec in PROGRESSION_STYLES.items() if spec.get("plain")]
+    assert len(plain) >= 8
+    for name in plain:
+        key = "C" if PROGRESSION_STYLES[name]["mode"] == "major" else "Am"
+        first = generate_chord_progression(key, name, bars=8, variability=0.0, seed=1)
+        assert all(generate_chord_progression(key, name, bars=8, variability=1.0, seed=s) == first for s in range(12)), name
