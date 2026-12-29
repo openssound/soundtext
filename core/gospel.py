@@ -1,0 +1,136 @@
+"""Il gospel dei brani rapidi: il solista che chiama e il coro che risponde, il pianoforte, l'organo, le mani.
+
+I passi dei temi sono contati su una sessantina di spiritual tradizionali (core.antichi); i temi nascono qui.
+
+  - il solista lascia il posto in fondo a ogni frase, e li' il coro risponde; nel ritornello il coro sta sotto tutto il canto;
+  - gli accordi passano dal quarto grado e dal diminuito; l'ultimo ritornello sale di un semitono; in fondo la cadenza del quarto grado;
+  - le crome sono terzinate: la batteria scrive le terzine, le mani battono sul due e sul quattro.
+"""
+
+import random
+from typing import Dict, List
+
+from .insieme import cell_text, free_part, guests, until_change, writer
+from .newwave import _at, _pcs
+from .rock import _span_at
+from .soul import _clear, _seven
+
+
+def layout(target: int, names: dict) -> list:
+    """Le sezioni [(nome, ruolo, battute)]: l'introduzione, le strofe, i ritornelli col coro, il giro di mani, l'amen."""
+    a, r, s = (names["verse"], "verse", 8), (names["chorus"], "chorus", 8), (names["hands"], "solo", 8)
+    head, tail = (names["intro"], "intro", 4), (names["end"], "end", 4)
+    body = {8: [r], 16: [a, r], 24: [a, r, r], 32: [a, r, a, r], 40: [a, r, a, r, r], 48: [a, r, a, r, s, r], 64: [a, a, r, a, r, s, r, r],
+            80: [a, a, r, a, r, s, a, r, s, r]}
+    if target > 96:
+        return [head, *([a, a, r, a, r, s] * 40)[:max(1, (target - 8 + 4) // 8 - 1)], r, tail]
+    if target < 14:
+        return [r, tail]
+    return [head, *body[min(body, key=lambda n: abs(n + 8 - target))], tail]
+
+
+def journey(sections: list, idx: int, minor: bool) -> tuple:
+    """La tonalita' della sezione: dall'ultimo ritornello in poi un semitono sopra, se il ritornello era gia' passato due volte."""
+    turns = [k for k, s in enumerate(sections) if s[1] == "chorus"]
+    return (1, "") if len(turns) >= 3 and idx >= turns[-1] else (0, "")
+
+
+def clapping(bars: int, role: str, seed: str, velocity: int, full: bool, fill: bool, crash: bool, ring: bool) -> str:
+    """La batteria a terzine: la cassa sull'uno e sul tre, il rullante e le mani sul due e sul quattro, il tamburello in terzina."""
+    rng, tokens = random.Random(seed), ["12:"]
+    push = rng.choice((5, 8, 11, None))
+    for bar in range(bars):
+        for i in range(12):
+            names, weight = [], 0
+            if ring and bar == bars - 1:
+                names, weight = (["kick", "crash"], velocity + 8) if i == 0 else ([], 0)
+            else:
+                if i in (0, 6) or i == push and bar % 2:
+                    names, weight = ["kick"], velocity if i in (0, 6) else velocity - 12
+                if i in (3, 9):
+                    names, weight = ["clap"] if role in ("intro", "verse") and not full else ["snare", "clap"], velocity
+                if role == "solo" and i in (0, 6):
+                    names = ["kick", "clap"]
+                if full and i % 3 != 1:
+                    names, weight = [*names, "tambourine"], max(weight, velocity - (16 if i % 3 == 0 else 26))
+                elif i % 3 == 0:
+                    names, weight = [*names, "ride" if role != "intro" else "hihat_pedal"], max(weight, velocity - 22)
+                if fill and bar == bars - 1 and i >= 6:
+                    names, weight = [("snare", "snare", "tom1", "tom1", "tom2", "floor")[i - 6]], velocity - 12 + 3 * (i - 6)
+                if crash and bar == 0 and i == 0:
+                    names = [*names, "crash"]
+            tokens.append(f"{max(24, min(118, weight + rng.randint(-3, 3)))}@ {cell_text(names)}" if names else "r")
+    return " ".join(tokens)
+
+
+def _hand(span, low: int = 57) -> List[int]:
+    return sorted(_at(pc, low) for pc in _pcs(span)[-3:])
+
+
+def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: int, total: float, level: str, turn: int = 0,
+         last_chorus: bool = False, fill_last: bool = True, crash: bool = False, ring: bool = False, opened: bool = False) -> Dict[str, str]:
+    """Il coro e il gruppo di una sezione. 'ring': il brano finisce qui, sull'accordo tenuto."""
+    from .bigband import _gaps, _melody_notes
+    scale, sung, bars = _seven(scale_pcs, tonic), _melody_notes(bodies.get("melody") or "") or [], int(round(total / 4.0))
+    loud = role in ("chorus", "end", "loop", "solo")
+    down = {"light": 6, "normal": 2}.get(level, 0) + (0 if loud else 5)
+    line = writer(c, sung, chords, total, total - 4.0 if ring else total, 8, ((0.0, 4.0, 92),))
+    out: Dict[str, str] = {}
+    rng = random.Random(f"{c['seeds']['comp']}/gospel/{role}")
+    if free_part(c, "comp"):                                 # il pianoforte: il basso in ottave e l'accordo che dondola sul quarto grado
+        events, figure = [], rng.choice(((0, 1, 1.5, 2, 3, 3.5), (0, 1, 2, 2.5, 3), (0, 0.5, 1, 2, 3, 3.5)))
+        for bar in range(bars):
+            for s in figure if role != "intro" else (0, 1, 2, 3):
+                t = 4.0 * bar + s
+                span = _span_at(chords, t)
+                root, hand = _at(span.root_pc, 38), _hand(span)
+                quiet = {p % 12 for a, b, p, _v in sung if a < t + 0.5 and t < a + b}
+                fourth, sixth = (span.root_pc + 5) % 12, (span.root_pc + 9) % 12
+                if s in (1.5, 3.5, 2.5) and span.third == 4 and len(_pcs(span)) == 3 and not {(fourth + 1) % 12, (sixth + 1) % 12, (fourth - 1) % 12, (sixth - 1) % 12} & quiet:
+                    hand = sorted(_at(pc, 57) for pc in (span.root_pc, fourth, sixth))      # l'accordo di volta, che torna subito
+                events.append((t, 0.5 if s % 1 or s + 0.5 in figure else 1.0, [root, *hand] if s in (0, 2) else hand, 84 - down - (0 if s % 2 else 4)))
+        out["comp"] = line("comp", _clear(events, sung), lambda span: [_at(span.root_pc, 38), *_hand(span)])
+    if free_part(c, "comp2"):                                # l'organo: tiene, e nel ritornello sale di un'ottava
+        events, t = [], 0.0
+        while t < total - 1e-6:
+            stop = min(until_change(chords, t, total), t + 4.0)
+            events.append((t, stop - t, _hand(_span_at(chords, t), 64 if loud and turn else 55), 62 - down))
+            t = stop
+        out["comp2"] = line("comp2", _clear(events, sung), _hand) if role != "verse" or turn else ""
+    if free_part(c, "pad"):                                  # il coro: risponde dove il solista tace; nel ritornello canta sotto
+        events = []
+        answer = rng.choice((((0.0, 0.5), (0.5, 1.0)), ((0.0, 1.0), (1.0, 1.0)), ((0.5, 0.5), (1.0, 1.0))))
+        for a, b in _gaps(sung, total, 4.0) if role != "intro" and sung else []:
+            for s, d in answer:
+                if a + s < b - 0.25:
+                    events.append((a + s, min(d, b - a - s), _hand(_span_at(chords, a + s), 60), 88 - down))
+        if loud:
+            busy = [(t, t + d) for t, d, _n, _v in events]
+            for half in range(2 * bars):
+                t = 2.0 * half
+                if not any(a < t + 2.0 - 1e-6 and t < b - 1e-6 for a, b in busy):
+                    same = events and events[-1][0] + events[-1][1] == t and _span_at(chords, t) is _span_at(chords, t - 0.5) and t % 4
+                    if same and events[-1][2] == _hand(_span_at(chords, t), 60) and events[-1][1] == 2.0:
+                        events[-1] = (events[-1][0], 4.0, *events[-1][2:])
+                    else:
+                        events.append((t, 2.0, _hand(_span_at(chords, t), 60), 74 - down))
+        events.sort(key=lambda e: e[0])
+        out["pad"] = line("pad", _clear(events, sung), lambda span: _hand(span, 60)) if events else ""
+    if free_part(c, "bass"):
+        events = []
+        for bar in range(bars):
+            for s in (0, 2):
+                t = 4.0 * bar + s
+                span = _span_at(chords, t)
+                events.append((t, 1.5 if s == 0 else 1.0, [_at(span.root_pc, 28)], 94 - down))
+            after = _at(_span_at(chords, min(total - 0.25, 4.0 * bar + 4.0)).root_pc, 28)
+            here = _at(_span_at(chords, 4.0 * bar + 3.0).root_pc, 28)
+            if after != here and bar < bars - 1:             # sale (o scende) per gradi verso l'accordo che arriva
+                way = [m for m in (range(after - 5, after) if after > here else range(after + 5, after, -1)) if m % 12 in scale and m >= 28][-2:]
+                if any((p - m) % 12 == 6 for a, b, p, _v in sung for k, m in enumerate(way) if a < 4.0 * bar + 3.5 + k / 2.0 and 4.0 * bar + 3.0 + k / 2.0 < a + b):
+                    way = []
+                events += [(4.0 * bar + 3.0 + k / 2.0, 0.5, [m], 88 - down) for k, m in enumerate(way)] if len(way) == 2 else []
+        out["bass"] = line("bass", _clear(events, sung), lambda span: [_at(span.root_pc, 28)]) if role != "intro" else ""
+    if free_part(c, "drums"):
+        out["drums"] = clapping(bars, role, f"{c['seeds']['drums']}/{role}/{turn + c.get('_lap', 0)}/gospel", 92 - down, loud and (turn > 0 or role != "chorus"), fill_last and bars >= 8, crash, ring)
+    return guests(c, out, line, chords, sung, total, 60 - down)

@@ -189,7 +189,7 @@ Quatre mesures, pour voir comment ça marche :
 5. **Projet → Enregistrer** (Ctrl+S) : le morceau devient un fichier
    `.st` de texte.
 
-Pour un morceau déjà complet, sans rien écrire : **Projet → Nouveau morceau en 60 secondes...**. Choisissez un genre (50),
+Pour un morceau déjà complet, sans rien écrire : **Projet → Nouveau morceau en 60 secondes...**. Choisissez un genre (56),
 une ambiance et une durée, et si vous voulez la **Formation** (voir plus bas) ; **Composer et écouter** écrit un morceau entier, en sections (boîtes) avec accords, basse, batterie,
 accompagnement et mélodie. **Un autre** change la graine, **Surprenez-moi** choisit au hasard ; avec **Détails** vous choisissez aussi
 tonalité, tempo, forme, effectif et une grille d'accords à vous. **Créer le morceau** en fait le projet, à modifier comme les autres
@@ -212,6 +212,13 @@ parties de huit mesures répétées, puis un second reel), **Tango** (marcato, s
 napolitaine** (couplet en mineur, refrain en majeur, mandoline). En bossa nova, samba, polka, valse, mazurka, tarentelle, marche, menuet,
 balkanique et country, le cinquième nombre du code va jusqu'à 36 : à partir de 10, les thèmes sont composés avec des proportions (rythmes,
 pas, retours) comptées sur de la musique libre. SoundText ne contient aucune mélodie de cette musique.
+
+Les six derniers genres : **Ragtime** (piano seul : la main gauche marche, la droite syncope, le trio monte d'une quarte), **Klezmer**
+(clarinette, accordéon à contretemps, le mode à la seconde abaissée, trois coups finaux), **Gospel** (le soliste, le chœur qui répond, les
+mains, le dernier refrain un demi-ton plus haut), **Flamenco** (douze temps sur quatre mesures à 3/4, cadence andalouse, falseta de guitare),
+**Rumba gitane** (l'éventail de la guitare et les mains à 4/4) et **Salsa** (clave, montuno, coro et mambo des cuivres). Ici aussi le
+cinquième nombre va jusqu'à 36. Pour ragtime, klezmer, flamenco et gospel, les proportions sont comptées sur de la musique libre ; pour
+rumba et salsa, où elle est rare, les rythmes viennent de la tradition du genre.
 
 **Formation...** ouvre la liste de tous les instruments disponibles (la batterie, les 128 General MIDI par famille et ceux de
 la Gestion des instruments), chacun avec une case : cochez ceux qui doivent jouer et validez avec **Confirmer la formation**.

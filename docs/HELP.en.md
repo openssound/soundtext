@@ -184,7 +184,7 @@ Four bars, to see how it works:
 5. **Project → Save** (Ctrl+S): the song becomes a plain-text `.st`
    file.
 
-For a ready-made song without writing anything: **Project → New song in 60 seconds...**. Pick a genre (50), a mood
+For a ready-made song without writing anything: **Project → New song in 60 seconds...**. Pick a genre (56), a mood
 and a length, and if you like the **Lineup** (see below); **Compose and listen** writes a whole song, in sections (boxes) with chords, bass, drums, accompaniment
 and melody. **Another** changes the seed, **Surprise me** picks at random; with **Details** you also choose key, tempo,
 form, ensemble and a chord loop of your own. **Create the song** makes it the project, to edit like any other (the
@@ -208,6 +208,13 @@ repeated eight-bar parts, then a second reel), **Tango** (marcato, syncopation, 
 song** (minor verse, major refrain, mandolin). In bossa nova, samba, polka, waltz, mazurka, tarantella, march, minuet, Balkan and country
 the fifth number of the code goes up to 36: from 10 on the tunes are composed with proportions (rhythms, steps, returns) counted on free
 music. SoundText contains no melody from that music.
+
+The last six genres: **Ragtime** (solo piano: the left hand marches, the right hand syncopates, the trio moves up a fourth), **Klezmer**
+(clarinet, off-beat accordion, the mode with the lowered second, three final hits), **Gospel** (the soloist, the choir answering, hand
+claps, the last refrain a semitone higher), **Flamenco** (twelve beats over four bars of 3/4, Andalusian cadence, guitar falseta),
+**Gypsy rumba** (the guitar's fan strum and hand claps in 4/4) and **Salsa** (clave, montuno, coro and brass mambo). Here too the fifth
+number goes up to 36. For ragtime, klezmer, flamenco and gospel the proportions are counted on free music; for rumba and salsa, where
+little free music exists, the rhythms come from the tradition of the genre.
 
 **Lineup...** opens the list of all the instruments available (drums, the 128 General MIDI ones by family, and those of
 Instrument manager), each with a box: tick the ones that should play and confirm with **Confirm lineup**. Each instrument

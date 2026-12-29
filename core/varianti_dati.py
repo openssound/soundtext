@@ -164,6 +164,12 @@ GROOVES = {
     "reel": ({"comp": "due_quattro", "bass": "quarti"}, {"comp": ("ottavi", "due_quattro"), "bass": "meta"}, {"comp": "levare", "bass": ("quarti", "scala")}),
     "tango": ({"comp": "tre_tre_due", "bass": "tre_tre_due"}, {"comp": ("due_quattro", "quarti"), "bass": "puntato"}, {"comp": ("quarti", "tre_tre_due"), "bass": ("quarti", "tre_tre_due")}),
     "napoletana": ({"comp": ("arp_dito", "arp_onda")}, {"comp": ("arp_onda", "due_quattro"), "bass": ("meta", "puntato")}, {"comp": ("due_quattro", "arp_dito"), "bass": "meta"}),
+    "ragtime": ({"comp": ("due_quattro", "ottavi")}, {"comp": ("levare", "ottavi")}, {"comp": ("ottavi", "tre_tre_due")}),
+    "klezmer": ({"comp": "levare", "bass": "quarti"}, {"comp": ("tre_tre_due", "due_quattro"), "bass": "tre_tre_due"}, {"comp": ("due_quattro", "ottavi"), "bass": "meta"}),
+    "gospel": ({"comp": ("quarti", "anticipo"), "bass": "quarti"}, {"comp": ("arp_onda", "meta"), "bass": "meta"}, {"comp": ("anticipo", "charleston"), "bass": ("puntato", "scala")}),
+    "flamenco": ({"comp": ("v_leggero", "v_dondolo")}, {"comp": ("v_dondolo", "v_secondo")}, {"comp": ("v_due", "v_leggero")}),
+    "rumba": ({"comp": ("sincopato", "tre_tre_due"), "bass": "tre_tre_due"}, {"comp": ("arp_dito", "ottavi_spinti"), "bass": "puntato"}, {"comp": ("tre_tre_due", "plettro"), "bass": ("meta", "tre_tre_due")}),
+    "salsa": ({"comp": ("charleston_levare", "ottavi_spinti")}, {"comp": ("anticipo", "sincopato"), "bass": "tre_tre_due"}, {"comp": ("ottavi_spinti", "anticipo"), "bass": "bossa_larga"}),
 }
 
 
@@ -254,6 +260,8 @@ DRUMS = {
     "bigband": ("t_quarti", "t_piatto"), "fusion": ("sedicesimi", "ghost", "due_passi"), "newwave": ("a_quarti", "cassa_quattro", "tom"),
     "psichedelico": ("tom", "a_quarti", "spinta"), "metal": ("a_quarti", "mezzo_tempo"),
     "modale": ("t_piatto", "t_quarti", "t_spazzole"), "bluesacustico": ("piede_mani", "piede_quarti", "piede_solo"), "folk": ("bordo", "due_quarti", "mezzo_rado"),
+    "klezmer": ("due_quarti", "treno", "marcia_leggera"), "gospel": ("t_shuffle", "t_shuffle_spinto", "t_lento"), "rumba": ("bordo_clave", "campana", "battimani"),
+    "salsa": ("campana", "timbales", "bordo_clave"),
 }
 
 # ---- le forme (core.varianti.reshape): il nome del cambiamento
@@ -270,7 +278,8 @@ FORMS = {
     "corale": ("alternata", "ritorno_doppio"), "preludio": ("alternata", "ritorno_doppio"),
     "modale": ("assolo_presto", "tema_corto", "strumentale"), "bluesacustico": ("assolo_dopo", "assolo_ultimo"), "folk": _SONG_FORMS, "sinfonica": ("centro_presto",),
     "quartetto": ("centro_presto",), "concerto": ("centro_presto",), "notturno": ("ritorno_doppio",),
-    **{g: _SONG_FORMS for g in ("reel", "tango", "napoletana")},
+    **{g: _SONG_FORMS for g in ("reel", "tango", "napoletana", "klezmer", "gospel", "flamenco", "rumba", "salsa")},
+    "ragtime": ("prima_ritornello", "due_strofe", "centro_presto"),
 }
 
 # ---- gli strumenti e i giri: {"instruments": {parte: strumenti in ordine di preferenza}, "prog": {modo: (strofa, ritornello, ponte)}}
@@ -407,4 +416,22 @@ SOUNDS = {
     "napoletana": ({"instruments": {"melody": ("Violin",)}, "prog": {"major": ("naples_boat", "naples_open", "naples_sea"), "minor": ("naples_sigh", "naples_open", "naples_verse")}},
                    {"instruments": {"melody": ("Accordion",), "horn": ("Clarinet",)}, "prog": {"major": ("naples_sea", "naples_open", "naples_sea"), "minor": ("naples_verse", "naples_open", "naples_verse")}},
                    {"instruments": {"melody": ("Flute",)}, "prog": {"major": ("naples_boat", "naples_refrain", "naples_sea"), "minor": ("naples_sigh", "naples_refrain", "naples_verse")}}),
+    "ragtime": ({"prog": {"major": ("rag_circle", "rag_dim", "rag_trio_soft"), "minor": ("rag_minor_down", "rag_minor_turn", "rag_trio_soft")}},
+                {"instruments": {"melody": ("Clarinet",)}, "prog": {"major": ("rag_bright", "rag_turn", "rag_trio"), "minor": ("rag_minor", "rag_minor_turn", "rag_trio_soft")}},
+                {"instruments": {"melody": ("Banjo",)}, "prog": {"major": ("rag_circle", "rag_turn", "rag_trio"), "minor": ("rag_minor_down", "rag_minor_turn", "rag_trio")}}),
+    "klezmer": ({"instruments": {"melody": ("Violin",), "comp2": ("Clarinet",)}, "prog": {"major": ("klez_bright_dance", "klez_bright", "klez_bright_third"), "minor": ("klez_sway", "klez_minor", "klez_light")}},
+                {"instruments": {"melody": ("Accordion",), "comp": ("Dulcimer",)}, "prog": {"major": ("klez_bright", "klez_bright_dance", "klez_bright_third"), "minor": ("klez_home", "klez_minor", "klez_light")}},
+                {"instruments": {"melody": ("Trumpet",)}, "prog": {"major": ("klez_bright", "klez_bright_dance", "klez_bright_third"), "minor": ("klez_sway", "klez_dance", "klez_minor")}}),
+    "gospel": ({"instruments": {"melody": ("Trumpet",)}, "prog": {"major": ("gospel_circle", "gospel_shout", "gospel_walk"), "minor": ("gospel_minor_river", "gospel_minor_lift", "gospel_minor")}},
+               {"instruments": {"melody": ("Harmonica",)}, "prog": {"major": ("gospel_river", "gospel_lift", "gospel_circle"), "minor": ("gospel_minor", "gospel_minor_river", "gospel_minor")}},
+               {"instruments": {"melody": ("Tenor_Sax",), "comp": ("Electric_Piano_1",)}, "prog": {"major": ("gospel_river", "gospel_shout", "gospel_walk"), "minor": ("gospel_minor_river", "gospel_minor_lift", "gospel_minor")}}),
+    "flamenco": ({"instruments": {"melody": ("Flute",)}, "prog": {"major": ("flam_joy_song", "flam_joy", "flam_joy"), "minor": ("flam_home", "flam_deep", "flam_song")}},
+                 {"instruments": {"melody": ("Violin",)}, "prog": {"major": ("flam_joy", "flam_joy_song", "flam_joy"), "minor": ("flam_song", "flam_fall", "flam_deep")}},
+                 {"instruments": {"melody": ("Harmonica",)}, "prog": {"major": ("flam_joy_song", "flam_joy", "flam_joy_song"), "minor": ("flam_deep", "flam_song", "flam_fall")}}),
+    "rumba": ({"instruments": {"melody": ("Trumpet",)}, "prog": {"major": ("rumba_walk", "rumba_party", "rumba_sun"), "minor": ("rumba_night", "rumba_open", "rumba_fall")}},
+              {"instruments": {"melody": ("Flute",)}, "prog": {"major": ("rumba_sun", "rumba_party", "rumba_walk"), "minor": ("rumba_fall", "rumba_open", "rumba_night")}},
+              {"instruments": {"melody": ("Accordion",), "comp2": ("Flute",)}, "prog": {"major": ("rumba_walk", "rumba_party", "rumba_walk"), "minor": ("rumba_night", "rumba_song", "rumba_fall")}}),
+    "salsa": ({"instruments": {"melody": ("Flute",)}, "prog": {"major": ("salsa_garden", "salsa_coro", "guajira"), "minor": ("salsa_harbor", "salsa_minor_coro", "salsa_minor_vamp")}},
+              {"instruments": {"melody": ("Trombone",)}, "prog": {"major": ("salsa_sun", "salsa_garden", "guajira"), "minor": ("salsa_street", "salsa_harbor", "salsa_minor_vamp")}},
+              {"instruments": {"melody": ("Alto_Sax",), "comp": ("Electric_Piano_1",)}, "prog": {"major": ("salsa_garden", "salsa_sun", "guajira"), "minor": ("salsa_harbor", "salsa_street", "salsa_minor_vamp")}}),
 }

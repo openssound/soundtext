@@ -2,7 +2,8 @@
 proporzioni della musica antica del genere.
 
 Le proporzioni (che ritmi ha una battuta, che passo c'e' fra una nota e l'altra, quante battute ritornano) sono contate su circa 580
-brani tradizionali o di autori ormai di tutti, dalla raccolta PDMX (CC BY 4.0). Qui ci sono solo i conti: le melodie sono nuove.
+brani tradizionali o di autori ormai di tutti, dalla raccolta PDMX (CC BY 4.0); ragtime, klezmer, gospel, flamenco, rumba e salsa
+le usano da sempre, non solo dal numero 10. Qui ci sono solo i conti: le melodie sono nuove.
 """
 
 import random
@@ -29,12 +30,34 @@ COUNTS = {
         ((-1, 318), (1, 242), (0, 201), (-2, 48), (2, 37), (3, 26), (-4, 20), (4, 19), (-3, 18), (5, 15), (-5, 14))),
     "country": (4.0, (((0.0, 0.5, 1.0, 1.5, 2.0, 3.0), 123), ((0.0, 1.0, 2.0, 3.0), 98), ((0.0, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5), 87), ((0.0, 2.0), 62), ((0.0, 1.0, 1.5, 2.0, 3.0, 3.5), 54), ((0.0, 1.0, 2.0), 54), ((0.0, 1.0, 2.0, 2.5, 3.0, 3.5), 54), ((0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0), 51), ((0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5), 43), ((0.0, 1.0, 2.0, 3.5), 40), ((0.0, 1.0), 40), ((0.0, 0.5, 1.0, 1.5, 2.0, 3.0, 3.5), 33), ((0.0, 0.5, 1.0, 1.5, 2.0), 29), ((0.0, 1.0, 2.0, 3.0, 3.5), 25)),
         ((-1, 288), (1, 224), (-2, 161), (2, 129), (0, 102), (3, 38), (-3, 14), (4, 11), (-4, 8), (-5, 6), (5, 4))),
+    # ragtime e klezmer: le battute vuote, che spesso stanno in un'altra voce, pesano meno
+    "ragtime": (2.0, (((0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75), 131), ((0.0,), 25), ((0.0, 0.5, 1.0, 1.5), 50), ((0.0, 0.25, 0.5, 0.75, 1.25, 1.5, 1.75), 80), ((0.0, 1.0), 14), ((0.0, 0.25, 0.5, 0.75, 1.25, 1.5), 26), ((0.25, 0.5, 0.75, 1.0, 1.25, 1.75), 45), ((0.0, 1.5), 19), ((0.0, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75), 17), ((0.0, 1.0, 1.5), 16), ((0.0, 0.25, 0.5, 0.75, 1.0, 1.5, 1.75), 15), ((0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5), 15), ((0.0, 0.25, 0.75, 1.0, 1.5), 40), ((0.0, 0.25, 0.5, 0.75, 1.0, 1.5), 14), ((0.0, 0.5, 0.75, 1.25, 1.5, 1.75), 13)),
+        ((-1, 226), (1, 223), (0, 138), (-2, 119), (2, 106), (3, 44), (-3, 40), (-4, 19), (4, 18), (5, 15), (-5, 14))),
+    "klezmer": (2.0, (((0.0, 0.5, 1.0, 1.5), 201), ((0.0,), 45), ((0.0, 1.0), 93), ((0.0, 0.5, 1.0), 63), ((0.5, 1.0, 1.5), 59), ((0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75), 44), ((0.0, 1.0, 1.5), 39), ((0.0, 1.5), 36), ((0.0, 0.5, 1.5), 22), ((0.0, 0.5), 21), ((0.0, 0.25, 0.75, 1.0, 1.25, 1.75), 17), ((0.5, 1.5), 11), ((0.0, 0.25, 0.5, 0.75, 1.0), 11), ((0.0, 0.5, 0.75, 1.0, 1.5), 10), ((0.0, 0.25, 0.5, 1.0, 1.5), 10)),
+        ((-1, 340), (1, 249), (0, 170), (2, 75), (-2, 62), (3, 39), (-3, 26), (4, 12), (-4, 8), (5, 6), (-5, 5))),
+    "flamenco": (3.0, (((0.0, 1.0, 2.0), 163), ((0.0, 0.5, 1.0, 1.5, 2.0, 2.5), 162), ((0.0,), 61), ((0.0, 1.0, 1.5, 2.0, 2.5), 54), ((0.0, 2.0), 42), ((0.0, 0.5, 1.0, 1.5, 2.0), 38), ((1.0, 1.5, 2.0, 2.5), 30), ((0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 2.25, 2.5, 2.75), 27), ((1.0, 2.0), 24), ((0.0, 1.5, 2.0), 23), ((0.0, 2.0, 2.75), 20), ((0.0, 0.25, 0.75, 1.0, 1.25, 1.75, 2.0, 2.25, 2.75), 20), ((0.0, 1.0, 1.5, 2.0), 18), ((0.0, 0.5, 0.75, 1.0, 1.5, 1.75, 2.0, 2.5, 2.75), 16), ((0.0, 0.25, 0.5, 0.75, 1.0, 1.5, 2.0, 2.5), 15), ((0.0, 1.0, 1.25, 1.5, 2.0, 2.5), 12)),
+        ((0, 234), (-1, 224), (1, 188), (-2, 83), (2, 75), (3, 41), (-3, 27), (5, 19), (4, 18), (-5, 12), (7, 10))),
+    # i passi da sessanta spiritual tradizionali; i ritmi hanno in piu' le sincopi del canto di chiesa
+    "gospel": (4.0, (((0.0, 2.0), 150), ((0.0, 1.0, 1.5, 2.5), 130), ((0.0, 0.5, 1.5, 2.0), 110), ((0.5, 1.0, 1.5, 2.5), 100), ((0.0, 1.0, 2.0, 3.0), 67), ((0.0, 1.5, 2.0, 3.0), 90), ((0.0, 2.0, 3.0), 60), ((1.0, 2.0, 3.0), 40), ((1.0, 1.5, 2.0, 3.0), 60), ((0.0, 1.5), 50)),
+        ((0, 248), (-1, 225), (1, 163), (2, 120), (-2, 119), (3, 35), (-3, 27), (-4, 19), (4, 17), (5, 9), (-5, 5))),
+    # la rumba e la salsa: i ritmi sono quelli della clave e del tresillo, i passi da una ventina di brani liberi
+    "rumba": (4.0, (((0.0, 0.5, 1.0, 1.5, 2.5, 3.0), 120), ((0.5, 1.0, 1.5, 2.5, 3.0), 120), ((0.0, 0.75, 1.5, 2.0, 2.75, 3.0), 90), ((0.0, 1.5, 3.0), 90), ((0.0, 0.5, 1.5, 2.0, 3.0), 90), ((0.0, 1.0, 1.5, 2.5), 80), ((0.5, 1.0, 1.5, 2.0), 80), ((0.0, 0.5, 0.75, 1.5, 2.0, 2.5, 3.0), 60), ((0.0, 1.5), 60)),
+        ((0, 270), (-1, 260), (1, 190), (-2, 80), (2, 80), (3, 30), (-3, 28), (4, 14), (-4, 10))),
+    "salsa": (8.0, (((0.0, 1.0, 1.5, 2.5, 3.0, 4.5, 5.0, 6.0), 110), ((0.5, 1.0, 1.5, 2.5, 3.0, 5.0, 5.5, 6.0), 110), ((0.0, 0.5, 1.5, 2.0, 3.0, 5.0, 6.0), 100), ((1.0, 1.5, 2.5, 3.0, 4.0, 4.5, 5.5, 6.0), 90), ((0.0, 1.5, 3.0, 5.0, 6.0), 90), ((0.0, 1.0, 1.5, 2.5, 4.5, 5.5), 80), ((0.5, 1.5, 2.0, 2.5, 3.0, 5.0, 6.0), 70), ((1.0, 2.0, 2.5, 3.0, 5.0, 5.5), 60)),
+        ((0, 290), (-1, 210), (1, 170), (-2, 96), (2, 93), (-3, 36), (3, 30), (4, 20), (-4, 14))),
 }
 # otto battute: la stessa lettera e' la stessa battuta, "A" e' la "a" un grado sotto, "o" e "z" sono le cadenze aperta e chiusa
 FORMS = ("abacabdz", "abacabdz", "ababcdez", "abcoabcz", "abcoabdz", "aabcaabz", "abaoabaz", "aAboaabz", "abcdaAez")
+# i generi con una forma loro: nel gospel il solista si ferma e il coro risponde, nella salsa la strofa e il coro stanno in otto battute
+OWN_FORMS = {"gospel": ("aobodoaz", "aoaobdcz", "aobcaodz", "abcoabdz"), "salsa": ("aabzaacz", "abazabaz", "aAbzaAcz", "abczabdz"),
+             "rumba": ("aabcaabz", "aAboaAbz", "abaoabaz", "abacabdz"), "flamenco": ("abAoabcz", "aAboaAcz", "abcoabdz", "aabcaabz")}
+# dove la casa del canto e' il quinto grado della tonalita' minore (il modo frigio di dominante): l'accordo di casa e' quello di dominante
+FIFTH_HOME = ("klezmer", "flamenco", "rumba")
 # la battuta di cadenza: un colpo o due, poi il respiro
 CLOSES = {"polka": ((0.0, 0.5, 1.0), (0.0, 1.0)), "marcia": ((0.0, 1.0, 2.0), (0.0, 2.0)), "country": ((0.0, 1.0, 2.0), (0.0, 1.0)),
-          "balcanico78": ((0.0, 1.5), (0.0,)), "tarantella": ((0.0, 1.5), (0.0, 1.0, 1.5))}
+          "balcanico78": ((0.0, 1.5), (0.0,)), "tarantella": ((0.0, 1.5), (0.0, 1.0, 1.5)),
+          "ragtime": ((0.0, 0.5, 1.0), (0.0, 1.0)), "klezmer": ((0.0, 1.0), (0.0, 0.5, 1.0)), "gospel": ((0.0, 1.0), (0.0, 0.5, 1.5), (0.0, 1.5)), "flamenco": ((0.0,), (0.0, 1.0)),
+          "rumba": ((0.0, 0.5, 1.5), (0.0, 1.5)), "salsa": ((0.0, 1.0, 1.5, 2.5, 3.0), (0.5, 1.5, 3.0), (0.0, 1.5, 3.0))}
 
 
 def _pick(rng: random.Random, table):
@@ -61,7 +84,7 @@ def tune(kind: str, name: str, upper: bool) -> list:
     unit, rhythms, moves = COUNTS[kind]
     low, high = (3, 12) if upper else (0, 9)
     seat = rng.choice((7, 9, 7, 11)) if upper else rng.choice((4, 2, 4, 7))
-    form, bars, made, at = rng.choice(FORMS), [], {}, seat
+    form, bars, made, at = rng.choice(OWN_FORMS.get(kind, FORMS)), [], {}, seat
     lively = [r for r in rhythms if len(r[0]) > 1] or rhythms
     for k, ch in enumerate(form):
         if ch in "oz":
@@ -77,7 +100,7 @@ def tune(kind: str, name: str, upper: bool) -> list:
         line = [g - 1 for g in line] if ch == "A" else line
         at = line[-1]
         cadence = ch in "oz"
-        stop = unit - (0.5 if cadence else 0.0)
+        stop = min(unit - (0.5 if cadence else 0.0), times[-1] + 2.0 if kind == "salsa" else unit)
         bars.append([(t, (times[i + 1] if i + 1 < len(times) else stop) - t, g) for i, (t, g) in enumerate(zip(times, line))])
     half = [list(b) for b in bars]
     if "o" not in form:                                      # la prima volta resta sospesa
@@ -86,9 +109,10 @@ def tune(kind: str, name: str, upper: bool) -> list:
     return half + bars
 
 
-def _fitted(notes: list, plan: dict, harmony, scale, home: int, tonic: int, bar: float) -> list:
+def _fitted(notes: list, plan: dict, harmony, scale, home: int, tonic: int, bar: float, loose: bool = False) -> list:
     """Il canto coi passi scritti: fra le note che stanno bene sull'accordo, la linea che si muove come i gradi di 'plan' {inizio: grado}.
-    Sulla battuta note dell'accordo; sugli altri battiti, dove suona l'accompagnamento, mai a un semitono da una di loro."""
+    Sulla battuta note dell'accordo; sugli altri battiti, dove suona l'accompagnamento, mai a un semitono da una di loro
+    ('loose': le note brevi si', dove il passo di semitono sopra la casa e' il suono del modo)."""
     from .newwave import _pcs, _scale_on
     rows = []
     for t, d, p, _mark in notes:
@@ -97,7 +121,7 @@ def _fitted(notes: list, plan: dict, harmony, scale, home: int, tonic: int, bar:
         near = set(_scale_on(sorted(pcs), scale)) | pcs
         if t % bar < 1e-6 or d >= 1.5:
             near = pcs
-        elif t % 1 < 1e-6 or int(t + d - 1e-6) > int(t):
+        elif (t % 1 < 1e-6 or int(t + d - 1e-6) > int(t)) and not (loose and d <= 0.5):
             near = {pc for pc in near if pc in pcs or not {(pc + 1) % 12, (pc - 1) % 12} & pcs}
         if d >= 0.5 or t % 1 < 1e-6:
             near = near - ({(span.root_pc + 6) % 12} - pcs)
@@ -141,6 +165,8 @@ def old_notes(kind: str, name: str, harmony_cls, chords, scale_pcs, tonic: int, 
     per = int(round(cell / unit))
     plan = [[(j * unit + t, d, g) for j, bar in enumerate(order[k:k + per]) for t, d, g in bar] for k in range(0, n, per)]
     scale = _seven(scale_pcs, tonic)
+    if kind in FIFTH_HOME and (tonic + 4) % 12 not in scale:
+        tonic = (tonic + 7) % 12
     made, harmony, *rest = sing(harmony_cls, chords, scale, tonic, total, range_low, range_high, comfort_high, plan, stop, lift, 0, ring and kind != "balcanico78",
                                 cell=cell, bar=bar_beats)
     reach = min(range_high, comfort_high) if comfort_high else range_high
@@ -151,4 +177,4 @@ def old_notes(kind: str, name: str, harmony_cls, chords, scale_pcs, tonic: int, 
         home += 12
     home += 12 * (lift // 12)
     written = {k * cell + t: g for k, figure in enumerate(plan) for t, _d, g in figure if k * cell + t < stop - 1e-6}
-    return (_fitted(made, written, harmony, scale, home, tonic, bar_beats) if made else made, harmony, *rest)
+    return (_fitted(made, written, harmony, scale, home, tonic, bar_beats, kind in FIFTH_HOME) if made else made, harmony, *rest)

@@ -188,7 +188,7 @@ Cuatro compases, para ver cómo funciona:
 5. **Proyecto → Guardar** (Ctrl+S): la canción se convierte en un archivo
    `.st` de texto.
 
-Para una canción ya completa, sin escribir nada: **Proyecto → Nueva canción en 60 segundos...**. Elige un género (50),
+Para una canción ya completa, sin escribir nada: **Proyecto → Nueva canción en 60 segundos...**. Elige un género (56),
 un ambiente y una duración, y si quieres la **Formación** (mira abajo); **Componer y escuchar** escribe una canción entera, en secciones (cajas) con acordes, bajo, batería,
 acompañamiento y melodía. **Otra** cambia la semilla, **Sorpréndeme** elige al azar; con **Detalles** eliges también
 tonalidad, tempo, forma, conjunto y una secuencia de acordes tuya. **Crear la canción** la convierte en el proyecto, para editarla
@@ -210,6 +210,13 @@ partes de ocho compases repetidas, luego un segundo reel), **Tango** (marcato, s
 napolitana** (estrofa en menor, estribillo en mayor, mandolina). En bossa nova, samba, polca, vals, mazurca, tarantela, marcha, minueto,
 balcánico y country el quinto número del código llega a 36: desde el 10 los temas se componen con proporciones (ritmos, pasos, retornos)
 contadas en música libre. SoundText no contiene ninguna melodía de esa música.
+
+Los últimos seis géneros: **Ragtime** (piano solo: la izquierda marcha, la derecha sincopa, el trío sube una cuarta), **Klezmer**
+(clarinete, acordeón a contratiempo, el modo con la segunda rebajada, tres golpes finales), **Gospel** (el solista, el coro que responde,
+las palmas, el último estribillo un semitono más alto), **Flamenco** (doce tiempos en cuatro compases de 3/4, cadencia andaluza, falseta de
+guitarra), **Rumba gitana** (el abanico de la guitarra y las palmas en 4/4) y **Salsa** (clave, montuno, coro y mambo de los metales).
+También aquí el quinto número llega a 36. Para ragtime, klezmer, flamenco y gospel las proporciones se han contado en música libre; para
+rumba y salsa, donde hay poca, los ritmos vienen de la tradición del género.
 
 **Formación...** abre la lista de todos los instrumentos disponibles (la batería, los 128 General MIDI por familia y los de
 la Gestión de instrumentos), cada uno con una casilla: marca los que deben sonar y confirma con **Confirmar formación**. Cada

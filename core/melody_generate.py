@@ -610,6 +610,12 @@ MELODY_CHARACTERS: Dict[str, dict] = {
     "reel": {"form": "period", "rhythm": "straight", "step": 0.5, "leap": 0.13, "reel": True},                          # core.reel
     "tango": {"form": "period", "rhythm": "mixed", "step": 0.6, "leap": 0.18, "tango": True},                       # core.tango
     "naples": {"form": "period", "rhythm": "mixed", "step": 0.58, "repeat": 0.18, "napoletana": True},              # core.napoletana
+    "ragtime": {"form": "period", "rhythm": "mixed", "step": 0.45, "leap": 0.18, "ragtime": True},                  # core.ragtime
+    "klezmer": {"form": "period", "rhythm": "mixed", "step": 0.6, "repeat": 0.17, "klezmer": True},                 # core.klezmer
+    "gospel": {"form": "call", "rhythm": "mixed", "step": 0.4, "repeat": 0.25, "gospel": True},                     # core.gospel
+    "flamenco": {"form": "period", "rhythm": "mixed", "step": 0.5, "repeat": 0.2, "flamenco": True},                # core.flamenco
+    "rumba": {"form": "period", "rhythm": "mixed", "step": 0.5, "repeat": 0.25, "rumba": True},                     # core.flamenco
+    "salsa": {"form": "call", "rhythm": "mixed", "step": 0.45, "repeat": 0.28, "salsa": True},                      # core.salsa
     "baroque": {"form": "sequence", "rhythm": "straight", "step": 0.75, "leap": 0.05},
     "hymn": {"form": "period", "rhythm": "slow", "step": 0.85, "repeat": 0.05, "hymn": True},      # il corale (core.corale)
     "chorale": {"form": "period", "rhythm": "slow", "step": 0.85, "repeat": 0.05},
@@ -1342,7 +1348,10 @@ def _finish_phrase_melody(notes, harmony, bar_beats, compound, amount, appoggiat
 
 
 # i caratteri che dal decimo tema usano le proporzioni antiche: il loro genere in core.antichi
-_OLD_TUNES = {"balkan": "balcanico78", "minuet": "minuetto", "waltzer": "valzer", "polka": "polka", "marcia": "marcia", "country": "country"}
+_OLD_TUNES = {"balkan": "balcanico78", "minuet": "minuetto", "waltzer": "valzer", "polka": "polka", "marcia": "marcia", "country": "country",
+              "ragtime": "ragtime", "klezmer": "klezmer", "gospel": "gospel", "flamenco": "flamenco", "rumba": "rumba", "salsa": "salsa"}
+# ...e quelli che le usano sempre: ogni seme compone il suo tema
+_COMPOSED = ("ragtime", "klezmer", "gospel", "flamenco", "rumba", "salsa")
 
 
 def generate_phrase_melody(chords: List[ChordSpan], style: str, octave: int, range_low: int, range_high: int,
@@ -1437,7 +1446,7 @@ def generate_phrase_melody(chords: List[ChordSpan], style: str, octave: int, ran
         harmony.bass = sorted(bass_notes or ())
         return _finish_phrase_melody(notes, harmony, bar_beats, False, amount, 0.0, seed, free, phrase_beats, starts, scale,
                                      range_low, range_high, "", repeats, tonic, harmony.high, total, random.Random(seed))
-    if (ch.get("hymn") or ch.get("bossa") or ch.get("standard") or ch.get("rocknroll") or ch.get("punk") or ch.get("metal") or ch.get("ska") or ch.get("blues") or ch.get("chacha") or ch.get("psychedelic") or ch.get("newwave") or ch.get("grunge") or ch.get("rock") or ch.get("soul") or ch.get("fusion") or ch.get("guitar") or ch.get("reggae") or ch.get("hiphop") or ch.get("marcia") or ch.get("orchestrale") or ch.get("elettronica") or ch.get("lofi") or ch.get("disco") or ch.get("funk") or ch.get("samba") or ch.get("country") or ch.get("pop") or ch.get("evening") or ch.get("recital") or ch.get("modale") or ch.get("rustico") or ch.get("folk") or ch.get("sinfonica") or ch.get("quartetto") or ch.get("concerto") or ch.get("notturno") or ch.get("reel") or ch.get("tango") or ch.get("napoletana")) and not compound_meter and abs(bar_beats - 4.0) < 1e-6:
+    if (ch.get("hymn") or ch.get("bossa") or ch.get("standard") or ch.get("rocknroll") or ch.get("punk") or ch.get("metal") or ch.get("ska") or ch.get("blues") or ch.get("chacha") or ch.get("psychedelic") or ch.get("newwave") or ch.get("grunge") or ch.get("rock") or ch.get("soul") or ch.get("fusion") or ch.get("guitar") or ch.get("reggae") or ch.get("hiphop") or ch.get("marcia") or ch.get("orchestrale") or ch.get("elettronica") or ch.get("lofi") or ch.get("disco") or ch.get("funk") or ch.get("samba") or ch.get("country") or ch.get("pop") or ch.get("evening") or ch.get("recital") or ch.get("modale") or ch.get("rustico") or ch.get("folk") or ch.get("sinfonica") or ch.get("quartetto") or ch.get("concerto") or ch.get("notturno") or ch.get("reel") or ch.get("tango") or ch.get("napoletana") or dance in _COMPOSED) and not compound_meter and abs(bar_beats - (3.0 if dance == "flamenco" else 4.0)) < 1e-6:
         # le anticipazioni e gli approcci sono gia' nelle cellule: niente figure aggiunte, la sequenza resta riconoscibile
         write = (bossa_notes if ch.get("bossa") else jazz_notes if ch.get("standard") else rocknroll_notes if ch.get("rocknroll")
                  else metal_notes if ch.get("metal") else ska_notes if ch.get("ska") else blues_notes if ch.get("blues")
@@ -1448,7 +1457,7 @@ def generate_phrase_melody(chords: List[ChordSpan], style: str, octave: int, ran
                  else country_notes if ch.get("country") else pop_notes if ch.get("pop") else slow_notes if ch.get("evening") else solo_notes if ch.get("recital") else chorale_notes if ch.get("hymn")
                  else modal_notes if ch.get("modale") else rustic_notes if ch.get("rustico") else ballad_song if ch.get("folk") else symphony_notes if ch.get("sinfonica")
                  else quartet_notes if ch.get("quartetto") else concerto_notes if ch.get("concerto") else nocturne_notes if ch.get("notturno")
-                 else reel_notes if ch.get("reel") else tango_notes if ch.get("tango") else neapolitan_notes if ch.get("napoletana")
+                 else reel_notes if ch.get("reel") else tango_notes if ch.get("tango") else neapolitan_notes if ch.get("napoletana") else partial(old_notes, dance, f"{int(seed) // 8}") if dance in _COMPOSED
                  else punk_notes)
         if (ch.get("bossa") or ch.get("samba")) and theme and int(theme.rsplit("/", 1)[1]) > THEMES:      # i temi composti sulle proporzioni vere (core.brasile)
             write, theme = partial(brazilian_notes, "bossa" if ch.get("bossa") else "samba", theme), ""
