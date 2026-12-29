@@ -1928,6 +1928,9 @@ SoundText (per esempio da uno script, o in un repository di canzoni).
   **Traccia**.
 - **Rinomina / cambia strumento**: **⋯ → Nome e strumento...**, oppure
   doppio click sulla testata della traccia.
+- **Mandolino**: scrivi `Mandolino:` (o `Traccia Tremolo [Mandolino]:`). Non è fra i 128 suoni General MIDI: SoundText usa quello
+  di MuseScore General e di FluidR3; con un altro SoundFont suona la chitarra acustica. Sul telefono è nella «Base di suoni» e in
+  «Tutti gli strumenti».
 - **Strumenti personalizzati**: menu **Suoni → Gestisci strumenti**.
   Lo strumento si sceglie **per nome** da un elenco General MIDI completo,
   raggruppato per famiglia (Pianoforti, Chitarre, Bassi, Ottoni, Ance...) e

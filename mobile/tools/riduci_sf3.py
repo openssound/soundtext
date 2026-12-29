@@ -15,7 +15,8 @@ Con --unisci i programmi e i kit della base che mancano a un pacchetto gia' cost
 ritocchi di volume. Serve al pacchetto completo: con quello la base non si carica, e la batteria, l'armonica, il clavinet, il banjo o
 l'organo da chiesa suonavano con la riserva (TimGM6mb).
 
-Il file di dati (mobile/tools/pacchetti/base.json) dice quali programmi (banco 0) e quali kit (banco 128) tenere e, per ogni
+Il file di dati (mobile/tools/pacchetti/base.json) dice quali programmi (banco 0), quali kit (banco 128) e quali varianti ([banco,
+programma]: il mandolino) tenere e, per ogni
 programma, il ritocco in dB; il risultato e' sempre lo stesso a parita' di sorgente.
 """
 
@@ -250,7 +251,7 @@ def reduce_soundfont(src: SoundFont, wanted: list, gains: dict, name: str, comme
 
 
 def wanted_from(spec: dict) -> list:
-    return [(0, p) for p in spec["programmi"]] + [(128, k) for k in spec.get("batterie", [])]
+    return [(0, p) for p in spec["programmi"]] + [(128, k) for k in spec.get("batterie", [])] + [tuple(v) for v in spec.get("varianti", [])]
 
 
 def _text(src: SoundFont, tag: bytes) -> str:
@@ -360,7 +361,8 @@ def main():
     print(f"{args.out}: {len(data) / 1e6:.1f} MB, SHA-256 {digest}")
     args.out.with_suffix(args.out.suffix + ".json").write_text(json.dumps(
         {"name": spec["nome"], "title": spec.get("titolo", spec["nome"]), "sha256": digest, "bytes": len(data),
-         "source_sha256": hashlib.sha256(args.source.read_bytes()).hexdigest(), "programs": spec["programmi"], "kits": spec.get("batterie", [])},
+         "source_sha256": hashlib.sha256(args.source.read_bytes()).hexdigest(), "programs": spec["programmi"], "kits": spec.get("batterie", []),
+         **({"variants": spec["varianti"]} if spec.get("varianti") else {})},
         indent=1, ensure_ascii=False) + "\n")
 
 

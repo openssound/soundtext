@@ -1884,6 +1884,9 @@ from a script, or in a repository of songs).
   still in the **Track** menu.
 - **Rename / change instrument**: **⋯ → Name and instrument...**, or
   double-click the track header.
+- **Mandolin**: write `Mandolin:` (or `Traccia Tremolo [Mandolin]:`). It is not one of the 128 General MIDI sounds: SoundText uses the
+  one in MuseScore General and FluidR3; with another SoundFont the acoustic guitar plays instead. On the phone it is in the basic
+  sounds and in the pack with all the instruments.
 - **Custom instruments**: menu **Sounds → Manage instruments**. The
   instrument is chosen **by name** from a complete General MIDI list,
   grouped by family (Pianos, Guitars, Basses, Brass, Reeds...) and

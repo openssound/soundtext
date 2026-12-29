@@ -11,6 +11,7 @@ quelli predefiniti.
 """
 
 import os
+import re
 from dataclasses import asdict, fields
 from typing import Optional, Dict, List
 from .i18n import tr
@@ -21,9 +22,32 @@ from .i18n import tr
 from st_language.instruments import (  # noqa: F401
     PERCUSSION_MAP, PERCUSSION_ALIASES, percussion_name, percussion_short_name, DRUM_MIDI_CHANNEL, GM_FAMILIES, GM_FAMILY_DEFAULTS, GM_DRUM_KITS,
     gm_instrument_catalog, gm_family_for_program, InstrumentProfile, DEFAULT_INSTRUMENTS,
-    INSTRUMENT_TYPE_ALIASES, PERCUSSION_TYPE_ALIASES, resolve_instrument_type,
+    INSTRUMENT_TYPE_ALIASES, PERCUSSION_TYPE_ALIASES, normalize_instrument_name,
     suggest_instrument, unknown_instrument_message, unrecognized_header_message,
 )
+from st_language.instruments import resolve_instrument_type as _resolve_instrument_type
+
+# Il mandolino non e' fra i 128 suoni General MIDI: MuseScore General e FluidR3 lo tengono come variante della chitarra acustica
+# (banco 16, programma 25, come nei banchi GS). Un SoundFont che non ha quel banco suona la chitarra dello stesso programma.
+_MANDOLIN = dict(gm_program=25, default_octave=4, range_low=55, range_high=93, polyphonic=True, voicing_style="spread")
+_MANDOLIN_NAMES = ("mandolin", "mandolino", "mandolins", "mandolini", "mandoline", "mandolines", "mandolina", "mandolinas")
+DEFAULT_INSTRUMENTS.setdefault("Mandolin", InstrumentProfile(name="Mandolin", **_MANDOLIN))
+for _name in _MANDOLIN_NAMES:
+    INSTRUMENT_TYPE_ALIASES.setdefault(_name, _MANDOLIN["gm_program"])
+
+
+def resolve_instrument_type(type_name: str, name: str) -> InstrumentProfile:
+    """Come nella libreria; il mandolino, in ogni lingua, ha la sua estensione e non quella della chitarra."""
+    if normalize_instrument_name(type_name) in _MANDOLIN_NAMES:
+        return InstrumentProfile(name=name, **_MANDOLIN)
+    return _resolve_instrument_type(type_name, name)
+
+
+def sound_bank(profile: InstrumentProfile) -> int:
+    """Il banco del SoundFont in cui sta il suono dello strumento: 0 (General MIDI) per tutti, 16 per il mandolino. Lo dicono il nome
+    (anche con un numero in fondo: «Mandolino 2») e il programma, cosi' un brano si legge anche dove il banco non si conosce."""
+    name = re.sub(r"_?\d+$", "", normalize_instrument_name(profile.name))
+    return 16 if not profile.is_percussion and profile.gm_program == _MANDOLIN["gm_program"] and name in _MANDOLIN_NAMES else 0
 
 
 from .settings import CONFIG_DIR, keep_damaged_copy, read_json_dict, write_json_atomic  # cartella di configurazione (vedi li' SOUNDTEXT_CONFIG_DIR)

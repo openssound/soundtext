@@ -13,6 +13,7 @@ from .import_lyrics import midi_text_bytes
 
 from .model import Project, Track, send_percent_to_cc
 from .chords import pitch_to_midi
+from .instruments import sound_bank
 from .notation import Event
 from st_language.midi import (  # noqa: F401  (note e articolazioni: nella libreria)
     SLIDE_PITCH_BEND_RANGE_SEMITONES, ARTICULATION_DURATION_FACTOR, apply_articulation, resolve_event_notes,
@@ -303,6 +304,9 @@ def export_project_to_midi(project: Project, path: str, only_audible: bool = Tru
             midi_track.append(mido.Message("program_change", program=instrument.gm_program,
                                             channel=channel, time=0))
         else:
+            bank = sound_bank(instrument)
+            if bank:                     # una variante (il mandolino): il banco prima del programma
+                midi_track.append(mido.Message("control_change", control=0, value=bank, channel=channel, time=0))
             midi_track.append(mido.Message("program_change", program=instrument.gm_program,
                                             channel=channel, time=0))
         # Il volume di traccia (0-200, 100 = guadagno originale) scala direttamente

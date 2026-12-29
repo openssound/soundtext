@@ -102,6 +102,8 @@ def catalog() -> List[dict]:
     for program, name, family in gm_instrument_catalog():
         group = groups.setdefault(family, {"label": tr(family), "instruments": []})
         group["instruments"].append({"value": token(name), "label": tr(name), "role": role_of_program(program)})
+        if program == 25:                                   # il mandolino e' una variante di questa chitarra (core.instruments.sound_bank)
+            group["instruments"].append({"value": "Mandolin", "label": tr("Mandolino"), "role": "melody"})
     out = [{"label": tr("Batteria"), "instruments": [{"value": DRUMS, "label": tr("Batteria"), "role": "drums"}]}]
     out += list(groups.values())
     from .instruments import DEFAULT_INSTRUMENTS, list_instrument_names

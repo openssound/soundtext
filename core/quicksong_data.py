@@ -526,7 +526,7 @@ _GENRE_CHARACTER = {
 _GENRE_INSTRUMENT_VELOCITY = {
     ("afro68", "pad", "Pan_Flute"): 0.9, ("afro68", "pad", "Ocarina"): 0.75, ("afro68", "pad", "Shakuhachi"): 0.88,
     ("afro68", "pad", "Kalimba"): 1.07, ("afro68", "pad", "Koto"): 1.15, ("afro68", "pad", "Dulcimer"): 1.3,
-    ("salsa", "melody", "Trombone"): 0.78, ("salsa", "melody", "Flute"): 0.88, ("napoletana", "comp2", "Acoustic_Guitar_Steel"): 1.3, ("napoletana", "melody", "Acoustic_Guitar_Steel"): 1.22,
+    ("salsa", "melody", "Trombone"): 0.78, ("salsa", "melody", "Flute"): 0.88, ("napoletana", "comp2", "Mandolin"): 1.3, ("napoletana", "melody", "Mandolin"): 1.3,
     ("bluesacustico", "comp", "Nylon_Guitar"): 0.8, ("sinfonica", "comp2", "Bassoon"): 0.64, ("sinfonica", "low_reed", "Flute"): 0.62, ("folk", "comp2", "Accordion"): 0.95,
     ("jazz", "comp", "Jazz_Guitar"): 0.88, ("swing", "comp", "Jazz_Guitar"): 0.88,
 }
@@ -629,7 +629,7 @@ _GENRE_INSTRUMENTS = {
     "notturno": {"comp": "Piano", "melody": "Piano", "comp2": None, "bass": None, "drums": None},
     "reel": {"comp": "Acoustic_Guitar_Steel", "comp2": "Accordion", "bass": "Acoustic_Bass", "melody": "Fiddle", "horn": "Flute"},
     "tango": {"comp": "Piano", "comp2": "Violin", "bass": "Contrabass", "melody": "Accordion", "horn": None, "drums": None},
-    "napoletana": {"comp": "Nylon_Guitar", "comp2": "Violin", "bass": "Acoustic_Bass", "melody": "Acoustic_Guitar_Steel", "horn": "Accordion", "drums": None},
+    "napoletana": {"comp": "Nylon_Guitar", "comp2": "Violin", "bass": "Acoustic_Bass", "melody": "Mandolin", "horn": "Accordion", "drums": None},
     "ragtime": {"comp": "Piano", "melody": "Piano", "comp2": None, "bass": None, "drums": None},
     "klezmer": {"comp": "Accordion", "comp2": "Violin", "bass": "Contrabass", "melody": "Clarinet", "horn": "Trombone"},
     "gospel": {"comp": "Piano", "comp2": "Drawbar_Organ", "bass": "Bass", "melody": "Alto_Sax", "pad": "Choir_Aahs", "horn": None},
@@ -821,7 +821,7 @@ _INSTRUMENT_ALTS_GENRE = {
     "notturno": {"melody": ("Piano",), "comp": ("Piano",)},
     "reel": {"melody": ("Fiddle", "Flute"), "comp": ("Acoustic_Guitar_Steel",), "comp2": ("Accordion",)},
     "tango": {"melody": ("Accordion", "Violin"), "comp": ("Piano",), "comp2": ("Violin", "Accordion")},
-    "napoletana": {"melody": ("Acoustic_Guitar_Steel",), "comp": ("Nylon_Guitar",), "comp2": ("Violin",)},
+    "napoletana": {"melody": ("Mandolin",), "comp": ("Nylon_Guitar",), "comp2": ("Violin",)},
     "ragtime": {"melody": ("Piano",), "comp": ("Piano",)},
     "klezmer": {"melody": ("Clarinet", "Violin", "Accordion"), "comp": ("Accordion",), "comp2": ("Violin", "Flute")},
     "gospel": {"melody": ("Alto_Sax", "Tenor_Sax", "Trumpet"), "comp": ("Piano",), "comp2": ("Drawbar_Organ",)},
@@ -1128,7 +1128,7 @@ _GENRE_INTRO_INTENSITY = {"rocknroll": "normal", **{g: "normal" for g in ("pop",
 _COMFORT_HIGH = {"Tenor_Sax": 75, "Alto_Sax": 80, "Baritone_Sax": 68, "Soprano_Sax": 87, "Flute": 84,
                  "Trumpet": 84, "Clarinet": 86, "Oboe": 88, "Harmonica": 84, "Accordion": 86, "Trombone": 72, "French_Horn": 79,
                  "Fiddle": 86, "Violin": 91, "Sitar": 84, "Vibraphone": 89, "Pan_Flute": 86, "Ocarina": 84, "Shakuhachi": 84, "Shanai": 82, "Koto": 84,
-                 "Kalimba": 84, "Dulcimer": 88, "Steel_Drums": 84,
+                 "Kalimba": 84, "Dulcimer": 88, "Mandolin": 88, "Steel_Drums": 84,
                  "Nylon_Guitar": 84, "Clean_Guitar": 84, "Acoustic_Guitar_Steel": 84, "Overdriven_Guitar": 88, "Distortion_Guitar": 88,
                  "Lead_1_square": 88, "Lead_2_sawtooth": 88, "Muted_Trumpet": 82, "Bassoon": 69}
 
