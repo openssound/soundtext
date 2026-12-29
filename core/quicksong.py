@@ -1780,7 +1780,6 @@ def _write_part(c, active, auto_voice, bar_beats, bars, beats_per_bar, boxes, bp
     if c["genre"] in _CHART_GENRES and part == "horn" and role == "end":
         hot = max(hot, 0.85)                           # lo shout: gli ottoni a piena voce sopra la sezione (con 0,61 restavano sotto il contralto)
     if c["genre"] == "grunge" and part == "melody":           # la chitarra solista forte, ma con gli accenti: niente tutto al massimo
-        import re
         hot = min(hot, 122.0 / max([int(v) for v in re.findall(r"(\d+)@", body)] or [90]))
     if hot != 1:                                       # gli strumenti che a pari velocity coprono le altre parti suonano piu' piano
         body = _scale_velocity(body, hot)
@@ -1809,6 +1808,12 @@ def _write_part(c, active, auto_voice, bar_beats, bars, beats_per_bar, boxes, bp
         body = humanize_drums(body, c["styles"]["drums"], human)
     elif part in ("bass", "comp"):
         body = humanize_part(body, part, c["genre"], human)
+    if c["genre"] == "preludio" and part == "comp" and c["instruments"]["comp"] == "Piano" and c["meter"] == "4/4" and bodies.get("_chords") \
+            and not (c["parts"].get("comp") or {}).get("style") and role != "fade":
+        from .preludio import pedalled                     # il pedale di risonanza: per ultimo, sul testo gia' con le stanghette
+        body = pedalled(body)
+        if compact_on:
+            patterns.update({n: pedalled(b) for n, b in made_text["patterns"].items()})
     if part == "melody" and c["genre"] in _TRIPLET_GENRES and c["meter"] in ("4/4", "3/4") \
             and not any(bodies.get(v) for v in ("harm", "bari", "_voice")) and not (       # la seconda voce canta le note del tema: due contro tre stonerebbe
                 "harm" in active and (role == "chorus" or c["genre"] in _CHART_GENRES and role in _CHART_MELODY_ROLE    # e se entra solo ai ritorni,

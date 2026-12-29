@@ -2783,7 +2783,8 @@ scala), ci sono quattro stili che scrivono una **vera melodia**:
   Il **jazz** suona come lo swing, con un gruppo più piccolo e senza fiati di risposta. Nel
   **valzer** un controcanto entra alla seconda strofa. Nel **pianoforte solo** la sinistra apre
   gli accordi in un arpeggio largo e la destra canta. Il **preludio** tiene una figura sola,
-  sale fino al culmine nello sviluppo e chiude sul pedale.
+  sale fino al culmine nello sviluppo, si ferma sulla dominante prima del ritorno e chiude
+  sul pedale; al pianoforte il pedale di risonanza cambia a ogni basso.
   Nel **rock'n'roll** il pianoforte segna i levare nella strofa e martella a crome nel
   ritornello, sul basso boogie. Nel **blues** l'organo tiene la terza e la settima senza urtare
   la voce. Il **metal** e lo **ska** cambiano qualcosa a ogni ripresa: la coda del riff, la

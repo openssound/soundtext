@@ -472,7 +472,7 @@ def groove(c: dict, bodies: dict, active, role: str, bars: int, bar_beats: float
 
 # ------------------------------------------------------------ la batteria
 
-_FILL = ("tom1", "tom2", "floor")
+_ROLLS = ("tom1", "tom2", "floor", "timbale_hi", "timbale_low")      # chi suona questi, di solito, fa una rullata
 _TIME = ("ride", "hihat", "tambourine", "shaker", "maracas", "cabasa", "hihat_open")
 _LOUD = {"kick": 1.0, "snare": 1.0, "*": 0.68, "hihat_open": 0.76, "hihat_pedal": 0.66, "hihat": 0.6, "ride": 0.7, "rimshot": 0.84, "clap": 0.88}
 
@@ -533,7 +533,7 @@ def beat(text: str, bar_name: str, bars: int, bar_beats: float, tail: int = 0) -
     out = []
     for k, own in enumerate(bars_of):
         a = k * size
-        if k >= bars - tail or not marks[k] or near(marks[k], usual) < 0.5 or any(n in _FILL and (t, n) not in usual for t, n in marks[k]):
+        if k >= bars - tail or not marks[k] or near(marks[k], usual) < 0.5 or any(n in _ROLLS and (t, n) not in usual for t, n in marks[k]):
             out += own
             continue
         counted = [n for _t, n in marks[k]]

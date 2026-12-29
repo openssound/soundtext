@@ -92,9 +92,9 @@ LED = {
 
 # il preludio (core.preludio), per mezza battuta: (inizio, durata, voci): 0 il basso, 1-4 le voci dalla piu' bassa alla piu' alta
 PRELUDE = {
-    "p_respiro": ((0, .5, (0,)), (.5, .25, (2,)), (.75, .25, (3,)), (1, .5, (4,)), (1.5, .25, (3,)), (1.75, .25, (2,))),
-    "p_accordi": ((0, .5, (0,)), (.5, .5, (2, 3, 4)), (1, .5, (2, 3, 4)), (1.5, .5, (2, 3, 4))),
-    "p_ottavi": ((0, .5, (0,)), (.5, .5, (2,)), (1, .5, (4,)), (1.5, .5, (3,))),
+    "p_respiro": ((0, .5, (0,)), (.5, .25, (1,)), (.75, .25, (3,)), (1, .5, (4,)), (1.5, .25, (3,)), (1.75, .25, (2,))),
+    "p_accordi": ((0, .5, (0,)), (.5, .5, (1,)), (1, .5, (2, 4)), (1.5, .5, (2, 3))),
+    "p_ottavi": ((0, .5, (0,)), (.5, .5, (1,)), (1, .5, (4,)), (1.5, .5, (3,))),
     "p_canto": ((0, .75, (0, 4)), (.75, .25, (2,)), (1, .25, (3,)), (1.25, .25, (2,)), (1.5, .25, (1,)), (1.75, .25, (2,))),
 }
 
@@ -169,7 +169,7 @@ GROOVES = {
     "orchestrale": ({"comp": "tenuto", "comp2": "arp_onda", "bass": "meta"}, {"comp": ("quarti", "tre_tre_due"), "bass": ("puntato", "quarti")},
                     {"comp": ("levare", "meta"), "comp2": "arp_rada", "bass": ("tenuto", "puntato")}),
     "blues": ({"comp": "charleston", "bass": "scala"}, {"comp": "due_quattro"}, {"comp": "ottavi", "bass": "quarti"}),
-    "reggae": ({"bass": "dub"}, {"bass": "dub_levare"}, {"comp": "due_quattro", "bass": "tre_tre_due"}),
+    "reggae": ({"comp": OWN, "bass": OWN},) * 3,
     "country": ({"comp": "plettro_folk", "bass": "meta"}, {"comp": "levare", "bass": "marcia_quarti"}, {"comp": ("arp_dito", "plettro"), "bass": ("puntato", "scala")},
                 {"comp": ("voci_salto", "voci_quarti"), "bass": ("c_passi", "cammina")}, {"comp": ("p_voci_fitte", "voci_salto"), "bass": ("vicino_quarti", "c_passi")}),
     "punk": ({"comp": ("discesa", "ottavi"), "bass": ("puntato", "ottavi_salto")}, {"comp": ("tre_tre_due", "plettro"), "bass": ("tre_tre_due", "ottavi")},

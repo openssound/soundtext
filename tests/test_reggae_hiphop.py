@@ -76,6 +76,22 @@ def test_reggae_song_has_a_dub_few_chords_and_no_delay_on_the_bass():
     assert starts == {t % 8 for t, _e in _section(song, project, "bass", "chorus")}
 
 
+def test_the_variants_pick_another_riddim_and_the_drums_nod_before_the_fill():
+    whole = {**reggae.BASS, **reggae.MORE_BASS}
+    for figure in whole.values():
+        assert sorted(s for s, _d, _n in figure if s < 16) != sorted(s - 16 for s, _d, _n in figure if s >= 16)     # due battute diverse
+    assert all(len({reggae.riddim_of(seed, n) for n in range(4)}) == 4 for seed in range(20))
+    cells = reggae.drums(8, "verse", "one drop", 3, 0, True, False)
+    toms = lambda bar: [c for i, c in cells.items() if i // 16 == bar and re.search("tom|floor|timbale", c[1])]
+    assert [bar for bar in range(8) if toms(bar)] == [3, 7]
+    assert max(c[2] for c in toms(3)) < max(c[2] for c in toms(7))
+
+
+def test_the_voice_has_its_accents():
+    made = reggae.with_accents("8: 70@ c*4 74@ d*4 78@ e*4")
+    assert [int(v) for v in re.findall(r"(\d+)@", made)] == [64, 74, 84]
+
+
 # ------------------------------------------------------------ l'hip hop
 
 def test_the_sample_loops_unchanged_and_the_bass_follows_the_kick():
