@@ -1155,11 +1155,13 @@ class LiveSynth:
         e latenza del buffer lato app."""
         return f"Audio: {self.driver_name}, buffer ~{self.buffer_ms} ms"
 
-    def set_program(self, channel: int, gm_program: int):
-        if self._synth is None or self._program_by_channel.get(channel) == gm_program:
+    def set_program(self, channel: int, gm_program: int, bank: int = 0):
+        if self._synth is None or self._program_by_channel.get(channel) == (bank, gm_program):
             return
-        self._synth.program_select(channel, self._sfid, 0, gm_program)
-        self._program_by_channel[channel] = gm_program
+        # un SoundFont senza quel banco (vedi instruments.sound_bank) suona il programma General MIDI
+        if not bank or self._synth.program_select(channel, self._sfid, bank, gm_program) != 0:
+            self._synth.program_select(channel, self._sfid, 0, gm_program)
+        self._program_by_channel[channel] = (bank, gm_program)
 
     def note_on(self, channel: int, midi_pitch: int, velocity: int = 100):
         if self._synth is None:
@@ -1242,7 +1244,7 @@ class LivePluginSynth:
             log.warning("Lo strumento %s dal vivo non suona piu'", self.ref)
             self._session = None
 
-    def set_program(self, channel: int, gm_program: int):
+    def set_program(self, channel: int, gm_program: int, bank: int = 0):
         # come l'esportazione MIDI, che il program change lo manda anche ai plugin
         self._send(0xC0 | (channel & 0x0F), max(0, min(127, gm_program)))
 

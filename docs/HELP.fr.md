@@ -1986,6 +1986,9 @@ SoundText (par exemple depuis un script, ou dans un dépôt de chansons).
   l'en-tête ; elles restent aussi dans le menu **Piste**.
 - **Renommer / changer d'instrument** : **⋯ → Nom et instrument...**, ou
   double-clic sur l'en-tête de la piste.
+- **Mandoline** : écrivez `Mandoline:` (ou `Traccia Tremolo [Mandoline]:`). Elle ne fait pas partie des 128 sons General MIDI :
+  SoundText utilise celle de MuseScore General et de FluidR3 ; avec un autre SoundFont, c'est la guitare acoustique qui joue. Sur le
+  téléphone, elle est dans les sons de base et dans le paquet avec tous les instruments.
 - **Instruments personnalisés** : menu **Sons → Gérer les
   instruments**. L'instrument se choisit **par son nom** dans une liste
   General MIDI complète, regroupée par famille (Pianos, Guitares, Basses,

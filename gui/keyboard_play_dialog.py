@@ -26,7 +26,7 @@ from PySide6.QtWidgets import (
 from core import settings as app_settings
 from core.accidental_style import styled
 from core.model import Project, copy_synth
-from core.instruments import get_instrument, DRUM_MIDI_CHANNEL, PERCUSSION_MAP
+from core.instruments import get_instrument, sound_bank, DRUM_MIDI_CHANNEL, PERCUSSION_MAP
 from core.chords import parse_key_signature
 from core.audio_quantize import audio_events_to_validated_text
 from core.notation import validate_track_text
@@ -707,7 +707,7 @@ class KeyboardPlayDialog(MidiKeyboardMixin, KeyboardPerformanceMixin, QDialog):
             self.latency_combo.setToolTip(self._latency_tooltip + "\n\n" + self._live_synth.description())
             self.latency_info_label.setText(self._live_synth.description())
             if not self.instr.is_percussion:
-                self._live_synth.set_program(LIVE_MELODIC_CHANNEL, self.instr.gm_program)
+                self._live_synth.set_program(LIVE_MELODIC_CHANNEL, self.instr.gm_program, sound_bank(self.instr))
 
     def _on_latency_changed(self):
         app_settings.set_live_period_size(self.latency_combo.currentData())

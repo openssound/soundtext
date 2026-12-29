@@ -160,4 +160,4 @@ def test_the_rumba_fan_has_sixteen_strokes_and_keeps_moving():
 
 def test_the_mandolin_shakes_the_long_notes_of_the_neapolitan_song():
     song, _project = _song("napoletana", "romantica", seed=2)
-    assert song["choices"]["instruments"]["melody"] == "Acoustic_Guitar_Steel" and "$trem" in song["text"]
+    assert song["choices"]["instruments"]["melody"] == "Mandolin" and "$trem" in song["text"]

@@ -4,6 +4,7 @@ rispettando timeline comune, mixaggio (Solo/Mute/Volume/Pan) e motore di
 voicing automatico per strumento (SoundText Engine).
 """
 
+import math
 import random
 from typing import List, Tuple, Optional, Dict
 
@@ -13,6 +14,7 @@ from .import_lyrics import midi_text_bytes
 
 from .model import Project, Track, send_percent_to_cc
 from .chords import pitch_to_midi
+from .instruments import sound_bank
 from .notation import Event
 from st_language.midi import (  # noqa: F401  (note e articolazioni: nella libreria)
     SLIDE_PITCH_BEND_RANGE_SEMITONES, ARTICULATION_DURATION_FACTOR, apply_articulation, resolve_event_notes,
@@ -204,6 +206,28 @@ def _control_messages(cc: int, value: int, channel: int) -> List[mido.Message]:
     return [mido.Message("control_change", control=cc, value=value, channel=channel, time=0)]
 
 
+MANDOLIN_PICKS_PER_SECOND = 11.5
+
+
+def mandolin_tremolo(start: int, stop: int, note: int, velocity: int, bpm: float) -> List[Tuple[int, int, int, int]]:
+    """Il tremolo ($trem) del mandolino come lo fa il plettro: [(inizio, fine, nota, velocity)]. Le biscrome tutte uguali della libreria
+    suonano come una mitraglia. Qui la velocita' della mano non dipende dal tempo del brano, il primo colpo si sente e gli altri lo
+    seguono piu' leggeri, crescono verso la meta' della nota e calano, giu' e su non sono uguali, e nessun colpo cade esattamente a
+    griglia. Sempre lo stesso per la stessa nota."""
+    step = TICKS_PER_BEAT * bpm / 60.0 / MANDOLIN_PICKS_PER_SECOND
+    count = round((stop - start) / step)
+    if count < 3:
+        return [(start, stop, note, velocity)]
+    hand = random.Random(f"{start}/{note}")
+    step = (stop - start) / count
+    times = [start, *(round(start + step * (k + hand.uniform(-0.07, 0.07))) for k in range(1, count)), stop]
+    out = []
+    for k in range(count):
+        level = 1.0 if k == 0 else 0.74 + 0.12 * math.sin(math.pi * k / count) - (0.05 if k % 2 else 0.0) + hand.uniform(-0.03, 0.03)
+        out.append((times[k], times[k + 1], note, max(1, min(127, round(velocity * level)))))
+    return out
+
+
 def export_project_to_midi(project: Project, path: str, only_audible: bool = True,
                             tracks: Optional[List[Track]] = None, midi_dir: Optional[str] = None,
                             start_offset_beats: float = 0.0,
@@ -282,6 +306,7 @@ def export_project_to_midi(project: Project, path: str, only_audible: bool = Tru
 
     for track in tracks:
         instrument = track.instrument
+        picked = sound_bank(instrument) != 0                 # il mandolino: il suo tremolo e' quello del plettro
         events = events_by_track[track.name]
 
         midi_track = mido.MidiTrack()
@@ -303,6 +328,9 @@ def export_project_to_midi(project: Project, path: str, only_audible: bool = Tru
             midi_track.append(mido.Message("program_change", program=instrument.gm_program,
                                             channel=channel, time=0))
         else:
+            bank = sound_bank(instrument)
+            if bank:                     # una variante (il mandolino): il banco prima del programma
+                midi_track.append(mido.Message("control_change", control=0, value=bank, channel=channel, time=0))
             midi_track.append(mido.Message("program_change", program=instrument.gm_program,
                                             channel=channel, time=0))
         # Il volume di traccia (0-200, 100 = guadagno originale) scala direttamente
@@ -462,6 +490,10 @@ def export_project_to_midi(project: Project, path: str, only_audible: bool = Tru
                 if humanize:
                     velocity_jitter = HUMANIZE_MAX_VELOCITY_JITTER * (humanize_amount / 100.0)
                     note_velocity = max(1, min(127, velocity + round(random.uniform(-velocity_jitter, velocity_jitter))))
+                if picked and "trem" in (ev.decorations or ()):
+                    bpm = next((value for tick, value in reversed(tempo_map) if tick <= start_tick), project.tempo_bpm)
+                    note_spans.extend(mandolin_tremolo(note_start_tick, note_end_tick, n, note_velocity, bpm))
+                    continue
                 for a, b, pitch in ornament_spans(ev, n, note_start_tick, note_end_tick, project.key, notes):
                     note_spans.append((a, b, pitch, note_velocity))
 

@@ -113,11 +113,11 @@ pacchetto() {  # nome release sha256
     echo "pacchetto $1 non pubblicato: l'app non lo offre"
   fi
 }
-pacchetto completo mobile-completo-7 59c7ea27aad5de5b90628649cf91fbf59bcbacd3fe33799b6a5ff26cf8c73477
+pacchetto completo mobile-completo-8 8e2bd42bc47742ff7682d2d23a991304fc0bf5d08356ec8211c126be10fa0f63
 pacchetto orchestra mobile-orchestra-5 0e7af79f7e3ec0ca59f5825a2402fab5a8ac06a21a8b41edd1bfb3b20a287e2b
 pacchetto acustico mobile-acustico-4 650a830e664dc78f7ef6b39737c4966cf2dd25701675936f591f085b37524ee7
 pacchetto elettrico mobile-elettrico-1 12d4be093e45a7536f9ec7490fa83eeaeba2a67acfaf4edcb9426acdf7babcd7
 pacchetto elettronico mobile-elettronico-2 e383752b61c4531898a7d511c77b706c98457b63833a16596fad6cea8df54b1a
-pacchetto base mobile-base-3 bb9ef32050d78fb2ec4d62b3290f87e414e70188af10dab8488ca2dc469609d7
+pacchetto base mobile-base-4 4e7065434704bc5af11eebbd4481b8567cbd3551b4696fdd690da8c4a3764a26
 
 echo "vendor/ pronta: $(du -sh $V | cut -f1)"

@@ -272,6 +272,9 @@ def _kind(track) -> Optional[int]:
     profile = track.instrument
     if profile.is_percussion:
         return DRUMS if _kit_program(track) in KIT_ACUSTICI else None
+    from .instruments import sound_bank
+    if sound_bank(profile):                 # il mandolino e' una variante della chitarra: un SFZ di chitarra non e' il suo suono
+        return None
     return profile.gm_program
 
 

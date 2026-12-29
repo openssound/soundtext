@@ -77,6 +77,7 @@ class Engine:
     # ------------------------------------------------------------ lettura
 
     def load(self, text: str, name: str = "Brano") -> dict:
+        from core.instruments import sound_bank
         from core.project_io import parse_project_text
         t0 = time.perf_counter()
         self.project = parse_project_text(text, name)
@@ -87,6 +88,7 @@ class Engine:
         tracks = [{"name": t.name, "instrument": t.instrument_name,
                    "percussion": bool(t.instrument.is_percussion),
                    "program": int(getattr(t.instrument, "gm_program", 0) or 0),
+                   "bank": sound_bank(t.instrument),
                    "volume": int(getattr(t, "volume", 100) or 0)}
                   for t in self.project.tracks if not t.is_audio]
         return {"name": name, "tracks": tracks, "bpm": self.project.tempo_bpm}

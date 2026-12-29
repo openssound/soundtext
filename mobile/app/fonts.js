@@ -80,6 +80,9 @@ function songGenre(doc = state.doc) {
   } catch (e) { return ""; }
 }
 
+// se un pacchetto ha il suono della traccia: il programma General MIDI o, per il mandolino, la variante (banco/programma)
+const packHas = (pack, tr) => tr.bank ? (pack.variants || []).includes(`${tr.bank}/${tr.program}`) : pack.programs.includes(tr.program);
+
 // {defaultId, tracks: {traccia: id del SoundFont}, recommend: il pacchetto da proporre (non scaricato) o null}
 function soundPlan(doc = state.doc) {
   const plan = { defaultId: "", tracks: {}, recommend: null };
@@ -87,7 +90,7 @@ function soundPlan(doc = state.doc) {
   const tracks = state.song.info.tracks.filter((tr) => !tr.percussion && tr.program !== undefined);
   if (!tracks.length) return plan;
   const genrePack = PACK_FOR_GENRE[songGenre(doc)];
-  const covered = (pack) => tracks.filter((tr) => pack.programs.includes(tr.program)).length;
+  const covered = (pack) => tracks.filter((tr) => packHas(pack, tr)).length;
   const score = (pack) => covered(pack) + (pack.id === genrePack ? 0.5 : 0);
   const have = installedPacks();
   const all = have.find((x) => x.pack.id === "completo");
@@ -96,8 +99,8 @@ function soundPlan(doc = state.doc) {
   if (ranked.length && covered(ranked[0].pack)) {
     plan.defaultId = ranked[0].font.id;
     for (const tr of tracks) {
-      if (ranked[0].pack.programs.includes(tr.program)) continue;
-      const other = ranked.find((x) => x.pack.programs.includes(tr.program));
+      if (packHas(ranked[0].pack, tr)) continue;
+      const other = ranked.find((x) => packHas(x.pack, tr));
       if (other) plan.tracks[tr.name] = other.font.id;
     }
   }
@@ -421,7 +424,7 @@ const PACKS = [
     title: () => t("Base di suoni"),
     what: () => t("Un suono migliore per quasi tutti gli strumenti: pianoforte, chitarre, bassi, archi, ottoni, sax, flauti, sintetizzatori e più kit di batteria."),
     license: () => t("licenza MIT (MuseScore General)") },
-  { id: "completo", programs: [0,1,4,5,6,7,9,11,12,13,14,15,16,17,18,19,21,22,24,25,26,27,28,29,30,32,33,34,35,36,38,39,40,41,42,43,44,45,46,47,48,49,50,52,53,56,57,58,59,60,61,64,65,66,67,68,70,71,72,73,75,77,79,80,81,88,89,90,95,104,105,107,108,110,111,114], replaces: ["soundtext-orchestra.sf2", "soundtext-orchestra.sf3", "soundtext-acustico.sf3", "soundtext-elettrico.sf3", "soundtext-elettronico.sf3"],
+  { id: "completo", programs: [0,1,4,5,6,7,9,11,12,13,14,15,16,17,18,19,21,22,24,25,26,27,28,29,30,32,33,34,35,36,38,39,40,41,42,43,44,45,46,47,48,49,50,52,53,56,57,58,59,60,61,64,65,66,67,68,70,71,72,73,75,77,79,80,81,88,89,90,95,104,105,107,108,110,111,114], variants: ["16/25"], replaces: ["soundtext-orchestra.sf2", "soundtext-orchestra.sf3", "soundtext-acustico.sf3", "soundtext-elettrico.sf3", "soundtext-elettronico.sf3"],
     title: () => t("Tutti gli strumenti"),
     what: () => t("Orchestra, acustico, elettrico, elettronico e batteria in un solo file: ogni strumento ha il suo suono, senza scegliere un pacchetto."),
     license: () => t("licenze CC0, pubblico dominio, CC BY 3.0 (Greg Sullivan, Wurlitzer) e MIT (MuseScore General)") },

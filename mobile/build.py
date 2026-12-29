@@ -17,12 +17,21 @@ Da lanciare dopo ogni modifica a core/ o a engine.py:
 
 import json
 import os
+import re
 import subprocess
 import sys
 import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+
+
+def app_number() -> int:
+    """Il numero dell'app pubblicata (220, 221...): quello della cache di sw.js, che cambia a ogni pubblicazione."""
+    with open(os.path.join(HERE, "sw.js"), encoding="utf-8") as f:
+        return int(re.search(r'const CACHE = "stmobile-v(\d+)"', f.read()).group(1))
+
+
 BUNDLE = os.path.join(HERE, "bundle")
 
 # Tutti gli esempi di examples/ e examples/didattici/ (criterio della fase 1:
@@ -187,7 +196,7 @@ def build():
     from core.version import APP_VERSION, build_info
     commit, day = build_info()
     with open(os.path.join(BUNDLE, "build.json"), "w", encoding="utf-8") as f:
-        json.dump({"version": APP_VERSION, "commit": commit, "built": day}, f)
+        json.dump({"version": APP_VERSION, "app": app_number(), "commit": commit, "built": day}, f)
     print(f"bundle: {len(modules)} moduli di core/, engine.zip {info['engine_zip_bytes'] // 1024} KB, "
           f"{len(EXAMPLES)} esempi")
 

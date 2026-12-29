@@ -953,7 +953,7 @@ def resolve(options: Optional[dict] = None) -> dict:
             "formation": formation, "left_out": left_out, "variants": variants,
             "track_names": {p: _track_label(n) for p, n in (recipe.get("tracks") or {}).items() if p in instruments
                             and (genre != "quartetto" or instruments.get("comp") == instruments.get("melody"))
-                            and (genre != "napoletana" or instruments[p] == "Acoustic_Guitar_Steel")}}
+                            and (genre != "napoletana" or instruments[p] == "Mandolin")}}
 
 
 
