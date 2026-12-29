@@ -394,6 +394,17 @@ def generator_labels() -> dict:
         ("ballad_promise", tr("Ballata: promessa (I-III7-vi-I7-IV-iv-I-VI7-ii-V7-I)")),
         ("ballad_harbour", tr("Ballata: porto (i-V7-i-I7-iv-VII7-III-VI-V7-i)")),
         ("ballad_farewell", tr("Ballata: addio (i-VI-iv-V7-i-I7-iv-VII7-III-V7-i)")),
+        ("waltz_garland", tr("Valzer: ghirlanda (I-I7-IV-I-VI7-II7-V7-I)")),
+        ("waltz_lamp", tr("Valzer: lampione (I-V7-I-I7-IV-V7-I)")),
+        ("waltz_veil", tr("Valzer: velo (i-V7-i-I7-iv-i-V7-i)")),
+        ("waltz_river", tr("Valzer: fiume (i-VII7-III-III7-VI-iv-V7-i)")),
+        ("march_parade", tr("Marcia: sfilata (I-IV-I-V7-I-I7-IV-II7-V7-I-V7-I)")),
+        ("march_dusk", tr("Marcia: crepuscolo (i-V7-i-iv-V7-i-VII7-III-iv-V7-i)")),
+        ("minuet_garden", tr("Minuetto: giardino (I-V7-I-IV-I-II7-V7-I)")),
+        ("minuet_mirror", tr("Minuetto: specchio (i-V7-i-iv-VII7-III-V7-i)")),
+        ("country_porch", tr("Country: veranda (I-IV-I-II7-V7-I-I7-IV-I-V7-I)")),
+        ("country_rails", tr("Country: binari (I-I7-IV-I-VI7-II7-V7-I-IV-I)")),
+        ("country_dust", tr("Country: polvere (i-VII-i-V7-i-I7-iv-i-V7-i)")),
     ]
     intensity_labels = [
         ("light", tr("Leggera (strofa, intro)")),

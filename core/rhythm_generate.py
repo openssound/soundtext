@@ -2872,6 +2872,18 @@ PROGRESSION_STYLES: Dict[str, dict] = {
     "ballad_promise": {"mode": "major", "plain": True, "chords": [(0, "", 1), (4, "7", 1), (9, "m", _HALF), (0, "7", _HALF), (5, "", 1), (5, "m", 1), (0, "", _HALF), (9, "7", _HALF), (2, "m", _HALF), (7, "7", _HALF), (0, "", 1)]},
     "ballad_harbour": {"mode": "minor", "plain": True, "chords": [(0, "m", 1), (7, "7", 1), (0, "m", _HALF), (0, "7", _HALF), (5, "m", 1), (10, "7", 1), (3, "", 1), (8, "", _HALF), (7, "7", _HALF), (0, "m", 1)]},
     "ballad_farewell": {"mode": "minor", "plain": True, "chords": [(0, "m", _HALF), (8, "", _HALF), (5, "m", 1), (7, "7", 1), (0, "m", 1), (0, "7", _HALF), (5, "m", _HALF), (10, "7", _HALF), (3, "", _HALF), (7, "7", 1), (0, "m", 1)]},
+    # contati sui balli antichi, sulle marce e sulle canzoni tradizionali americane
+    "country_dust": {"mode": "minor", "plain": True, "chords": [(0, "m", 1), (10, "", _HALF), (0, "m", _HALF), (0, "m", 1), (7, "7", 1), (0, "m", _HALF), (0, "7", _HALF), (5, "m", 1), (0, "m", _HALF), (7, "7", _HALF), (0, "m", 1)]},
+    "country_porch": {"mode": "major", "plain": True, "chords": [(0, "", 1), (5, "", _HALF), (0, "", _HALF), (2, "7", 1), (7, "7", 1), (0, "", _HALF), (0, "7", _HALF), (5, "", 1), (0, "", _HALF), (7, "7", _HALF), (0, "", 1)]},
+    "country_rails": {"mode": "major", "plain": True, "chords": [(0, "", 1), (0, "7", 1), (5, "", 1), (0, "", 1), (9, "7", 1), (2, "7", _HALF), (7, "7", _HALF), (0, "", _HALF), (5, "", _HALF), (0, "", 1)]},
+    "march_dusk": {"mode": "minor", "plain": True, "chords": [(0, "m", 1), (7, "7", _HALF), (0, "m", _HALF), (5, "m", _HALF), (7, "7", _HALF), (0, "m", 1), (10, "7", 1), (3, "", 1), (5, "m", _HALF), (7, "7", _HALF), (0, "m", 1)]},
+    "march_parade": {"mode": "major", "plain": True, "chords": [(0, "", 1), (5, "", _HALF), (0, "", _HALF), (7, "7", 1), (0, "", 1), (0, "7", _HALF), (5, "", _HALF), (2, "7", _HALF), (7, "7", _HALF), (0, "", _HALF), (7, "7", _HALF), (0, "", 1)]},
+    "minuet_garden": {"mode": "major", "plain": True, "chords": [(0, "", 1), (7, "7", 1), (0, "", 1), (5, "", 1), (0, "", 1), (2, "7", 1), (7, "7", 1), (0, "", 1)]},
+    "minuet_mirror": {"mode": "minor", "plain": True, "chords": [(0, "m", 1), (7, "7", 1), (0, "m", 1), (5, "m", 1), (10, "7", 1), (3, "", 1), (7, "7", 1), (0, "m", 1)]},
+    "waltz_garland": {"mode": "major", "plain": True, "chords": [(0, "", 1), (0, "7", 1), (5, "", 1), (0, "", 1), (9, "7", 1), (2, "7", 1), (7, "7", 1), (0, "", 1)]},
+    "waltz_lamp": {"mode": "major", "plain": True, "chords": [(0, "", 1), (7, "7", 1), (7, "7", 1), (0, "", 1), (0, "7", 1), (5, "", 1), (7, "7", 1), (0, "", 1)]},
+    "waltz_river": {"mode": "minor", "plain": True, "chords": [(0, "m", 1), (10, "7", 1), (3, "", 1), (3, "7", 1), (8, "", 1), (5, "m", 1), (7, "7", 1), (0, "m", 1)]},
+    "waltz_veil": {"mode": "minor", "plain": True, "chords": [(0, "m", 1), (7, "7", 1), (0, "m", 1), (0, "7", 1), (5, "m", 1), (0, "m", 1), (7, "7", 1), (0, "m", 1)]},
 }
 
 # Con la variabilita', un accordo puo' "colorarsi" (settima, nona, sus...)

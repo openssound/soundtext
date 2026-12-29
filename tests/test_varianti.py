@@ -243,8 +243,29 @@ def test_the_progressions_counted_on_old_music_keep_their_chords():
     """I giri «plain» non prendono sostituti di tritono ne' altri colori, a nessuna variabilita'."""
     from core.rhythm_generate import PROGRESSION_STYLES, generate_chord_progression
     plain = [name for name, spec in PROGRESSION_STYLES.items() if spec.get("plain")]
-    assert len(plain) >= 8
+    assert len(plain) >= 19
     for name in plain:
         key = "C" if PROGRESSION_STYLES[name]["mode"] == "major" else "Am"
         first = generate_chord_progression(key, name, bars=8, variability=0.0, seed=1)
         assert all(generate_chord_progression(key, name, bars=8, variability=1.0, seed=s) == first for s in range(12)), name
+
+
+@pytest.mark.parametrize("genre", ["valzer", "polka", "mazurka", "marcia", "minuetto", "country"])
+def test_the_dances_have_a_bass_that_stays_near(genre):
+    """Nei balli antichi il basso resta sulla nota comune o va vicino; la frase di quattro battute si chiude sulla fondamentale."""
+    from types import SimpleNamespace
+    beats = _BEATS[q.GENRES_DATA[genre]["meter"]]
+    spans = [SimpleNamespace(root_pc=r, third=4, fifth=7, seventh=s, has_fifth=True, start_beat=beats * k, duration_beats=beats)
+             for k, (r, s) in enumerate(((0, None), (7, 10), (0, None), (7, 10), (0, None), (7, 10), (5, None), (0, None)))]
+    names = {f for entry in D.GROOVES[genre] for f in entry.get("bass", ()) if isinstance(entry.get("bass"), tuple) and any(g == "vicino" for *_x, g in D.BASS[f])}
+    assert names
+    for name in names:
+        hand, downs = {}, []
+        for bar in range(8):
+            made = V._bass_bar(D.BASS[name], [(beats * bar, beats, [36 + spans[bar].root_pc], 80)], spans, beats * bar, beats * (bar + 1), 28, 60, hand)
+            assert made and all(28 <= n[0] <= 60 for _t, _d, n, _v in made)
+            downs.append(made[0][2][0])
+        assert downs[0] % 12 == 0 and downs[3] % 12 == 7 and downs[7] % 12 == 0, (name, downs)
+        assert max(abs(x - y) for x, y in zip(downs, downs[1:])) <= 9, (name, downs)
+        walks = any(g == "passo" for *_x, g in D.BASS[name])
+        assert walks or any(d % 12 != s.root_pc for d, s in zip(downs, spans)), (name, downs)

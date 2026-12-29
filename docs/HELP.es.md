@@ -223,6 +223,8 @@ En la batería (el tercer número) las últimas variantes de pop, rock, funk, so
 grunge, fusion y rock psicodélico son frases que cambian de compás en compás, con golpes suaves de caja, contadas en bateristas reales.
 Piano solo y balada tienen dos acompañamientos y un grupo de progresiones más, contados en piezas para piano y canciones del siglo XIX:
 el bajo va a la nota más cercana del acorde y las otras voces se mueven lo menos posible.
+Lo mismo vale para vals, polca, mazurca, marcha, minueto y country, con dos acompañamientos más contados en danzas antiguas y canciones
+tradicionales; vals, marcha, minueto y country tienen también un grupo de progresiones más.
 
 **Formación...** abre la lista de todos los instrumentos disponibles (la batería, los 128 General MIDI por familia y los de
 la Gestión de instrumentos), cada uno con una casilla: marca los que deben sonar y confirma con **Confirmar formación**. Cada

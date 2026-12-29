@@ -226,6 +226,8 @@ samba, grunge, fusion et rock psychédélique sont des phrases qui changent d'un
 comptées sur de vrais batteurs.
 Piano seul et ballade ont deux accompagnements et un groupe de progressions de plus, comptés sur les pièces pour piano et les mélodies du
 XIXe siècle : la basse va à la note de l'accord la plus proche et les autres voix bougent le moins possible.
+De même pour valse, polka, mazurka, marche, menuet et country, avec deux accompagnements de plus comptés sur les danses anciennes et les
+chansons traditionnelles ; valse, marche, menuet et country ont aussi un groupe de progressions de plus.
 
 **Formation...** ouvre la liste de tous les instruments disponibles (la batterie, les 128 General MIDI par famille et ceux de
 la Gestion des instruments), chacun avec une case : cochez ceux qui doivent jouer et validez avec **Confirmer la formation**.

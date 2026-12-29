@@ -258,6 +258,13 @@ def _chord_bar(cell, broken: bool, heard, chords, a: float, b: float) -> list:
     return out
 
 
+def _near_tone(pcs, root: int, before: Optional[int], home: bool, low: int, high: int, centre: int) -> int:
+    """La nota dell'accordo piu' vicina al basso di prima: la fondamentale nelle cadenze, se no anche la terza o la quinta."""
+    weight = {root: 0, **({} if home else {pc: 1.0 if (pc - root) % 12 in (3, 4) else 3.5 for pc in pcs[1:3]})}
+    return min((n for n in range(low, high) if n % 12 in weight),
+               key=lambda n: (abs(n - (centre if before is None else before)) + weight[n % 12] + 0.4 * abs(n - centre), n))
+
+
 def _led_bar(cell, heard, chords, a: float, b: float, hand: dict, top: int) -> list:
     """Una battuta della mano che conduce le voci (LED). 'hand' ricorda il basso e la presa di prima; 'top': la nota piu' alta permessa."""
     from .insieme import led_grip
@@ -272,8 +279,7 @@ def _led_bar(cell, heard, chords, a: float, b: float, hand: dict, top: int) -> l
         fresh = hand.get("root") != root
         home = before is None or a <= 1e-6 or fresh and (hand.get("root", root) - root) % 12 == 7      # dalla dominante si arriva sulla fondamentale
         if fresh or before is None:
-            weight = {root: 0, **({} if home else {pc: 1.0 if (pc - root) % 12 in (3, 4) else 3.5 for pc in pcs[1:3]})}
-            hand["bass"] = min((n for n in range(36, 56) if n % 12 in weight), key=lambda n: (abs(n - (before or 45)) + weight[n % 12] + 0.4 * abs(n - 44), n))
+            hand["bass"] = _near_tone(pcs, root, before, home, 36, 56, 45)
         hand["root"] = root
         spare = hand["bass"] % 12 if deep and hand["bass"] % 12 in pcs else (pcs[2:3] or [None])[0]
         voices = [pc for pc in pcs[:4] if pc != spare] if len(pcs) > 3 else None                 # la settima si sente: tace la nota del basso, o la quinta
@@ -287,7 +293,7 @@ def _led_bar(cell, heard, chords, a: float, b: float, hand: dict, top: int) -> l
     return out
 
 
-def _bass_bar(cell, heard, chords, a: float, b: float, low: int, high: int) -> list:
+def _bass_bar(cell, heard, chords, a: float, b: float, low: int, high: int, hand: dict) -> list:
     from .newwave import _pcs
     base, out = max(v for *_x, v in heard), []
     for lo, hi, span in _spans(chords, a, b):
@@ -302,14 +308,22 @@ def _bass_bar(cell, heard, chords, a: float, b: float, low: int, high: int) -> l
         def step(grade) -> int:
             if still or grade == 1:
                 return root
+            if grade == "vicino":
+                ground = span.root_pc % 12
+                fresh = hand.get("root", ground) != ground
+                home = hand.get("last") is None or a <= 1e-6 or fresh and round(a / (b - a)) % 4 == 3      # la frase si chiude sulla fondamentale
+                near = _near_tone(pcs, ground, hand.get("last"), home, low, high + 1, int(centre)) if fresh or hand.get("last") is None else hand["near"]
+                hand.update(root=ground, near=near)
+                return near
             if grade == "passo":                             # il gradino prima dell'accordo che arriva; se resta quello, la quinta
                 goal = next((s for s in chords if s.start_beat >= hi - 1e-6), None)
-                near = min((n for n in range(low, high + 1) if goal and n % 12 == goal.root_pc), key=lambda n: (abs(n - root), n), default=root)
-                if near == root:
-                    return step(5)
+                here = hand["last"] if "near" in hand else root          # il basso che va vicino parte da dove si trova
+                near = min((n for n in range(low, high + 1) if goal and n % 12 == goal.root_pc), key=lambda n: (abs(n - here), n), default=here)
+                if near == here:
+                    return here if "near" in hand else step(5)
                 tones = {pc for s in chords for pc in _pcs(s)}
-                way = (near - 1, near - 2) if root < near else (near + 1, near + 2)
-                return next((n for n in way if n % 12 in tones and low <= n <= high and n != root), root)
+                way = (near - 1, near - 2) if here < near else (near + 1, near + 2)
+                return next((n for n in way if n % 12 in tones and low <= n <= high and n != here), here)
             if grade == 8:
                 return root + 12 if root + 12 <= high else root
             pc = fifth if grade == 5 else third
@@ -323,7 +337,8 @@ def _bass_bar(cell, heard, chords, a: float, b: float, low: int, high: int) -> l
         first = True
         for start, long, grade in moves:
             t = a + start
-            note = root if first and lo > a + 1e-6 else step(grade)       # l'accordo nuovo comincia dalla sua fondamentale
+            note = root if first and lo > a + 1e-6 and grade != "vicino" else step(grade)       # l'accordo nuovo comincia dalla sua fondamentale
+            hand["last"] = note
             out.append((t, min(long, hi - t), [note], int(base) - (0 if first else 6)))
             first = False
     return out
@@ -372,7 +387,7 @@ def replay(body: str, part: str, instrument_name: str, figure: str, chords, tota
         if bar >= bars - tail or not steady:
             out += [(max(t, a), min(t + d, b) - max(t, a), n, v) for t, d, n, v in own]       # com'era, tagliata sulla battuta
         elif part == "bass":
-            out += _bass_bar(cell, own, chords, a, b, low, high)
+            out += _bass_bar(cell, own, chords, a, b, low, high, hand)
         elif led:
             out += _led_bar(cell, own, chords, a, b, hand, top)
         else:
@@ -447,7 +462,7 @@ def groove(c: dict, bodies: dict, active, role: str, bars: int, bar_beats: float
             continue                                         # una figura che il genere suona da se' (il preludio)
         text = replay(bodies[part], part, c["instruments"][part], figure, chords, total, bar_beats, tail=2 if last else 0)
         if part == "bass":
-            made[part] = steady_bass(text, bodies.get("melody"), chords, total=total)
+            made[part] = steady_bass(text, bodies.get("melody"), chords, total=total, reach=9 if any(g == "vicino" for *_x, g in BASS[figure]) else 5)
         else:
             made[part] = clear_text(text, bodies.get("melody"), c["instruments"][part], total)
     return made

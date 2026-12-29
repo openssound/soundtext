@@ -221,6 +221,8 @@ For the drums (the third number) the last variants of pop, rock, funk, soul, hip
 grunge, fusion and psychedelic rock are phrases that change from bar to bar, with soft snare touches, counted on real drummers.
 Solo piano and ballad have two more accompaniments and one more set of progressions, counted on nineteenth-century piano pieces and songs:
 the bass goes to the nearest note of the chord and the other voices move as little as possible.
+The same goes for waltz, polka, mazurka, march, minuet and country, with two more accompaniments counted on old dances and traditional
+songs; waltz, march, minuet and country also have one more set of progressions.
 
 **Lineup...** opens the list of all the instruments available (drums, the 128 General MIDI ones by family, and those of
 Instrument manager), each with a box: tick the ones that should play and confirm with **Confirm lineup**. Each instrument
