@@ -86,7 +86,7 @@ def tango_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_be
     scale = _seven(scale_pcs, tonic)
     made, harmony, *rest = sing(harmony_cls, chords, scale, tonic, total, range_low, range_high, comfort_high, plan,
                                 total - 4.0 if role == "end" else total, lift, turn if role == "verse" else 0)
-    return (led(made, harmony, scale, pull=1.7, pure=0.5), harmony, *rest)
+    return (led(made, harmony, scale, pull=0.9, pure=0.5), harmony, *rest)
 
 
 # ------------------------------------------------------------ l'orchestra

@@ -189,7 +189,7 @@ Quatre mesures, pour voir comment ça marche :
 5. **Projet → Enregistrer** (Ctrl+S) : le morceau devient un fichier
    `.st` de texte.
 
-Pour un morceau déjà complet, sans rien écrire : **Projet → Nouveau morceau en 60 secondes...**. Choisissez un genre (44),
+Pour un morceau déjà complet, sans rien écrire : **Projet → Nouveau morceau en 60 secondes...**. Choisissez un genre (50),
 une ambiance et une durée, et si vous voulez la **Formation** (voir plus bas) ; **Composer et écouter** écrit un morceau entier, en sections (boîtes) avec accords, basse, batterie,
 accompagnement et mélodie. **Un autre** change la graine, **Surprenez-moi** choisit au hasard ; avec **Détails** vous choisissez aussi
 tonalité, tempo, forme, effectif et une grille d'accords à vous. **Créer le morceau** en fait le projet, à modifier comme les autres
@@ -205,6 +205,13 @@ les plus courts la forme peut ne pas changer.
 Quatre genres prennent pour modèle une musique désormais du domaine public (formes, grilles, rythmes et façon de mener la mélodie ;
 les thèmes sont toujours nouveaux) : **Jazz modal**, **Blues acoustique**, **Folk d'auteur** et **Symphonie classique**. Dans
 l'orchestral, les cinq dernières variantes d'instruments et d'accords sont des scènes de cinéma muet : poursuite, mystère, tempête, amour, triomphe.
+
+Six autres genres suivent la même règle : **Quatuor à cordes** (quatre voix qui se passent le thème), **Concerto baroque** (le refrain de
+l'orchestre et les épisodes du soliste), **Nocturne** (une main gauche large, une main droite qui chante et s'orne), **Reel irlandais** (deux
+parties de huit mesures répétées, puis un second reel), **Tango** (marcato, syncope, trio en majeur et deux coups finaux) et **Chanson
+napolitaine** (couplet en mineur, refrain en majeur, mandoline). En bossa nova, samba, polka, valse, mazurka, tarentelle, marche, menuet,
+balkanique et country, le cinquième nombre du code va jusqu'à 36 : à partir de 10, les thèmes sont composés avec des proportions (rythmes,
+pas, retours) comptées sur de la musique libre. SoundText ne contient aucune mélodie de cette musique.
 
 **Formation...** ouvre la liste de tous les instruments disponibles (la batterie, les 128 General MIDI par famille et ceux de
 la Gestion des instruments), chacun avec une case : cochez ceux qui doivent jouer et validez avec **Confirmer la formation**.

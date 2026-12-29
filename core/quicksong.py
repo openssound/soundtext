@@ -1960,6 +1960,8 @@ def quick_song(options: Optional[dict] = None) -> dict:
         total_bars = sum(b for _n, _r, b in sections)
     intensity["fade"] = "normal"
     styles["fade"] = styles["end"] if staged and c["genre"] == "marcia" and not c["chords"] else c["prog"][1]
+    if c["genre"] in _KEYED_GENRES and not staged:              # senza la forma del genere si resta nella tonalita': anche lo sfumato
+        styles["fade"] = styles["chorus"]
     if form == "aaba":
         # le A sono tutte la stessa sezione: lo stesso giro (l'ultima con la cadenza finale), non quello del ritornello
         styles["chorus"] = styles["end"] = styles["verse"]
@@ -2223,7 +2225,7 @@ def quick_song(options: Optional[dict] = None) -> dict:
             from .modale import band as quartet               # il jazz modale: le quarte, l'ostinato
             from .blues_acustico import band as porch         # il blues acustico: il pollice, le dita, il piede
             from .folk import band as troubadours             # il folk d'autore: la chitarra a pizzico, l'armonica che risponde
-            from .quartetto import band as chamber            # il quartetto: le quattro voci che si passano il tema
+            from .quartetto import band as strings            # il quartetto: le quattro voci che si passano il tema
             from .concerto import band as ripieno             # il concerto: il tutti, il solista, il basso continuo
             from .reel import band as session                 # il reel: la chitarra, il tamburo a cornice
             from .tango import band as orquesta               # il tango: il marcato, la sincope, i due colpi
@@ -2237,7 +2239,7 @@ def quick_song(options: Optional[dict] = None) -> dict:
                     "samba": street_drums, "country": barn, "pop": studio, "ballata": evening, "swing": dance_band, "bigband": dance_band, "bossa": beach, "minuetto": chamber,
                     "jazz": dance_band, "valzer": ballroom, "pianosolo": recital, "preludio": figure, "corale": choir,
                     "modale": quartet, "bluesacustico": porch, "folk": troubadours, "sinfonica": symphony,
-                    "quartetto": chamber, "concerto": ripieno, "notturno": nocturne, "reel": session, "tango": orquesta, "napoletana": serenade}[c["genre"]](c, bodies, bodies["_chords"], role, sorted(bodies["_scale"]), parse_key_now(skey)[0], bars * bar_beats, lvl, c["_turn"],
+                    "quartetto": strings, "concerto": ripieno, "notturno": nocturne, "reel": session, "tango": orquesta, "napoletana": serenade}[c["genre"]](c, bodies, bodies["_chords"], role, sorted(bodies["_scale"]), parse_key_now(skey)[0], bars * bar_beats, lvl, c["_turn"],
                 len(chorus_ids) > 1 and idx == chorus_ids[-1],
                 idx < last and sections[idx + 1][1] not in ("break", "fade"), idx > 0 and role not in ("solo", "fade"),
                 closing and idx == last and not c["loop"] and c["ending"] != "sfumato",

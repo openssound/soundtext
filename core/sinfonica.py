@@ -8,7 +8,7 @@ la forma, le frasi di quattro battute, i gesti dell'orchestra e le cadenze; i te
   - il primo tema e' un gesto (l'arpeggio che sale, le note ribattute, la domanda e la risposta), il secondo canta;
   - il piano e il forte si alternano a frasi intere: gli archi da soli, poi tutti, coi corni e i timpani sulla tonica e la dominante;
   - gli archi accompagnano con le note ribattute, l'arpeggio spezzato o le sincopi; i legni riprendono la coda delle frasi;
-  - quanto suona ogni famiglia viene dalle partiture (Haydn, Schubert e Beethoven, misurati battuta per battuta): nel forte ci sono
+  - quanto suona ogni famiglia viene dalle partiture di fine Settecento e primo Ottocento (misurate battuta per battuta): nel forte ci sono
     quasi tutti, ma i timpani e gli ottoni solo in una battuta su due o tre; nel piano pochi fiati a turno; il flauto raddoppia il tema
     all'ottava, il secondo tema passa ai legni, e alle cadenze tutta l'orchestra tace.
 

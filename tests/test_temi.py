@@ -5,7 +5,7 @@ from core import harmony_check
 from core import quicksong as q
 from core import varianti as V
 from core.melody_generate import melody_measures
-from core.temi import THEMES
+from core.temi import MORE_THEMES, THEMES
 from tests.test_modale_blues_folk_sinfonica import _notes, _track
 from tests.test_quicksong import _valid
 from core.project_io import parse_project_text
@@ -19,7 +19,7 @@ def _tune(genre, number, seed=900, **more):
 
 
 def test_every_genre_with_a_tune_has_the_fifth_number():
-    assert all(V.counts(g)[4] == (0 if g == "preludio" else THEMES) for g in q.GENRES)
+    assert all(V.counts(g)[4] == (0 if g == "preludio" else THEMES + MORE_THEMES.get(g, 0)) for g in q.GENRES)
 
 
 @pytest.mark.parametrize("genre", [g for g in q.GENRES if g != "preludio"])
@@ -60,3 +60,20 @@ def test_the_genres_with_few_tunes_now_have_many(genre):
         leaps.append(m["leap"])
     assert len(heads) >= 7, len(heads)
     assert sum(steps) / 8 >= 0.3 and sum(leaps) / 8 <= 0.25, (sum(steps) / 8, sum(leaps) / 8)
+
+
+@pytest.mark.parametrize("genre", list(MORE_THEMES))
+def test_the_tunes_beyond_nine_are_composed_on_the_free_songs(genre):
+    """Dal decimo tema le figure le compone il seme (core.brasile, core.antichi): tutte diverse, per gradi, senza urti."""
+    heads, steps, clashes, weighty = set(), [], 0, 0
+    for k, number in enumerate((10, 17, 24, 36)):
+        song, project, name, notes = _tune(genre, number, seed=40 + k)
+        _valid(q, song, 30)
+        num, den = map(int, song["meter"].split("/"))
+        heads.add(tuple((s - notes[0][0], p[-1] - notes[0][2][-1]) for s, _d, p in notes[:8]))
+        steps.append(melody_measures([(s, d, p[-1]) for s, d, p in notes], num * 4 / den)["step"])
+        clashes += len(harmony_check.check_project(project, melody_tracks=[name]))
+        weighty += harmony_check.weighty_notes(project, [name])
+        assert _tune(genre, number, seed=40 + k)[3] == notes
+    assert len(heads) == 4 and sum(steps) / 4 >= 0.3
+    assert clashes <= 1 + 0.02 * weighty

@@ -456,6 +456,7 @@ const PACK_FOR_GENRE = {
   pianosolo: "acustico", chitarrasola: "acustico", minuetto: "orchestra", preludio: "acustico", corale: "orchestra",
   bigband: "acustico", fusion: "elettrico", newwave: "elettronico", psichedelico: "elettrico",
   modale: "acustico", bluesacustico: "acustico", folk: "acustico", sinfonica: "orchestra",
+  quartetto: "orchestra", concerto: "orchestra", notturno: "acustico", reel: "acustico", tango: "acustico", napoletana: "acustico",
 };
 
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");

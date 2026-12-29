@@ -1427,7 +1427,7 @@ def generate_phrase_melody(chords: List[ChordSpan], style: str, octave: int, ran
         notes = varied(retold(notes, harmony, scale, theme, 2 * bar_beats), harmony, scale, reprise, total, 2 * bar_beats, harmony.low, harmony.high)
         harmony.bass = sorted(bass_notes or ())
         return _finish_phrase_melody(notes, harmony, bar_beats, False, amount, 0.0, seed, free, phrase_beats, starts, scale,
-                                     range_low, range_high, figure, repeats, tonic, harmony.high, total, random.Random(seed))
+                                     range_low, range_high, figure, repeats, tonic, harmony.high, total, random.Random(seed), close_bar=bool(old))
     if ch.get("chart") and role in ("theme", "bridge", "end") and not compound_meter and abs(bar_beats - 4.0) < 1e-6:
         # il tema della big band: il riff nelle A, la linea delle note guida nel ponte (core.melody_bigband); senza figure ne'
         # anacrusi aggiunte, che cambierebbero il riff da una ripetizione all'altra

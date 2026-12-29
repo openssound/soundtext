@@ -1,6 +1,6 @@
 """Il quartetto d'archi dei brani rapidi: due violini, viola e violoncello che conversano.
 
-Le proporzioni vengono dai quartetti di Haydn e Mozart, liberi da ogni diritto, misurati battuta per battuta: suonano quasi sempre in
+Le proporzioni vengono da quartetti di fine Settecento, liberi da ogni diritto, misurati battuta per battuta: suonano quasi sempre in
 quattro; il primo violino conduce sette volte su dieci, poi il secondo, la viola e di rado il violoncello; le voci di mezzo si muovono
 quanto la prima, spesso ribattendo; una battuta su quattro circa e' tutta insieme. I temi sono scritti qui.
 
@@ -118,9 +118,10 @@ def quartet_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_
 
 # ------------------------------------------------------------ le quattro voci
 
-def seats(span, top: int) -> List[int]:
-    """Le note del secondo violino e della viola: due note diverse dell'accordo sotto 'top', la terza sempre in una delle due."""
-    pcs = _pcs(span)[:3] if len(_pcs(span)) < 4 else [_pcs(span)[1], _pcs(span)[3], _pcs(span)[0]]
+def seats(span, top: int, plain: bool = False) -> List[int]:
+    """Le note del secondo violino e della viola: due note diverse dell'accordo sotto 'top', la terza sempre in una delle due.
+    'plain': la chiusa, senza la settima."""
+    pcs = _pcs(span)[:3] if plain or len(_pcs(span)) < 4 else [_pcs(span)[1], _pcs(span)[3], _pcs(span)[0]]
     second = min((m for m in range(55, 77) if m % 12 in pcs and m < top), key=lambda m: abs(m - 67), default=_at(pcs[0], 55))
     others = [pc for pc in pcs if pc != second % 12] or pcs
     if len(_pcs(span)) > 1 and second % 12 != _pcs(span)[1]:
@@ -235,7 +236,7 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
                 lead.append((t, stop - t, [high], 64 - down))
         t = stop
     out: Dict[str, str] = {}
-    ends = {"comp": lambda span: [seats(span, 79)[0]], "comp2": lambda span: [seats(span, 79)[1]], "bass": lambda span: [_at(span.root_pc, 36)]}      # la chiusa scende fino in fondo
+    ends = {"comp": lambda span: [seats(span, 79, True)[0]], "comp2": lambda span: [seats(span, 79, True)[1]], "bass": lambda span: [_at(span.root_pc, 36)]}      # la chiusa scende fino in fondo
     hush = max([a + d for a, d, _p, _v in sung] or [total])
     hush = hush if not ring and role in ("verse", "bridge") and hush <= total - 1.0 + 1e-6 else total       # il respiro di tutti prima della sezione nuova
     for part in voices:
