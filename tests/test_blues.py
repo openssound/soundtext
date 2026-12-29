@@ -107,3 +107,21 @@ def test_no_section_goes_back_to_the_rock_and_roll_shuffle():
             items = _parse(body)[2]
             beats = float(items[-1].end)
             assert sum(1 for i in items if not i.rest) <= 1.6 * beats and any(i.rest for i in items) or beats <= 4
+
+
+@pytest.mark.parametrize("mood", ("grintosa", "nostalgica"))
+def test_the_soloist_fills_the_break_and_the_bass_is_on_every_downbeat(mood):
+    for seed in (1, 2):
+        song = q.quick_song({"genre": "blues", "mood": mood, "seed": seed, "bars": 36, "variants": [0, seed, 0, 0, 0]})
+        name = song["choices"]["instruments"]["melody"]
+        stop = re.search(r'^Box %s "Break" \|\d+:\n(.*?)\n\n' % re.escape(name), song["text"], re.S | re.M)
+        assert stop and len(re.findall(r"[a-g]#?\*\d", stop[1])) >= 4
+        from core.project_io import parse_project_text
+        project = parse_project_text(song["text"], "x")
+        events = [e for e in project.find_track(song["choices"]["instruments"]["bass"]).parsed_events(project.patterns, meter=project.meter()) if e.kind != "rest"]
+        for section in song["sections"]:
+            for bar in range(section["bars"] - (2 if section["role"] == "end" else 0)):
+                t = section["start_bar"] * 4 - 4 * song["sections"][0]["start_bar"] + 4 * bar
+                assert any(e.start <= t + 1e-6 < e.start + e.duration for e in events), (seed, section, bar)
+        drums = re.findall(r'^Box Drums "Giro[^"]*" \|\d+:\n(.*?)\n\n', song["text"] + "\n\n", re.S | re.M)
+        assert sum("tom" in bar for body in drums for bar in body.split("|")) <= 9

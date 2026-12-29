@@ -148,3 +148,19 @@ def test_the_silent_film_scenes_change_the_first_theme():
         _valid(q, song, 60)
         heard.add(tuple(_notes(project, _track(song, "comp"))))
     assert len(heard) == len(SCENES) + 1
+
+
+@pytest.mark.parametrize("mood", ("allegra", "drammatica", "elegante"))
+def test_the_symphony_rests_all_together_only_before_the_development(mood):
+    song, project = _song("sinfonica", mood, seed=4, bars=56)
+    total = 4 * sum(s["bars"] for s in song["sections"])
+    busy = [False] * int(4 * total)
+    for track in project.tracks:
+        for start, long, _pitches in _notes(project, track.name):
+            for k in range(int(round(4 * start)), min(len(busy), int(round(4 * (start + long))))):
+                busy[k] = True
+    growth = next(4 * s["start_bar"] for s in song["sections"] if s["role"] == "bridge") - 4 * song["sections"][0]["start_bar"]
+    first = 4 * song["sections"][0]["bars"]
+    for k in range(len(busy) - 7):
+        if k >= 4 * first - 8 and not any(busy[k:k + 6]):                # un beat e mezzo di silenzio di tutti
+            assert growth - 2 - 1e-6 <= k / 4.0 < growth, (mood, k / 4.0)

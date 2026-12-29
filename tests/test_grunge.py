@@ -153,3 +153,24 @@ def test_the_choices_of_the_user_stay():
     assert song["choices"]["styles"]["bass"] == "root"
     assert "Assolo" not in _song(form="aaba")["text"].split("Box ")[0]
     assert _song(ending="sfumato")["choices"]["ending"] == "sfumato"
+
+
+@pytest.mark.parametrize("variant", (1, 2, 3))
+def test_the_variants_change_the_riff_and_keep_the_power_chords(variant):
+    assert grunge.riff_of(5, variant)[0] != grunge.riff_of(5)[0]
+    song = _song(variants=[0, variant, 0, 0, 0], mood="grintosa")
+    chords = re.findall(r"\[([^\]]+)\]", "".join(_boxes(song, "comp")["Ritornello"]))
+    for chord in chords:
+        notes = sorted(_pitches(chord))
+        assert all((n - notes[0]) % 12 in (0, 7) for n in notes), chord
+
+
+def test_the_lead_guitar_has_accents_and_the_solo_runs():
+    song = _song(mood="grintosa", bars=56)
+    name = song["choices"]["instruments"]["melody"]
+    loud = [int(v) for body in re.findall(r'^Box %s "[^"]+" \|\d+:\n(.*?)\n\n' % name, song["text"] + "\n\n", re.S | re.M) for v in re.findall(r"(\d+)@", body)]
+    assert max(loud) < 127 and len(set(loud)) >= 4
+    for seed in range(0, 64, 8):
+        solo = _notes("solo", seed)
+        assert sum(d <= 0.25 for _t, d, *_r in solo) >= 6
+        assert all(a[0] + a[1] <= b[0] + 1e-6 for a, b in zip(solo, solo[1:]))

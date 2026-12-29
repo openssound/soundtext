@@ -206,6 +206,46 @@ def blues_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_be
     return notes, harmony, starts, CELL
 
 
+# lo stacco prima dell'assolo: la band batte il primo tempo e il solista, da solo, sale fino all'assolo
+SOLO_PICKUPS = (
+    ((1.0, 0.5, 0), (1.5, 0.5, 3), (2.0, 0.5, 5), (2.5, 0.5, 6), (3.0, 0.5, 7), (3.5, 0.5, 10)),
+    ((1.5, 0.5, 7), (2.0, 0.5, 5), (2.5, 0.5, 3), (3.0, 0.5, 5), (3.5, 0.5, 7)),
+    ((1.0, 1.0, 10), (2.0, 0.5, 7), (2.5, 0.5, 5), (3.0, 0.5, 6), (3.5, 0.5, 7)),
+    ((1.0, 0.5, 7), (1.5, 0.5, 10), (2.0, 1.0, 12), (3.0, 0.5, 10), (3.5, 0.5, 7)),
+)
+
+
+def solo_pickup(tonic: int, bars: int, bar_beats: float, low: int, high: int, seed) -> str:
+    """La frase che lancia l'assolo sull'ultima battuta dello stacco."""
+    from .bigband import _write
+    home = 60 + tonic % 12
+    while home + 12 > high and home - 12 >= low:
+        home -= 12
+    while home - 2 < low:
+        home += 12
+    at = (bars - 1) * bar_beats
+    figure = random.Random(f"{seed}/blues/stacco").choice(SOLO_PICKUPS)
+    return _write([(at + s, d, [home + k], 100 if s % 1 == 0 else 92) for s, d, k in figure], bars * bar_beats, 8)
+
+
+def on_the_one(body: str, chords, bars: int, last: int, low: int = 28) -> str:
+    """Il basso con la fondamentale sul primo tempo delle battute che cominciavano in silenzio; dalla battuta 'last' resta com'e'."""
+    from .bigband import _chord_at, _melody_notes, _on_grid, _write
+    notes = _melody_notes(body)
+    if not notes or not _on_grid(notes, 0.5):
+        return body
+    added = []
+    for bar in range(last):
+        t = 4.0 * bar
+        if any(n[0] < t + 1e-6 < n[0] + n[1] for n in notes):
+            continue
+        after = min((n[0] for n in notes if n[0] > t), default=t + 4.0)
+        near = min(notes, key=lambda n: abs(n[0] - t))
+        root = min((m for m in range(low, 56) if m % 12 == _chord_at(chords, t).root_pc), key=lambda m: (abs(m - near[2]), m))
+        added.append((t, min(1.0, after - t), [root], max(n[3] for n in notes)))
+    return _write(sorted([(t, d, [p], v) for t, d, p, v in notes] + added, key=lambda n: n[0]), bars * 4.0, 8) if added else body
+
+
 def _root(span, low: int) -> int:
     return next(m for m in range(low, low + 12) if m % 12 == span.root_pc)
 

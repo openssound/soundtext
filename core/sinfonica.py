@@ -10,7 +10,8 @@ la forma, le frasi di quattro battute, i gesti dell'orchestra e le cadenze; i te
   - gli archi accompagnano con le note ribattute, l'arpeggio spezzato o le sincopi; i legni riprendono la coda delle frasi;
   - quanto suona ogni famiglia viene dalle partiture di fine Settecento e primo Ottocento (misurate battuta per battuta): nel forte ci sono
     quasi tutti, ma i timpani e gli ottoni solo in una battuta su due o tre; nel piano pochi fiati a turno; il flauto raddoppia il tema
-    all'ottava, il secondo tema passa ai legni, e alle cadenze tutta l'orchestra tace.
+    all'ottava, il secondo tema passa ai legni; alle cadenze ottoni e timpani tacciono e una linea porta alla frase dopo. La pausa di
+    tutti c'e' una volta sola, prima dello sviluppo.
 
 I gradi si contano sulla scala (0 = la tonica, 7 = l'ottava); ogni figura dura due battute.
 """
@@ -184,6 +185,16 @@ def basses(chords, total: float, engine: str, velocity) -> list:
     return out
 
 
+def link(chords, start: float, total: float, scale, seed: str) -> list:
+    """La linea di crome che dalla cadenza porta alla frase dopo: [(inizio, durata, MIDI)], nel registro dei bassi."""
+    steps = [m for m in range(36, 62) if m % 12 in scale]
+    span = _span_at(chords, start + 1e-6)
+    first = min(range(len(steps)), key=lambda i: (abs(steps[i] - _at(span.root_pc, 41)), i))
+    shape = random.Random(f"{seed}/ponte").choice(((0, 1, 2, 3), (0, 2, 1, 3), (4, 3, 2, 1), (0, 1, 2, 4)))
+    count = int(round(2 * (total - start)))
+    return [(start + k / 2.0, 0.5, steps[min(len(steps) - 1, first + shape[(4 - count + k) % 4])]) for k in range(count)]
+
+
 def brass_and_drums(chords, bars: int, tonic: int, low: int, forte, velocity: int, figure, rest=()) -> list:
     """I corni, le trombe o i timpani: solo tonica e dominante, solo dove l'orchestra suona forte e l'accordo le contiene.
     'rest': le battute su quattro in cui tacciono."""
@@ -224,16 +235,27 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
         return (92 if forte(t) else 76) - down - (6 if slow else 0)
     stop, out = total - 4.0 if ring else total, {}
     ends = max((t + d for t, d, _p, _v in sung), default=total - 2.0)
-    hush = max(ends, total - 2.0) if not ring and role in ("intro", "verse", "bridge") and ends <= total - 1.0 + 1e-6 else total       # la pausa di tutti
+    rests = not ring and ends <= total - 1.0 + 1e-6                     # il tema finisce prima della sezione: la cadenza
+    pause = rests and bool(c.get("_before_growth"))                      # la pausa di tutti: una volta sola, prima dello sviluppo
+    hush = max(ends, total - 2.0) if pause or rests and role in ("intro", "verse", "bridge") else total
+    lead_in = [] if pause or hush >= total - 1e-6 else link(chords, hush, total, scale, f"{c['seeds']['comp']}/{role}/{turn}/{total}")
     hits = ((0.0, 1.0, 100), (1.0, 1.0, 96), (2.0, 2.0, 102)) if not slow else ((0.0, 4.0, 84),)
 
     def line(part: str, events: list, final) -> str:
-        events = [(t, min(d, hush - t), n, v) for t, d, n, v in events if t < hush - 1e-6]
+        still = pause or part in ("horn", "trumpet", "pad")              # gli archi e i legni tengono la cadenza, piano
+        events = [(t, min(d, hush - t), n, v) if still or t < hush - 1e-6 else (t, d, n, min(v, 72 - down)) for t, d, n, v in events
+                  if not still or t < hush - 1e-6]
+        if part == voice_in and lead_in:
+            events = [(t, min(d, hush - t), n, v) for t, d, n, v in events if t < hush - 1e-6] + [(t, d, [p + shift_in], 80 - down) for t, d, p in lead_in]
         if ring:
             events = [(t, min(d, stop - t), n, v) for t, d, n, v in events if t < stop - 1e-6] + [(stop + s, d, final(_span_at(chords, stop)), v - down) for s, d, v in hits]
         events = within(events, c["instruments"][part], sung)
         return _write(events, total, 8) if events else ""
 
+    # la linea che porta avanti la fanno a turno i legni e i bassi
+    wood = next((p for p in ("comp2", "low_reed") if c["instruments"].get(p) in ("Flute", "Oboe", "Clarinet") and free_part(c, p)), None)
+    voice_in = wood if wood and (turn + (role == "bridge")) % 2 == 0 else "bass"
+    shift_in = 0 if voice_in == "bass" else 12 if c["instruments"][voice_in] == "Clarinet" else 24
     pick = random.Random(f"{c['seeds']['comp']}/sinfonica").randrange(2)
     pair = ENGINES[kind]
     engine = pair[pick] if role != "chorus" else "spezzato" if not slow else "tenute" if pair[pick] == "spezzato" else "spezzato"
