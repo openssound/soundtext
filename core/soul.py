@@ -183,12 +183,12 @@ def _comp(chords, total: float, figure, velocity: int, low: int) -> list:
 def _clear(events: list, sung) -> list:
     """Una nota dell'accompagnamento a un semitono dalla voce scende d'ottava, o tace se urta anche li'."""
     out = []
-    for t, dur, notes, velocity in events:
+    for t, dur, notes, velocity, *marks in events:
         voice = {n[2] for n in sung if n[0] < t + dur - 1e-6 and t < n[0] + n[1] - 1e-6}
         free = lambda m: not any(abs(m - v) == 1 for v in voice)
         kept = sorted({m if free(m) else m - 12 for m in notes if free(m) or free(m - 12)})
         if kept:
-            out.append((t, dur, kept, velocity))
+            out.append((t, dur, kept, velocity, *marks))
     return out
 
 

@@ -376,7 +376,7 @@ GENRES_DATA = {
                   prog={"major": ("tango_bright", "tango_bright_song", "tango_trio"), "minor": ("tango_first", "tango_song", "tango_trio")}),
     # la canzone napoletana: la strofa in minore, il ritornello in maggiore, il mandolino (core.napoletana)
     "napoletana": dict(meter="4/4", bpm=84, drums=None, bass="root_fifth", comp="travis", comp2="sustained", melody="cantabile",
-                       ens="acustica", form="canzone", tracks={"comp2": "mandolin"},
+                       ens="acustica", form="canzone", tracks={"melody": "mandolin", "comp2": "mandolin"},
                        moods=("romantica", "nostalgica", "malinconica", "serena", "allegra", "drammatica", "intima", "festosa", "solenne", "sognante"),
                        prog={"major": ("naples_sea", "naples_refrain", "naples_sea"), "minor": ("naples_verse", "naples_refrain", "naples_verse")}),
     # il ragtime: il pianoforte da solo, le quattro parti col trio alla quarta (core.ragtime)
@@ -417,6 +417,8 @@ _SOLO_GENRES = ("pianosolo", "chitarrasola", "preludio", "corale", "minuetto", "
 # la melodia di un genere in ogni sezione: l'hip hop ha il «campione», un riff breve che si ripete e lascia spazio
 _GENRE_MAIN_MELODY = {"hiphop": "melody_riff"}
 
+# dove l'atmosfera non aggiunge settime: gli accordi sono parte dello stile (la settima maggiore sulla tonica minore ne farebbe altro)
+_OWN_CHORD_GENRES = ("tango", "napoletana", "flamenco", "rumba", "salsa")
 _GENRE_CHORD_COLOR = {"fusion": "extended", "bigband": "seventh"}     # gli accordi del genere: none e tredicesime, le settime
 
 _SLAP_BASS_STYLES = ("funk16",)
@@ -452,12 +454,12 @@ _GENRE_PART_VELOCITY = {("modale", "bass"): 0.92, ("bluesacustico", "comp"): 1.1
                          ("sinfonica", "comp"): 1.08, ("sinfonica", "reed"): 0.8, ("sinfonica", "low_reed"): 0.82, ("sinfonica", "trumpet"): 0.74, ("sinfonica", "comp2"): 0.74, ("sinfonica", "horn"): 0.76, ("sinfonica", "bass"): 0.92, ("sinfonica", "pad"): 1.28,
                          ("quartetto", "comp2"): 1.1, ("quartetto", "comp"): 1.03, ("quartetto", "bass"): 0.95, ("concerto", "comp2"): 1.25, ("notturno", "comp"): 1.3,
                          ("reel", "melody"): 1.35, ("reel", "bass"): 0.7, ("reel", "comp"): 0.84, ("reel", "comp2"): 1.1, ("reel", "horn"): 0.92, ("reel", "drums"): 0.8,
-                         ("tango", "comp"): 0.86, ("tango", "bass"): 0.86, ("tango", "melody"): 1.08, ("tango", "comp2"): 1.1,
+                         ("tango", "comp"): 0.86, ("tango", "bass"): 0.86, ("tango", "melody"): 1.2, ("tango", "comp2"): 0.98,
                          ("klezmer", "comp"): 0.95, ("klezmer", "comp2"): 0.84, ("klezmer", "bass"): 1.06, ("klezmer", "drums"): 0.92, ("klezmer", "horn"): 0.7,
                          ("gospel", "comp2"): 0.9, ("gospel", "pad"): 0.93, ("gospel", "bass"): 0.8, ("gospel", "melody"): 1.05,
-                         ("flamenco", "bass"): 0.76, ("flamenco", "melody"): 1.24, ("flamenco", "comp"): 0.74, ("rumba", "comp"): 0.65, ("rumba", "melody"): 1.32, ("rumba", "bass"): 0.8, ("rumba", "comp2"): 1.07,
-                         ("salsa", "bass"): 0.78, ("salsa", "horn"): 0.9, ("salsa", "comp"): 1.05,
-                         ("napoletana", "comp"): 1.1, ("napoletana", "comp2"): 1.3, ("napoletana", "bass"): 0.8, ("napoletana", "horn"): 1.15,
+                         ("flamenco", "bass"): 0.76, ("flamenco", "melody"): 1.24, ("flamenco", "comp"): 0.74, ("rumba", "comp"): 0.73, ("rumba", "melody"): 1.32, ("rumba", "bass"): 0.8, ("rumba", "comp2"): 1.07,
+                         ("salsa", "bass"): 0.78, ("salsa", "melody"): 1.0, ("salsa", "horn"): 0.9, ("salsa", "comp"): 1.05,
+                         ("napoletana", "comp"): 1.02, ("napoletana", "comp2"): 1.0, ("napoletana", "melody"): 1.1, ("napoletana", "bass"): 0.8, ("napoletana", "horn"): 1.15,
                          ("grunge", "comp2"): 0.72, ("grunge", "comp"): 1.02, ("grunge", "pad"): 0.8, ("grunge", "melody"): 1.5,
                          ("rock", "comp"): 1.0, ("rock", "comp2"): 1.1, ("rock", "melody"): 1.45, ("rock", "pad"): 0.95,
                          ("metal", "comp"): 1.02, ("metal", "bass"): 0.9, ("metal", "melody"): 1.45,        # la chitarra ritmica stava 13 dB sotto la batteria
@@ -524,6 +526,7 @@ _GENRE_CHARACTER = {
 _GENRE_INSTRUMENT_VELOCITY = {
     ("afro68", "pad", "Pan_Flute"): 0.9, ("afro68", "pad", "Ocarina"): 0.75, ("afro68", "pad", "Shakuhachi"): 0.88,
     ("afro68", "pad", "Kalimba"): 1.07, ("afro68", "pad", "Koto"): 1.15, ("afro68", "pad", "Dulcimer"): 1.3,
+    ("salsa", "melody", "Trombone"): 0.78, ("salsa", "melody", "Flute"): 0.88, ("napoletana", "comp2", "Acoustic_Guitar_Steel"): 1.3, ("napoletana", "melody", "Acoustic_Guitar_Steel"): 1.22,
     ("bluesacustico", "comp", "Nylon_Guitar"): 0.8, ("sinfonica", "comp2", "Bassoon"): 0.64, ("sinfonica", "low_reed", "Flute"): 0.62, ("folk", "comp2", "Accordion"): 0.95,
     ("jazz", "comp", "Jazz_Guitar"): 0.88, ("swing", "comp", "Jazz_Guitar"): 0.88,
 }
@@ -626,12 +629,12 @@ _GENRE_INSTRUMENTS = {
     "notturno": {"comp": "Piano", "melody": "Piano", "comp2": None, "bass": None, "drums": None},
     "reel": {"comp": "Acoustic_Guitar_Steel", "comp2": "Accordion", "bass": "Acoustic_Bass", "melody": "Fiddle", "horn": "Flute"},
     "tango": {"comp": "Piano", "comp2": "Violin", "bass": "Contrabass", "melody": "Accordion", "horn": None, "drums": None},
-    "napoletana": {"comp": "Nylon_Guitar", "comp2": "Acoustic_Guitar_Steel", "bass": "Acoustic_Bass", "melody": "Clarinet", "horn": "Accordion", "drums": None},
+    "napoletana": {"comp": "Nylon_Guitar", "comp2": "Violin", "bass": "Acoustic_Bass", "melody": "Acoustic_Guitar_Steel", "horn": "Accordion", "drums": None},
     "ragtime": {"comp": "Piano", "melody": "Piano", "comp2": None, "bass": None, "drums": None},
     "klezmer": {"comp": "Accordion", "comp2": "Violin", "bass": "Contrabass", "melody": "Clarinet", "horn": "Trombone"},
     "gospel": {"comp": "Piano", "comp2": "Drawbar_Organ", "bass": "Bass", "melody": "Alto_Sax", "pad": "Choir_Aahs", "horn": None},
     "flamenco": {"comp": "Nylon_Guitar", "comp2": None, "bass": "Acoustic_Bass", "melody": "Nylon_Guitar", "horn": None},
-    "rumba": {"comp": "Nylon_Guitar", "comp2": "Accordion", "bass": "Acoustic_Bass", "melody": "Nylon_Guitar", "horn": None},
+    "rumba": {"comp": "Nylon_Guitar", "comp2": "Acoustic_Guitar_Steel", "bass": "Acoustic_Bass", "melody": "Nylon_Guitar", "horn": None},
     "salsa": {"comp": "Piano", "comp2": None, "bass": "Bass", "melody": "Trumpet", "horn": "Brass_Section"},
 }
 
@@ -818,13 +821,13 @@ _INSTRUMENT_ALTS_GENRE = {
     "notturno": {"melody": ("Piano",), "comp": ("Piano",)},
     "reel": {"melody": ("Fiddle", "Flute"), "comp": ("Acoustic_Guitar_Steel",), "comp2": ("Accordion",)},
     "tango": {"melody": ("Accordion", "Violin"), "comp": ("Piano",), "comp2": ("Violin", "Accordion")},
-    "napoletana": {"melody": ("Clarinet", "Violin", "Flute"), "comp": ("Nylon_Guitar",), "comp2": ("Acoustic_Guitar_Steel",)},
+    "napoletana": {"melody": ("Acoustic_Guitar_Steel",), "comp": ("Nylon_Guitar",), "comp2": ("Violin",)},
     "ragtime": {"melody": ("Piano",), "comp": ("Piano",)},
     "klezmer": {"melody": ("Clarinet", "Violin", "Accordion"), "comp": ("Accordion",), "comp2": ("Violin", "Flute")},
     "gospel": {"melody": ("Alto_Sax", "Tenor_Sax", "Trumpet"), "comp": ("Piano",), "comp2": ("Drawbar_Organ",)},
     "flamenco": {"melody": ("Nylon_Guitar",), "comp": ("Nylon_Guitar",)},
-    "rumba": {"melody": ("Nylon_Guitar",), "comp": ("Nylon_Guitar",), "comp2": ("Accordion",)},
-    "salsa": {"melody": ("Trumpet", "Flute", "Alto_Sax"), "comp": ("Piano",)},
+    "rumba": {"melody": ("Nylon_Guitar",), "comp": ("Nylon_Guitar",), "comp2": ("Acoustic_Guitar_Steel",)},
+    "salsa": {"melody": ("Trumpet", "Flute", "Trombone"), "comp": ("Piano",)},
 }
 
 _INSTRUMENT_ALTS = {
@@ -1348,7 +1351,7 @@ _OWN_PROGS = {
               "minor": (("salsa_street", "salsa_harbor"), ("salsa_minor_coro",), ("salsa_minor_vamp",))},
 }
 # quante volte su uno un'atmosfera maggiore si suona in minore (il jazz modale) o una minore in maggiore (il blues)
-_OTHER_MODE = {"klezmer": ("major", 0.9), "flamenco": ("major", 0.7), "rumba": ("major", 0.6), "salsa": ("major", 0.5), "ragtime": ("minor", 0.6), "gospel": ("minor", 0.5),
+_OTHER_MODE = {"klezmer": ("major", 0.9), "flamenco": ("major", 0.85), "rumba": ("major", 0.75), "tango": ("major", 0.6), "salsa": ("major", 0.5), "ragtime": ("minor", 0.6), "gospel": ("minor", 0.5),
                "modale": ("major", 0.55), "bluesacustico": ("minor", 0.6)}
 # i giri delle sezioni di quattro battute: l'introduzione e la coda
 _OWN_SHORT = {"bluesacustico": {"major": ("country_turn", None), "minor": ("minor_turn", None)},

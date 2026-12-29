@@ -6,6 +6,40 @@ from typing import List, Sequence, Tuple
 from .marcia import within
 
 
+def spliced(first, second, half: float) -> tuple:
+    """La testa di una figura e la coda di un'altra; la nota che le scavalca finisce dove comincia la coda."""
+    tail = tuple(n for n in second if n[0] >= half - 1e-6)
+    return (*((s, min(d, tail[0][0] - s) if tail else d, g) for s, d, g in first if s < half - 1e-6), *tail)
+
+
+def tale(name: str, bank: dict, rungs: Sequence[int] = tuple(range(-3, 13))) -> tuple:
+    """Le quattro figure di un tema dal vocabolario 'bank' di un genere: "a" chi comincia, "b" chi risponde, "z" chi chiude. 'name' decide
+    quali figure, in che ordine tornano e il piccolo gesto che le cambia (kindred): lo stesso nome rifa' lo stesso tema."""
+    rng = random.Random(f"{name}/racconto")
+    first, second, close = spliced(rng.choice(bank["a"]), rng.choice(bank["a"]), 4.0), rng.choice(bank["b"]), rng.choice(bank["z"])
+    up = lambda figure, by: tuple((s, d, g + by) for s, d, g in figure)
+    plan = rng.choice(((first, up(first, -1), second), (first, second, first), (first, up(first, 1), up(first, 2)), (first, second, up(second, -1)), (first, up(first, 1), second)))
+    return (*kindred(plan, name, rungs), close)
+
+
+def turned(name: str, number: int, table: Sequence):
+    """La voce di 'table' che il seme 'name' sceglie; il numero della variante ne fa sentire un'altra."""
+    return table[(random.Random(name).randrange(len(table)) + number) % len(table)]
+
+
+def thirds(notes: list, chords, scale, low: int = 55) -> list:
+    """Ogni nota del canto con la seconda voce una terza (o una quarta, o una sesta) sotto, sull'accordo se la nota pesa: [(inizio, durata, [note], forza)]."""
+    from .newwave import _pcs, _scale_on
+    from .rock import _span_at
+    out = []
+    for t, d, p, v in notes:
+        pcs = _pcs(_span_at(chords, t))
+        allowed = set(pcs) if d >= 1.0 or t % 1 < 1e-6 else set(_scale_on(pcs, scale))
+        under = next((p - k for k in (3, 4, 5, 8, 9) if (p - k) % 12 in allowed and p - k >= low), None)
+        out.append((t, d, [p] if under is None else [under, p], v))
+    return out
+
+
 def free_part(c: dict, part: str) -> bool:
     """La parte c'e' e non ha uno stile scelto a mano."""
     return part in c["instruments"] and not (c["parts"].get(part) or {}).get("style")
@@ -19,7 +53,7 @@ def writer(c: dict, sung, chords, total: float, stop: float, grid: int, hits: Se
 
     def line(part: str, events: list, final) -> str:
         if stop < total - 1e-6:
-            events = [(t, min(d, stop - t), n, v) for t, d, n, v in events if t < stop - 1e-6]
+            events = [(t, min(d, stop - t), *more) for t, d, *more in events if t < stop - 1e-6]
             events += [(stop + t, d, final(_span_at(chords, stop)), v) for t, d, v in hits]
         events = within(events, c["instruments"][part], sung)
         return _write(events, total, grid) if events else ""

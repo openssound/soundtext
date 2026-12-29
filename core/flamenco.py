@@ -1,29 +1,102 @@
 """Il flamenco e la rumba dei brani rapidi: la chitarra che rasguea, quella che canta, le mani, la cassa di legno.
 
-I passi dei temi del flamenco sono contati su una ventina di fandanghi e malaguene liberi (core.antichi); i ritmi del compas e della
-rumba sono quelli della tradizione; due ventagli della rumba vengono dai tangos flamencos trascritti. I temi nascono qui.
+I ritmi del compas e il ventaglio della rumba sono quelli della tradizione; i temi nascono qui, dal vocabolario della falseta: la nota
+ribattuta e la vicina di sopra, la scala che scende di corsa, le terzine legate, la caduta sulla casa.
 
-  - il modo e' quello frigio: la casa e' l'accordo maggiore di dominante della tonalita' minore, dove scende la cadenza andalusa;
-  - il flamenco gira su dodici tempi, quattro battute di tre quarti, con gli accenti sul primo, quarto, settimo, nono e undicesimo;
-  - la rumba e' in quattro, a sedicesimi, con l'accento ogni tre: il ventaglio della mano destra, le mani in contrattempo.
+  - il modo e' quello frigio: la casa e' l'accordo maggiore di dominante della tonalita' minore, dove scende la cadenza andalusa, e
+    l'accordo un semitono sopra tiene la nota di casa in cima, come sulle corde vuote;
+  - il flamenco gira su dodici tempi, quattro battute di tre quarti, con gli accenti sul primo, quarto, settimo, nono e undicesimo:
+    chitarra, basso e mani cadono li', non sul primo tempo di ogni battuta, che ne farebbe un valzer; la frase si posa sull'undicesimo;
+  - la rumba e' in quattro, a sedicesimi: la mano destra non si ferma mai, l'accento gira a tre e il colpo stoppato cade sul due e sul quattro.
+
+I gradi dei temi si contano sulla scala dalla casa (0 = la casa, 7 = la sua ottava).
 """
 
 import random
-from typing import Dict, List, Tuple
+from typing import Dict, List, Optional, Tuple
 
-from .insieme import approach, cell_text, free_part, guests, writer
+from .insieme import cell_text, free_part, guests, kindred, led, spliced, tale, thirds, turned, writer
 from .newwave import _at, _pcs
+from .reggae import sing
 from .rock import _span_at
 from .soul import _clear, _seven
 
+COMPAS = 12.0
 ACCENTS = (0, 3, 6, 8, 10)                                   # dentro i dodici tempi
-# il ventaglio della rumba: (sedicesimo, forza) su una battuta
-FANS = (((0, 0), (2, 16), (3, 2), (5, 18), (6, 4), (8, 14), (10, 2), (11, 18), (12, 4), (14, 14)),
-        ((0, 0), (3, 4), (4, 16), (6, 2), (8, 14), (10, 4), (12, 2), (13, 18), (14, 12)),
-        ((0, 0), (2, 14), (4, 6), (6, 2), (7, 18), (8, 14), (10, 4), (12, 6), (14, 2), (15, 18)),
-        # il passo dei tangos flamencos: il basso da solo sull'uno, due colpi vicini, l'accento sul quattro
-        ((0, 20), (2, 4), (3, 14), (4, 2), (6, 4), (7, 14), (8, 2), (12, 0)),
-        ((0, 20), (2, 6), (3, 14), (4, 20), (6, 6), (7, 14), (8, 20), (10, 6), (11, 14), (12, 0), (14, 14)))
+_T = 1 / 3                                                   # una nota della terzina
+
+
+def _run(start: float, step: float, *degrees) -> tuple:
+    """Note tutte uguali una dopo l'altra: la scala picchiettata, le terzine legate."""
+    return tuple((start + k * step, step, g) for k, g in enumerate(degrees))
+
+
+# la falseta: dodici tempi, una domanda...
+FALSETA = (
+    ((0, 1, 4), *_run(1, .5, 5, 4, 3, 4), (3, 1, 5), *_run(4, .5, 4, 3, 2, 3), (6, 1, 4), *_run(7, .5, 3, 2), (8, 1, 1), *_run(9, .5, 2, 1), (10, 1.5, 0)),
+    (*_run(0, .5, 7, 7, 7, 8, 7, 6), (3, 1, 5), *_run(4, .5, 5, 6, 5, 4), (6, 1, 3), *_run(7, .5, 4, 3, 2, 1, 2, 1), (10, 1.5, 0)),
+    ((0, 1.5, 8), (1.5, .5, 7), *_run(2, _T, 8, 7, 6), (3, 1.5, 7), (4.5, .5, 5), *_run(5, _T, 6, 5, 4), (6, 1.5, 5), (7.5, .5, 4), *_run(8, _T, 5, 4, 3, 4, 3, 2), (10, 1.5, 1)),
+    (*_run(.5, .5, 0, 2, 4), (2, 1, 7), *_run(3.5, .5, 1, 3, 5), (5, 1, 8), *_run(6.5, .5, 0, 2, 4, 7, 6, 5, 4), (10, 1.5, 4)),
+    (*_run(1, .5, 4, 5), (2, 1, 4), *_run(4, .5, 3, 4), (5, 1, 3), *_run(7, .5, 2, 3, 2, 1, 1, 2), (10, 1.5, 0)),
+    ((0, .5, 7), *_run(.5, .25, 8, 7), *_run(1, .5, 6, 5), (2, 1, 6), (3, .5, 6), *_run(3.5, .25, 7, 6), *_run(4, .5, 5, 4), (5, 1, 5), *_run(6, .5, 5, 4, 3, 4, 3, 2, 1, 2), (10, 1.5, 1)),
+    (*_run(0, _T, 4, 5, 4), (1, 1, 7), (2, 1, 5), *_run(3, _T, 3, 4, 3), (4, 1, 5), (5, 1, 4), *_run(6, _T, 2, 3, 2), (7, 1, 4), *_run(8, .5, 3, 2, 1, 2), (10, 1.5, 0)),
+)
+# ...e la chiusa, che scende di corsa sulla casa
+FALL = (
+    (*_run(0, .5, 7, 8, 7, 6, 5, 4, 5, 6, 5, 4, 3, 2, 3, 4, 3, 2), *_run(8, _T, 2, 1, 2), *_run(9, .5, 2, 1), (10, 1.5, 0)),
+    ((0, 1, 9), *_run(1, .5, 8, 7, 8, 7), (3, 1, 7), *_run(4, .5, 6, 5, 6, 5), (6, 1, 5), *_run(7, .5, 4, 3), *_run(8, _T, 3, 2, 1), *_run(9, .5, 2, 1), (10, 1.5, 0)),
+    ((0, 1.5, 7), (1.5, .5, 5), *_run(2, .25, 8, 7, 6, 5, 7, 6, 5, 4, 6, 5, 4, 3), (5, 1, 4), (6, 1, 3), *_run(7, .25, 4, 3, 2, 1), *_run(8, .5, 3, 2, 1, 2), (10, 1.5, 0)),
+    (*_run(0, .5, 0, 2, 4, 7, 9, 8), (3, 1, 7), *_run(4, .5, 6, 5, 4, 3), (6, 1, 5), *_run(7, .5, 4, 3, 2, 1, 1, 2), (10, 1.5, 0)),
+)
+# il canto: poche note, tenute, che girano attorno a un grado e cadono
+CANTE = (
+    ((1, 1, 4), (2, .5, 4), (2.5, .5, 5), (3, 2, 4), *_run(5, .5, 5, 4), (6, 2, 3), *_run(8, .5, 4, 3), (9, 1, 2), (10, 1.5, 1)),
+    ((0, 2, 7), *_run(2, .5, 8, 7), (3, 1.5, 6), *_run(4.5, .5, 7, 6, 5), (6, 2, 5), *_run(8, _T, 6, 5, 4), (9, 1, 5), (10, 1.5, 4)),
+    ((.5, .5, 4), (1, .5, 4), (1.5, 1.5, 5), (3.5, .5, 4), (4, .5, 4), (4.5, 1.5, 3), (6.5, .5, 3), (7, 1, 4), *_run(8, .5, 3, 2), (9, 1, 1), (10, 1.5, 0)),
+    ((1, .5, 7), (1.5, .5, 7), (2, 1, 8), (3, 2.5, 7), (5.5, .5, 6), (6, 1, 5), *_run(7, _T, 6, 5, 4), (8, 1, 5), *_run(9, .5, 4, 3), (10, 1.5, 4)),
+)
+CANTE_FALL = (
+    ((0, 2, 5), *_run(2, .5, 4, 5), (3, 1.5, 4), *_run(4.5, .5, 3, 2, 3), (6, 1.5, 3), (7.5, .5, 2), *_run(8, _T, 3, 2, 1), (9, 1, 1), (10, 1.5, 0)),
+    ((0, 1, 7), *_run(1, .5, 6, 5), (2, 1, 6), (3, 1.5, 5), *_run(4.5, .5, 4, 3, 4), (6, 2, 3), *_run(8, .5, 2, 1), *_run(9, _T, 2, 1, 2), (10, 1.5, 0)),
+)
+# la rumba: due battute, la nota che spinge sull'ottavo prima, la scaletta di sedicesimi in fondo
+VERSO = {"a": (
+    (*_run(.5, .5, 7, 7, 8), (2, .75, 7), (2.75, .75, 5), (3.5, 1, 6), *_run(4.5, .5, 5, 5, 6), (6, .75, 5), (6.75, .75, 4)),
+    ((0, .75, 3), (.75, .75, 4), (1.5, 1, 5), *_run(2.5, .5, 5, 4), (3.5, 1, 5), *_run(4.5, .25, 6, 5), *_run(5, .5, 4, 3), (6, 1.5, 4)),
+    ((0, 1.5, 7), (1.5, .5, 8), (2, .5, 7), (2.5, 1, 6), (3.5, .5, 5), (4, 1.5, 6), (5.5, .5, 7), (6, .5, 6), (6.5, 1, 5)),
+    ((.5, .5, 4), *_run(1, .25, 5, 4), (1.5, 1, 3), (2.5, .5, 4), (3, .5, 5), (3.5, 1, 4), *_run(4.5, .5, 3, 2, 3), (6, 1.5, 4)),
+    (*_run(0, .25, 7, 8, 7, 6), (1, .5, 5), (1.5, 1, 7), *_run(2.5, .5, 7, 6), (3.5, .5, 5), *_run(4, .25, 6, 7, 6, 5), (5, .5, 4), (5.5, .5, 6), (6, 1.5, 5)),
+), "b": (
+    (*_run(0, .25, 7, 8, 7, 6, 5, 6, 5, 4), (2, .75, 5), (2.75, .75, 5), (3.5, .5, 4), *_run(4, .25, 5, 6, 5, 4, 3, 4, 3, 2), (6, 1.5, 3)),
+    ((.5, .5, 5), (1, .5, 5), (1.5, 1, 4), *_run(2.5, .5, 4, 3), (3.5, 1, 4), *_run(4.5, .5, 3, 3, 2), (6, 1.5, 1)),
+    ((0, .75, 8), (.75, .75, 7), (1.5, .5, 5), (2, .75, 7), (2.75, .75, 6), (3.5, .5, 4), (4, .75, 6), (4.75, .75, 5), (5.5, .5, 3), (6, 1.5, 4)),
+), "z": (
+    (*_run(0, .5, 5, 5, 4), (1.5, 1, 5), *_run(2.5, .5, 4, 3, 2), *_run(4, .25, 3, 2, 1, 2), (5, .5, 1), (5.5, .5, 1), (6, 1.5, 0)),
+    (*_run(0, .25, 7, 6, 5, 6, 5, 4, 3, 4, 3, 2, 1, 2), (3, .5, 3), (3.5, .5, 2), (4, .75, 1), (4.75, .75, 2), (5.5, .5, 1), (6, 1.5, 0)),
+    ((.5, .5, 3), *_run(1, .5, 4, 5), (2, .75, 4), (2.75, .75, 3), (3.5, 1, 2), *_run(4.5, .5, 3, 2, 1), (6, 1.5, 0)),
+)}
+ESTRIBILLO = {"a": (
+    ((0, .75, 7), (.75, .75, 7), (1.5, .5, 8), (2, .5, 9), (2.5, 1, 8), (3.5, 1, 7), *_run(4.5, .5, 7, 8, 7), (6, 1.5, 6)),
+    ((0, 1.5, 9), (1.5, 1.5, 8), (3, .5, 7), (3.5, 1, 8), *_run(4.5, .5, 7, 6, 7), (6, 1.5, 5)),
+    (*_run(.5, .5, 7, 9, 9), (2, .75, 9), (2.75, .75, 8), (3.5, 1, 9), *_run(4.5, .5, 8, 7, 8), (6, 1.5, 7)),
+    ((0, .5, 7), (.5, 1, 9), (1.5, .5, 8), (2, .5, 7), (2.5, 1, 8), (3.5, .5, 7), (4, .5, 6), (4.5, 1, 7), (5.5, .5, 6), (6, 1.5, 5)),
+), "b": (
+    ((0, .75, 5), (.75, .75, 5), (1.5, .5, 6), (2, .5, 7), (2.5, 1, 6), (3.5, 1, 5), *_run(4.5, .5, 5, 6, 5), (6, 1.5, 4)),
+    (*_run(.5, .5, 6, 7, 6), (2, .75, 5), (2.75, .75, 6), (3.5, 1, 5), *_run(4.5, .5, 4, 5, 4), (6, 1.5, 3)),
+), "z": VERSO["z"]}
+# il ventaglio della rumba, un segno per sedicesimo: D e U i colpi che pesano (in giu' e in su), d e u quelli di passaggio,
+# x il colpo stoppato sulle corde, B il pollice sulla corda bassa
+FANS = ("DudUxuDudUdUxuDu", "D.duXuDuudDuxuDU", "DuDuxuUdDuDuxUdu", "B.dUxuUdB.dUxuDu")
+_STROKES = {"D": 0, "U": 5, "d": 20, "u": 26, "x": 24, "X": 24, "B": 4}
+# il compas della chitarra: (tempo, colpo) sui dodici; D in giu', U in su, x stoppato, R il ventaglio di tre colpi, B il pollice, p il pizzico
+MARKS = {
+    "marcaje": ((0, "D"), (1, "u"), (1.5, "d"), (2, "u"), (3, "D"), (4, "u"), (4.5, "d"), (5, "u"), (6, "D"), (7, "d"), (7.5, "u"), (8, "D"), (9, "u"), (9.5, "d"), (10, "D"), (11, "x")),
+    "rasgueado": ((0, "D"), (1, "R"), (2, "d"), (3, "D"), (4, "R"), (5, "d"), (6, "D"), (7, "R"), (8, "D"), (8.5, "u"), (9, "R"), (10, "D"), (11, "x"), (11.5, "u")),
+    "pulgar": ((0, "B"), (.5, "p"), (1, "p"), (1.5, "p"), (2, "b"), (2.5, "p"), (3, "B"), (3.5, "p"), (4, "p"), (4.5, "p"), (5, "b"), (5.5, "p"), (6, "B"), (6.5, "p"), (7, "p"), (7.5, "b"),
+               (8, "D"), (9, "R"), (10, "D"), (11, "x")),
+    "seco": ((0, "D"), (1, "x"), (2, "x"), (3, "D"), (4, "x"), (5, "x"), (5.5, "u"), (6, "D"), (7, "x"), (7.5, "u"), (8, "D"), (9, "x"), (9.5, "u"), (10, "D"), (11, "x"), (11.5, "x")),
+}
+PLAYING = (("marcaje", "rasgueado"), ("pulgar", "marcaje"), ("seco", "rasgueado"), ("pulgar", "rasgueado"))      # la strofa e il ritornello
 
 
 def layout(target: int, names: dict) -> list:
@@ -52,12 +125,48 @@ def rumba_layout(target: int, names: dict) -> list:
     return [head, *body[min(body, key=lambda n: abs(n + 8 - target))], tail]
 
 
-def _grip(span, full: bool = True) -> List[int]:
-    """L'accordo della chitarra: la fondamentale al basso e le corde sopra."""
+def _home(tonic: int, scale) -> int:
+    """La casa del canto: in minore il quinto grado (il modo frigio di dominante), in maggiore la tonica."""
+    return tonic if (tonic + 4) % 12 in scale else (tonic + 7) % 12
+
+
+def _sung(harmony_cls, chords, scale, tonic, total, range_low, range_high, comfort_high, plan, lift, cell, bar):
+    made, harmony, *rest = sing(harmony_cls, chords, scale, _home(tonic, scale), total, range_low, range_high, comfort_high, plan, total, lift,
+                                cell=cell, bar=bar, ahead=bar == 4.0)
+    return (led(made, harmony, scale, bar=bar, pull=0.9, pure=0.2), harmony, *rest)
+
+
+def falseta_notes(name: str, harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_beats: float, range_low: int, range_high: int,
+                  comfort_high: Optional[int], role: str, seed, lift: int = 0):
+    """Il tema del flamenco: il canto nel ritornello, la falseta altrove. 'name' decide il tema; 'seed' per otto e' la ripresa."""
+    role, turn, voice = role.partition("/")[0], int(seed) % 8, "canto" if role in ("chorus", "loop") else "falseta"
+    asks, falls = (CANTE, CANTE_FALL) if voice == "canto" else (FALSETA, FALL)
+    rng, cells = random.Random(f"{name}/{voice}"), max(1, int(round(total / COMPAS)))
+    asks = kindred([spliced(a, b, 6.0) for a, b in zip(rng.sample(asks, 3), rng.sample(asks, 3))], f"{name}/{voice}")
+    fall = rng.sample(falls, 2)
+    first = turn + (1 if role == "solo" else 0)              # chitarra sola: un'altra falseta
+    plan = [fall[(turn + (role == "solo")) % 2] if k == cells - 1 else asks[(first + k) % 3] for k in range(cells)]
+    return _sung(harmony_cls, chords, _seven(scale_pcs, tonic), tonic, total, range_low, range_high, comfort_high, plan, lift, COMPAS, 3.0)
+
+
+def rumba_notes(name: str, harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_beats: float, range_low: int, range_high: int,
+                comfort_high: Optional[int], role: str, seed, lift: int = 0):
+    """Il tema della rumba: la strofa, il ritornello di tutti, la chitarra sola con le figure piu' fitte."""
+    role = role.partition("/")[0]
+    kind = "ritornello" if role in ("chorus", "loop") else "sola" if role == "solo" else "strofa"
+    bank = ESTRIBILLO if kind == "ritornello" else {**VERSO, "a": VERSO["b"][:1] + VERSO["a"][-2:]} if kind == "sola" else VERSO
+    tune, cells = tale(f"{name}/rumba/{kind}", bank), max(1, int(round(total / 8.0)))
+    plan = [tune[3] if k == cells - 1 else tune[k % 4] for k in range(cells)]
+    return _sung(harmony_cls, chords, _seven(scale_pcs, tonic), tonic, total, range_low, range_high, comfort_high, plan, lift, 8.0, 4.0)
+
+
+def _grip(span, home: Optional[int] = None) -> List[int]:
+    """L'accordo della chitarra: la fondamentale al basso e le corde sopra; un semitono sopra la casa la corda vuota resta ('home')."""
     pcs = _pcs(span)
+    if home is not None and span.root_pc == (home + 1) % 12 and span.third == 4:
+        pcs = [*pcs, home % 12]
     root = _at(span.root_pc, 40)
-    notes = [root] + [m for m in range(max(root + 5, 50), 68) if m % 12 in pcs]
-    return notes[:6] if full else notes[1:5]
+    return ([root] + [m for m in range(max(root + 5, 50), 68) if m % 12 in pcs])[:6]
 
 
 def compas(bars: int, role: str, seed: str, velocity: int, full: bool, ring: bool) -> dict:
@@ -85,10 +194,11 @@ def compas(bars: int, role: str, seed: str, velocity: int, full: bool, ring: boo
     return cells
 
 
-def palms(bars: int, role: str, seed: str, velocity: int, full: bool, fill: bool, ring: bool) -> dict:
-    """La rumba: la cassa di legno sul tre-tre-due, le mani in contrattempo, le conga nel ritornello."""
+def palms(bars: int, role: str, seed: str, velocity: int, full: bool, fill: bool, ring: bool, number: int = 0) -> dict:
+    """La rumba: la cassa di legno sul tre-tre-due, le mani in contrattempo, le conga nel ritornello. 'number': la variante, altre mani."""
     rng, cells = random.Random(seed), {}
-    hands = rng.choice(((4, 7, 12, 15), (2, 4, 10, 12), (4, 6, 12, 14), (4, 8, 12, 14)))
+    hands = turned(f"{seed.partition('/')[0]}/mani", number, ((4, 7, 12, 15), (2, 6, 10, 14), (4, 6, 12, 14), (2, 4, 7, 10, 12, 15)))
+    box = turned(f"{seed.partition('/')[0]}/cassa", number, ((0, 6, 8), (0, 3, 8, 11), (0, 6, 10)))
     for bar in range(bars):
         if ring and bar == bars - 1:
             cells[16 * bar] = (2, "[kick clap]", velocity + 8)
@@ -96,7 +206,7 @@ def palms(bars: int, role: str, seed: str, velocity: int, full: bool, fill: bool
         last = fill and bar == bars - 1
         for i in range(16):
             names, weight = [], 0
-            if i in (0, 6, 8) and (role != "intro" or bar >= 2):
+            if i in box and (role != "intro" or bar >= 2):
                 names, weight = ["kick"], velocity - (0 if i == 0 else 8)
             if i in (4, 12) and role != "intro":
                 names, weight = [*names, "rimshot"], max(weight, velocity - 4)
@@ -106,23 +216,54 @@ def palms(bars: int, role: str, seed: str, velocity: int, full: bool, fill: bool
                 names, weight = [*names, "conga_open" if i != 3 else "conga_mute"], max(weight, velocity - 16)
             if last and i >= 10:
                 names, weight = ["conga_open" if i % 2 else "conga_low"], velocity - 20 + 3 * (i - 10)
+            if not names and role != "intro":                # le dita sulla cassa, fra un colpo e l'altro
+                names, weight = ["side_stick"], velocity - 42
             if names:
                 cells[16 * bar + i] = (1, cell_text(names), max(24, min(116, weight + rng.randint(-3, 3))))
     return cells
 
 
-def _bass(chords, total: float, sung, figure: Tuple, bar: float, velocity: int) -> list:
+def _bass(chords, total: float, sung, figure: Tuple, cell: float, velocity: int) -> list:
+    """'figure': (inizio, durata, la quinta?) dentro 'cell' beat."""
     out = []
-    for b in range(int(round(total / bar))):
+    for k in range(int(round(total / cell)) or 1):
         for s, d, fifth in figure:
-            t = bar * b + s
+            t = cell * k + s
+            if t >= total - 1e-6:
+                break
             span = _span_at(chords, t)
             high = (span.root_pc + 7) % 12
             low = _at(high, 28) if fifth and high in _pcs(span) else _at(span.root_pc, 31)
             if any((p - low) % 12 == 6 for a, e, p, _v in sung if a < t + d and t < a + e):
                 low = _at(span.root_pc, 31)
-            out.append((t, d, [low], velocity - (0 if s == 0 else 7)))
+            out.append((t, min(d, total - t), [low], velocity - (0 if s == 0 else 7)))
     return out
+
+
+def _strokes(name: str, chords, total: float, home: int, down: int, loud: bool) -> list:
+    """La chitarra del compas: i colpi di MARKS, ognuno sull'accordo che suona in quel momento."""
+    events, marks = [], MARKS[name]
+    for turn in range(int(round(total / COMPAS + 0.49))):
+        for k, (beat, how) in enumerate(marks):
+            t = COMPAS * turn + beat
+            if t >= total - 1e-6:
+                break
+            until = marks[k + 1][0] if k + 1 < len(marks) else 12.0
+            grip = _grip(_span_at(chords, t), home)
+            top, long = grip[-4:], min(until - beat, 1.0)
+            if how == "D":                                   # il colpo pieno, le corde una dopo l'altra
+                events.append((t, long if loud or beat == 10 else min(long, 0.5), grip, 98 - down, "$arp"))
+            elif how == "R":                                 # il ventaglio delle dita: tre colpi, l'ultimo pesa
+                events += [(t + j * _T, _T, _grip(_span_at(chords, t + j * _T), home) if j != 1 else top, (72, 66, 84)[j] - down) for j in range(3)]
+            elif how in "du":
+                events.append((t, long, grip if how == "d" else top, (78 if how == "d" else 70) - down))
+            elif how == "x":
+                events.append((t, 0.25, grip[:3], 58 - down))
+            elif how in "Bb":                                # il pollice: la fondamentale, poi la quinta
+                events.append((t, long, [grip[0] if how == "B" or len(grip) < 2 else grip[1]], (92 if how == "B" else 80) - down))
+            else:                                            # le dita, a turno sulle corde sopra
+                events.append((t, long, [top[(0, 2, 1, 3)[k % 4] % len(top)]], 74 - down))
+    return events
 
 
 def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: int, total: float, level: str, turn: int = 0,
@@ -132,35 +273,16 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
     from .metal import _write as _write_cells
     sung, bars, scale = _melody_notes(bodies.get("melody") or "") or [], int(round(total / 3.0)), _seven(scale_pcs, tonic)
     loud = role in ("chorus", "end", "loop")
-    down = {"light": 6, "normal": 2}.get(level, 0) + (0 if loud else 5)
-    line = writer(c, sung, chords, total, total - 3.0 if ring else total, 16, ((1.0, 0.5, 112),))
+    down = {"light": 6, "normal": 2}.get(level, 0) + (0 if loud else 8)
+    line = writer(c, sung, chords, total, total - 3.0 if ring else total, 48, ((1.0, 0.5, 112),))
     out: Dict[str, str] = {}
-    if free_part(c, "comp"):                                 # la chitarra: l'arpeggio sotto la strofa, il ventaglio nel ritornello, i soli accenti sotto la falseta
-        rng, events = random.Random(f"{c['seeds']['comp']}/flamenco"), []
-        roll = rng.choice(((0, 1, 2, 3, 2, 1), (0, 2, 1, 3, 1, 2), (0, 1, 3, 2, 1, 2)))
-        for bar in range(bars):
-            t0, first = 3.0 * bar, 3 * (bar % 4)
-            if role == "verse" and bar % 4 != 3:
-                grip = _grip(_span_at(chords, t0))
-                events += [(t0 + k / 2.0, 0.5, [_grip(_span_at(chords, t0 + k / 2.0))[min(i, len(grip) - 1)]], 78 - down - (0 if k == 0 else 8)) for k, i in enumerate(roll)]
-                step = approach(chords, t0 + 3.0, total, grip[0], scale, 40, 57)      # il pollice canta: un passo basso verso l'accordo che arriva
-                if step is not None and not any((p - step) % 12 in (1, 6, 11) for a, b, p, _v in sung if a < t0 + 3.0 - 1e-6 and t0 + 2.5 < a + b - 1e-6):
-                    events[-1] = (t0 + 2.5, 0.5, [step], 78 - down)
-                continue
-            for beat in range(3):
-                t, strong = t0 + beat, first + beat in ACCENTS
-                span = _span_at(chords, t)
-                if strong and loud and beat != 0 and (not events or events[-1][0] + events[-1][1] <= t - 0.5 + 1e-6):
-                    events += [(t - 0.5, 0.25, _grip(_span_at(chords, t - 0.5), False), 70 - down), (t - 0.25, 0.25, _grip(_span_at(chords, t - 0.25), False), 78 - down)]
-                if strong:
-                    events.append((t, 0.5 if loud else 1.0, _grip(span), 96 - down))
-                elif loud:
-                    events.append((t, 0.5, _grip(span, False), 74 - down))
-        events.sort(key=lambda e: e[0])
-        out["comp"] = line("comp", _clear(events, sung), _grip)
-    if free_part(c, "bass"):
-        out["bass"] = line("bass", _bass(chords, total, sung, ((0.0, 2.0, False), (2.0, 1.0, True)) if loud else ((0.0, 2.5, False),), 3.0, 86 - down),
-                           lambda span: [_at(span.root_pc, 31)]) if role != "intro" else ""
+    if free_part(c, "comp"):
+        soft, full = turned(f"{c['seeds']['comp']}/flamenco", c["variants"][1], PLAYING)
+        how = "seco" if role == "solo" else full if loud else "rasgueado" if role == "intro" else soft
+        out["comp"] = line("comp", _clear(_strokes(how, chords, total, _home(tonic, scale), down, loud), sung), _grip)
+    if free_part(c, "bass"):                                 # sugli accenti del compas: due passi di tre, tre passi di due
+        steps = ((0.0, 2.5, False), (3.0, 2.5, False), (6.0, 2.0, False), (8.0, 2.0, True), (10.0, 1.5, False)) if loud else ((0.0, 2.5, False), (6.0, 1.5, False), (8.0, 1.5, True), (10.0, 1.5, False))
+        out["bass"] = line("bass", _bass(chords, total, sung, steps, COMPAS, 86 - down), lambda span: [_at(span.root_pc, 31)]) if role != "intro" else ""
     if free_part(c, "drums"):
         out["drums"] = _write_cells(compas(bars, role, f"{c['seeds']['drums']}/{role}/{turn + c.get('_lap', 0)}/flamenco", 86 - down, loud, ring), total / 4.0)
     return guests(c, out, line, chords, sung, total, 58 - down)
@@ -169,35 +291,42 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
 def rumba_band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: int, total: float, level: str, turn: int = 0,
                last_chorus: bool = False, fill_last: bool = True, crash: bool = False, ring: bool = False, opened: bool = False) -> Dict[str, str]:
     """Chi accompagna la rumba. 'ring': il brano finisce qui, sul colpo secco."""
-    from .bigband import _gaps, _melody_notes
+    from .bigband import _gaps, _melody_notes, _on_grid
     from .metal import _write as _write_cells
     sung, bars, scale = _melody_notes(bodies.get("melody") or "") or [], int(round(total / 4.0)), _seven(scale_pcs, tonic)
-    loud = role in ("chorus", "end", "loop", "solo")
-    down = {"light": 6, "normal": 2}.get(level, 0) + (0 if loud else 5)
+    loud, home = role in ("chorus", "end", "loop"), _home(tonic, scale)
+    down = {"light": 6, "normal": 2}.get(level, 0) + (0 if loud else 6)
     line = writer(c, sung, chords, total, total - 4.0 if ring else total, 16, ((0.0, 0.5, 110),))
     out: Dict[str, str] = {}
-    if free_part(c, "comp"):                                 # il ventaglio: i colpi pieni e quelli leggeri della mano che torna
-        fan, events = FANS[(random.Random(f"{c['seeds']['comp']}/rumba").randrange(len(FANS)) + (turn if loud else 0)) % len(FANS)], []
+    if free_part(c, "melody") and role == "chorus" and "Guitar" in c["instruments"].get("melody", "") and not bodies.get("harm") and _on_grid(sung, 0.25):
+        both = thirds(sung, chords, scale)                   # il ritornello in terze: chi accompagna scansa anche la seconda voce
+        out["melody"] = writer(c, [], chords, total, total, 16, ())("melody", both, None)
+        sung = [(t, d, p, v) for t, d, notes, v in both for p in reversed(notes)]
+    if free_part(c, "comp"):                                 # il ventaglio non si ferma mai: nella strofa e' solo piu' leggero
+        fan, events = turned(f"{c['seeds']['comp']}/rumba", c["variants"][1], FANS), []
+        slots = [k for k, how in enumerate(fan) if how != "."]
         for bar in range(bars):
-            for k, (slot, less) in enumerate(fan):
-                t = 4.0 * bar + slot / 4.0
-                after = fan[k + 1][0] if k + 1 < len(fan) else 16
-                if less == 20:                               # il pollice sulla corda bassa
-                    events.append((t, (after - slot) / 4.0, _grip(_span_at(chords, t))[:1], 86 - down))
-                    continue
-                events.append((t, (after - slot) / 4.0 if less < 10 else 0.25, _grip(_span_at(chords, t), less < 10), 92 - down - less))
+            for k, slot in enumerate(slots):
+                t, how = 4.0 * bar + slot / 4.0, fan[slot]
+                grip, size = _grip(_span_at(chords, t), home), ((slots[k + 1] if k + 1 < len(slots) else 16) - slot) / 4.0
+                notes = grip if how == "D" else grip[:1] if how == "B" else grip[:3] if how in "xX" else grip[-3:] if how in "uU" else grip[1:5]
+                events.append((t, size, notes, 100 - down - _STROKES[how]))
         out["comp"] = line("comp", _clear(events, sung), _grip)
-    if free_part(c, "comp2"):                                # la seconda voce della chitarra: risponde nei silenzi con una scaletta
-        events = []
-        for a, b in _gaps(sung, total, 4.0) if role not in ("intro",) and (turn or loud) else []:
-            n = min(6, int((b - a) * 2))
-            goal = _at(_span_at(chords, min(total - 0.25, a + (n - 1) / 2.0)).root_pc, 64)
-            path = [m for m in range(goal, goal + 14) if m % 12 in scale or m == goal][:n][::-1]
-            events += [(a + k / 2.0, 0.5, [m], 80 - down) for k, m in enumerate(path)]
+    if free_part(c, "comp2"):                                # la seconda chitarra: nei silenzi corre giu' per la scala, all'inizio annuncia la chiusa
+        events, pool = [], [m for m in range(55, 86) if m % 12 in scale]
+        spaces = [(8.0 * k + 5.0, 8.0 * k + 7.5) for k in range(bars // 2)] if role == "intro" else _gaps(sung, total, 4.0) if turn or loud else []
+        for a, b in spaces:
+            n = min(9, int(round((b - a) * 4)))
+            if n < 3:
+                continue
+            goal = _at(_span_at(chords, min(total - 0.25, a + (n - 1) / 4.0)).root_pc, 62)
+            at = min(range(len(pool)), key=lambda k: abs(pool[k] - goal))
+            events += [(a + k / 4.0, 0.25, [pool[min(len(pool) - 1, at + n - 1 - k)]], 84 - down) for k in range(n - 1)]
+            events.append((a + (n - 1) / 4.0, max(0.25, min(1.0, b - a - (n - 1) / 4.0)), [goal], 88 - down))
         out["comp2"] = line("comp2", _clear(events, sung), lambda span: [_at(span.root_pc, 64)]) if events else ""
     if free_part(c, "bass"):
         figure = random.Random(f"{c['seeds']['bass']}/rumba").choice((((0.0, 1.5, False), (1.5, 1.5, True), (3.0, 1.0, False)), ((0.0, 1.5, False), (1.5, 0.5, True), (2.0, 1.0, False), (3.0, 1.0, True))))
         out["bass"] = line("bass", _bass(chords, total, sung, figure, 4.0, 92 - down), lambda span: [_at(span.root_pc, 31)]) if role != "intro" else ""
     if free_part(c, "drums"):
-        out["drums"] = _write_cells(palms(bars, role, f"{c['seeds']['drums']}/{role}/{turn + c.get('_lap', 0)}/rumba", 90 - down, loud, fill_last and bars >= 8, ring), bars)
+        out["drums"] = _write_cells(palms(bars, role, f"{c['seeds']['drums']}/{role}/{turn + c.get('_lap', 0)}/rumba", 90 - down, loud, fill_last and bars >= 8, ring, c["variants"][2]), bars)
     return guests(c, out, line, chords, sung, total, 60 - down)

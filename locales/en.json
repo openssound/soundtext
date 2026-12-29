@@ -4036,5 +4036,11 @@
  "Tarantella: sole (i-V7-i-V7-i-V7-i)": "Tarantella: sun (i-V7-i-V7-i-V7-i)",
  "Tarantella: molo (i-iv-V7-i-III-VII7-V7-i)": "Tarantella: wharf (i-iv-V7-i-III-VII7-V7-i)",
  "Tarantella: piazza (I-V7-I-IV-I-V7-I)": "Tarantella: square (I-V7-I-IV-I-V7-I)",
- "Tarantella: festa (I-V7-I-I7-IV-I-V7-I)": "Tarantella: feast (I-V7-I-I7-IV-I-V7-I)"
+ "Tarantella: festa (I-V7-I-I7-IV-I-V7-I)": "Tarantella: feast (I-V7-I-I7-IV-I-V7-I)",
+ "Tango: destino (i-VI7-V7-i-iv-i-II7-V7-i)": "Tango: fate (i-VI7-V7-i-iv-i-II7-V7-i)",
+ "Tango: ombra (i-I7-iv-bII-i-iv-V7-i)": "Tango: shade (i-I7-iv-bII-i-iv-V7-i)",
+ "Napoletana: serenata (I-VI7-ii-V7-I-iv-I-V7-I)": "Neapolitan: serenade (I-VI7-ii-V7-I-iv-I-V7-I)",
+ "Napoletana: acuto (IV-iv-I-VI7-II7-V7-I)": "Neapolitan: high note (IV-iv-I-VI7-II7-V7-I)",
+ "Napoletana: luna (i-iv-V7-i-bII-i-V7-i)": "Neapolitan: moon (i-iv-V7-i-bII-i-V7-i)",
+ "Flamenco: lamento (V-VI-V-i-VII-VI-V)": "Flamenco: lament (V-VI-V-i-VII-VI-V)"
 }

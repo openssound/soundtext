@@ -2782,6 +2782,12 @@ PROGRESSION_STYLES: Dict[str, dict] = {
     "tango_bright_song": {"mode": "major", "chords": [(5, "", 1), (0, "", 1), (7, "7", 1), (0, "", 1), (5, "", 1), (5, "m", 1), (7, "7", 1), (0, "", 1)]},
     "tango_close": {"mode": "minor", "chords": [(0, "m", 1), (5, "m", 1), (7, "7", 1), (0, "m", 1)]},
     "tango_bright_close": {"mode": "major", "chords": [(0, "", 1), (5, "", 1), (7, "7", 1), (0, "", 1)]},
+    "tango_fate": {"mode": "minor", "plain": True, "chords": [(0, "m", 1), (8, "7", 1), (7, "7", 1), (0, "m", 1), (5, "m", 1), (0, "m", 1), (2, "7", _HALF), (7, "7", _HALF), (0, "m", 1)]},
+    "tango_shade": {"mode": "minor", "flats": True, "plain": True, "chords": [(0, "m", 1), (0, "7", 1), (5, "m", 1), (1, "", 1), (0, "m", 1), (5, "m", 1), (7, "7", 1), (0, "m", 1)]},
+    "naples_serenade": {"mode": "major", "plain": True, "chords": [(0, "", 1), (9, "7", 1), (2, "m", 1), (7, "7", 1), (0, "", 1), (5, "m", 1), (0, "", _HALF), (7, "7", _HALF), (0, "", 1)]},
+    "naples_high": {"mode": "major", "plain": True, "chords": [(5, "", 1), (5, "m", 1), (0, "", 1), (9, "7", 1), (2, "7", 1), (7, "7", 1), (0, "", 2)]},
+    "naples_moon": {"mode": "minor", "flats": True, "plain": True, "chords": [(0, "m", 1), (5, "m", 1), (7, "7", 1), (0, "m", 1), (1, "", 1), (0, "m", 1), (7, "7", 1), (0, "m", 1)]},
+    "flam_lament": {"mode": "minor", "plain": True, "chords": [(7, "", 1), (8, "", 2), (7, "", 1), (0, "m", 1), (10, "", 1), (8, "", 1), (7, "", 1)]},
     "naples_verse": {"mode": "minor", "chords": [(0, "m", 2), (5, "m", 1), (0, "m", 1), (5, "m", 1), (0, "m", 1), (7, "7", 1), (0, "m", 1)]},
     "naples_sigh": {"mode": "minor", "flats": True, "chords": [(0, "m", 2), (5, "m", 1), (0, "m", 1), (1, "", 1), (0, "m", 1), (7, "7", 1), (0, "m", 1)]},
     "naples_sea": {"mode": "major", "chords": [(0, "", 1), (7, "7", 2), (0, "", 1), (5, "", 1), (0, "", 1), (7, "7", 1), (0, "", 1)]},
@@ -3280,7 +3286,7 @@ def _slots_to_tokens(slots: List[Optional[list]], grid: str = DEFAULT_GRID) -> L
 # Rigenerare solo alcune battute (sezione "G" della proposta)
 # ---------------------------------------------------------------------------
 
-_GENERATED_TOKEN = re.compile(r"(\d+)@|(\d*)(\[[^\]]*\]|\S+)")
+_GENERATED_TOKEN = re.compile(r"(\d+)@|(\d*)(\[[^\]]*\](?:\$\w+)*|\S+)")
 
 
 def _generated_timeline(text: str) -> Tuple[str, list]:

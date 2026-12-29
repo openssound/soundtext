@@ -26,7 +26,7 @@ log = logging.getLogger(__name__)
 from .quicksong_data import (  # noqa: F401  (i dati stanno in quicksong_data.py; qui con gli stessi nomi di sempre)
     _OWN_PROGS, _OWN_SHORT, _OTHER_MODE, GENRES, MOODS, DURATIONS, FORMS, ENSEMBLES, MELODIES, ENERGY_CURVES, ENDINGS, PARTS, _MELODY_STYLE, MOODS_DATA, _MOOD_COLOR,
     _TONE, _NO_TONE_GENRES, _ADD_PART_GENRES, _MOOD_DRUM_GENRES, _ENSEMBLE_PARTS, GENRES_DATA, _SOLO_GENRES, _GENRE_MAIN_MELODY,
-    _GENRE_CHORD_COLOR, _SLAP_BASS_STYLES, _LOW_COMP_STYLES, _GENRE_HORN_OCTAVE, _STEADY_BASS_GENRES, _STEADY_COMP_GENRES, _ACOUSTIC_BASSES,
+    _GENRE_CHORD_COLOR, _OWN_CHORD_GENRES, _SLAP_BASS_STYLES, _LOW_COMP_STYLES, _GENRE_HORN_OCTAVE, _STEADY_BASS_GENRES, _STEADY_COMP_GENRES, _ACOUSTIC_BASSES,
     _ALWAYS_NORMAL, _PART_ALWAYS_NORMAL, _SECTION_LIFT, _GENRE_PART_VELOCITY, _GENRE_INSTRUMENT_VELOCITY, _GENRE_MELODY_OCTAVE, _BASS_ON_KICK,
     _REGISTER_STAND_IN, _GENRE_COMP_OCTAVE, _NEW_MOODS, _GENRE_CHARACTER, _GENRE_SCALE, _GENRE_FIGURE, TRITONE_GENRES,
     _GENRE_SYNCOPATION, _GENRE_APPOGGIATURA, BENDABLE, _GENRE_INSTRUMENTS, _HORN_STYLE, _GENRE_HARM, _MAJOR_GENRES, _HARM_FOR,
@@ -952,7 +952,8 @@ def resolve(options: Optional[dict] = None) -> dict:
             "steady_parts": tuple(recipe.get("steady_parts", ())),
             "formation": formation, "left_out": left_out, "variants": variants,
             "track_names": {p: _track_label(n) for p, n in (recipe.get("tracks") or {}).items() if p in instruments
-                            and (genre != "quartetto" or instruments.get("comp") == instruments.get("melody"))}}
+                            and (genre != "quartetto" or instruments.get("comp") == instruments.get("melody"))
+                            and (genre != "napoletana" or instruments[p] == "Acoustic_Guitar_Steel")}}
 
 
 
@@ -1625,7 +1626,7 @@ def _section_bodies(c, options, form, key, bars, role, beats_per_bar, bar_beats,
         "inversions": _float(options.get("inversions"), 0.0 if c["genre"] in _PLAIN_CHORD_GENRES else 0.35)})["text"]
     colored = progression
     how = _MOOD_COLOR.get(c["mood"], {}).get("chords") or _GENRE_CHORD_COLOR.get(c["genre"])
-    if how and not written:
+    if how and not written and c["genre"] not in _OWN_CHORD_GENRES:
         from .rhythm_generate import parse_key
         tonic_pc, mode_now = parse_key(skey)[:2]
         colored = _color_chords(progression, tonic_pc, how, _melody_scale(c["genre"], tonic_pc, mode_now))   # solo settime della scala

@@ -218,9 +218,8 @@ Gli ultimi sei generi: **Ragtime** (il pianoforte da solo: la sinistra marcia, l
 (clarinetto, fisarmonica in levare, il modo con la seconda abbassata, tre colpi finali), **Gospel** (il solista, il coro che risponde, le
 mani, l'ultimo ritornello un semitono sopra), **Flamenco** (dodici tempi su quattro battute di 3/4, cadenza andalusa, falseta di chitarra),
 **Rumba gitana** (il ventaglio della chitarra e le mani in 4/4) e **Salsa** (clave, montuno, coro e mambo degli ottoni). Anche qui il quinto
-numero arriva a 36. Per ragtime, klezmer, flamenco e gospel le proporzioni sono contate su musica libera; per rumba e salsa, dove di musica
-libera ce n'è poca, i ritmi vengono dalla tradizione del genere. Anche gli accompagnamenti seguono quelli antichi: il basso cammina più spesso
-per gradi e gli accordi possono cambiare a metà battuta. Tango, canzone napoletana, quartetto, concerto e notturno hanno per questo due
+numero arriva a 36. Per ragtime, klezmer e gospel le proporzioni sono contate su musica libera. Anche gli accompagnamenti seguono quelli antichi: il basso cammina più spesso
+per gradi e gli accordi possono cambiare a metà battuta. Quartetto, concerto e notturno hanno per questo due
 accompagnamenti e un gruppo di giri in più, gli ultimi numeri del secondo e del quarto posto del codice.
 Nella batteria (il terzo numero) le ultime varianti di pop, rock, funk, soul, hip hop, jazz, swing, disco, reggae, country, punk, samba,
 grunge, fusion e rock psichedelico sono frasi che cambiano battuta dopo battuta, con i colpi leggeri di rullante, contate su batteristi veri.
@@ -230,6 +229,12 @@ Lo stesso vale per valzer, polka, mazurka, marcia, minuetto e country, con due a
 tradizionali; valzer, marcia, minuetto e country hanno anche un gruppo di giri in più.
 Balcanico e tarantella hanno due accompagnamenti e due gruppi di giri in più, contati sulle danze antiche con gli accordi scritti: nel
 balcanico tornano il VII grado e il V minore, nella tarantella il basso batte i due tempi e gli accordi rispondono.
+
+Tango, canzone napoletana, flamenco, rumba gitana e salsa compongono ogni tema con le figure del loro stile, e i numeri del codice scelgono
+solo modi di suonare del genere: nel **tango** il marcato, la sincope, il tre-tre-due o l'habanera, con il basso che scivola dentro il battere;
+nella **canzone napoletana** il mandolino in tremolo o la voce di violino e clarinetto sopra la chitarra; nel **flamenco** il compás di
+dodici tempi con gli accenti su 1, 4, 7, 9 e 11 e i colpi a ventaglio; nella **rumba** la mano destra che non si ferma mai; nella **salsa**
+il montuno del pianoforte e il basso che anticipa l'accordo.
 
 **Formazione...** apre l'elenco di tutti gli strumenti disponibili (la batteria, i 128 General MIDI per famiglia e quelli di
 Gestione strumenti), ognuno con una casella: spunti quelli che devono suonare e confermi con **Conferma formazione**. Ogni

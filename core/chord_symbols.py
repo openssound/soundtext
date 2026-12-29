@@ -64,7 +64,7 @@ def chords_as_symbols(text: str, instrument) -> str:
 
 _QUALITY_OF = {(4, None): "", (3, None): "m", (4, 10): "7", (4, 11): "maj7", (3, 10): "m7", (3, 11): "mMaj7"}
 _LETTER_PC = {"c": 0, "d": 2, "e": 4, "f": 5, "g": 7, "a": 9, "b": 11}
-_TOKEN = re.compile(r"(\d+)@|(\d*)(\[[^\]]*\]|\S+)")
+_TOKEN = re.compile(r"(\d+)@|(\d*)(\[[^\]]*\](?:\$\w+)*|\S+)")
 _NOTE = re.compile(r"([a-g])([#b]?)\*(\d+)")
 
 
