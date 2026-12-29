@@ -615,6 +615,14 @@ def _quick():
     return sys.modules["engine"]
 
 
+def test_surprise_and_the_song_of_the_day_give_choices_for_quick_song():
+    """Danno solo le scelte (genere, atmosfera, seme): il testo, coi volumi di partenza, lo scrive poi quick_song."""
+    e = _quick()
+    for pick in (e.quick_surprise(3), e.quick_daily("2026-12-29")):
+        assert {"genre", "mood", "seed"} <= set(pick) and "text" not in pick
+        assert "volume" in e.quick_song({**pick, "duration": 15})["text"]
+
+
 def test_quick_song_opens_in_the_structure_view():
     """Il brano scritto a box si legge anche dalla vista Struttura."""
     e = _quick()

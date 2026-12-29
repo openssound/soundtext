@@ -1435,12 +1435,12 @@ def quick_song(options: Optional[dict] = None) -> dict:
 
 def quick_surprise(seed: Optional[int] = None) -> dict:
     from core import quicksong
-    return _with_volumes(quicksong.quick_surprise(seed))
+    return quicksong.quick_surprise(seed)
 
 
 def quick_daily(day: Optional[str] = None) -> dict:
     from core import quicksong
-    return _with_volumes(quicksong.quick_daily(day))
+    return quicksong.quick_daily(day)
 
 
 def install_user_styles(json_text: str = "") -> dict:

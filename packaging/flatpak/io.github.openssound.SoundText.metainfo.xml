@@ -58,16 +58,13 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
-    <release version="1.27.15" date="2026-12-29">
+    <release version="1.27.16" date="2026-12-29">
       <description>
-        <p>Six new genres, a real mandolin and livelier drums and accompaniments for quick songs.</p>
+        <p>Acoustic blues rewritten, and a new Rural folk genre for quick songs.</p>
         <ul>
-          <li>New genres: ragtime, klezmer, gospel, flamenco, gypsy rumba and salsa</li>
-          <li>New instrument: the mandolin of MuseScore General, with a natural tremolo, also used in Neapolitan songs</li>
-          <li>Drum phrases several bars long with ghost notes, counted on recordings of real drummers</li>
-          <li>New accompaniments and chord progressions for solo piano, ballad, waltz, polka, mazurka, march, minuet, country, Balkan and tarantella</li>
-          <li>Quick songs start with balanced volumes, and Balance volumes measures loudness as the ear hears it: trumpet and flute no longer cover the band</li>
-          <li>Tango and Neapolitan song rewritten: song codes of these two genres made before now give a different song</li>
+          <li>Acoustic blues: harmonica or slide guitar with bent blue notes, a guitar that answers between the phrases, audible sevenths and a foot stomp that changes from round to round</li>
+          <li>New genre: Rural folk, which is the acoustic blues of the previous versions</li>
+          <li>Song codes of acoustic blues made before now give a different song: choose Rural folk with the same code to get the old one back</li>
         </ul>
       </description>
     </release>
