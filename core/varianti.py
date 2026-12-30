@@ -349,7 +349,8 @@ def _notes_of(body: str, instrument_name: str) -> Optional[list]:
     from st_language.midi import resolve_event_notes
     from .bigband import _events
     from .instruments import get_instrument
-    events, instrument, out = _events(body), get_instrument(instrument_name), []
+    instrument, out = get_instrument(instrument_name), []
+    events = _events(body, instrument.default_octave)
     for e in events or []:
         if e.kind == "rest" or e.duration <= 0 or getattr(e, "grace", None):
             continue

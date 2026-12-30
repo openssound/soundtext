@@ -143,3 +143,42 @@ def test_the_code_of_a_song_remakes_it_and_one_number_can_be_changed(app, monkey
     assert dlg.song["code"] == "12345-1-2-0-1-4" and dlg.song["text"] != first["text"]
     dlg.genre_list.setCurrentRow(GENRES.index("corale"))                               # un genere senza batteria: quel numero non c'e'
     assert not dlg.variant_spins[2].isEnabled() and dlg.variant_spins[2].value() == 0
+
+
+def test_the_bar_follows_the_song_and_jumps_to_a_bar(app, monkeypatch):
+    from PySide6.QtCore import QPoint, Qt
+    from PySide6.QtTest import QTest
+    dlg = _dialog(app, monkeypatch)
+    calls, where, playing = [], [None], [True]
+    monkeypatch.setattr(dlg._playback, "play", lambda project, *a, **k: calls.append(k))
+    monkeypatch.setattr(dlg._playback, "is_playing", lambda: playing[0])
+    monkeypatch.setattr(dlg._playback, "position_seconds", lambda: where[0])
+    bar = dlg.position
+    assert not bar.isEnabled()
+    dlg.duration_combo.setCurrentIndex(dlg.duration_combo.findData(60))
+    dlg.compose()
+    song = dlg.song
+    bars = sum(s["bars"] for s in song["sections"])
+    bar.refresh()
+    assert bar.isEnabled() and "/" not in bar.label.text() and bar.slider.value() == 0             # l'audio non e' ancora partito
+    second = song["sections"][1]
+    beats = bar._bar_beats * second["start_bar"]
+    from core.tempo_map import seconds_for_beats
+    where[0] = seconds_for_beats(bar._tempo_map, beats) + 0.05
+    bar.refresh()
+    assert second["name"] in bar.label.text() and f"{second['start_bar'] + 1} di {bars}" in bar.label.text()
+    assert 0 < bar.slider.value() < 1000 and len(calls) == 1                                       # avanzare non e' un salto
+    dlg.show()
+    QTest.mouseClick(bar.slider, Qt.LeftButton, pos=QPoint(bar.slider.width() * 3 // 4, bar.slider.height() // 2))
+    assert len(calls) == 2 and calls[1]["start_offset_beats"] % bar._bar_beats == 0
+    assert 0.65 * bar._total < calls[1]["start_offset_beats"] < 0.8 * bar._total
+    where[0] = None                                                                                 # senza streaming: il cronometro parte con l'audio
+    assert bar.beat() is None
+    calls[1]["on_audio_started"]()
+    calls[0]["on_audio_started"]()                                                                  # l'ascolto di prima non conta piu'
+    assert calls[1]["start_offset_beats"] <= bar.beat() < calls[1]["start_offset_beats"] + 2
+    playing[0] = False
+    bar.refresh()
+    assert bar.slider.value() == 0 and bar.label.text().startswith("0:00 / ")
+    dlg.done(0)
+    assert not bar.isEnabled()

@@ -19,6 +19,7 @@ from core.i18n import tr
 from core.playback import PlaybackEngine
 from core.project_io import parse_project_text
 from core.quicksong import quick_choices, quick_song
+from gui.song_position import SongPosition
 
 
 def _clock(seconds: float) -> str:
@@ -182,6 +183,9 @@ class QuickSongDialog(QDialog):
         layout.addLayout(sounds)
         self._update_sounds()
 
+        self.position = SongPosition(self._playback)
+        layout.addWidget(self.position)
+
         row = QHBoxLayout()
         self.make_btn = QPushButton(tr("▶ Componi e ascolta"))
         self.make_btn.clicked.connect(lambda: self.compose(listen=True))
@@ -306,6 +310,7 @@ class QuickSongDialog(QDialog):
 
     def compose(self, listen: bool = True):
         self._playback.stop()
+        self.position.clear()
         QApplication.setOverrideCursor(Qt.WaitCursor)      # un brano da 10 minuti si compone in parecchi secondi
         try:
             self.song = quick_song(self.options())
@@ -351,7 +356,7 @@ class QuickSongDialog(QDialog):
         except Exception as e:                         # un brano che non si legge e' un errore nostro: lo si dice
             QMessageBox.critical(self, tr("Un brano in 60 secondi"), str(e))
             return
-        self._playback.play(project)
+        self.position.listen(project, self.song)
 
     # ---- i suoni consigliati
 
@@ -439,5 +444,6 @@ class QuickSongDialog(QDialog):
         self.compose(listen=True)
 
     def done(self, result):
+        self.position.clear()
         self._playback.stop()                          # l'ascolto non continua dopo Ok o Annulla
         super().done(result)

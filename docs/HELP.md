@@ -191,7 +191,8 @@ Quattro battute, per vedere come funziona:
 Per un brano già completo, senza scrivere niente: **Progetto → Nuovo brano in 60 secondi...**. Scegli un genere (57),
 un'atmosfera e una durata, e se vuoi la **Formazione** (vedi sotto); **Componi e ascolta** scrive un brano intero, in sezioni (box) con accordi, basso, batteria,
 accompagnamento e melodia. **Un'altra** cambia il seme, **Sorprendimi** sceglie a caso; con **Dettagli** scegli anche
-tonalità, tempo, forma, organico e un giro di accordi tuo. Con **Crea il brano** diventa il progetto, da modificare
+tonalità, tempo, forma, organico e un giro di accordi tuo. Mentre suona, la barra sopra i pulsanti dice a che punto
+è l'ascolto: tempo, sezione e battuta; trascinandola si riparte da lì. Con **Crea il brano** diventa il progetto, da modificare
 come ogni altro (le sezioni si vedono nella vista Struttura). Lo stesso brano, con lo stesso seme, esce anche su
 SoundText Mobile.
 

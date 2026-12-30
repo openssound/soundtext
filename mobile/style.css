@@ -331,6 +331,8 @@ body.editing .play { width: 40px; height: 40px; font-size: 17px; }
 .controls input { grid-column: 1 / -1; width: 100%; min-height: 40px; accent-color: var(--accent); }
 .controls output { justify-self: end; color: var(--text); }
 .seek { flex: 1 0 100%; margin: 0; min-height: 36px; accent-color: var(--accent); }
+#quickSeek { display: block; width: 100%; box-sizing: border-box; }
+.quick-pos { margin: 0 0 8px; min-height: 1.4em; font-variant-numeric: tabular-nums; }
 body.editing .seek { min-height: 20px; }
 .loop { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .loop button { min-width: 48px; min-height: 44px; white-space: nowrap; }

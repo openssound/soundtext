@@ -560,12 +560,43 @@ function quickShowResult(made) {
   $("quickFallback").textContent = made.fallback || "";
   $("quickFallback").hidden = !made.fallback;
   $("quickResult").hidden = false;
+  showPosition(state.pausedTick / TICKS_PER_BEAT);
   if (typeof renderPackHint === "function") renderPackHint();           // «Suoni: ...» sotto il riepilogo e il pacchetto adatto, se manca
   quickShowMode();
   quickRenderParts();
   setQuickStatus(made.fallback ? "" : t("Pronto: {name}", { name: made.name }));
   $("quickDuration").value = String(quick.opts.duration);
   quickAnnounce(made);
+}
+
+// A che punto e' l'ascolto, nella finestra stessa (il mini lettore sta sotto): tempo, sezione e battuta. La barra e' quella del
+// lettore, ripetuta: trascinandola si salta all'inizio della battuta.
+function quickPositionText(beat) {
+  const tl = state.timeline, made = quick.last;
+  if (!(tl.length > 0)) return "";
+  const at = Math.max(0, Math.min(beat, tl.length));
+  const parts = [positionText(at)];
+  if (made && state.doc && state.doc.kind === "song" && state.doc.id === quick.songId) {
+    const bar = barIndex(at);
+    const section = [...made.sections].reverse().find((s) => s.start_bar <= bar);
+    if (section) parts.unshift(section.name);
+    parts.unshift(formatClock(Math.floor(made.seconds * at / tl.length)) + " / " + formatClock(made.seconds));
+  }
+  return parts.join(" · ");
+}
+
+function quickShowPosition(beat) {
+  const bar = $("quickSeek"), length = state.timeline.length;
+  if ($("quickResult").hidden) return;
+  bar.max = String(length);
+  bar.disabled = !(length > 0);
+  if (state.seeking) return;
+  bar.value = String(Math.max(0, Math.min(beat, length)));
+  const text = quickPositionText(beat);
+  if ($("quickPos").textContent !== text) {
+    $("quickPos").textContent = text;
+    bar.setAttribute("aria-valuetext", text);
+  }
 }
 
 // letto da chi non vede: genere e atmosfera scelti, durata vera, brano pronto
@@ -680,6 +711,12 @@ function setupQuick() {
   };
   $("qfClear").onclick = () => { quickFormationApply([]); $("quickFormation").close(); };
   $("quickPlay").onclick = () => play();
+  const bar = $("quickSeek");
+  bar.oninput = () => {
+    state.seeking = true;
+    $("quickPos").textContent = quickPositionText(Number(bar.value));
+  };
+  bar.onchange = () => { state.seeking = false; seekTo(Number(bar.value)); };
   $("quickOpenCrea").onclick = () => { quickClose(); setView("crea"); };
   $("quickFromDoc").onclick = () => quickFromDoc().catch(showError);
   $("quickIdea").onclick = () => quickRegenerate("idea");

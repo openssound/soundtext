@@ -419,6 +419,7 @@ function showPosition(beat) {
   const where = tl.length > 0 ? positionText(beat) : "";
   $("pos").textContent = where + (where && state.playing ? ` · ${Math.round(state.bpm)} BPM` : "");
   $("seek").setAttribute("aria-valuetext", where);
+  quickShowPosition(beat);
 }
 
 // Il battito che si sente ora: il player e' avanti della latenza d'uscita;

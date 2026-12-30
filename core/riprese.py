@@ -91,7 +91,7 @@ def sounding(texts: dict, instruments: dict) -> list:
     out = []
     for part, text in texts.items():
         instrument = get_instrument(instruments[part])
-        for e in _events(text) or []:
+        for e in _events(text, instrument.default_octave) or []:
             if e.kind != "rest" and e.duration > 0:
                 out.extend((float(e.start), float(e.duration), n, int(e.velocity or 90)) for n in resolve_event_notes(e, instrument)[0])
     return out
@@ -105,10 +105,10 @@ def clear_text(text: str, melody: Optional[str], instrument_name: str, total: fl
     from .bigband import _events, _melody_notes, _on_grid, _write
     from .instruments import get_instrument
     from .soul import _clear
-    events, sung = _events(text), (_melody_notes(melody or "") or []) + list(section)
+    instrument = get_instrument(instrument_name)
+    events, sung = _events(text, instrument.default_octave), (_melody_notes(melody or "") or []) + list(section)
     if not events:
         return text
-    instrument = get_instrument(instrument_name)
     low, high = instrument.range_low, instrument.range_high
     plain = [(float(e.start), float(e.duration), sorted(resolve_event_notes(e, instrument)[0]), int(e.velocity or 90)) for e in events if e.kind != "rest"]
 
@@ -174,7 +174,7 @@ def clear_voice(voice: str, melody: Optional[str], others: dict, instruments: di
     band, bass = [], []
     for part, text in others.items():
         instrument = get_instrument(instruments[part])
-        for e in _events(text) or []:
+        for e in _events(text, instrument.default_octave) or []:
             if e.kind == "rest" or e.duration <= 0 or getattr(e, "grace", None):
                 continue
             try:

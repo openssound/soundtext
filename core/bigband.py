@@ -99,10 +99,11 @@ def block_below(top: int, span, voices: int = 3, passing: bool = False) -> List[
     return sorted(out, reverse=True)
 
 
-def _events(body: str):
+def _events(body: str, octave: int = 4):
+    """Gli eventi del testo di una parte. 'octave': quella di partenza dello strumento, dove una sigla senza ottava («Am») suona."""
     from core.notation import parse_track_text
     try:
-        return parse_track_text(body, {}, default_octave=4)
+        return parse_track_text(body, {}, default_octave=octave)
     except Exception:
         return None
 
