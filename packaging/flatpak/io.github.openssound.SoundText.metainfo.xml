@@ -58,13 +58,16 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
-    <release version="1.27.16" date="2026-12-29">
+    <release version="1.27.17" date="2026-12-30">
       <description>
-        <p>Acoustic blues rewritten, and a new Rural folk genre for quick songs.</p>
+        <p>See where a quick song is while it plays, and better fusion, swing, blues, grunge, reggae, preludes and symphonies.</p>
         <ul>
-          <li>Acoustic blues: harmonica or slide guitar with bent blue notes, a guitar that answers between the phrases, audible sevenths and a foot stomp that changes from round to round</li>
-          <li>New genre: Rural folk, which is the acoustic blues of the previous versions</li>
-          <li>Song codes of acoustic blues made before now give a different song: choose Rural folk with the same code to get the old one back</li>
+          <li>A song in 60 seconds: a bar shows time, section and bar while the song plays; drag it to restart from there</li>
+          <li>Fusion, swing, reggae and grunge: bass and accompaniment vary from bar to bar instead of repeating one figure</li>
+          <li>Blues: the soloist fills the break, with fewer drum rolls. Symphonies: no more long pauses for the whole orchestra</li>
+          <li>Preludes: a singing upper line, a return prepared by the dominant and the sustain pedal on the piano</li>
+          <li>Fixed guitar chords jumping up an octave in some quick songs</li>
+          <li>Song codes of these genres and of jazz made before now can give a slightly different song</li>
         </ul>
       </description>
     </release>
