@@ -104,7 +104,6 @@ def share_channels(mid) -> List[dict]:
     un canale il volume (CC 7 e 11) di ogni parte passa nella velocity delle sue note, posizione e riverbero sono la
     media, e una nota che due parti fanno insieme suona una volta sola, piu' forte. Le tracce restano tutte, con i loro
     nomi e la loro durata. Torna le parti che suonano con un altro strumento: [{"name", "program", "as"}]."""
-    import mido
     groups = []
     for index, track in enumerate(mid.tracks):
         events, t = [], 0
