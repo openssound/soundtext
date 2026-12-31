@@ -56,7 +56,8 @@ LEFT = ((0, 2, 3, 4, 5, 4, 3, 2), (0, 2, 4, 3, 5, 3, 4, 2), (0, 1, 3, 4, 3, 1, 3
 def layout(target: int, names: dict) -> list:
     """Le sezioni [(nome, ruolo, battute)]: il canto, il centro (il ruolo del ponte), il ritorno, la coda."""
     a, b = (names["song"], "verse", 8), (names["center"], "bridge", 8)
-    body = {8: [a], 16: [a, a], 24: [a, b, a], 32: [a, a, b, a], 48: [a, a, b, b, a, a], 64: [a, a, b, a, b, b, a, a], 96: [a, a, b, b, a, b, a, a, b, b, a, a]}
+    middle = (names["center"], "bridge", 4)
+    body = {8: [a], 16: [a, a], 20: [a, middle, a], 24: [a, b, a], 32: [a, a, b, a], 48: [a, a, b, b, a, a], 64: [a, a, b, a, b, b, a, a], 96: [a, a, b, b, a, b, a, a, b, b, a, a]}
     return [*body[min(body, key=lambda n: abs(n + 4 - target))], (names["coda"], "end", 4)]
 
 
@@ -73,6 +74,9 @@ def flowers(notes: list, harmony, scale, high: int, seed: str, often: float) -> 
         after = notes[k + 1] if k + 1 < len(notes) else None
         if after and abs(d - 1.0) < 1e-6 and abs(after[0] - t - d) < 1e-6 and p in ladder and after[2] in ladder and rng.random() < 0.6 * often:
             at, goal = ladder.index(p), ladder.index(after[2])       # una nota di un battito: due semicrome di volta prima della prossima
+            if goal >= at and rng.random() < 0.6 and p - 1 >= harmony.low and after[2] - 1 != p:                                 # la sensibile di passaggio: un semitono sotto la nota che arriva
+                out += [(t, 0.5, p, mark), (t + 0.5, 0.25, ladder[min(len(ladder) - 1, at + 1)], mark), (t + 0.75, 0.25, after[2] - 1, mark)]
+                continue
             turn = [at + 1, at] if goal <= at else [at - 1, at] if goal - at < 3 else [goal - 2, goal - 1]
             out += [(t, 0.5, p, mark), *((t + 0.5 + j / 4.0, 0.25, ladder[max(0, min(len(ladder) - 1, m))], mark) for j, m in enumerate(turn))]
             continue
@@ -83,12 +87,16 @@ def flowers(notes: list, harmony, scale, high: int, seed: str, often: float) -> 
         step = lambda j: ladder[max(0, min(len(ladder) - 1, at + j))]
         goal = min(range(len(ladder)), key=lambda j: abs(ladder[j] - after[2])) - at
         way = 1 if goal > 0 else -1
-        if abs(goal) >= 3:                                   # la volatina: per gradi, fin sotto la nota che arriva
+        under = p - 1                                        # nel gruppetto la vicina di sotto sta a un semitono, anche fuori scala
+        if 3 <= abs(goal) and abs(after[2] - p) <= 9 and rng.random() < 0.5:                                                    # la volatina cromatica
+            side = 1 if goal > 0 else -1
+            tail = [after[2] - side * j for j in range(4, 0, -1)]
+        elif abs(goal) >= 3:                                 # la volatina: per gradi, fin sotto la nota che arriva
             tail = [step(goal - way * j) for j in range(4, 0, -1)]
         elif goal == 0:
-            tail = [step(1), step(0), step(-1), step(0)]
+            tail = [step(1), step(0), under, step(0)]
         else:
-            tail = [step(1), step(0), step(-1), step(0)] if rng.random() < 0.6 else [step(0), step(2), step(1), step(0) if goal != 1 else step(2)]
+            tail = [step(1), step(0), under, step(0)] if rng.random() < 0.6 else [step(0), step(2), step(1), step(0) if goal != 1 else step(2)]
         out.append((t, d - 1.0, p, mark))
         out += [(t + d - 1.0 + j / 4.0, 0.25, m, mark) for j, m in enumerate(tail)]
     return out

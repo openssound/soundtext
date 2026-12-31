@@ -11,7 +11,7 @@ Prima le voci interne ribattevano la stessa terza per quattro tempi e le due met
 import random
 from typing import Dict, List, Optional
 
-from .insieme import free_part
+from .insieme import free_part, led
 from .marcia import flow
 from .newwave import _pcs, _settle
 from .rock import _span_at
@@ -39,6 +39,25 @@ TUNES = {
 }
 
 
+def composed(rng: random.Random, upper: bool) -> tuple:
+    """Quattro frasi scritte dal seme come quelle sopra: per gradi, con al piu' un salto o una nota ribattuta per frase, dal grado di
+    partenza al suo respiro. La terza frase sale piu' di tutte, l'ultima scende a casa."""
+    low, high = (4, 10) if upper else (0, 7)
+    starts, rests = (rng.choice(((7, 8, 5, 8), (9, 7, 5, 9), (4, 9, 7, 8))), rng.choice(((8, 4, 9, 7), (9, 5, 7, 7), (8, 6, 8, 7)))) if upper else \
+        (rng.choice(((4, 4, 2, 5), (0, 4, 4, 7), (2, 4, 5, 6), (7, 6, 4, 5))), rng.choice(((4, 1, 4, 0), (2, 4, 6, 0), (4, 2, 5, 0))))
+    out = []
+    for first, rest in zip(starts, rests):
+        line, free = [first], 1
+        for k in range(1, 7):
+            left = 6 - k
+            ways = [(line[-1] + s, w) for s, w in ((1, 5), (-1, 5), *(((0, 1), (2, 1), (-2, 1)) if free else ())) if low <= line[-1] + s <= high and abs(line[-1] + s - rest) <= left]
+            ways = [(g, w * (0.3 if len(line) > 1 and g == line[-2] else 1)) for g, w in ways] or [(line[-1] + (rest > line[-1]) - (rest < line[-1]), 1)]
+            line.append(rng.choices([g for g, _w in ways], [w for _g, w in ways])[0])
+            free -= abs(line[-1] - line[-2]) != 1
+        out.append(_phrase(*line[:-1], rest))
+    return tuple(out)
+
+
 def layout(target: int, names: dict) -> list:
     """Le sezioni [(nome, ruolo, battute)]: il tema ripetuto, la seconda parte, il ritorno del tema a organo pieno."""
     a, b, end = (names["a"], "verse", 8), (names["b"], "chorus", 8), (names["a"], "end", 8)
@@ -52,7 +71,8 @@ def chorale_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_
     beat. 'seed': il seme del tema per otto, piu' la volta (dalla seconda il canto ha qualche croma di passaggio)."""
     theme, turn = divmod(int(seed), 8)
     part = "chorus" if role == "chorus" else "verse"
-    tune = random.Random(f"{theme}/corale/{part}").choice(TUNES[part])
+    song = random.Random(f"{theme}/corale/{part}")
+    tune = song.choice(TUNES[part]) if song.random() < 0.25 else composed(song, part == "chorus")
     scale, reach = _seven(scale_pcs, tonic), min(range_high, comfort_high or range_high, 84)
     home = 60 + (tonic - 60) % 12
     while home + 17 > reach and home - 12 >= range_low:
@@ -68,6 +88,7 @@ def chorale_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_
                 break
             pitch = home + 12 * (degree // 7) + steps[degree % 7]
             notes.append((t, min(dur, total - t), _settle(pitch, _pcs(harmony.chord_at(t)), scale, harmony.low, harmony.high, dur > 1.0 or t % BAR < 1e-6), False))
+    notes = led(notes, harmony, scale, pull=0.8, flowing=True)              # posato sugli accordi il canto saltava e ribatteva: torna per gradi
     if turn or role == "end":
         notes = flow(notes, scale, harmony.high)
     return notes, harmony, [0.0], CELL

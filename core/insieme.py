@@ -171,12 +171,14 @@ def two_voices(low: list, high: list, bars: int, tempos=None) -> str:
     return " ".join(texts)
 
 
-def kindred(tune, seed: str, rungs: Sequence[int] = tuple(range(-3, 13))) -> tuple:
+def kindred(tune, seed: str, rungs: Sequence[int] = tuple(range(-3, 13)), bar: float = 4.0,
+            ways: Sequence[str] = ("puntato", "pari", "doppio", "volta", "unito")) -> tuple:
     """Un tema parente di 'tune' (le figure [(inizio, durata, grado)] di due battute): una scelta di ritmo e una di profilo, le stesse
     in tutte le frasi, cosi' la risposta resta la risposta di quella proposta. L'ultima nota di ogni frase non si tocca.
-    'rungs': i gradini su cui si sposta una nota (nel blues i semitoni della sua scala)."""
+    'rungs': i gradini su cui si sposta una nota (nel blues i semitoni della sua scala); 'bar': i beat della battuta; 'ways': i ritmi
+    ammessi (nel 6/8 solo "doppio" e "volta", che non spostano gli accenti)."""
     rng = random.Random(f"{seed}/parente")
-    rhythms = rng.sample(("puntato", "pari", "doppio", "volta", "unito"), rng.choice((0, 1, 1, 2)))
+    rhythms = rng.sample(ways, rng.choice((0, 1, 1, 2)))
     bend, spot, lean = rng.choice((0, 0, 1, -1, 2, -2)), rng.choice((.25, .5, .75)), rng.choice((1, -1))
 
     def move(g, by):
@@ -189,7 +191,7 @@ def kindred(tune, seed: str, rungs: Sequence[int] = tuple(range(-3, 13))) -> tup
             for k in range(len(notes) - 1):
                 (s, d, g), (s2, d2, g2) = notes[k], notes[k + 1]
                 close = abs(s + d - s2) < 1e-6 and k + 1 < len(notes) - 1
-                if how == "puntato" and close and d == d2 == 1.0 and s % 2 == 0:
+                if how == "puntato" and close and d == d2 == 1.0 and s % 2 == 0 and s % bar + 2 <= bar:
                     notes[k][1], notes[k + 1][0], notes[k + 1][1] = 1.5, s + 1.5, .5
                 elif how == "pari" and close and (d, d2) == (1.5, .5) and s % 1 == 0:
                     notes[k][1], notes[k + 1][0], notes[k + 1][1] = 1.0, s + 1.0, 1.0
@@ -209,19 +211,21 @@ def kindred(tune, seed: str, rungs: Sequence[int] = tuple(range(-3, 13))) -> tup
     return tuple(shape(f) for f in tune)
 
 
-def led(notes: list, harmony, scale, lydian: bool = False, bar: float = 4.0, still=(), pull: float = 0.45, pure: float = 1.0, only=None) -> list:
+def led(notes: list, harmony, scale, lydian: bool = False, bar: float = 4.0, still=(), pull: float = 0.45, pure: float = 1.0, only=None,
+        flowing: bool = False, hold: float = 1.5) -> list:
     """La melodia condotta per gradi: fra tutte le linee vicine a 'notes' [(inizio, durata, MIDI, frase-B?)] quella che salta di meno
     e ribatte solo dove ribatteva. A inizio battuta e nelle note tenute restano note dell'accordo, altrove della scala sopra quell'accordo;
     l'ultima nota non si tocca. Senza 'lydian' una nota lunga almeno 'pure' beat non sta mai in tritono con la fondamentale.
     'bar': i beat della battuta; 'still': gli indici delle note che non si spostano; 'pull': quanto pesa allontanarsi dalla nota scritta;
-    'only': le classi di altezza permesse, nota per nota, al posto di quelle dell'accordo."""
+    'only': le classi di altezza permesse, nota per nota, al posto di quelle dell'accordo; 'hold': da che durata una nota e' tenuta; 'flowing': il canto che scorre, dove ribattere
+    costa sempre (posate sull'accordo, due note diverse del tema finivano spesso sulla stessa)."""
     from .newwave import _pcs, _scale_on
     if len(notes) < 3:
         return notes
     rows = []
     for k, (t, d, p, _mark) in enumerate(notes):
         pcs = _pcs(harmony.chord_at(t))
-        allowed = set(pcs) if t % bar < 1e-6 or d >= 1.5 else set(_scale_on(pcs, scale)) | {p % 12}
+        allowed = set(pcs) if t % bar < 1e-6 or d >= hold else set(_scale_on(pcs, scale)) | {p % 12}
         if not lydian and d >= pure:
             allowed -= {(harmony.chord_at(t).root_pc + 6) % 12} - set(pcs)
         if only is not None:
@@ -234,7 +238,7 @@ def led(notes: list, harmony, scale, lydian: bool = False, bar: float = 4.0, sti
         return (0.2 if same else 1.4) if gap == 0 else 0.0 if gap <= 2 else 1.0 if gap <= 4 else 2.0 if gap <= 7 else 3.5
     best = [{m: (pull * abs(m - notes[0][2]), None) for m in rows[0]}]
     for k in range(1, len(notes)):
-        want, same = notes[k][2], notes[k][2] == notes[k - 1][2]
+        want, same = notes[k][2], not flowing and notes[k][2] == notes[k - 1][2]
         best.append({m: min((cost + jump(a, m, same) + pull * abs(m - want), a) for a, (cost, _from) in best[-1].items()) for m in rows[k]})
     at, line = min(best[-1], key=lambda m: (best[-1][m][0], m)), []
     for step in reversed(best):

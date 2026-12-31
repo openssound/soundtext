@@ -12,7 +12,7 @@ I passi dei temi sono contati su una sessantina di spiritual tradizionali (core.
 import random
 from typing import Dict, List
 
-from .insieme import cell_text, free_part, guests, led_grip, until_change, writer
+from .insieme import cell_text, free_part, guests, led, led_grip, until_change, writer
 from .newwave import _at, _pcs
 from .rock import _span_at
 from .soul import _clear, _seven
@@ -65,6 +65,39 @@ def clapping(bars: int, role: str, seed: str, velocity: int, full: bool, fill: b
     return " ".join(tokens)
 
 
+def blue(notes: list, harmony, scale, tonic: int, smooth: bool = True) -> list:
+    """Il canto per gradi e con le inflessioni di chiesa: la terza che si abbassa sull'accordo di quarta, la settima minore sulla tonica
+    (non quando sale a casa), la terza minore di passaggio in levare quando la frase scende. In minore restano le note della scala.
+    'smooth': prima il canto si conduce per gradi. Usata anche da soul e funk."""
+    if smooth:
+        notes = led(notes, harmony, scale, pull=0.6, pure=0.5)
+    if (tonic + 4) % 12 not in scale:
+        return notes
+    out = []
+    for k, (t, d, p, mark) in enumerate(notes):
+        step, root = (p - tonic) % 12, (harmony.chord_at(t).root_pc - tonic) % 12
+        after = notes[k + 1][2] if k + 1 < len(notes) else p
+        inside = p % 12 in _pcs(harmony.chord_at(t))
+        if step == 4 and (root == 5 and not inside or root == 0 and d <= 0.5 and t % 1 > 1e-6 and after < p):
+            p -= 1
+        elif step == 11 and root in (0, 5) and not inside and after <= p:
+            p -= 1
+        out.append((t, d, p, mark))
+    return out
+
+
+def leaning(chords, t: float, sung, total: float):
+    """La settima minore che spinge l'accordo maggiore verso quello una quarta sopra (la tonica che va al quarto grado): la classe di
+    altezza, o None se l'accordo non ci va o se il canto e' li' accanto."""
+    span = _span_at(chords, t)
+    after = next((s for s in chords if s.start_beat > t + 1e-6), None)
+    if span.third != 4 or len(_pcs(span)) != 3 or after is None or after.start_beat - t > 2.0 or (after.root_pc - span.root_pc) % 12 != 5:
+        return None
+    seventh = (span.root_pc + 10) % 12
+    near = {p % 12 for a, d, p, _v in sung if a < after.start_beat and t < a + d}
+    return None if {(seventh + 1) % 12, (seventh - 1) % 12} & near else seventh
+
+
 def _hand(span, low: int = 57) -> List[int]:
     return sorted(_at(pc, low) for pc in _pcs(span)[-3:])
 
@@ -90,6 +123,9 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
                 fourth, sixth = (span.root_pc + 5) % 12, (span.root_pc + 9) % 12
                 if s in (1.5, 3.5, 2.5) and span.third == 4 and len(_pcs(span)) == 3 and not {(fourth + 1) % 12, (sixth + 1) % 12, (fourth - 1) % 12, (sixth - 1) % 12} & quiet:
                     hand = sorted(_at(pc, 57) for pc in (span.root_pc, fourth, sixth))      # l'accordo di volta, che torna subito
+                seventh = leaning(chords, t, sung, total)
+                if seventh is not None:
+                    hand = sorted({_at(seventh, 57), *(m for m in _hand(span) if m % 12 != span.root_pc)})
                 events.append((t, 0.5 if s % 1 or s + 0.5 in figure else 1.0, [root, *hand] if s in (0, 2) else hand, 84 - down - (0 if s % 2 else 4)))
         out["comp"] = line("comp", _clear(events, sung), lambda span: [_at(span.root_pc, 38), *_hand(span)])
     if free_part(c, "comp2"):                                # l'organo: tiene, e nel ritornello sale di un'ottava
@@ -97,7 +133,12 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
         while t < total - 1e-6:
             stop = min(until_change(chords, t, total), t + 4.0)
             grip = led_grip(_span_at(chords, t), grip, high, high + 17)
-            events.append((t, stop - t, grip, 62 - down))
+            seventh = leaning(chords, max(t, stop - 1.0), sung, total) if stop - t >= 2.0 else None
+            if seventh is None:
+                events.append((t, stop - t, grip, 62 - down))
+            else:                                            # la voce di sopra scende alla settima e tira verso l'accordo che arriva
+                pull = [m - 2 if m % 12 == _span_at(chords, t).root_pc else m for m in grip]
+                events += [(t, stop - t - 1.0, grip, 62 - down), (stop - 1.0, 1.0, sorted(pull), 64 - down)]
             t = stop
         out["comp2"] = line("comp2", _clear(events, sung), _hand) if role != "verse" or turn else ""
     if free_part(c, "pad"):                                  # il coro: risponde dove il solista tace; nel ritornello canta sotto
@@ -122,11 +163,11 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
                     else:
                         events.append((t, 2.0, _hand(_span_at(chords, t), 60), 74 - down))
         events.sort(key=lambda e: e[0])
-        grip, led = None, []
+        grip, voiced = None, []
         for t, d, _notes, v in events:                       # ogni voce resta dov'e' o fa un passo
             grip = led_grip(_span_at(chords, t), grip, 57, 76)
-            led.append((t, d, grip, v))
-        events = led
+            voiced.append((t, d, grip, v))
+        events = voiced
         out["pad"] = line("pad", _clear(events, sung), lambda span: _hand(span, 60)) if events else ""
     if free_part(c, "bass"):
         events = []

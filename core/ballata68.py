@@ -5,13 +5,14 @@
 - prima strofa: piano e basso; seconda: il bordo del rullante; ritornello: tutta la batteria e gli archi, che cantano una seconda voce;
 - in fondo alle frasi il basso scende per gradi.
 
-Prima il ritornello era fatto di quattro note tenute, e nelle strofe basso e batteria tacevano sempre.
+Prima il ritornello era fatto di quattro note tenute, e nelle strofe basso e batteria tacevano sempre; poi il canto, posato sugli accordi,
+ribatteva la stessa nota una volta su tre: ora va per gradi, e ogni brano ha un tema suo.
 """
 
 import random
 from typing import Dict, Optional, Tuple
 
-from .insieme import cell_text, free_part, soften, until_change, writer
+from .insieme import cell_text, free_part, kindred, led, until_change, writer
 from .newwave import _at, _pcs, _settle
 from .reggae import sing
 from .rock import _span_at
@@ -49,12 +50,13 @@ def ballad_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_b
     lunghezza della frase in beat. 'seed': il seme del tema per otto, piu' quante volte la strofa e' gia' passata."""
     theme = int(seed) // 8                                 # la ripresa la varia core.riprese
     part = role if role in ("verse", "bridge") else "chorus"
-    tune = random.Random(f"{theme}/ballata68/{part}").choice({"verse": VERSE, "bridge": BRIDGE}.get(part, CHORUS))
+    tune = kindred(random.Random(f"{theme}/ballata68/{part}").choice({"verse": VERSE, "bridge": BRIDGE}.get(part, CHORUS)), f"{theme}/ballata68/{part}",
+                   bar=BAR, ways=("doppio", "volta"))
     cells, scale = max(1, int(round(total / CELL))), _seven(scale_pcs, tonic)
     plan = [tune[-1] if k == cells - 1 else tune[k % 4] for k in range(cells)]
     made, harmony, *rest = sing(harmony_cls, chords, scale, tonic, total, range_low, range_high, comfort_high, plan,
                        total - BAR if role == "end" else total, lift, 0, role == "end", cell=CELL, bar=BAR)
-    return (soften(made, harmony), harmony, *rest)
+    return (led(made, harmony, scale, bar=BAR, pull=0.7, pure=0.5, flowing=True), harmony, *rest)
 
 
 def _hand(span, low: int) -> list:

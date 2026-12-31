@@ -24,7 +24,7 @@ CELL = 8.0
 # i ritmi di una battuta, in crome, e quante volte su cento
 RHYTHMS = (((1,) * 8, 58), ((2, 1, 1, 1, 1, 1, 1), 14), ((1, 1, 1, 1, 2, 1, 1), 12), ((1, 1, 1, 1, 1, 1, 2), 8), ((2, 1, 1, 2, 1, 1), 8))
 MOVES = ((-1, 26), (1, 24), (-2, 15), (2, 14), (0, 8), (-3, 4), (3, 4), (-4, 2), (4, 3))
-STRUMS = ((0, 1, 2, 3, 4, 5, 6, 7), (0, 2, 3, 4, 6, 7), (0, 2, 3, 5, 6, 7))
+STRUMS = ((0, 1, 2, 3, 4, 5, 6, 7), (0, 2, 3, 4, 6, 7), (0, 2, 3, 5, 6, 7), (0, 1, 2, 4, 5, 6), (0, 2, 3, 4, 5, 6))
 
 
 def layout(target: int, names: dict) -> list:
@@ -141,12 +141,14 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
     line = writer(c, sung, chords, total, total - 4.0 if ring else total, 8, ((0.0, 1.0, 96),))
     out: Dict[str, str] = {}
     if free_part(c, "comp"):                                 # la chitarra a plettro: il basso sull'uno e sul tre, il levare piu' forte
-        strum, events = random.Random(f"{c['seeds']['comp']}/reel").choice(STRUMS), []
+        # due pennate sorelle che si alternano, altre alla parte dopo; in fondo alle otto battute la mano si ferma sull'accordo
+        order, events = random.Random(f"{c['seeds']['comp']}/reel").sample(STRUMS, len(STRUMS)), []
+        shift = turn + {"chorus": 1, "bridge": 2, "solo": 3}.get(role, 0)
         for bar in range(bars):
-            for k in strum:
+            for k in (0, 2, 3, 4) if bar % 8 == 7 else order[(shift + bar % 2) % len(order)] if bar % 4 != 3 else order[(shift + 2) % len(order)]:
                 t = 4.0 * bar + k / 2.0
                 grip = _open(_span_at(chords, t))
-                events.append((t, 0.5, grip[:2] if k in (0, 4) else grip[1:], (86 if k in (0, 4) else 82 if k in (2, 6) else 68) - down))
+                events.append((t, 2.0 if bar % 8 == 7 and k == 4 else 0.5, grip if bar % 8 == 7 and k == 4 else grip[:2] if k in (0, 4) else grip[1:], (86 if k in (0, 4) else 82 if k in (2, 6) else 68) - down))
         out["comp"] = line("comp", _clear(events, sung), _open)
     if free_part(c, "comp2"):                                # la fisarmonica: accordi tenuti, e il levare quando il ballo si scalda
         events, t = [], 0.0

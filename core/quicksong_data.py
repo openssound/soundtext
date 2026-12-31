@@ -478,15 +478,15 @@ _GENRE_PART_VELOCITY = {("modale", "bass"): 0.92, ("bluesacustico", "comp"): 1.1
                          ("balcanico78", "horn"): 0.8, ("balcanico78", "melody"): 1.08, ("balcanico78", "harm"): 0.75, ("chitarrasola", "comp"): 0.76, ("chitarrasola", "melody"): 1.14,
                          ("reggae", "melody"): 0.86, ("reggae", "comp"): 0.72, ("reggae", "comp2"): 1.15, ("reggae", "bass"): 0.94, ("reggae", "horn"): 0.95, ("hiphop", "comp2"): 1.1,
                          ("soul", "comp2"): 0.9, ("soul", "melody"): 1.2, ("soul", "drums"): 1.05,
-                         ("newwave", "pad"): 0.82, ("newwave", "comp2"): 0.82,
+                         ("newwave", "pad"): 0.66, ("newwave", "comp2"): 0.7, ("newwave", "drums"): 0.9, ("newwave", "melody"): 1.24,      # il synth che canta stava 6-8 dB sotto il resto
                          ("marcia", "horn"): 1.2, ("marcia", "comp"): 1.05, ("marcia", "comp2"): 1.05, ("marcia", "bass"): 0.88, ("marcia", "melody"): 0.96,
                          ("orchestrale", "pad"): 1.3, ("orchestrale", "comp2"): 1.2, ("orchestrale", "comp"): 0.97, ("orchestrale", "drums"): 0.9,
-                         ("elettronica", "comp"): 1.02, ("elettronica", "comp2"): 1.15, ("elettronica", "drums"): 0.86, ("elettronica", "bass"): 0.88, ("elettronica", "melody"): 0.93,
+                         ("elettronica", "comp"): 0.86, ("elettronica", "comp2"): 0.86, ("elettronica", "drums"): 0.82, ("elettronica", "bass"): 0.8, ("elettronica", "melody"): 1.2,      # il tema stava 7-11 dB sotto il resto
                          ("mazurka", "melody"): 1.5, ("mazurka", "bass"): 0.84, ("mazurka", "drums"): 0.84, ("mazurka", "comp"): 0.9, ("mazurka", "harm"): 1.1,
                          ("tarantella", "melody"): 1.42, ("tarantella", "bass"): 0.86, ("tarantella", "drums"): 0.77, ("tarantella", "comp"): 0.95, ("tarantella", "comp2"): 1.15,
                          ("afro68", "pad"): 1.2, ("afro68", "comp"): 1.14, ("afro68", "comp2"): 1.2, ("afro68", "bass"): 0.86, ("afro68", "drums"): 0.86,
                          ("lofi", "comp"): 1.1, ("lofi", "comp2"): 1.1, ("lofi", "bass"): 0.93, ("lofi", "melody"): 1.3,
-                         ("punk", "comp"): 1.25, ("punk", "bass"): 0.85, ("punk", "drums"): 0.82, ("punk", "melody"): 1.2,
+                         ("punk", "comp"): 0.92, ("punk", "bass"): 0.95, ("punk", "drums"): 0.77, ("punk", "melody"): 1.3,      # la ritmica copriva il canto di 5-7 dB
                          ("disco", "comp2"): 1.05, ("disco", "pad"): 1.3, ("disco", "horn"): 1.04, ("disco", "bass"): 0.9, ("disco", "drums"): 0.88, ("disco", "melody"): 1.08,
                          ("funk", "comp"): 1.0, ("funk", "comp2"): 1.06, ("funk", "horn"): 1.0, ("funk", "melody"): 1.14,
                          ("ballata68", "comp"): 1.3, ("ballata68", "comp2"): 1.45, ("ballata68", "pad"): 1.2, ("ballata68", "bass"): 0.92, ("ballata68", "drums"): 0.85, ("ballata68", "melody"): 1.15,
@@ -1007,7 +1007,7 @@ _GENRE_ENTER = {
     "reggae": {"comp2": ("verse", "chorus", "bridge", "solo", "end", "loop"),             # l'organo bubble anche nella strofa
                **{part: ("intro", "verse", "chorus", "bridge", "solo", "end", "loop") for part in ("bass", "drums", "horn")}},
     # l'hip hop: nella strofa c'e' lo spazio per la voce, il gancio sta nel ritornello
-    "hiphop": {"melody": ("chorus", "solo", "end", "loop"), **{part: ("intro", "verse", "chorus", "bridge", "solo", "end", "loop") for part in ("bass", "drums")},
+    "hiphop": {"melody": ("intro", "chorus", "solo", "end", "loop"), **{part: ("intro", "verse", "chorus", "bridge", "solo", "end", "loop") for part in ("bass", "drums")},
                "comp2": ("verse", "chorus", "bridge", "solo", "end", "loop")},
     "funk": {part: ("intro", "verse", "chorus", "bridge", "solo", "end", "loop") for part in ("melody", "comp", "comp2", "bass", "drums", "horn") if part != "melody"},
     "disco": {part: ("intro", "verse", "chorus", "bridge", "solo", "end", "loop") for part in ("comp", "bass", "drums", "pad", "horn")},

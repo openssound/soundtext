@@ -86,7 +86,8 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
     """Le due mani di una sezione. 'ring': il brano finisce qui, sull'ottava e l'accordo secchi."""
     from .bigband import _melody_notes, _write
     scale, sung = _seven(scale_pcs, tonic), _melody_notes(bodies.get("melody") or "") or []
-    down = {"light": 5, "normal": 2}.get(level, 0) + (5 if role == "bridge" and not turn else 0)
+    # la prima parte a mezza voce, la sua ripresa e la seconda piu' forti, il trio piano, l'ultima a piene mani
+    down = {"light": 5, "normal": 2}.get(level, 0) + (7 if role == "bridge" and not turn else 4 if role == "verse" and not turn else -3 if role in ("chorus", "solo", "end") else 0)
     line = writer(c, sung, chords, total, total - 4.0 if ring else total, 16, ((0.0, 0.5, 100), (1.0, 0.5, 106)))
     out: Dict[str, str] = {}
     if free_part(c, "comp"):

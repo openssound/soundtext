@@ -22,6 +22,11 @@ HOOKS = (
     (((0.0, 1.0, 7), (1.5, 0.5, 6), (2.0, 0.5, 4), (3.0, 1.0, 6), (4.0, 1.5, 4)), ((0.0, 1.0, 7), (1.5, 0.5, 6), (2.0, 0.5, 4), (3.0, 1.0, 3), (4.0, 2.0, 2))),
     (((0.0, 0.5, 0), (0.5, 0.5, 2), (1.0, 0.5, 4), (2.0, 1.5, 4), (4.0, 0.5, 3), (4.5, 1.5, 2)), ((0.0, 0.5, 0), (0.5, 0.5, 2), (1.0, 0.5, 4), (2.0, 1.0, 6), (4.0, 2.0, 4))),
     (((0.0, 0.5, 7), (1.0, 0.5, 7), (2.0, 0.5, 7), (2.5, 0.5, 6), (3.0, 1.5, 4)), ((0.0, 0.5, 7), (1.0, 0.5, 7), (2.0, 0.5, 8), (2.5, 0.5, 7), (3.0, 2.0, 7))),
+    # ganci che si muovono di piu' (gli altri stanno su tre note): l'arco, la discesa, la salita in due riprese, il giro in levare
+    (((0.0, 0.5, 4), (0.5, 0.5, 5), (1.0, 1.0, 6), (2.5, 0.5, 7), (3.0, 0.5, 6), (3.5, 1.5, 5), (5.5, 0.5, 4), (6.0, 1.0, 2)), ((0.0, 0.5, 4), (0.5, 0.5, 5), (1.0, 1.0, 6), (2.5, 0.5, 7), (3.0, 0.5, 8), (3.5, 0.5, 7), (4.0, 2.5, 6))),
+    (((0.0, 1.5, 9), (1.5, 0.5, 8), (2.0, 1.0, 7), (3.5, 0.5, 5), (4.0, 1.0, 4), (5.5, 0.5, 5), (6.0, 1.0, 7)), ((0.0, 1.5, 9), (1.5, 0.5, 8), (2.0, 1.0, 7), (3.5, 0.5, 6), (4.0, 1.0, 4), (5.0, 2.0, 2))),
+    (((0.0, 0.5, 2), (0.5, 0.5, 3), (1.0, 1.0, 4), (2.5, 0.5, 7), (3.0, 0.5, 8), (3.5, 1.5, 9), (5.5, 0.5, 8), (6.0, 1.0, 7)), ((0.0, 0.5, 2), (0.5, 0.5, 3), (1.0, 1.0, 4), (2.5, 0.5, 7), (3.0, 0.5, 6), (3.5, 0.5, 5), (4.0, 2.5, 4))),
+    (((0.0, 0.5, 6), (1.5, 0.5, 7), (2.5, 0.5, 8), (3.5, 1.0, 9), (5.0, 0.5, 8), (5.5, 0.5, 7), (6.0, 1.5, 6)), ((0.0, 0.5, 6), (1.5, 0.5, 7), (2.5, 0.5, 8), (3.5, 1.0, 7), (5.0, 0.5, 6), (5.5, 0.5, 5), (6.0, 1.5, 4))),
 )
 # la cassa, su due battute; il basso la segue
 KICKS = ((0, 7, 10, 16, 23, 26), (0, 3, 10, 16, 18, 26), (0, 10, 11, 16, 22, 27), (0, 6, 9, 16, 26, 27), (0, 2, 10, 16, 19, 25))
@@ -37,9 +42,12 @@ LOOPS = {
 def hook_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_beats: float, range_low: int, range_high: int,
                comfort_high: Optional[int], role: str, seed, lift: int = 0):
     """Le note [(inizio, durata, MIDI, frase-B?)]: lo stesso gancio tre volte e la sua risposta."""
-    hook, answer = random.Random(f"{int(seed) // 8}/hiphop").choice(HOOKS)
+    theme = int(seed) // 8
+    hook, answer = random.Random(f"{theme}/hiphop").choice(HOOKS)
     cells = max(1, int(round(total / CELL)))
     plan = [answer if k % 4 == 3 or k == cells - 1 and cells > 1 else hook for k in range(cells)]
+    if role == "intro":                                      # l'introduzione lo fa sentire una volta, sul campione nudo; poi la strofa lascia lo spazio a chi rappa
+        plan = [*[()] * (cells - 1), hook]
     return sing(harmony_cls, chords, _seven(scale_pcs, tonic), tonic, total, range_low, range_high, comfort_high, plan,
                 total - 4.0 if role == "end" else total, lift, 0, role == "end")
 

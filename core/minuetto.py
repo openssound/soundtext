@@ -10,7 +10,7 @@ Prima A e B tornavano identiche quattro volte, su un canto che non usciva da una
 import random
 from typing import Dict, List, Optional
 
-from .insieme import free_part, soften
+from .insieme import free_part, kindred, led, soften
 from .marcia import flow, within
 from .newwave import _at, _pcs
 from .reggae import sing
@@ -56,11 +56,12 @@ def minuet_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_b
     lunghezza della frase in beat. 'seed': il seme del tema per otto, piu' la ripresa (dispari: fiorita)."""
     theme, turn = divmod(int(seed), 8)
     part = role if role in ("verse", "bridge") else "chorus"
-    tune = random.Random(f"{theme}/minuetto/{part}").choice(TUNES[part])
+    tune = kindred(random.Random(f"{theme}/minuetto/{part}").choice(TUNES[part]), f"{theme}/minuetto/{part}", bar=BAR)
     cells, scale = max(1, int(round(total / CELL))), _seven(scale_pcs, tonic)
     plan = [tune[-1] if k == cells - 1 else tune[k % 4] for k in range(cells)]
     made, harmony, *rest = sing(harmony_cls, chords, scale, tonic, total, range_low, range_high, comfort_high, plan,
                                 total - BAR if role == "end" else total, lift, 0, role == "end", cell=CELL, bar=BAR)
+    made = led(made, harmony, scale, bar=BAR, pull=0.7, pure=0.5, flowing=True, hold=1.0)
     if turn % 2 or role == "end":
         made = flow(made, scale, min(range_high, comfort_high or range_high), True)
     return (soften(made, harmony), harmony, *rest)
@@ -104,7 +105,8 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
     from .bigband import _melody_notes, _write
     scale, sung, bars = _seven(scale_pcs, tonic), _melody_notes(bodies.get("melody") or "") or [], int(round(total / BAR))
     soft = role == "bridge"
-    down, stop = {"light": 4, "normal": 2}.get(level, 0) + (6 if soft else 0), total - BAR if ring else total
+    # la forza a gradini: la A in mezzo, la sua ripresa in eco, la B a piena mano, il Trio piano
+    down, stop = {"light": 4, "normal": 2}.get(level, 0) + (8 if soft else 6 if role == "verse" and turn % 2 else 2 if role == "verse" else -4), total - BAR if ring else total
     out: Dict[str, str] = {}
 
     def line(part: str, events: list, final) -> str:

@@ -303,6 +303,12 @@ def rumba_band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, to
     line = writer(c, sung, chords, total, total - 4.0 if ring else total, 16, ((0.0, 0.5, 110),))
     out: Dict[str, str] = {}
     near = with_octave(sung, last_chorus)
+    halt = total - 4.0 if role in ("verse", "solo") and fill_last and bars >= 8 and not ring else total       # lo stacco: tre colpi di tutti e il vuoto, dove il canto resta solo
+
+    def stopped(events: list, notes) -> list:
+        if halt >= total - 1e-6:
+            return events
+        return [(t, min(d, halt - t), *more) for t, d, *more in events if t < halt - 1e-6] + [(halt + s, d, notes(_span_at(chords, halt + s)), 104 - down) for s, d in ((0.0, .5), (.75, .5), (1.5, .5))]
     if free_part(c, "melody") and role == "chorus" and "Guitar" in c["instruments"].get("melody", "") and not bodies.get("harm") and _on_grid(sung, 0.25):
         both = thirds(sung, chords, scale)                   # il ritornello in terze: chi accompagna scansa anche la seconda voce
         out["melody"] = writer(c, [], chords, total, total, 16, ())("melody", both, None)
@@ -317,7 +323,7 @@ def rumba_band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, to
                 grip, size = _grip(_span_at(chords, t), home), ((slots[k + 1] if k + 1 < len(slots) else 16) - slot) / 4.0
                 notes = grip if how == "D" else grip[:1] if how == "B" else grip[:3] if how in "xX" else grip[-3:] if how in "uU" else grip[1:5]
                 events.append((t, size, notes, 100 - down - _STROKES[how]))
-        out["comp"] = line("comp", _clear(events, near), _grip)
+        out["comp"] = line("comp", _clear(stopped(events, lambda span: _grip(span, home)), near), _grip)
     if free_part(c, "comp2"):                                # la seconda chitarra: nei silenzi corre giu' per la scala, all'inizio annuncia la chiusa
         events, pool = [], [m for m in range(55, 86) if m % 12 in scale]
         spaces = [(8.0 * k + 5.0, 8.0 * k + 7.5) for k in range(bars // 2)] if role == "intro" else _gaps(sung, total, 4.0) if turn or loud else []
@@ -332,7 +338,12 @@ def rumba_band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, to
         out["comp2"] = line("comp2", _clear(events, near), lambda span: [_at(span.root_pc, 64)]) if events else ""
     if free_part(c, "bass"):
         figure = random.Random(f"{c['seeds']['bass']}/rumba").choice((((0.0, 1.5, False), (1.5, 1.5, True), (3.0, 1.0, False)), ((0.0, 1.5, False), (1.5, 0.5, True), (2.0, 1.0, False), (3.0, 1.0, True))))
-        out["bass"] = line("bass", _bass(chords, total, sung, figure, 4.0, 92 - down), lambda span: [_at(span.root_pc, 31)]) if role != "intro" else ""
+        out["bass"] = line("bass", stopped(_bass(chords, total, sung, figure, 4.0, 92 - down), lambda span: [_at(span.root_pc, 31)]), lambda span: [_at(span.root_pc, 31)]) if role != "intro" else ""
     if free_part(c, "drums"):
-        out["drums"] = _write_cells(palms(bars, role, f"{c['seeds']['drums']}/{role}/{turn + c.get('_lap', 0)}/rumba", 90 - down, loud, fill_last and bars >= 8, ring, c["variants"][2]), bars)
+        hits = palms(bars, role, f"{c['seeds']['drums']}/{role}/{turn + c.get('_lap', 0)}/rumba", 90 - down, loud, fill_last and bars >= 8 and halt >= total - 1e-6, ring, c["variants"][2])
+        if halt < total - 1e-6:                              # nello stacco le mani battono i tre colpi, poi solo la rincorsa
+            first = int(4 * halt)
+            hits = {**{slot: cell for slot, cell in hits.items() if slot < first}, **{first + s: (1, "[kick clap]", 104 - down) for s in (0, 3, 6)},
+                    first + 14: (1, "conga_open", 84 - down), first + 15: (1, "conga_open", 90 - down)}
+        out["drums"] = _write_cells(hits, bars)
     return guests(c, out, line, chords, sung, total, 60 - down)

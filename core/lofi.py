@@ -12,6 +12,7 @@ Prima la melodia suonava senza respiri, coperta dal basso, e il giro tornava ide
 import random
 from typing import Dict, Optional, Tuple
 
+from .insieme import kindred, led
 from .marcia import within
 from .newwave import _at, _pcs
 from .reggae import sing
@@ -53,11 +54,13 @@ def lazy_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_bea
     lunghezza della frase in beat. 'seed': il seme del tema per otto, piu' quante volte la parte e' gia' passata."""
     theme, turn = divmod(int(seed), 8)
     cells, part = max(1, int(round(total / CELL))), "prima" if role in ("verse", "bridge") else "seconda"
-    ask, again = random.Random(f"{theme}/lofi/{part}").choice(FIRST if part == "prima" else SECOND)
+    ask, again = kindred(random.Random(f"{theme}/lofi/{part}").choice(FIRST if part == "prima" else SECOND), f"{theme}/lofi/{part}", ways=("pari", "volta", "unito"))
     tail = tuple(n for n in again if n[0] >= 4)
-    plan = [(ask if k % 4 == 0 else again) if k % 2 == 0 else tuple((s, d, g) for s, d, g in tail) if turn and k % 4 == 3 else () for k in range(cells)]
-    return sing(harmony_cls, chords, _seven(scale_pcs, tonic), tonic, total, range_low, range_high, comfort_high, plan,
-                total - 4.0 if role == "end" else total, lift, 0, role == "end")
+    plan = [(ask if k % 4 == 0 else again) if k % 2 == 0 else tuple((s, d, g) for s, d, g in tail) if (turn or part == "seconda") and k % 4 == 3 else () for k in range(cells)]
+    scale = _seven(scale_pcs, tonic)
+    made, harmony, *rest = sing(harmony_cls, chords, scale, tonic, total, range_low, range_high, comfort_high, plan,
+                                total - 4.0 if role == "end" else total, lift, 0, role == "end")
+    return (led(made, harmony, scale, pull=0.9, pure=0.5), harmony, *rest)
 
 
 # ------------------------------------------------------------ la stanza

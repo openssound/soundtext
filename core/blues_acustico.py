@@ -93,7 +93,10 @@ def rustic_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_b
             notes += singer.write(figure, k * CELL, home, min(total, (k + 1) * CELL))
         return notes, harmony, [0.0], CELL
     rungs = (-5, -3, 0, 3, 5, 7, 10, 12) if minor else (-5, -3, 0, 3, 4, 7, 9, 12)
-    call, reply = kindred((rng.choice(CALLS), rng.choice(ANSWERS)), f"{theme}/{turn}/rustico", rungs)    # ogni strofa ha parole nuove, e nuove note
+    # le strofe cantano tutte la stessa aria (prima ognuna ne aveva una sua, e non se ne ricordava nessuna); cambia la risposta che chiude
+    air = random.Random(f"{theme}/rustico/aria")
+    call, answers = air.choice(CALLS), air.sample(ANSWERS, 2)
+    call, reply = kindred((call, answers[turn % 2 if role == "verse" else 0]), f"{theme}/rustico", rungs)
     for k in range(0, cells, 2):                             # due battute la voce, due la chitarra
         last = k >= cells - 2
         notes += singer.write(reply if last and cells > 1 else call, k * CELL, home, min(total, (k + 1) * CELL))

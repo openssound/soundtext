@@ -287,12 +287,12 @@ _FILLS = (
 )
 
 
-def drums(bars: int, role: str, seed: int, half: bool, soft: int, fill_last: bool, last_chorus: bool, crash: bool) -> str:
+def drums(bars: int, role: str, seed: int, half: bool, soft: int, fill_last: bool, last_chorus: bool, crash: bool, turn: int = 0) -> str:
     """La batteria della sezione: essenziale nell'introduzione, coi tom nella strofa, aperta nel ritornello; nel viaggio parte da
     un soffio di piatti e cresce a ogni quarto. 'soft': quanto togliere alla forza."""
     from .metal import _write
     song, rng = random.Random(f"{seed}/psichedelia"), random.Random(f"{seed}/{role}/{bars}/psichedelia")
-    verse = "mezzo tempo" if half else song.choice(_VERSE_GROOVES)
+    verse = "mezzo tempo" if half else song.sample(_VERSE_GROOVES, 3)[turn % 3 if role == "verse" else 0]                  # la strofa che torna ha un altro passo
     full = "aperta mezzo" if half else "aperta"
     cells = {}
     for bar in range(bars):
@@ -335,7 +335,7 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
     figures = random.Random(f"{c['seeds']['comp2']}/psichedelia").sample(ORGAN, 2)
     minor = (tonic + 4) % 12 not in {pc % 12 for pc in scale_pcs}
     mode = mode_of(chords, tonic, minor)
-    down = {"light": 14, "normal": 6}.get(level, 0)
+    down = {"light": 14, "normal": 6}.get(level, 0) + (7 if role == "verse" and not turn else 3 if role == "verse" else 0)       # la strofa sotto, il ritornello si apre
     sung = _melody_notes(bodies.get("melody") or "") or []
     loud = role in ("chorus", "end", "loop")
     made: Dict[str, str] = {}
@@ -375,5 +375,5 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
             made["comp2"] = _write(_clear(_plucked(chords, total, tonic, 86 - down, role in ("intro", "solo")), sung), total, 8)
     if free("drums"):
         made["drums"] = drums(int(round(total / 4.0)), role, c["seeds"]["drums"], c["styles"].get("drums") == "halftime", down // 2, fill_last,
-                              last_chorus, crash)
+                              last_chorus, crash, turn)
     return made

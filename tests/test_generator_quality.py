@@ -398,3 +398,15 @@ def test_the_flute_of_the_ethnic_six_eight_stays_below_d_sharp_six():
         made = quick_song({"genre": "afro68", "mood": "energica", "duration": 60, "seed": seed,
                            "parts": {"melody": {"instrument": "Flute"}}})
         assert _top_note(made, "Flute") <= 87, seed                 # MIDI 87 = re diesis 6
+
+
+@pytest.mark.parametrize("genre", ["punk", "corale", "pianosolo", "ballata68"])
+def test_songs_of_one_genre_have_their_own_theme(genre):
+    """Prima i temi scritti erano pochi e molti brani dello stesso genere cominciavano uguali."""
+    themes = set()
+    for seed in range(1, 7):
+        song = quick_song({"genre": genre, "seed": seed, "bars": 32, "key": "C"})
+        project = parse_project_text(song["text"], genre)
+        tune = project.tracks[-1] if genre in ("pianosolo", "corale") else next(t for t in project.tracks if t.name == song["choices"]["instruments"]["melody"])
+        themes.add(tuple((duration, notes[-1]) for _start, duration, notes in _notes(project, tune)[:16]))
+    assert len(themes) >= 5

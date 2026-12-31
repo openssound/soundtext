@@ -1415,6 +1415,9 @@ def _song_sections(c, form: str, target: int, loops: Optional[int], short: bool,
     elif c["genre"] == "ballata" and form in ("canzone", "ponte") and not short and target >= 18 and meter == "4/4":
         from .ballata import layout as slow_form             # a tempo lento la forma comune lascia una strofa e un ritornello soli
         sections = slow_form(target, {"intro": tr("Intro"), "verse": tr("Strofa"), "chorus": tr("Ritornello"), "bridge": tr("Ponte"), "end": tr("Finale")})
+    elif c["genre"] in ("pianosolo", "ballata68") and form in ("canzone", "ponte") and not short and target >= 18 and not c["loop"]:
+        from .pianosolo import layout as recital_form        # lente anche loro: senza il ponte restavano una strofa e un ritornello
+        sections = recital_form(target, {"intro": tr("Intro"), "verse": tr("Strofa"), "chorus": tr("Ritornello"), "bridge": tr("Ponte"), "end": tr("Finale")})
     elif c["genre"] == "punk" and form in ("canzone", "ponte"):
         # l'assolo del punk dura otto battute: le altre otto sono una strofa
         sections = [s for name, role, b in sections

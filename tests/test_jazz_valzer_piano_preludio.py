@@ -59,7 +59,11 @@ def test_the_waltz_bass_keeps_the_one_and_the_second_verse_has_a_countermelody()
 def test_the_solo_piano_left_hand_never_stops_and_the_right_hand_doubles_in_the_chorus():
     song, project = _song("pianosolo", "romantica", 1)
     verse, chorus = _named(song, "Strofa")[0], _named(song, "Ritornello")[0]
-    assert len(_section(song, project, "ManoSinistra", verse)) == 64
+    left = _section(song, project, "ManoSinistra", verse)
+    starts = [t for t, _d, _n in left]
+    assert max(b - a for a, b in zip(starts, starts[1:])) <= 2                    # non si ferma mai...
+    shapes = [tuple(t % 4 for t in starts if 4 * k <= t < 4 * k + 4) for k in range(8)]
+    assert len(set(shapes)) >= 2                                                  # ...ma il disegno cambia: prima erano 64 crome uguali
     assert all(len(n) == 1 for _t, _d, n in _section(song, project, "ManoDestra", verse))
     assert any(len(n) == 2 for _t, _d, n in _section(song, project, "ManoDestra", chorus))
 

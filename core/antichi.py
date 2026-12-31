@@ -168,4 +168,9 @@ def old_notes(kind: str, name: str, harmony_cls, chords, scale_pcs, tonic: int, 
         home += 12
     home += 12 * (lift // 12)
     written = {k * cell + t: g for k, figure in enumerate(plan) for t, _d, g in figure if k * cell + t < stop - 1e-6}
-    return (_fitted(made, written, harmony, scale, home, tonic, bar_beats, kind in FIFTH_HOME) if made else made, harmony, *rest)
+    if made:
+        made = _fitted(made, written, harmony, scale, home, tonic, bar_beats, kind in FIFTH_HOME)
+    if kind == "gospel":
+        from .gospel import blue
+        made = blue(made, harmony, scale, tonic)
+    return (made, harmony, *rest)

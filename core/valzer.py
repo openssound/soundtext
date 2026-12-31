@@ -4,14 +4,14 @@
 - il basso alterna fondamentale e quinta e sale per gradi in fondo alle frasi; gli accordi restano corti;
 - alla seconda strofa entra un controcanto, e nei ritornelli la chitarra arpeggia con una figura che cambia a ogni ripresa.
 
-Prima il canto ribatteva la stessa cellula di una battuta e le riprese erano copie.
+Prima il canto ribatteva la stessa cellula di una battuta e le riprese erano copie; poi, posato sugli accordi, girava ancora su poche note.
 """
 
 import random
 from typing import Dict, Optional
 
 from .danze import bass_line, counter
-from .insieme import free_part, soften
+from .insieme import free_part, kindred, led
 from .marcia import flow, within
 from .newwave import _at, _pcs
 from .reggae import sing
@@ -44,14 +44,14 @@ def waltz_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_be
     lunghezza della frase in beat. 'seed': il seme del tema per otto, piu' quante volte la strofa e' gia' passata."""
     theme, turn = divmod(int(seed), 8)
     low = role in ("verse", "bridge")
-    tune = random.Random(f"{theme}/valzer/{low}").choice(VERSE if low else CHORUS)
+    tune = kindred(random.Random(f"{theme}/valzer/{low}").choice(VERSE if low else CHORUS), f"{theme}/valzer/{low}", bar=BAR)
     cells, scale = max(1, int(round(total / CELL))), _seven(scale_pcs, tonic)
     plan = [tune[-1] if k == cells - 1 else tune[(k + (2 if role == "bridge" else 0)) % 4] for k in range(cells)]
     made, harmony, *rest = sing(harmony_cls, chords, scale, tonic, total, range_low, range_high, comfort_high, plan,
                                 total - BAR if role == "end" else total, lift, 0, role == "end", cell=CELL, bar=BAR)
-    made = _near(made, scale, harmony)
+    made = led(_near(made, scale, harmony), harmony, scale, bar=BAR, pull=0.7, pure=0.5, flowing=True)
     made = flow(made, scale, min(range_high, comfort_high or range_high), bool(low and turn % 2))         # per gradi; la ripresa e' fiorita
-    return (soften(made, harmony), harmony, *rest)
+    return made, harmony, *rest
 
 
 def _near(notes: list, scale, harmony) -> list:

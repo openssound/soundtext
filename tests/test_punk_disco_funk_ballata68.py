@@ -103,7 +103,7 @@ def test_the_funk_parts_leave_room_and_the_horns_answer():
 # ------------------------------------------------------------ la ballata
 
 def test_the_ballad_grows_and_its_chorus_sings():
-    song, project = _song("ballata68", "romantica", 1)
+    song, project = _song("ballata68", "romantica", 1, duration=160)      # la seconda strofa c'e' dai brani di quaranta battute
     assert not _section(song, project, "drums", "verse", 0) and _section(song, project, "bass", "verse", 0)
     assert _section(song, project, "drums", "verse", 1) and _section(song, project, "comp2", "verse", 1)
     sung = [_section(song, project, "melody", role) for role in ("verse", "chorus")]

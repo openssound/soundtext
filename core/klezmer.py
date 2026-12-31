@@ -14,7 +14,7 @@ from typing import Dict, List
 from .insieme import approach, cell_text, free_part, guests, until_change, writer
 from .newwave import _at, _pcs, _settle
 from .rock import _span_at
-from .soul import _clear, _seven
+from .soul import _bare, _clear, _seven
 
 HITS = ((0.0, 0.5, 104), (1.0, 0.5, 92), (2.0, 1.0, 110))
 
@@ -79,7 +79,9 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
         else:
             figure = random.Random(f"{c['seeds']['comp']}/klezmer/{role}").choice(((.5, 1.5, 2.5, 3.5), (.5, 1.5, 2.5, 3.0, 3.5), (.5, 1.5, 2.5, 3.5, 3.75)))
             events = [(4.0 * b + s, 0.25 if s in (3.5, 3.75) and 3.75 in figure else 0.5, _hand(_span_at(chords, 4.0 * b + s)), 84 - down) for b in range(bars) for s in figure]
-        out["comp"] = line("comp", _clear(events, sung), _hand)
+        # il secondo grado abbassato del tema sta una nona minore sopra la fondamentale: quella nota la lascia al basso
+        bare = _bare(_clear(events, sung), sung) if role != "intro" else _clear(events, sung)
+        out["comp"] = line("comp", bare, _hand)
     if free_part(c, "bass"):
         events = []
         rng = random.Random(f"{c['seeds']['bass']}/klezmer/{role}")

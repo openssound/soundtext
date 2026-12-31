@@ -85,7 +85,8 @@ def kind_of(c: dict) -> str:
 def layout(target: int, names: dict) -> list:
     """Le sezioni [(nome, ruolo, battute)]: esposizione, sviluppo (il ruolo del ponte), ripresa, coda."""
     a, b, g = (names["first"], "verse", 8), (names["second"], "chorus", 8), (names["growth"], "bridge", 8)
-    body = {24: [a, b], 32: [a, b, a], 40: [a, b, a, b], 48: [a, b, g, a, b], 56: [a, a, b, g, a, b], 80: [a, a, b, b, g, g, a, b, b],
+    short = (names["growth"], "bridge", 4)                   # lo sviluppo c'e' anche nei brani corti: e' lui che fa la sinfonia
+    body = {24: [a, b], 32: [a, b, short, a], 40: [a, b, short, a, b], 48: [a, b, g, a, b], 56: [a, a, b, g, a, b], 80: [a, a, b, b, g, g, a, b, b],
             112: [a, a, b, b, g, g, g, g, a, a, b, b, b]}
     return [(names["intro"], "intro", 4), *body[min(body, key=lambda n: abs(n - target))], (names["coda"], "end", 4)]
 
@@ -124,7 +125,7 @@ def symphony_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar
         plan = [tune[3] if k == cells - 1 else tune[k % 4] for k in range(cells)]
     made, harmony, *rest = sing(harmony_cls, chords, _seven(scale_pcs, tonic), tonic, total, range_low, range_high, comfort_high, plan,
                 total - 4.0 if role == "end" else total, lift, turn if role == "verse" else 0, role == "end")
-    return (led(made, harmony, _seven(scale_pcs, tonic)), harmony, *rest)
+    return (led(made, harmony, _seven(scale_pcs, tonic), hold=1.0), harmony, *rest)
 
 
 # ------------------------------------------------------------ l'orchestra

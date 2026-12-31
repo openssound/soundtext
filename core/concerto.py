@@ -41,6 +41,15 @@ CLOSE = (((0, .5, 9), (.5, .5, 8), (1, .5, 7), (1.5, .5, 9), (2, 1, 8), (3, 1, 6
          ((0, .5, 5), (.5, .5, 7), (1, .5, 9), (1.5, .5, 7), (2, .5, 6), (2.5, .5, 8), (3, 1, 6), (4, 2, 7)))
 
 
+# gli archi nel tutti: due battute sorelle (inizio, durata) sotto il tema, e la battuta della cadenza
+TUTTI = (
+    (tuple((k / 2, .5) for k in range(7)), ((0, .5), (.5, .5), (1, 1), (2, .5), (2.5, .5), (3, 1))),
+    (((0, 1), (1, .5), (1.5, .5), (2, 1), (3, .5), (3.5, .5)), ((0, .5), (1, .5), (1.5, .5), (2, .5), (3, .5), (3.5, .5))),
+    (((0, .5), (1, .5), (2, .5), (3, .5)), tuple((k / 2, .5) for k in range(8))),
+)
+CADENCE = (((0, 1), (1, 1), (2, 2)), ((0, .5), (1, 1), (2, 1.5)))
+
+
 def layout(target: int, names: dict) -> list:
     """Le sezioni [(nome, ruolo, battute)]: il ritornello (il ruolo del ritornello), gli episodi (la strofa e il ponte), la cadenza."""
     r, e, m = (names["tutti"], "chorus", 8), (names["solo"], "verse", 8), (names["other"], "bridge", 8)
@@ -145,13 +154,19 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
     if free_part(c, "bass"):
         out["bass"] = line("bass", walking(chords, total, scale, sung, force), lambda span: [_at(span.root_pc, 36)])
     if free_part(c, "comp"):                                 # gli archi: nel tutti le crome col basso, negli episodi rintocchi, e una frase di silenzio
-        way = random.Random(f"{c['seeds']['comp']}/concerto").choice(("rintocchi", "levare", "tenute"))
+        song = random.Random(f"{c['seeds']['comp']}/concerto")
+        ways, blows, cadence = song.sample(("rintocchi", "levare", "tenute"), 3), song.sample(TUTTI, 3), song.choice(CADENCE)
+        way = ways[(turn + (role == "bridge")) % 3]          # ogni episodio ha il suo accompagnamento, ogni ritornello il suo passo
         events: List[tuple] = []
+        for bar in range(int(round(total / 4.0))) if tutti else ():
+            for s, d in cadence if bar % 8 == 7 else blows[turn % 3][bar % 2]:
+                t = 4.0 * bar + s
+                events.append((t, d, _grip(_span_at(chords, t), scale, 55), force(t) - (0 if s == 0 else 4 if s % 1 == 0 else 8)))
         for beat in range(int(round(total))):
             grip = _grip(_span_at(chords, float(beat)), scale, 55)
             if tutti:
-                events += [(beat + h, 0.5, grip, force(beat) - (0 if beat % 4 == 0 and not h else 8 if h else 4)) for h in ((0.0, 0.5) if beat % 4 != 3 else (0.0,))]
-            elif beat % 16 < 8 and role == "verse" and turn % 2 == 0:
+                break
+            if beat % 16 < 8 and role == "verse" and turn % 2 == 0:
                 continue                                     # il solista col solo basso continuo
             elif way == "rintocchi" and beat % 2 == 0:
                 events.append((float(beat), 0.5, grip, 66 - down))
@@ -165,7 +180,9 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
         for k in range(int(round(2 * total))):
             t = k / 2.0
             grip = _grip(_span_at(chords, t), scale, 57)
-            if tutti or role == "bridge":
+            if (tutti or role == "bridge") and (k // 8) % 4 == 2:         # la terza battuta della frase si apre in arpeggio
+                events.append((t, 0.5, grip if k % 8 == 0 else [grip[(0, 1, 2, 1)[k % 4] % len(grip)]], 68 - down - (0 if k % 8 == 0 else 7)))
+            elif tutti or role == "bridge":
                 if k % 2 == 0:
                     events.append((t, 0.5 if k % 4 else 1.0, grip, 70 - down - (0 if k % 8 == 0 else 6)))
             else:

@@ -140,7 +140,8 @@ def soul_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_bea
         pcs = _pcs(harmony.chord_at(stop))
         pitch = _settle(home + 7, [tonic % 12] if tonic % 12 in pcs else pcs, scale, harmony.low, harmony.high, True)
         notes.append((stop, 3.0, pitch, False))
-    return notes, harmony, [0.0], CELL
+    from .gospel import blue
+    return blue(notes, harmony, scale, tonic, False), harmony, [0.0], CELL
 
 
 # ------------------------------------------------------------ la band
@@ -190,6 +191,12 @@ def _clear(events: list, sung) -> list:
         if kept:
             out.append((t, dur, kept, velocity, *marks))
     return out
+
+
+def _bare(events: list, sung) -> list:
+    """Toglie dagli accordi la nota che sta una nona minore sotto la voce, se ne restano altre. Usata anche dal klezmer."""
+    return [(t, d, [m for m in notes if not any(p - m == 13 and a < t + d - 1e-6 and t < a + b - 1e-6 for a, b, p, *_v in sung)] or notes, *more)
+            for t, d, notes, *more in events]
 
 
 def _section(top: int, span, scale) -> List[int]:
@@ -308,18 +315,18 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
         events = run_up(events, chords, scale, turn, total, sung)
         out["bass"] = line(events, 16)
     if free("comp"):
-        out["comp"] = line(_clear(_comp(chords, total, pick("comp", COMP_SLOW if slow else COMP_FAST), 96 - down, 57), sung), 16, 57)
+        out["comp"] = line(_bare(_clear(_comp(chords, total, pick("comp", COMP_SLOW if slow else COMP_FAST), 96 - down, 57), sung), sung), 16, 57)
     if free("comp2"):                                      # l'organo: nel lento entra alla seconda meta' della prima strofa
         events = _clear(_held(chords, total, 53, 84 - down), sung) if role != "intro" or not slow else []
         if stage == "piano":
             events = [e for e in events if e[0] >= total / 2.0 - 1e-6]
-        out["comp2"] = line(events, 8, 53) if events else ""
+        out["comp2"] = line(_bare(events, sung), 8, 53) if events else ""
     if free("pad"):
         out["pad"] = line(_clear([(a, d, [n + 12 for n in notes], v) for a, d, notes, v in _held(chords, total, 55, 82 - down)], sung), 8, 67) \
             if last_chorus or role == "end" or role == "bridge" else ""
     if free("horn"):
         events = horns(role, kind, chords, sung, total, scale, tonic, c["seeds"]["horn"], turn, last_chorus, down)
-        out["horn"] = line(_clear(events, sung), 16, 62) if events else ""
+        out["horn"] = line(_bare(_clear(events, sung), sung), 16, 62) if events else ""
     if free("drums"):
         start = 0 if not slow else bars if role == "intro" else bars // 2 if stage == "piano" else 0
         hits = drums(bars, role, kind, c["seeds"]["drums"], stage, down // 2, fill_last, crash, last_chorus, start, ring, turn)

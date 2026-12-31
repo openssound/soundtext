@@ -52,7 +52,8 @@ def funk_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_bea
         plan = [(*f, (4.5, .5, f[-1][2] + 1), (5, 1, f[-1][2])) if k % 2 else f for k, f in enumerate(plan)]
     made, harmony, *rest = sing(harmony_cls, chords, _seven(scale_pcs, tonic), tonic, total, range_low, range_high, comfort_high, plan,
                 total - 4.0 if role == "end" else total, lift, 0, role == "end")
-    return (soften(made, harmony), harmony, *rest)
+    from .gospel import blue
+    return (blue(soften(made, harmony), harmony, _seven(scale_pcs, tonic), tonic, False), harmony, *rest)
 
 
 def riff_of(c: dict) -> tuple:
@@ -108,9 +109,22 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
     cells = range(int(round(total / CELL)) + (1 if bars % 2 else 0))
     busy = {slot for slot, _d, _s in riff}
 
+    def seventh_of(span) -> bool:
+        """L'accordo semplice che nel funk porta la settima minore: tonica, quarto e quinto grado, e i minori."""
+        return len(_pcs(span)) == 3 and (span.third == 3 or span.third == 4 and (span.root_pc - tonic) % 12 in (0, 5, 7))
+
+    def spiced(t: float, low: int) -> list:
+        """L'accordo di 't' con la sua settima minore, se il canto non le sta a un semitono."""
+        span = _span_at(chords, t)
+        flat = (span.root_pc + 10) % 12
+        if not seventh_of(span) or any((p - flat) % 12 in (1, 11) for a, d, p, _v in sung if a < t + 0.5 and t < a + d):
+            return _voicing(span, low)
+        return sorted(_at(pc, low) for pc in (*_pcs(span)[1:], flat))
+
     def bass_note(span, step: str, after) -> int:
         root, pcs = _at(span.root_pc, 28), _pcs(span)
         seventh = next((p for p in (root + 10, root + 11) if p % 12 in pcs), next((p for p in (root + 10, root + 11) if p % 12 in scale), root + 12))
+        seventh = root + 10 if seventh_of(span) else seventh
         fifth = root + 7 if (span.root_pc + 7) % 12 in pcs or (span.root_pc + 7) % 12 in scale else root
         fourth = root + 5 if (span.root_pc + 5) % 12 in scale else fifth
         target = _at(after.root_pc, 28)
@@ -131,7 +145,7 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
         rng = random.Random(f"{c['seeds']['comp']}/funk")
         holes = [i for i in range(32) if i not in busy and i % 16 not in (0, 4, 12)]
         picked = sorted(rng.sample(holes, min(len(holes), 9)))
-        events = [(CELL * k + s / 4.0, 0.25, _voicing(_span_at(chords, CELL * k + s / 4.0), 57)[-3:], 92 - down - (8 if s % 4 in (1, 3) else 0))
+        events = [(CELL * k + s / 4.0, 0.25, spiced(CELL * k + s / 4.0, 57)[-3:], 92 - down - (8 if s % 4 in (1, 3) else 0))
                   for k in cells for s in picked if CELL * k + s / 4.0 < total - 1e-6]
         out["comp"] = line("comp", _clear(events, sung), lambda span: _voicing(span, 57))
     if free_part(c, "comp2"):                                # la chitarra stoppata: due note alte, sempre uguali
@@ -142,7 +156,7 @@ def band(c: dict, bodies: Dict[str, str], chords, role: str, scale_pcs, tonic: i
     if free_part(c, "horn"):                                 # i fiati: la risposta nella seconda battuta, quando il canto tace
         answer = ANSWERS[(random.Random(f"{c['seeds']['horn']}/funk").randrange(3) + turn) % 3]
         shown = [k for k in cells if loud or k % 2] if role != "intro" else [k for k in cells if k % 2]
-        events = [(CELL * k + s / 4.0, d / 4.0, _voicing(_span_at(chords, CELL * k + s / 4.0), 60), 94 - down) for k in shown for s, d in answer
+        events = [(CELL * k + s / 4.0, d / 4.0, spiced(CELL * k + s / 4.0, 60), 94 - down) for k in shown for s, d in answer
                   if CELL * k + s / 4.0 < total - 1e-6]
         out["horn"] = line("horn", _clear(events, sung), lambda span: _voicing(span, 60)) if events else ""
     if free_part(c, "pad"):

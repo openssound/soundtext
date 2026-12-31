@@ -19,11 +19,18 @@ VERSE_LINES = (
     ((0.0, 0.5, 7), (0.5, 0.5, 7), (1.0, 0.5, 7), (1.5, 0.5, 9), (2.0, 1.0, 7), (3.0, 0.5, 4), (3.5, 0.5, 2), (4.0, 1.0, 0)),
     ((0.5, 0.5, 0), (1.0, 0.5, 4), (1.5, 0.5, 4), (2.0, 0.5, 4), (2.5, 0.5, 2), (3.0, 0.5, 4), (3.5, 0.5, 2), (4.0, 1.0, 0)),
     ((0.0, 1.0, 7), (1.0, 0.5, 7), (1.5, 0.5, 9), (2.0, 0.5, 7), (2.5, 0.5, 4), (3.0, 0.5, 4), (3.5, 0.5, 2), (4.0, 1.0, 4)),
+    # che camminano per gradi
+    ((0.0, 0.5, 4), (0.5, 0.5, 5), (1.0, 1.0, 7), (2.0, 0.5, 5), (2.5, 0.5, 4), (3.0, 1.0, 2), (4.0, 0.5, 4), (4.5, 1.0, 2)),
+    ((0.5, 0.5, 7), (1.0, 0.5, 7), (1.5, 0.5, 5), (2.0, 1.0, 4), (3.0, 0.5, 5), (3.5, 0.5, 4), (4.0, 1.5, 2)),
+    ((0.0, 0.5, 0), (0.5, 0.5, 2), (1.0, 0.5, 4), (1.5, 1.0, 4), (2.5, 0.5, 5), (3.0, 0.5, 4), (3.5, 0.5, 2), (4.0, 1.0, 0)),
 )
 CHORUS_LINES = (
     ((0.0, 1.0, 12), (1.0, 0.5, 12), (1.5, 0.5, 12), (2.0, 0.5, 10), (2.5, 0.5, 9), (3.0, 1.0, 7), (4.0, 1.0, 12), (5.0, 1.0, 12)),
     ((0.0, 0.5, 7), (0.5, 0.5, 9), (1.0, 1.0, 12), (2.0, 0.5, 12), (2.5, 0.5, 10), (3.0, 1.0, 9), (4.0, 1.0, 9), (5.0, 1.0, 7)),
     ((0.0, 0.5, 12), (0.5, 0.5, 12), (1.0, 0.5, 12), (1.5, 0.5, 14), (2.0, 1.0, 12), (3.0, 1.0, 10), (4.0, 1.0, 7), (5.0, 1.0, 9)),
+    ((0.0, 1.5, 12), (1.5, 0.5, 11), (2.0, 1.0, 9), (3.0, 1.0, 7), (4.0, 1.0, 9), (5.0, 1.0, 7)),
+    ((0.0, 0.5, 7), (0.5, 1.0, 9), (1.5, 0.5, 9), (2.0, 1.0, 11), (3.0, 1.0, 12), (4.0, 1.0, 11), (5.0, 1.0, 9)),
+    ((0.0, 1.0, 14), (1.0, 1.0, 12), (2.0, 0.5, 12), (2.5, 0.5, 11), (3.0, 1.0, 9), (4.0, 1.0, 11), (5.0, 1.0, 12)),
 )
 SOLO_LINES = (
     ((0.0, 0.5, 12), (0.5, 0.5, 12), (1.0, 0.5, 14), (1.5, 0.5, 12), (2.0, 0.5, 12), (2.5, 0.5, 10), (3.0, 0.5, 9), (3.5, 0.5, 7),
@@ -65,8 +72,11 @@ def punk_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_bea
     singer = _Singer(harmony, tonic, minor, harmony.low, harmony.high, sevenths=False)
     table = {"chorus": CHORUS_LINES, "solo": SOLO_LINES, "verse": VERSE_LINES}[part]
     line, close = rng.choice(table), rng.choice(CLOSES[part])
-    other = table[(table.index(line) + turn) % len(table)]                # quando la sezione torna, la terza volta la frase e' un'altra
+    other = table[(table.index(line) + turn + (part == "verse")) % len(table)]                # la terza volta la frase e' un'altra
     close = CLOSES[part][(CLOSES[part].index(close) + turn) % len(CLOSES[part])]
+    # ogni brano ha lo slogan suo: un gesto di ritmo e uno di profilo (prima le frasi erano le stesse quattro per tutti)
+    from .insieme import kindred
+    line, other, close = kindred((line, other, close), f"{theme}/punk/{part}", (0, 2, 4, 5, 7, 9, 11, 12, 14), ways=("puntato", "unito", "pari"))
     notes: List[Tuple[float, float, int, bool]] = []
     starts: List[float] = []
     t = 0.0
@@ -76,5 +86,7 @@ def punk_notes(harmony_cls, chords, scale_pcs, tonic: int, total: float, bar_bea
         ending = abs(t % (4 * CELL) - 3 * CELL) < 1e-6 or t + CELL >= total - 1e-6
         notes += singer.write(close if ending and total > CELL else other if abs(t % (4 * CELL) - 2 * CELL) < 1e-6 else line, t, home, min(total, t + CELL))
         t += CELL
-    from .insieme import soften
-    return soften(notes, harmony), harmony, starts, CELL
+    from .insieme import led, soften
+    from .soul import _seven
+    # posate sugli accordi, le frasi saltavano piu' di com'erano scritte: tornano per gradi, le note ribattute dello slogan restano
+    return led(soften(notes, harmony), harmony, _seven(scale_pcs, tonic), pull=0.6, pure=0.5, hold=1.0), harmony, starts, CELL

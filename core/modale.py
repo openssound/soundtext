@@ -66,7 +66,7 @@ VAMPS = (
 def layout(target: int, names: dict) -> list:
     """Le sezioni [(nome, ruolo, battute)]: il tema, il ponte in un'altra tonalita', gli assoli, il ritorno e la coda."""
     v, b, s, c = (names["theme"], "verse", 8), (names["bridge"], "bridge", 8), (names["solo"], "solo", 8), (names["back"], "chorus", 8)
-    body = {24: [v, c], 32: [v, b, c], 40: [v, v, b, c], 48: [v, v, s, b, c], 56: [v, v, s, s, b, c], 80: [v, v, b, v, s, s, s, b, c],
+    body = {24: [v, c], 32: [v, s, c], 40: [v, s, b, c], 48: [v, v, s, b, c], 56: [v, v, s, s, b, c], 80: [v, v, b, v, s, s, s, b, c],
             112: [v, v, b, v, s, s, s, s, s, s, s, b, c]}
     form = body[min(body, key=lambda n: abs(n - target))]
     for k in range((target - 112) // 8):                     # i brani lunghi: altri assoli, e il tema che torna ogni tre
