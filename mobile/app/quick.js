@@ -277,6 +277,8 @@ async function quickPreview(genre) {
   stopPreview();
   const synth = state.synth, midi = quick.preview.get(key);
   await synth.resetPlayer();
+  await loadInstruments(synth, midi);
+  if (req !== quick.previewReq) return;
   await synth.addSMFDataToPlayer(midi.slice().buffer);
   await synth.playPlayer();
   quick.previewing = genre;

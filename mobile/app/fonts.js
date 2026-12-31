@@ -174,7 +174,7 @@ async function syncFonts(synth) {
   }
 }
 
-// L'attesa mentre i suoni si caricano (un SF3 si decomprime tutto all'apertura: da uno a diversi secondi): una striscia in
+// L'attesa mentre i suoni si caricano (l'apertura di un SF3 e i campioni degli strumenti del brano, vedi synth-lazy.js): una striscia in
 // cima alla pagina con il cerchio che gira, il Play fermo e l'annuncio per lo screen reader. Si puo' annidare.
 const soundsLoading = { depth: 0, playWasDisabled: false };
 

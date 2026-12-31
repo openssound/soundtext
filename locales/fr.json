@@ -2544,6 +2544,7 @@
  "Strumenti": "Instruments",
  "Strumenti SFZ (*.sfz)": "Instruments SFZ (*.sfz)",
  "Strumenti SFZ o plugin ({tracks}): nell'app suonano con il SoundFont General MIDI.": "Instruments SFZ ou plugin ({tracks}) : dans l'application, ils jouent avec le SoundFont General MIDI.",
+ "L'app suona al massimo {n} strumenti diversi insieme: {tracks} suonano con uno simile.": "L'application joue au maximum {n} instruments différents à la fois : {tracks} jouent avec un instrument proche.",
  "Strumenti campionati (SFZ)": "Instruments échantillonnés (SFZ)",
  "Strumenti campionati SFZ, plugin VST3, profili e casse NAM, il motore NAM veloce e il motore SFZ interno, in un'unica finestra.": "Instruments échantillonnés SFZ, plugins VST3, profils et baffles NAM, le moteur NAM rapide et le moteur SFZ intégré, dans une seule fenêtre.",
  "Strumenti caricati automaticamente": "Instruments chargés automatiquement",

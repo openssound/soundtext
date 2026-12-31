@@ -93,12 +93,27 @@ async function playerTick() {
   return (state.tickBase || 0) + (await state.synth.retrievePlayerCurrentTick());
 }
 
+// I campioni degli strumenti di un MIDI si leggono prima che cominci (synth-lazy.js): se no la prima nota li aspetterebbe
+async function loadInstruments(synth, midi) {
+  const wait = { shown: false };
+  const timer = setTimeout(() => { wait.shown = true; showSoundsLoading(""); }, 200);   // di solito e' subito: niente avviso
+  try {
+    await synth.callFunction("soundtextPinPresets", MidiCut.programs(new Uint8Array(midi)));
+  } catch (e) {
+    console.error(e);                           // si leggono mentre suona
+  } finally {
+    clearTimeout(timer);
+    if (wait.shown) hideSoundsLoading();
+  }
+}
+
 async function startPlayer(fromTick) {
   const synth = state.synth;
   leaveBuffer();
   const token = ++state.playToken;
   await syncFonts(synth);                       // i SoundFont dell'utente, predefinito e per traccia
   await synth.resetPlayer();
+  await loadInstruments(synth, state.midi);
   // Per ripartire a meta' brano si da' al lettore un file accorciato (midicut.js): seekPlayer del FluidSynth in
   // WebAssembly ferma il sintetizzatore. 'tickBase' e' il punto da cui comincia il file.
   const cut = fromTick > 0 ? MidiCut.from(new Uint8Array(state.midi), fromTick) : null;

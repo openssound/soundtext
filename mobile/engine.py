@@ -68,11 +68,175 @@ def file_blocks(text: str) -> List[dict]:
     return blocks
 
 
+# ------------------------------------------------------------ canali
+
+MELODIC_CHANNELS = [ch for ch in range(16) if ch != 9]
+
+
+# Strumenti General MIDI che si somigliano: le famiglie di 8 mescolano suoni lontani (timpani, arpa e violini insieme)
+TIMBRES = [range(0, 8), range(8, 16), range(16, 24), range(24, 32), range(32, 40), (*range(40, 45), *range(48, 52), 110), (45, 46),
+           (47, *range(112, 120)), range(52, 55), range(56, 64), range(64, 68), (68, 69), (70, 71), range(72, 80), range(80, 88),
+           range(88, 104), (55, *range(104, 110), 111), range(120, 128)]
+
+
+def _timbre(program: int) -> int:
+    return next(i for i, group in enumerate(TIMBRES) if program in group)
+
+
+def _merge_cost(a: dict, b: dict, total: int) -> float:
+    """Quanto si perde a far suonare due gruppi di parti sullo stesso canale (vedi share_channels)."""
+    cost = (abs(a["pan"] - b["pan"]) + abs(a["reverb"] - b["reverb"]) / 2 + abs(a["chorus"] - b["chorus"]) / 2) / 127
+    cost += 2.0 * (a["moving"] + b["moving"]) + 0.01 * (len(a["tracks"]) + len(b["tracks"]))
+    if a["program"] != b["program"]:             # un altro strumento: solo se non c'e' altro, e che gli somigli
+        cost += 20 + abs(a["program"] - b["program"]) / 2 + (0 if _timbre(a["program"]) == _timbre(b["program"]) else 100)
+        cost += 50.0 * min(a["notes"], b["notes"]) / total       # cambia suono la parte che suona meno: che siano poche note
+    elif a["bank"] != b["bank"]:
+        cost += 10
+    return cost
+
+
+def share_channels(mid) -> List[dict]:
+    """Un MIDI su piu' «porte» (oltre 15 parti melodiche) riscritto sui 16 canali che il lettore dell'app sa suonare.
+
+    FluidSynth ignora le porte: le parti in piu' finivano sui canali delle prime e ne cambiavano lo strumento. Qui
+    dividono il canale le parti con lo stesso strumento, a partire da quelle che si somigliano di piu' (posizione stereo,
+    riverbero, niente automazioni); solo se gli strumenti diversi sono piu' di 15 uno suona con quello piu' vicino. Dentro
+    un canale il volume (CC 7 e 11) di ogni parte passa nella velocity delle sue note, posizione e riverbero sono la
+    media, e una nota che due parti fanno insieme suona una volta sola, piu' forte. Le tracce restano tutte, con i loro
+    nomi e la loro durata. Torna le parti che suonano con un altro strumento: [{"name", "program", "as"}]."""
+    import mido
+    groups = []
+    for index, track in enumerate(mid.tracks):
+        events, t = [], 0
+        for m in track:
+            t += m.time
+            if m.type != "midi_port":
+                events.append((t, m))
+        track[:] = _delta(events)
+        if not any(m.type == "note_on" and m.velocity and m.channel != 9 for _, m in events):
+            continue                             # la batteria sta sempre sul canale 10
+        first = {}
+        moving = 0
+        for t, m in events:
+            if m.type == "control_change":
+                if m.control in (7, 10, 11, 64) and (m.control in first or m.control == 64):
+                    moving = 1
+                first.setdefault(m.control, m.value)
+            elif m.type == "pitchwheel":
+                moving = 1
+        groups.append({"tracks": [index], "program": next((m.program for _, m in events if m.type == "program_change"), 0),
+                       "bank": first.get(0, 0), "pan": first.get(10, 64), "reverb": first.get(91, 0), "chorus": first.get(93, 0),
+                       "moving": moving, "notes": sum(m.type == "note_on" and m.velocity > 0 for _, m in events)})
+    # le tracce senza note (mute, vuote) non occupano un canale
+    playing = {i for g in groups for i in g["tracks"]}
+    for index, track in enumerate(mid.tracks):
+        if index not in playing and not any(getattr(m, "channel", None) == 9 for m in track):
+            events, t = [], 0
+            for m in track:
+                t += m.time
+                if m.is_meta:
+                    events.append((t, m))
+            track[:] = _delta(events)
+    programs = {i: g["program"] for g in groups for i in g["tracks"]}
+    total = max(1, sum(g["notes"] for g in groups))
+    while len(groups) > len(MELODIC_CHANNELS):
+        _, i, j = min((_merge_cost(a, b, total), i, j) for i, a in enumerate(groups) for j, b in enumerate(groups[:i]))
+        a, b = sorted((groups.pop(i), groups.pop(j)), key=lambda g: (-g["notes"], g["tracks"]))
+        na, nb = len(a["tracks"]), len(b["tracks"])
+        merged = {k: round((a[k] * na + b[k] * nb) / (na + nb)) for k in ("pan", "reverb", "chorus")}
+        groups.append({"tracks": sorted(a["tracks"] + b["tracks"]), "program": a["program"], "bank": a["bank"],
+                       "moving": max(a["moving"], b["moving"]), "notes": a["notes"] + b["notes"], **merged})
+    groups.sort(key=lambda g: g["tracks"])
+    replaced = []
+    for channel, group in zip(MELODIC_CHANNELS, groups):
+        if len(group["tracks"]) > 1:
+            _join_parts(mid, group)
+            replaced += [{"name": mid.tracks[i].name, "program": programs[i], "as": group["program"]}
+                         for i in group["tracks"] if programs[i] != group["program"]]
+        for i in group["tracks"]:
+            for m in mid.tracks[i]:
+                if vars(m).get("channel", 9) != 9:
+                    vars(m)["channel"] = channel
+    return replaced
+
+
+def _delta(events) -> list:
+    """Da [(tick assoluto, messaggio)] in ordine ai messaggi con i tempi relativi."""
+    out, last = [], 0
+    for t, m in events:
+        vars(m)["time"] = t - last               # i messaggi sono quelli appena letti dal file: si cambiano sul posto,
+        out.append(m)                            # senza i controlli di mido (sul telefono sarebbero secondi)
+        last = t
+    return out
+
+
+def _join_parts(mid, group: dict) -> None:
+    """Le parti di un gruppo di share_channels, riscritte per stare sullo stesso canale."""
+    import mido
+    rest, notes, loudest = {}, [], 1.0
+    for index in group["tracks"]:
+        level = {7: 100, 11: 127}
+        open_notes, keep, t = {}, [], 0
+        for m in mid.tracks[index]:
+            t += m.time
+            if m.type == "note_on" and m.velocity:
+                volume = level[7] * level[11] / 127
+                loudest = max(loudest, volume)
+                note = {"start": t, "end": t, "pitch": m.note, "level": m.velocity * volume, "track": index, "on": m, "off": None}
+                open_notes.setdefault(m.note, []).append(note)
+                notes.append(note)
+            elif m.type in ("note_on", "note_off"):
+                if open_notes.get(m.note):
+                    open_notes[m.note].pop(0).update(end=t, off=m)
+            elif m.type == "control_change" and m.control in level:
+                level[m.control] = m.value
+            elif not (m.type == "program_change" or (m.type == "control_change" and m.control in (0, 10, 91, 93))):
+                keep.append((t, 1, m))
+        for left in open_notes.values():
+            for note in left:
+                note["end"] = t
+        rest[index] = keep
+    volume = max(1, min(127, round(loudest)))
+    # la stessa altezza su un canale suona una volta: insieme si sommano; se una riattacca l'altra finisce li', ma una
+    # nota tenuta molto piu' forte copre quella piano e resta
+    near = max(1, mid.ticks_per_beat // 48)
+    last, sounding = {}, []
+    for note in sorted(notes, key=lambda n: (n["start"], n["track"])):
+        before = last.get(note["pitch"])
+        if before and before["end"] > note["start"]:
+            if note["start"] - before["start"] <= near:
+                before["level"] = (before["level"] ** 4 + note["level"] ** 4) ** 0.25
+                before["end"] = max(before["end"], note["end"])
+                continue
+            if note["level"] < before["level"] / 2:
+                before["end"] = max(before["end"], note["end"])
+                continue
+            note["end"] = max(note["end"], before["end"])
+            before["end"] = note["start"]
+        last[note["pitch"]] = note
+        sounding.append(note)
+    head, channel = group["tracks"][0], notes[0]["on"].channel
+    for note in sounding:
+        vars(note["on"])["velocity"] = max(1, min(127, round(note["level"] / volume)))
+        off = note["off"] or mido.Message("note_off", note=note["pitch"], velocity=0, channel=channel)
+        rest[note["track"]] += [(note["start"], 2, note["on"]), (note["end"], 0, off)]
+    setup = [mido.Message("control_change", control=0, value=group["bank"], channel=channel)] if group["bank"] else []
+    setup += [mido.Message("program_change", program=group["program"], channel=channel)]
+    setup += [mido.Message("control_change", control=cc, value=value, channel=channel)
+              for cc, value in ((7, volume), (10, group["pan"]), (91, group["reverb"]), (93, group["chorus"])) if value or cc < 90]
+    for index in group["tracks"]:
+        events = sorted(rest[index], key=lambda e: (e[0], e[2].type == "end_of_track", e[1]))
+        first = [(0, -1, m) for m in setup] if index == head else []
+        mid.tracks[index][:] = _delta([(t, m) for t, _, m in first + events])
+
+
 class Engine:
     def __init__(self):
         self.project = None
         self.text = ""
         self.timings: Dict[str, float] = {}
+        self._shared = None                      # il MIDI di un brano con tante parti, gia' sui 16 canali
+        self.replaced: List[dict] = []           # le parti che li' suonano con un altro strumento
 
     # ------------------------------------------------------------ lettura
 
@@ -82,6 +246,7 @@ class Engine:
         t0 = time.perf_counter()
         self.project = parse_project_text(text, name)
         self._midi = None
+        self._shared = None
         self._length = None
         self.text = text
         self.timings = {"parse_s": time.perf_counter() - t0}
@@ -144,11 +309,17 @@ class Engine:
         (CC 91) e al chorus (CC 93) di FluidSynth, per gli effetti di traccia che
         l'app puo' fare (vedi effects_plan)."""
         base = self._base_midi()
+        self.replaced = []
         muted = set(muted)
         banks = {name: int(bank) for name, bank in (banks or {}).items() if int(bank) > 0}
         sends = {name: {int(cc): int(v) for cc, v in ccs.items()} for name, ccs in (sends or {}).items() if ccs}
-        if not transpose and not muted and not metronome and not banks and not sends:
+        plain = not transpose and not muted and not metronome and not banks and not sends
+        crowded = b"\xff\x21\x01" in base       # le porte MIDI: piu' di 15 parti melodiche
+        if plain and not crowded:
             return base
+        if plain and self._shared is not None:
+            self.replaced = self._shared[1]
+            return self._shared[0]
         import mido
         from st_language.instruments import DRUM_MIDI_CHANNEL
         t0 = time.perf_counter()
@@ -177,10 +348,14 @@ class Engine:
                     carry = 0
                 kept.append(msg)
             track[:] = kept
+        if crowded:
+            self.replaced = share_channels(mid)
         if metronome:
             mid.tracks.append(self._metronome_track(mid))
         out = io.BytesIO()
         mid.save(file=out)
+        if plain:
+            self._shared = (out.getvalue(), self.replaced)
         self.timings["render_s"] = time.perf_counter() - t0
         return out.getvalue()
 
@@ -432,6 +607,15 @@ def _unsupported_warnings(text: str, project, warn, tr) -> None:
             start, end = first.get("effects", (0, 0))
             warn(start, end, "unsupported",
                  tr("Effetti che nell'app non si sentono: {kinds}. Il file li conserva come sono.", kinds=", ".join(kinds)))
+    programs = {(t.instrument.gm_program, t.synth) for t in project.tracks if not t.is_audio and not t.instrument.is_percussion}
+    if len(programs) > len(MELODIC_CHANNELS):    # piu' strumenti diversi dei canali: qualcuno suona con uno vicino
+        e = Engine()
+        e.project = project
+        e.midi_bytes()
+        if e.replaced:
+            warn(0, 0, "unsupported",
+                 tr("L'app suona al massimo {n} strumenti diversi insieme: {tracks} suonano con uno simile.",
+                    n=len(MELODIC_CHANNELS), tracks=_names([r["name"] for r in e.replaced])))
     if audio:
         start, end = first.get("audio", (0, 0))
         warn(start, end, "unsupported",

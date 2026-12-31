@@ -69,3 +69,8 @@ test("oltre la fine non resta nessuna nota", () => {
   const [, music] = tracks(MidiCut.from(smf(), 5000));
   assert.strictEqual(music.filter((e) => e.kind === "on").length, 0);
 });
+
+test("gli strumenti scelti dal file, senza doppioni", () => {
+  assert.deepStrictEqual(MidiCut.programs(smf()), [{ channel: 0, bank: null, program: 5 }]);
+  assert.deepStrictEqual(MidiCut.programs(MidiCut.from(smf(), 960)), [{ channel: 0, bank: null, program: 5 }]);
+});

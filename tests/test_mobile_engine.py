@@ -1070,3 +1070,101 @@ def test_chord_chart_says_each_chord_once_and_reads_arpeggios_and_rootless_voici
     assert [c[2] for c in pop[:2]] == ["G", "C"], pop[:2]
     fusion = e.chord_chart(e.quick_song({"genre": "fusion", "seed": 1, "duration": 30, "key": "G"})["text"])
     assert fusion[0][2] == "G13" and fusion[0][1] >= 12, fusion[:4]         # il vamp: il basso si muove, l'accordo resta uno
+
+
+# ---------------------------------------------------------------- oltre 15 parti melodiche
+
+def mobile_engine():
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "mobile"))
+    import engine
+    return engine
+
+
+def _parts_song(parts, bars=2):
+    """parts: [(nome, programma, note, riga del Mixer)]"""
+    head = "ST: 2.8\n\nTempo: 120\nMetrica: 4/4\n\n"
+    instruments = "".join(f"Strumento S{p}:\n  program={p} percussione=no ottava=4 range=0-127 poly=si voicing=spread\n\n"
+                          for p in dict.fromkeys(p for _, p, _, _ in parts))
+    tracks = "".join(f"Traccia {n} [S{p}]:\n" + f"  {notes} |\n" * bars + "\n" for n, p, notes, _ in parts)
+    mixer = "".join(f"Mixer {n}:\n  {m}\n\n" for n, _, _, m in parts if m)
+    return head + instruments + tracks + mixer
+
+
+def _channels(data):
+    import mido
+    programs, played, ports = {}, {}, set()
+    for track in mido.MidiFile(file=io.BytesIO(data)).tracks:
+        for m in track:
+            if m.type == "program_change":
+                programs.setdefault(m.channel, set()).add(m.program)
+            elif m.type == "note_on" and m.velocity:
+                played.setdefault(track.name, set()).add(m.channel)
+            elif m.type == "midi_port":
+                ports.add(m.port)
+    return programs, played, ports
+
+
+def test_more_than_fifteen_parts_share_channels_by_instrument():
+    notes = "4: C E G E"
+    parts = [(f"P{i}", [0, 40, 56, 73][i % 4], notes, "") for i in range(20)]
+    e = mobile_engine().Engine()
+    e.load(_parts_song(parts), "x")
+    programs, played, ports = _channels(e.midi_bytes())
+    assert not ports and all(len(p) == 1 for p in programs.values())      # un canale, uno strumento
+    assert e.replaced == [] and played and set(played) <= {n for n, *_ in parts}
+    for name, program, *_ in parts:
+        for channel in played.get(name, ()):
+            assert channel != 9 and programs[channel] == {program}
+    # con mute, trasposizione e metronomo vale lo stesso, e il brano resta lungo uguale
+    import mido
+    length = mido.MidiFile(file=io.BytesIO(e._base_midi())).length
+    for data in (e.midi_bytes(), e.midi_bytes(2, ["P0", "P1"], True), e.midi_bytes(0, [n for n, *_ in parts])):
+        assert not _channels(data)[2] and abs(mido.MidiFile(file=io.BytesIO(data)).length - length) < 0.6
+    assert not {"P0", "P1"} & set(_channels(e.midi_bytes(0, ["P0", "P1"]))[1])
+
+
+def test_fifteen_parts_or_fewer_are_left_alone():
+    e = mobile_engine().Engine()
+    e.load(_parts_song([(f"P{i}", i, "4: C E G E", "") for i in range(15)]), "x")
+    assert e.midi_bytes() == e._base_midi() and e.replaced == []
+
+
+def test_shared_channel_keeps_the_balance_and_the_doubled_notes():
+    import mido
+    from collections import defaultdict
+    parts = [(f"P{i}", i, "4: C E G E", "") for i in range(14)]
+    parts += [("Forte", 48, "1: C", "volume: 100 pan: 0 mute: no solo: no"), ("Piano", 48, "2: C G", "volume: 50 pan: 0 mute: no solo: no")]
+    e = mobile_engine().Engine()
+    e.load(_parts_song(parts, 1), "x")
+    mid = mido.MidiFile(file=io.BytesIO(e.midi_bytes()))
+    velocity, on, sounding = defaultdict(list), [], defaultdict(int)
+    channel = next(m.channel for t in mid.tracks for m in t if m.type == "program_change" and m.program == 48)
+    for track in mid.tracks:
+        t = 0
+        for m in track:
+            t += m.time
+            if getattr(m, "channel", None) == channel and m.type in ("note_on", "note_off"):
+                on.append((t, m.type == "note_on" and m.velocity > 0, m.note))
+                if m.type == "note_on" and m.velocity:
+                    velocity[track.name].append(m.velocity)
+    for _, start, note in sorted(on):
+        sounding[note] += 1 if start else -1
+        assert 0 <= sounding[note] <= 1                                    # la stessa altezza mai due volte insieme
+    # do e sol sono due accordi: le note comuni suonano una volta sola, il sol tenuto forte copre quello piano
+    assert velocity["Forte"] == [80, 80, 80]
+    assert velocity["Piano"] == [20, 20]                                   # 40 al volume 50 = 20 al volume 100
+
+
+def test_too_many_different_instruments_use_a_similar_one_with_a_warning():
+    parts = [(f"P{p}", p, "4: C E G E", "") for p in (73, 68, 71, 70, 66, 65, 60, 56, 57, 47, 8, 46, 48, 45, 0, 24, 33)]
+    text = _parts_song(parts)
+    e = mobile_engine().Engine()
+    e.load(text, "x")
+    e.midi_bytes()
+    assert len(e.replaced) == 2
+    for r in e.replaced:
+        assert mobile_engine()._timbre(r["program"]) == mobile_engine()._timbre(r["as"])
+    assert "P47" not in {r["name"] for r in e.replaced}                    # i timpani non diventano un pizzicato
+    found = [w["message"] for w in mobile_engine().check_text(text, "x")["warnings"] if "15" in w["message"]]
+    assert len(found) == 1 and all(r["name"] in found[0] for r in e.replaced)
+    assert not [w for w in mobile_engine().check_text(_parts_song(parts[:15]), "x")["warnings"] if "15" in w["message"]]

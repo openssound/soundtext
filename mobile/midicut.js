@@ -101,7 +101,29 @@ const MidiCut = (() => {
     return Uint8Array.from(out);
   }
 
-  return { from, parseTrack, u16, u32 };
+  // Gli strumenti che il file sceglie, senza doppioni: [{channel, bank (null se non lo dice), program}]
+  function programs(bytes) {
+    const found = new Map();
+    const count = u16(bytes, 10);
+    let at = 14;
+    for (let k = 0; k < count; k++) {
+      const len = u32(bytes, at + 4);
+      const banks = {};
+      for (const ev of parseTrack(bytes, at + 8, at + 8 + len)) {
+        if (ev.kind !== "control") continue;
+        const channel = ev.data[0] & 15, type = ev.data[0] & 0xf0;
+        if (type === 0xb0 && ev.data[1] === 0) banks[channel] = ev.data[2];
+        else if (type === 0xc0) {
+          const bank = channel in banks ? banks[channel] : null;
+          found.set(`${channel}/${bank}/${ev.data[1]}`, { channel, bank, program: ev.data[1] });
+        }
+      }
+      at += 8 + len;
+    }
+    return [...found.values()];
+  }
+
+  return { from, programs, parseTrack, u16, u32 };
 })();
 
 if (typeof module !== "undefined") module.exports = { MidiCut };
