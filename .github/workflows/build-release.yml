@@ -142,7 +142,7 @@ jobs:
       # i repo dell'account) fosse esaurita, facendo fallire l'upload anche
       # a build riuscita (vedi git log per i tentativi precedenti).
       - name: Pubblica gli asset sulla Release GitHub
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3
+        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3
         with:
           files: |
             SoundText-windows-*.zip
@@ -246,7 +246,7 @@ jobs:
           ./appimagetool-x86_64.AppImage AppDir SoundText-linux-${{ github.ref_name }}.AppImage
 
       - name: Pubblica l'AppImage sulla Release GitHub
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3
+        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3
         with:
           files: |
             SoundText-linux-*.AppImage
@@ -351,7 +351,7 @@ jobs:
           rm -f "$RUNNER_TEMP/chiave_api.p8"
 
       - name: Pubblica la .dmg sulla Release GitHub
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3
+        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3
         with:
           files: |
             SoundText-macos-*.dmg
@@ -393,7 +393,7 @@ jobs:
           mv SoundText-portable-linux-x64.tar.gz "SoundText-linux-portable-${TAG}.tar.gz"
 
       - name: Pubblica il portable sulla Release GitHub
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3
+        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3
         with:
           tag_name: ${{ env.TAG }}
           files: |
