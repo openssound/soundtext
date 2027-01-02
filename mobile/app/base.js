@@ -194,7 +194,7 @@ function openDoc(doc) {
   state.song = null;
   if (doc.kind !== "link" && /(^|[#&])b=/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search);
   state.semitones = 0;
-  $("trans").value = 0; $("transOut").value = "0";
+  clearTimeout(transposeTimer); $("trans").value = 0; $("transOut").value = "0"; stepperLimits("trans");
   state.muted.clear();
   state.solo.clear();
   state.loop = { a: null, b: null, on: false };

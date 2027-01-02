@@ -60,6 +60,25 @@ async function whereText(beat) {
   return section ? `${base}, ${section.name}` : base;
 }
 
+// «battuta 6 di 32» e la sezione, fra le frecce di «Vai a». Le sezioni sono quelle gia' chieste al motore (navRefresh)
+function renderNav(beat) {
+  const total = state.song ? state.timeline.bars.length : 0;
+  const here = total ? t("battuta {n} di {total}", { n: barNumber(Math.max(0, beat)), total }) : "–";
+  if ($("navGoto").textContent !== here) {
+    $("navGoto").textContent = here;
+    $("navGoto").setAttribute("aria-label", total ? `${here}. ${t("Vai alla battuta…")}` : t("Vai alla battuta…"));
+  }
+  const known = state.doc && state.sectionsFor && state.sectionsFor.text === state.doc.text ? state.sectionsFor.list : [];
+  const section = sectionAt(known, Math.max(0, beat));
+  const name = section ? section.name : known.length ? "–" : t("nessuna sezione");
+  if ($("navSection").textContent !== name) $("navSection").textContent = name;
+}
+
+async function navRefresh() {
+  await sectionsOfSong();
+  renderNav(Math.max(0, await currentBeat()));
+}
+
 async function navAnnounce(beat) {
   const text = await whereText(beat);
   $("navSay").textContent = "";

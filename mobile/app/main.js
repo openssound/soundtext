@@ -86,10 +86,13 @@ async function main() {
     if (f) openFile(f).catch(showError);
   };
   $("play").onclick = () => play();
-  $("speed").oninput = (ev) => setSpeed(Number(ev.target.value));
-  $("trans").onchange = (ev) => setTranspose(Number(ev.target.value)).catch(showError);
-  $("trans").oninput = (ev) => { $("transOut").value = ev.target.value; };
-  $("follow").onchange = () => { lastFollow = -1; };
+  setupStepper("speed", setSpeed);
+  setupStepper("trans", transposeSoon);
+  $("loopOpen").onclick = () => {
+    $("loopBox").hidden = !$("loopBox").hidden;
+    $("loopOpen").setAttribute("aria-expanded", String(!$("loopBox").hidden));
+  };
+  setupSettings();
   $("scoreTracks").onchange = (ev) => { score.choice = ev.target.value; showScore().catch(showError); };
   $("zoomOut").onclick = () => setScoreScale(-1);
   $("zoomIn").onclick = () => setScoreScale(1);
@@ -178,7 +181,7 @@ async function main() {
   }
 }
 
-// La scelta della lingua (in fondo alla schermata Brani): l'app si
+// La scelta della lingua (in Impostazioni): l'app si
 // ricarica nella nuova lingua.
 function setupLanguageChoice() {
   const sel = $("language");

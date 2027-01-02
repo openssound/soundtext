@@ -123,6 +123,7 @@ async function undoBalance() {
 }
 
 function setupBalance() {
-  $("balance").onclick = () => balanceVolumes().catch(showError);
+  // la spiegazione compare quando serve: dopo averlo toccato
+  $("balance").onclick = () => { $("balanceHelp").hidden = false; balanceVolumes().catch(showError); };
   $("balanceUndo").onclick = () => undoBalance().catch(showError);
 }

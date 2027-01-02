@@ -148,6 +148,7 @@ function backupSay(text, error = false) {
   const el = $("backupStatus");
   el.textContent = text;
   el.classList.toggle("error", error);
+  if (!$("settingsDialog").open) setStatus(text, error);      // la copia chiesta dal promemoria, in Brani
 }
 
 function renderBackupNote() {

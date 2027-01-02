@@ -152,6 +152,23 @@ function setupVibration() {
   box.onchange = () => { try { localStorage.setItem(VIBRATE_KEY, box.checked ? "si" : "no"); } catch (e) {} };
 }
 
+// Le Impostazioni: cio' che vale per tutta l'app. group: il riquadro da aprire e mostrare subito
+function openSettings(group) {
+  const dialog = $("settingsDialog");
+  if (!dialog.open) dialog.showModal();
+  $("settingsBody").scrollTop = 0;
+  if (!group) return;
+  $(group).open = true;
+  $(group).scrollIntoView({ block: "start" });
+  $(group).querySelector("summary").focus({ preventScroll: true });
+}
+
+function setupSettings() {
+  $("settingsOpen").onclick = () => openSettings();
+  $("settingsClose").onclick = () => $("settingsDialog").close();
+  $("nowSounds").onclick = () => openSettings("sfBox");
+}
+
 function setupSystem() {
   setupLaunchFiles();
   setupMediaSession();

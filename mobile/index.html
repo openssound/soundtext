@@ -23,6 +23,7 @@
   <h1 id="title">SoundText</h1>
   <span id="badge" class="badge" hidden></span>
   <button id="copyShared" class="copy-shared" hidden data-i18n>Fai una copia</button>
+  <button id="settingsOpen" class="settings-open" aria-label="Impostazioni" title="Impostazioni"><span aria-hidden="true">⚙</span></button>
 </header>
 
 <div id="engineLoading" class="sounds-loading" role="status" aria-live="assertive">
@@ -58,9 +59,6 @@
     <p id="noSongs" class="hint" data-i18n>Ancora nessun brano: creane uno nuovo, apri un file .st o modifica un esempio.</p>
     <h2 id="examplesTitle" data-i18n>Esempi</h2>
     <ul id="examples" class="songs"></ul>
-    <label class="language"><span data-i18n>Lingua</span>
-      <select id="language"></select>
-    </label>
     <div id="backupNote" class="backup-note" role="region" aria-label="Copia di sicurezza" hidden>
       <p id="backupNoteText"></p>
       <div class="actions">
@@ -69,22 +67,6 @@
         <button id="backupNoteOff" data-i18n>Non ricordarmelo più</button>
       </div>
     </div>
-    <details class="opts" id="dataBox">
-      <summary data-i18n>Copia di sicurezza e privacy</summary>
-      <p class="hint" data-i18n>I brani stanno solo su questo telefono. Se cancelli i dati del browser spariscono: fai ogni tanto una copia.</p>
-      <div class="actions">
-        <button id="backupExport" data-i18n>Esporta tutti i brani</button>
-        <label class="button"><span data-i18n>Importa brani…</span><input id="backupImportFile" type="file" multiple accept=".zip,.st,application/zip,application/octet-stream,text/plain"></label>
-      </div>
-      <label class="check"><input id="backupRemind" type="checkbox" checked> <span data-i18n>Ricordami di fare la copia</span></label>
-      <p id="backupStatus" class="hint" role="status" aria-live="polite"></p>
-      <p id="storageInfo" class="hint"></p>
-      <h3 data-i18n>Privacy</h3>
-      <p class="hint" data-i18n>I tuoi brani restano sul tuo telefono: SoundText non ha un server e non raccoglie dati. Un link condiviso contiene il brano e lo vede solo chi lo riceve. La voce e il microfono sono elaborati sul telefono e non vengono inviati.</p>
-      <h3 data-i18n>Informazioni</h3>
-      <p id="buildInfo" class="hint" role="status"></p>
-      <p class="hint" data-i18n>SoundText è software libero (GPL v3). L'app usa FluidSynth (LGPL, con libsndfile, libogg e libvorbis: LGPL e BSD) con il SoundFont TimGM6mb (GPL), Pyodide (MPL), verovio (LGPL), Vosk (Apache 2.0). I pacchetti di strumenti sono costruiti da VSCO 2 CE e VCSL (Versilian Studios, CC0), FreePats (CC0), Karoryfer Samples e D. Smolken (CC0), Splendid Grand Piano (pubblico dominio), il Wurlitzer EP200 di Greg Sullivan (CC BY 3.0) e suoni generati.</p>
-    </details>
   </section>
 
   <!-- Testo -->
@@ -198,67 +180,65 @@
   <!-- Lettore -->
   <section id="view-lettore" class="view" aria-label="Lettore">
     <div class="controls">
-      <label><span data-i18n>Velocità</span> <output id="speedOut" aria-hidden="true">100%</output>
-        <input id="speed" type="range" min="50" max="100" step="5" value="100" aria-label="Velocità" aria-valuetext="100%">
-      </label>
-      <label><span data-i18n>Trasposizione</span> <output id="transOut" aria-hidden="true">0</output>
-        <input id="trans" type="range" min="-6" max="6" step="1" value="0" aria-label="Trasposizione" aria-valuetext="0">
-      </label>
-      <label class="inline"><span data-i18n>Segui la traccia</span>
-        <select id="follow"></select>
-      </label>
+      <div class="stepper" role="group" aria-label="Velocità">
+        <span data-i18n>Velocità</span>
+        <input id="speed" type="range" min="50" max="100" step="5" value="100" hidden>
+        <button id="speedLess" aria-label="Più lento">−</button>
+        <output id="speedOut" aria-live="polite">100%</output>
+        <button id="speedMore" aria-label="Più veloce">+</button>
+      </div>
+      <div class="stepper" role="group" aria-label="Trasposizione">
+        <span data-i18n>Trasposizione</span>
+        <input id="trans" type="range" min="-6" max="6" step="1" value="0" hidden>
+        <button id="transLess" aria-label="Un semitono sotto">−</button>
+        <output id="transOut" aria-live="polite">0</output>
+        <button id="transMore" aria-label="Un semitono sopra">+</button>
+      </div>
     </div>
-    <h2 id="mixerTitle" data-i18n>Tracce</h2>
-    <ul id="mixer" class="mixer" aria-labelledby="mixerTitle"></ul>
-    <p class="row balance-row">
-      <button id="balance" type="button"><span aria-hidden="true">⚖ </span><span data-i18n>Bilancia i volumi</span></button>
-      <button id="balanceUndo" type="button" hidden data-i18n>Annulla il bilanciamento</button>
-    </p>
-    <p class="hint" data-i18n>Ogni traccia suonata da sola, col suo suono, si porta al livello del suo ruolo rispetto alla melodia: basso e batteria appena sotto, gli accompagnamenti più sotto, il tappeto in fondo. Nei brani in 60 secondi succede da solo.</p>
-    <h2 id="navTitle" data-i18n>Vai a</h2>
-    <div class="studio-open" role="group" aria-labelledby="navTitle">
-      <button id="navPrevBar" data-i18n>Battuta precedente</button>
-      <button id="navNextBar" data-i18n>Battuta successiva</button>
-      <button id="navPrevSection" data-i18n>Sezione precedente</button>
-      <button id="navNextSection" data-i18n>Sezione successiva</button>
-      <button id="navGoto" data-i18n>Vai alla battuta…</button>
+    <div class="pills">
+      <label class="pill"><input id="metronome" type="checkbox"><span data-i18n>Metronomo</span></label>
+      <button id="loopOpen" class="pill-button" aria-expanded="false" aria-controls="loopBox"></button>
+      <label class="pill"><input id="effectsOn" type="checkbox"><span data-i18n>Effetti</span></label>
     </div>
-    <p id="navSay" class="visually-hidden" role="status" aria-live="polite"></p>
-    <label class="check"><input id="speakVoice" type="checkbox" checked> <span data-i18n>Leggi con la voce del telefono (spegni se usi uno screen reader)</span></label>
-    <h2 id="loopTitle" data-i18n>Ripeti un tratto</h2>
-    <div class="loop" role="group" aria-labelledby="loopTitle">
+    <div id="loopBox" class="loop" role="group" aria-label="Ripeti un tratto" hidden>
       <button id="loopA" aria-label="A: inizio della battuta che suona">A</button>
       <button id="loopB" aria-label="B: fine della battuta che suona">B</button>
       <span id="loopOut" class="loop-out" aria-live="polite" data-i18n>nessun tratto</span>
       <button id="loopOn" aria-pressed="false" disabled data-i18n>Ripeti A–B</button>
     </div>
-    <label class="check"><input id="metronome" type="checkbox"> <span data-i18n>Metronomo</span></label>
-    <label class="check"><input id="effectsOn" type="checkbox"> <span data-i18n>Effetti del brano (riverbero, compressore, EQ…)</span></label>
-    <label class="check"><input id="vibrate" type="checkbox"> <span data-i18n>Vibrazione leggera sul metronomo</span></label>
-    <h2 id="studioTitle" data-i18n>Studio</h2>
-    <div class="studio-open" role="group" aria-labelledby="studioTitle">
-      <button id="playAlongOpen" disabled data-i18n>Suona con la base…</button>
-      <button id="chartOpen" disabled data-i18n>Vista accordi…</button>
-      <button id="tunerOpen" data-i18n>Accordatore…</button>
+    <div>
+      <h2 id="mixerTitle" data-i18n>Tracce</h2>
+      <select id="follow" hidden></select>
+      <ul id="mixer" class="mixer" aria-labelledby="mixerTitle"></ul>
+      <p class="row balance-row">
+        <button id="balance" type="button" aria-describedby="balanceHelp"><span aria-hidden="true">⚖ </span><span data-i18n>Bilancia i volumi</span></button>
+        <button id="balanceUndo" type="button" hidden data-i18n>Annulla il bilanciamento</button>
+      </p>
+      <p id="balanceHelp" class="hint" hidden data-i18n>Ogni traccia suonata da sola, col suo suono, si porta al livello del suo ruolo rispetto alla melodia: basso e batteria appena sotto, gli accompagnamenti più sotto, il tappeto in fondo. Nei brani in 60 secondi succede da solo.</p>
     </div>
-    <button id="exportOpen" class="export-open" disabled data-i18n>Esporta audio e clip…</button>
-    <details class="opts sf-box" id="sfBox">
-      <summary data-i18n>SoundFont</summary>
-      <p class="hint" data-i18n>Un SoundFont .sf2 o .sf3 (compresso) dal telefono suona al posto di quello incluso, e dal mixer si può dare un SoundFont diverso a una traccia. I file restano sul telefono. Le percussioni suonano sempre dal predefinito. Un file .sf3 pesa molto meno di un .sf2 con gli stessi campioni.</p>
-      <label class="check"><input id="sfAuto" type="checkbox" checked> <span data-i18n>Scegli da solo il pacchetto adatto al brano</span></label>
-      <label class="check"><input id="sfAutoDl" type="checkbox" checked> <span data-i18n>Scarica da solo i pacchetti consigliati (solo con il Wi-Fi)</span></label>
-      <div id="sfPacks"></div>
-      <ul id="sfList" class="sf-list"></ul>
-      <p id="sfHint" class="hint" data-i18n>Ancora nessun SoundFont tuo.</p>
-      <label class="button"><span data-i18n>Carica SoundFont…</span><input id="sfFile" type="file" accept=".sf2,.sf3,application/octet-stream"></label>
-      <p id="sfStatus" class="hint" role="status" aria-live="polite"></p>
-    </details>
-    <details class="opts">
-      <summary data-i18n>Avanzate</summary>
-      <label><input id="unlockAudio" type="checkbox" checked> <span data-i18n>elemento &lt;audio&gt; silenzioso al primo tocco (rimedio per l'interruttore silenzioso)</span></label>
-      <label><input id="audioSession" type="checkbox" checked> navigator.audioSession.type = "playback" (Safari 17+)</label>
-      <p class="hint"><a href="diagnostica.html" data-i18n>Diagnostica</a> · <span data-i18n>motore:</span> <span id="engineState"></span></p>
-    </details>
+    <div role="group" aria-labelledby="navTitle">
+      <h2 id="navTitle" data-i18n>Vai a</h2>
+      <div class="nav-row">
+        <button id="navPrevBar" aria-label="Battuta precedente">‹</button>
+        <button id="navGoto" class="nav-here"></button>
+        <button id="navNextBar" aria-label="Battuta successiva">›</button>
+      </div>
+      <div class="nav-row">
+        <button id="navPrevSection" aria-label="Sezione precedente">‹</button>
+        <span id="navSection" class="nav-here"></span>
+        <button id="navNextSection" aria-label="Sezione successiva">›</button>
+      </div>
+      <p id="navSay" class="visually-hidden" role="status" aria-live="polite"></p>
+    </div>
+    <div role="group" aria-labelledby="studioTitle">
+      <h2 id="studioTitle" data-i18n>Studio ed esportazione</h2>
+      <div class="studio-open">
+        <button id="playAlongOpen" disabled data-i18n>Suona con la base…</button>
+        <button id="chartOpen" disabled data-i18n>Vista accordi…</button>
+        <button id="tunerOpen" data-i18n>Accordatore…</button>
+        <button id="exportOpen" disabled data-i18n>Esporta audio e clip…</button>
+      </div>
+    </div>
   </section>
 </main>
 
@@ -269,7 +249,7 @@
   <div class="now">
     <div id="nowName" class="name">–</div>
     <div id="status" role="status" class="status" data-i18n>Avvio del motore…</div>
-    <div id="nowSounds" class="status sounds-in-use" hidden></div>
+    <button id="nowSounds" class="status sounds-in-use" hidden></button>
   </div>
   <div id="pos" class="pos"></div>
 </section>
@@ -456,6 +436,58 @@
     </div>
   </div>
   <button id="exportClose" class="sheet-close" data-i18n>Chiudi</button>
+</dialog>
+
+<!-- Impostazioni: cio' che vale per tutta l'app (l'ingranaggio in alto; la riga «Suoni» del mini lettore apre quelle dei suoni) -->
+<dialog id="settingsDialog" class="pad-sheet quick-sheet" aria-labelledby="settingsTitle">
+  <div class="quick-head">
+    <h2 id="settingsTitle" tabindex="-1" autofocus data-i18n>Impostazioni</h2>
+    <button id="settingsClose" data-i18n>Chiudi</button>
+  </div>
+  <div id="settingsBody" class="quick-body">
+    <label class="language"><span data-i18n>Lingua</span>
+      <select id="language"></select>
+    </label>
+    <details id="sfBox" class="quick-group opts">
+      <summary data-i18n>Suoni</summary>
+      <p class="hint" data-i18n>Un SoundFont .sf2 o .sf3 (compresso) dal telefono suona al posto di quello incluso, e dal mixer si può dare un SoundFont diverso a una traccia. I file restano sul telefono. Le percussioni suonano sempre dal predefinito. Un file .sf3 pesa molto meno di un .sf2 con gli stessi campioni.</p>
+      <label class="check"><input id="sfAuto" type="checkbox" checked> <span data-i18n>Scegli da solo il pacchetto adatto al brano</span></label>
+      <label class="check"><input id="sfAutoDl" type="checkbox" checked> <span data-i18n>Scarica da solo i pacchetti consigliati (solo con il Wi-Fi)</span></label>
+      <div id="sfPacks"></div>
+      <ul id="sfList" class="sf-list"></ul>
+      <p id="sfHint" class="hint" data-i18n>Ancora nessun SoundFont tuo.</p>
+      <label class="button"><span data-i18n>Carica SoundFont…</span><input id="sfFile" type="file" accept=".sf2,.sf3,application/octet-stream"></label>
+      <p id="sfStatus" class="hint" role="status" aria-live="polite"></p>
+    </details>
+    <details id="listenBox" class="quick-group opts">
+      <summary data-i18n>Ascolto</summary>
+      <label class="check"><input id="speakVoice" type="checkbox" checked> <span data-i18n>Leggi con la voce del telefono (spegni se usi uno screen reader)</span></label>
+      <label class="check"><input id="vibrate" type="checkbox"> <span data-i18n>Vibrazione leggera sul metronomo</span></label>
+    </details>
+    <details id="dataBox" class="quick-group opts">
+      <summary data-i18n>Copia di sicurezza</summary>
+      <p class="hint" data-i18n>I brani stanno solo su questo telefono. Se cancelli i dati del browser spariscono: fai ogni tanto una copia.</p>
+      <div class="actions">
+        <button id="backupExport" data-i18n>Esporta tutti i brani</button>
+        <label class="button"><span data-i18n>Importa brani…</span><input id="backupImportFile" type="file" multiple accept=".zip,.st,application/zip,application/octet-stream,text/plain"></label>
+      </div>
+      <label class="check"><input id="backupRemind" type="checkbox" checked> <span data-i18n>Ricordami di fare la copia</span></label>
+      <p id="backupStatus" class="hint" role="status" aria-live="polite"></p>
+      <p id="storageInfo" class="hint"></p>
+    </details>
+    <details id="privacyBox" class="quick-group opts">
+      <summary data-i18n>Privacy e informazioni</summary>
+      <p class="hint" data-i18n>I tuoi brani restano sul tuo telefono: SoundText non ha un server e non raccoglie dati. Un link condiviso contiene il brano e lo vede solo chi lo riceve. La voce e il microfono sono elaborati sul telefono e non vengono inviati.</p>
+      <p id="buildInfo" class="hint" role="status"></p>
+      <p class="hint" data-i18n>SoundText è software libero (GPL v3). L'app usa FluidSynth (LGPL, con libsndfile, libogg e libvorbis: LGPL e BSD) con il SoundFont TimGM6mb (GPL), Pyodide (MPL), verovio (LGPL), Vosk (Apache 2.0). I pacchetti di strumenti sono costruiti da VSCO 2 CE e VCSL (Versilian Studios, CC0), FreePats (CC0), Karoryfer Samples e D. Smolken (CC0), Splendid Grand Piano (pubblico dominio), il Wurlitzer EP200 di Greg Sullivan (CC BY 3.0) e suoni generati.</p>
+    </details>
+    <details id="advancedBox" class="quick-group opts">
+      <summary data-i18n>Avanzate</summary>
+      <label><input id="unlockAudio" type="checkbox" checked> <span data-i18n>elemento &lt;audio&gt; silenzioso al primo tocco (rimedio per l'interruttore silenzioso)</span></label>
+      <label><input id="audioSession" type="checkbox" checked> navigator.audioSession.type = "playback" (Safari 17+)</label>
+      <p class="hint"><a href="diagnostica.html" data-i18n>Diagnostica</a> · <span data-i18n>motore:</span> <span id="engineState"></span></p>
+    </details>
+  </div>
 </dialog>
 
 <!-- Un brano in 60 secondi: genere, atmosfera e durata (e, nel modo dettagliato, tutto il resto) -->

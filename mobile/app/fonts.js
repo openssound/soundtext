@@ -235,6 +235,7 @@ function renderSoundsInUse() {
   if (!names.includes(bottom) && !(allInOneInstalled() && names.length)) names.push(bottom);
   line.textContent = t("Suoni: {names}", { names: names.join(" + ") });
   line.title = line.textContent;
+  line.setAttribute("aria-label", `${line.textContent}. ${t("Apri le impostazioni dei suoni")}`);
   line.hidden = false;
   const inDialog = $("quickSounds");                  // la stessa riga nel dialogo «Un brano in 60 secondi», sotto il riepilogo
   if (inDialog) { inDialog.textContent = line.textContent; inDialog.hidden = $("quickResult").hidden; }
@@ -390,25 +391,30 @@ async function removeFont(id) {
   renderMidi().catch(showError);
 }
 
-// Il menu di una traccia nel mixer: Predefinito o uno dei SoundFont dell'utente
-function fontSelectFor(track) {
-  if (!fonts.list.some((f) => !isBaseFont(f)) || track.percussion) return null;
-  const select = document.createElement("select");
-  select.className = "sfsel";
-  select.setAttribute("aria-label", t("SoundFont di {name}", { name: track.name }));
-  select.add(new Option(t("SoundFont: predefinito"), ""));
-  for (const f of fonts.list) if (!isBaseFont(f)) select.add(new Option(f.title && f.title !== f.name ? f.title : f.name, f.name));
-  select.value = (state.doc && state.doc.fonts && state.doc.fonts[track.name]) || "";
-  if (select.value !== ((state.doc && state.doc.fonts && state.doc.fonts[track.name]) || "")) select.value = "";
-  select.onchange = () => {
-    const doc = state.doc;
-    if (!doc) return;
-    doc.fonts = doc.fonts || {};
-    if (select.value) doc.fonts[track.name] = select.value; else delete doc.fonts[track.name];
-    saveDoc().catch(() => {});
-    renderMidi().catch(showError);
-  };
-  return select;
+// Il SoundFont di una traccia: "" il predefinito, altrimenti il nome di uno di quelli dell'utente. Si sceglie dal menu «⋯» del
+// mixer; quello scelto si vede accanto al nome della traccia.
+const fontChoices = () => fonts.list.filter((f) => !isBaseFont(f));
+
+function trackFont(name) {
+  const chosen = (state.doc && state.doc.fonts && state.doc.fonts[name]) || "";
+  return fontChoices().some((f) => f.name === chosen) ? chosen : "";
+}
+
+function setTrackFont(name, font) {
+  const doc = state.doc;
+  if (!doc) return;
+  doc.fonts = doc.fonts || {};
+  if (font) doc.fonts[name] = font; else delete doc.fonts[name];
+  saveDoc().catch(() => {});
+  renderMixer();
+  renderSoundsInUse();
+  renderMidi().catch(showError);
+}
+
+function chooseTrackFont(name) {
+  const now = trackFont(name);
+  const item = (label, value) => [(value === now ? "✓ " : "") + label, () => setTrackFont(name, value)];
+  sheet(t("SoundFont di {name}", { name }), [item(t("SoundFont: predefinito"), ""), ...fontChoices().map((f) => item(fontLabel(f), f.name))]);
 }
 
 // ------------------------------------------------------------ i pacchetti di strumenti

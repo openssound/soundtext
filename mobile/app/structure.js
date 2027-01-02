@@ -135,8 +135,17 @@ function trackActions(track) {
   if (track.plain) {
     actions.push([t("Apri nel Testo"), () => openInText(0)], [t("Dividi in sezioni"), splitIntoSections]);
   }
+  // dal mixer del Lettore: la traccia che il Testo segue mentre suona
+  if (track.index !== undefined) actions.push([t("Segui nel Testo mentre suona"), () => followTrack(track.index)]);
+  if (track.index !== undefined && !track.percussion && fontChoices().length) actions.push([t("Cambia SoundFont…"), () => chooseTrackFont(track.name)]);
   actions.push([t("Elimina la traccia"), () => deleteTrack(track.name), "danger"]);
   sheet(t("Traccia {name}", { name: track.name }), actions);
+}
+
+function followTrack(index) {
+  $("follow").value = String(index);
+  lastFollow = -1;
+  renderMixer();
 }
 
 async function deleteTrack(name) {

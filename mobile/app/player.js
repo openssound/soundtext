@@ -8,7 +8,10 @@ function setView(name) {
   if (name !== "testo") stopVoice();
   document.body.className = "view-" + name;
   if (name === "partitura") showScore().catch(showError);
-  if (name === "lettore" && state.doc) analyze().catch(() => {});     // le tracce del brano com'e' adesso
+  if (name === "lettore" && state.doc) {
+    analyze().catch(() => {});                     // le tracce del brano com'e' adesso
+    navRefresh().catch(() => {});
+  }
   if (name === "crea") showCrea().catch(showError);
   if (name === "struttura") showStructure().catch(showError);
   for (const b of document.querySelectorAll(".tabs button")) {
@@ -250,10 +253,39 @@ function setPlayButton() {
   if (typeof updateMediaSession === "function") updateMediaSession();
 }
 
+// ---- i comandi − e +: il valore sta in un cursore nascosto, che ne conosce i limiti e il passo
+
+function stepperLimits(id) {
+  const input = $(id);
+  $(id + "Less").disabled = Number(input.value) <= Number(input.min);
+  $(id + "More").disabled = Number(input.value) >= Number(input.max);
+}
+
+function setupStepper(id, apply) {
+  const step = (up) => {
+    const button = $(id + (up ? "More" : "Less"));
+    if (up) $(id).stepUp(); else $(id).stepDown();
+    apply(Number($(id).value));
+    stepperLimits(id);
+    if (button.disabled) $(id + (up ? "Less" : "More")).focus();      // arrivati in fondo il pulsante si spegne: il fuoco non si perde
+  };
+  $(id + "Less").onclick = () => step(false);
+  $(id + "More").onclick = () => step(true);
+  stepperLimits(id);
+}
+
+let transposeTimer = null;
+// Toccando + piu' volte di fila il brano si rifa' una volta sola, all'ultimo valore
+function transposeSoon(semitones) {
+  $("transOut").value = (semitones > 0 ? "+" : "") + semitones;
+  clearTimeout(transposeTimer);
+  transposeTimer = setTimeout(() => setTranspose(semitones).catch(showError), 250);
+}
+
 async function setTranspose(semitones) {
   state.semitones = semitones;
   $("transOut").value = (semitones > 0 ? "+" : "") + semitones;
-  $("trans").setAttribute("aria-valuetext", t("{n} semitoni", { n: $("transOut").value }));
+  stepperLimits("trans");
   if (state.song) await renderMidi();
 }
 
@@ -335,7 +367,8 @@ function renderMixer() {
   list.innerHTML = "";
   const tracks = state.song ? state.song.info.tracks : [];
   const silent = new Set(silentTracks());
-  for (const track of tracks) {
+  const followed = Number($("follow").value);
+  for (const [index, track] of tracks.entries()) {
     const li = document.createElement("li");
     li.classList.toggle("silent", silent.has(track.name));
     const name = document.createElement("span");
@@ -344,6 +377,18 @@ function renderMixer() {
     if (track.instrument && track.instrument !== track.name) {
       const small = document.createElement("small");
       small.textContent = track.instrument;
+      name.append(small);
+    }
+    if (index === followed && tracks.length > 1) {
+      const mark = document.createElement("small");
+      mark.className = "followed";
+      mark.textContent = t("seguita nel Testo");
+      name.append(mark);
+    }
+    const font = track.percussion ? "" : trackFont(track.name);
+    if (font) {
+      const small = document.createElement("small");
+      small.textContent = "♪ " + fontLabel(fonts.list.find((f) => f.name === font));
       name.append(small);
     }
     const toggle = (label, set, aria) => {
@@ -364,14 +409,12 @@ function renderMixer() {
     const more = document.createElement("button");
     more.textContent = "⋯";
     more.setAttribute("aria-label", t("Altre azioni per la traccia {name}", { name: track.name }));
-    more.onclick = () => trackActions({ name: track.name, plain: false });
+    more.onclick = () => trackActions({ name: track.name, plain: false, index, percussion: track.percussion });
     li.append(more);
     let hold = null;
-    name.addEventListener("touchstart", () => { hold = setTimeout(() => trackActions({ name: track.name, plain: false }), 650); }, { passive: true });
+    name.addEventListener("touchstart", () => { hold = setTimeout(() => trackActions({ name: track.name, plain: false, index, percussion: track.percussion }), 650); }, { passive: true });
     for (const ev of ["touchend", "touchmove", "touchcancel"]) name.addEventListener(ev, () => clearTimeout(hold), { passive: true });
-    name.addEventListener("contextmenu", (e) => { e.preventDefault(); trackActions({ name: track.name, plain: false }); });
-    const sf = fontSelectFor(track);
-    if (sf) li.append(sf);
+    name.addEventListener("contextmenu", (e) => { e.preventDefault(); trackActions({ name: track.name, plain: false, index, percussion: track.percussion }); });
     list.append(li);
   }
 }
@@ -414,6 +457,7 @@ function positionText(beat) {
 }
 
 function showPosition(beat) {
+  renderNav(beat);
   const tl = state.timeline;
   if (!state.seeking) $("seek").value = String(Math.max(0, Math.min(beat, tl.length)));
   const where = tl.length > 0 ? positionText(beat) : "";
@@ -481,6 +525,9 @@ function renderLoop() {
   const ready = a != null && b != null;
   $("loopOn").disabled = !ready;
   $("loopOn").setAttribute("aria-pressed", String(ready && on));
+  const active = ready && on, first = ready ? barNumber(a) : 0, last = ready ? barNumber(b - 1e-6) : 0;
+  $("loopOpen").textContent = !active ? t("Ripeti tratto") : first === last ? t("Ripeti {n}", { n: first }) : t("Ripeti {n}", { n: `${first}–${last}` });
+  $("loopOpen").classList.toggle("on", active);
 }
 
 // Mentre suona: barra di avanzamento, fine di "▶ battuta", ritorno da B ad
@@ -663,7 +710,7 @@ document.addEventListener("visibilitychange", backgroundVisibility);
 function setSpeed(percent) {
   state.speed = percent / 100;
   $("speedOut").value = percent + "%";
-  $("speed").setAttribute("aria-valuetext", percent + "%");
+  stepperLimits("speed");
   if (state.synth) state.synth.setPlayerTempo(0, state.speed);
 }
 
