@@ -4528,6 +4528,26 @@ classification on your own recording, for a targeted calibration instead
 of trial and error; fixing the generated text by hand is always possible
 anyway.
 
+### From a whole recording to a song
+
+**Project → From audio to song...**: from a recording with several instruments (.wav, .mp3, .m4a) it works out melody,
+accompaniment, chords, bass and drums, to be corrected while listening. It is a starting point, not a copy: bass and drums
+come out best, the accompaniment is the least certain part. It works with songs in 4/4 at a constant tempo; swing and
+triplets do not come out well.
+
+1. **Tempo and bars**: **Hear the click** plays a click over the recording; it must fall on the beats, the louder one on the
+   start of the bar. If it does not, type the tempo, halve or double it, or move the start of the bar one beat at a time: the
+   analysis starts again by itself. A click on the recording plays from that point.
+2. **Chords**: one per half bar; those with a dashed border are uncertain. A click corrects it, also in every place with the
+   same chord: the accompaniment and the chords part follow.
+3. **The parts**: for each one, whether to put it in the song, the instrument and **Solo**. Filled notes are kept, outlined
+   ones are left out: a click removes them or puts them back. The accompaniment slider goes from the surest notes to all of
+   them; a note chosen by hand stays as it is. The **Chords** part is not a transcription: it holds the recognised chords.
+
+**Recording**, **Transcription** and **Together** are compared without losing the place, and every change is heard while the
+music goes on. **Create the song** opens a new song with the chosen parts. Closing the window does not lose the work: it is
+there when you open it again, as long as the program stays open.
+
 ## 26. MIDI Import/Export
 
 - **Project → Export → MIDI**: the whole ensemble (tracks audible according

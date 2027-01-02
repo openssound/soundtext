@@ -32,6 +32,9 @@ DIALOGS = {
     "tastiera": ("from gui.keyboard_play_dialog import KeyboardPlayDialog as D; "
                  "D(None, project=Project(name='t'), instrument_name='Piano', context_label='t')"),
     "audio": "from gui.audio_import_dialog import AudioImportDialog as D; D(None, Project(name='t'), 'Piano', 't')",
+    "da_audio_a_brano": "from gui.audio_song_dialog import AudioSongDialog as D; D(None)",
+    "correggi_accordo": ("from gui.audio_song_dialog import SongChordDialog as D; from core.audio_song import SongChord; "
+                         "D(None, SongChord(0, ''), 'Battuta 1', True)"),
     "libreria_midi": "from gui.midi_library_dialog import MidiLibraryDialog as D; D(None)",
     "giro_armonico": ("from gui.rhythm_generate_dialog import ChordProgressionDialog as D; "
                       "D(None, Project(name='t'), 'Piano', 't')"),

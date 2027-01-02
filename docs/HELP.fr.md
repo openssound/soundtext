@@ -4868,6 +4868,27 @@ d'inspecter les données brutes utilisées par la classification sur votre
 propre enregistrement, pour un calibrage ciblé plutôt qu'à tâtons ;
 corriger à la main le texte généré reste de toute façon toujours possible.
 
+### D'un enregistrement entier à un morceau
+
+**Projet → De l'audio au morceau...** : d'un enregistrement à plusieurs instruments (.wav, .mp3, .m4a), tire mélodie,
+accompagnement, accords, basse et batterie, à corriger en écoutant. C'est un point de départ, pas une copie : la basse et la
+batterie réussissent mieux, l'accompagnement est la partie la plus incertaine. Fonctionne avec les morceaux en 4/4 à tempo
+constant ; le swing et les triolets réussissent mal.
+
+1. **Tempo et mesures** : **Entendre le clic** joue un clic sur l'enregistrement ; il doit tomber sur les temps, le plus fort au
+   début de la mesure. Sinon, on écrit le tempo, on le divise ou le multiplie par deux, ou on déplace le début de la mesure d'un
+   temps à la fois : l'analyse repart toute seule. Un clic sur l'enregistrement fait écouter à partir de ce point.
+2. **Accords** : un par demi-mesure ; ceux à bordure en tirets sont incertains. Un clic le corrige, aussi partout où se trouve le
+   même accord : l'accompagnement et la partie des accords le suivent.
+3. **Les parties** : pour chacune, si on la met dans le morceau, l'instrument et **Solo**. Les notes pleines sont gardées, celles
+   qui n'ont que le contour sont écartées : un clic les enlève ou les remet. Le curseur de l'accompagnement va des notes les plus
+   sûres à toutes ; une note choisie à la main reste telle quelle. La partie **Accords** n'est pas une transcription : elle tient
+   les accords reconnus.
+
+**Enregistrement**, **Transcription** et **Ensemble** se comparent sans perdre le point, et chaque modification s'entend pendant
+que la musique continue. **Créer le morceau** ouvre un nouveau morceau avec les parties choisies. En fermant la fenêtre, le travail
+n'est pas perdu : on le retrouve en la rouvrant, tant que le programme reste ouvert.
+
 ## 26. Import/Export MIDI
 
 - **Projet → Exporter → MIDI** : tout l'ensemble (pistes audibles selon

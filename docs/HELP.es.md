@@ -4750,6 +4750,27 @@ datos en bruto que usa la clasificación sobre una grabación tuya, para una
 calibración específica en lugar de a base de pruebas; corregir a mano el
 texto generado siempre sigue siendo posible.
 
+### De una grabación completa a una canción
+
+**Proyecto → De audio a canción...**: de una grabación con varios instrumentos (.wav, .mp3, .m4a) obtiene melodía,
+acompañamiento, acordes, bajo y batería, para corregir escuchando. Es un punto de partida, no una copia: el bajo y la batería
+salen mejor, el acompañamiento es la parte más dudosa. Funciona con canciones en 4/4 a tempo constante; el swing y los
+tresillos no salen bien.
+
+1. **Tempo y compases**: **Oír el clic** toca un clic sobre la grabación; debe caer en los pulsos, el más fuerte al inicio del
+   compás. Si no es así, se escribe el tempo, se reduce a la mitad o se duplica, o se mueve el inicio del compás un tiempo cada
+   vez: el análisis vuelve a empezar solo. Un clic en la grabación hace escuchar desde ese punto.
+2. **Acordes**: uno por medio compás; los de borde discontinuo son dudosos. Un clic lo corrige, también en todos los puntos con
+   el mismo acorde: el acompañamiento y la parte de los acordes lo siguen.
+3. **Las partes**: para cada una, si incluirla en la canción, el instrumento y **Solo**. Las notas llenas se conservan, las que
+   solo tienen contorno se descartan: un clic las quita o las vuelve a poner. El control del acompañamiento va de las notas más
+   seguras a todas; una nota elegida a mano se queda como está. La parte **Acordes** no es una transcripción: mantiene los
+   acordes reconocidos.
+
+**Grabación**, **Transcripción** y **Juntas** se comparan sin perder el punto, y cada cambio se oye mientras la música continúa.
+**Crear la canción** abre una canción nueva con las partes elegidas. Al cerrar la ventana el trabajo no se pierde: sigue ahí al
+volver a abrirla, mientras el programa esté abierto.
+
 ## 26. Importar/Exportar MIDI
 
 - **Proyecto → Exportar → MIDI**: todo el conjunto (pistas audibles según

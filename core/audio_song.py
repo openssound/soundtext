@@ -913,22 +913,45 @@ def _drum_velocities(hits: List[Tuple[int, str, float]]) -> List[SongNote]:
 HIGH_SOUNDS = {"hihat": ("hihat",), "hihat_open": ("hihat_open",), "tambourine": ("hihat", "tambourine"), "ride": ("ride",)}
 
 
-def select_notes(analysis: SongAnalysis, choices: Optional[SongChoices] = None) -> Dict[str, List[SongNote]]:
-    """Le note di ogni parte con queste scelte. Immediata: non rifa' l'analisi. Una nota scelta a mano vale piu' del cursore."""
+@dataclass(frozen=True)
+class Candidate:
+    """Una nota possibile com'e' con le scelte di adesso. 'key' la indica quando la si sceglie a mano (SongChoices.by_hand)."""
+    key: Tuple[str, int, object]
+    note: SongNote
+    kept: bool
+
+
+def candidate_notes(analysis: SongAnalysis, choices: Optional[SongChoices] = None) -> Dict[str, List[Candidate]]:
+    """Tutte le note possibili di ogni parte, tenute e scartate: quelle da disegnare. Una nota scelta a mano vale piu' del cursore."""
     choices = choices or SongChoices()
     amount = min(100.0, max(0.0, choices.amount)) / 100
     comp = analysis.notes[COMP]
     wanted = round(len(comp) * (LEAST_SHARE + (1 - LEAST_SHARE) * amount))
     least = 1 - (wanted - 0.5) / max(1, len(comp))
+    out: Dict[str, List[Candidate]] = {}
+    for part in PARTS:
+        seen = set()
+        out[part] = []
+        for n in _held_chords(analysis, choices.chords) if part == HARMONY else analysis.notes[part]:
+            key = (part, *n.key)
+            kept = choices.by_hand.get(key, part != COMP or n.certainty >= least)
+            if part == COMP:
+                n = _on_chord(n, choices.chords)
+                if kept and (n.step, n.pitch) in seen:      # due note portate sulla stessa
+                    continue
+                if kept:
+                    seen.add((n.step, n.pitch))
+            elif part == MELODY and choices.melody_range is not None:
+                moved = _in_range(n, *choices.melody_range)
+                n, kept = moved or n, kept and moved is not None
+            out[part].append(Candidate(key, n, kept))
+    return out
 
-    def kept(part: str) -> List[SongNote]:
-        return [n for n in (_held_chords(analysis, choices.chords) if part == HARMONY else analysis.notes[part])
-                if choices.by_hand.get((part, *n.key), part != COMP or n.certainty >= least)]
 
-    out = {part: kept(part) for part in PARTS}
-    out[COMP] = _on_chords(out[COMP], choices.chords)
-    if choices.melody_range is not None:
-        out[MELODY] = _in_range(out[MELODY], *choices.melody_range)
+def select_notes(analysis: SongAnalysis, choices: Optional[SongChoices] = None) -> Dict[str, List[SongNote]]:
+    """Le note di ogni parte con queste scelte. Immediata: non rifa' l'analisi."""
+    choices = choices or SongChoices()
+    out = {part: [c.note for c in found if c.kept] for part, found in candidate_notes(analysis, choices).items()}
     sounds = HIGH_SOUNDS[choices.high_sound]
     out[DRUMS] = [replace(n, name=name) for n in out[DRUMS] for name in (sounds if n.name == "hihat" else (n.name,))]
     return out
@@ -955,41 +978,38 @@ def _close_voicing(pcs: frozenset) -> List[int]:
     return voicing(min(range(46, 58), key=lambda low: (1 in np.diff(voicing(low)), abs(low - 51), low)))
 
 
-def _on_chords(notes: List[SongNote], chords: Dict[int, Tuple[int, str]]) -> List[SongNote]:
-    """Dove l'accordo e' corretto, le note estranee vanno alla nota dell'accordo piu' vicina, entro tre semitoni."""
-    out, seen = [], set()
-    for n in notes:
-        if n.step // HALF in chords:
-            pcs = SongChord(*chords[n.step // HALF]).pcs
-            move = next((d for d in (0, -1, 1, -2, 2, -3, 3) if (n.pitch + d) % 12 in pcs), 0)
-            n = replace(n, pitch=n.pitch + move)
-        if (n.step, n.pitch) not in seen:
-            seen.add((n.step, n.pitch))
-            out.append(n)
-    return out
+def _on_chord(n: SongNote, chords: Dict[int, Tuple[int, str]]) -> SongNote:
+    """Dove l'accordo e' corretto, una nota estranea va alla nota dell'accordo piu' vicina, entro tre semitoni."""
+    if n.step // HALF not in chords:
+        return n
+    pcs = SongChord(*chords[n.step // HALF]).pcs
+    return replace(n, pitch=n.pitch + next((d for d in (0, -1, 1, -2, 2, -3, 3) if (n.pitch + d) % 12 in pcs), 0))
 
 
-def _in_range(notes: List[SongNote], low: int, high: int) -> List[SongNote]:
-    """Le note fuori dall'estensione si spostano d'ottava; se non basta si tolgono."""
-    out = []
-    for n in notes:
-        pitch = n.pitch + 12 * max(0, -((n.pitch - low) // 12)) - 12 * max(0, -((high - n.pitch) // 12))
-        if low <= pitch <= high:
-            out.append(replace(n, pitch=pitch))
-    return out
+def _in_range(n: SongNote, low: int, high: int) -> Optional[SongNote]:
+    """La nota portata nell'estensione spostandola d'ottava, o None se non ci sta."""
+    pitch = n.pitch + 12 * max(0, -((n.pitch - low) // 12)) - 12 * max(0, -((high - n.pitch) // 12))
+    return replace(n, pitch=pitch) if low <= pitch <= high else None
 
 
 # ---------------------------------------------------------------- il brano
 
-def build_project(analysis: SongAnalysis, notes: Dict[str, List[SongNote]], instruments: Optional[Dict[str, str]] = None, name: str = ""):
-    """Il brano nuovo, con una traccia per ogni parte di 'instruments' (parte -> nome dello strumento)."""
+def part_names() -> Dict[str, str]:
+    """I nomi delle parti, e delle tracce che ne vengono."""
+    return {MELODY: tr("Melodia"), COMP: tr("Accompagnamento"), HARMONY: tr("Accordi"), BASS: tr("Basso"), DRUMS: tr("Batteria")}
+
+
+def build_project(analysis: SongAnalysis, notes: Dict[str, List[SongNote]], instruments: Optional[Dict[str, str]] = None, name: str = "",
+                  volumes: Optional[Dict[str, int]] = None):
+    """Il brano nuovo, con una traccia per ogni parte di 'instruments' (parte -> nome dello strumento). 'volumes': quelli di ogni parte;
+    senza, si calcolano dalle note."""
     from .instruments import all_instruments, resolve_instrument_type
     from .key_detect import detect_key
     from .model import Project
     instruments = DEFAULT_INSTRUMENTS if instruments is None else instruments
     tempo = round(analysis.tempo, 1)
     project = Project(name=name, tempo_bpm=int(tempo) if float(tempo).is_integer() else tempo, time_sig="4/4")
-    titles = {MELODY: tr("Melodia"), COMP: tr("Accompagnamento"), HARMONY: tr("Accordi"), BASS: tr("Basso"), DRUMS: tr("Batteria")}
+    titles = part_names()
     for part in PARTS:
         if part in instruments:
             instrument = instruments[part]
@@ -997,7 +1017,11 @@ def build_project(analysis: SongAnalysis, notes: Dict[str, List[SongNote]], inst
                 project.instruments[instrument] = resolve_instrument_type(instrument, instrument)
             project.add_track(titles[part], instrument, _part_text(notes.get(part, []), analysis.steps))
     project.key = detect_key(project) or ""
-    _balance(project, {titles[part]: role for part, role in ROLES.items() if part in instruments})
+    if volumes is None:
+        _balance(project, {titles[part]: role for part, role in ROLES.items() if part in instruments})
+    else:
+        for part, volume in volumes.items():
+            project.find_track(titles[part]).volume = volume
     return project
 
 
@@ -1007,6 +1031,18 @@ def _balance(project, roles: Dict[str, str]):
     from .stima_volumi import estimate_levels
     for name, volume in target_volumes(project, estimate_levels(project, list(roles)), roles).items():
         project.find_track(name).volume = volume
+
+
+def piece_text(notes: Sequence[SongNote], first: int, last: int) -> str:
+    """Il testo delle note che cominciano fra i sedicesimi 'first' e 'last', "" se non ce ne sono. L'ultima dura come nel brano intero."""
+    mine = [n for n in notes if first <= n.step < last]
+    if not mine:
+        return ""
+    following = min((n.step for n in notes if n.step >= last), default=None)
+    if following is not None:
+        mine = [replace(n, length=min(n.length, following - n.step)) for n in mine]
+    end = max([last] + [n.step + n.length for n in mine]) - first
+    return _part_text([replace(n, step=n.step - first) for n in mine], -(-end // STEPS) * STEPS)
 
 
 def _part_text(notes: Sequence[SongNote], steps: int) -> str:

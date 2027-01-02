@@ -4641,6 +4641,26 @@ ispezionare i dati grezzi usati dalla classificazione su una tua
 registrazione, per una calibrazione mirata invece che a tentativi;
 correggere a mano il testo generato resta comunque sempre possibile.
 
+### Da un'intera registrazione a un brano
+
+**Progetto → Da audio a brano...**: da una registrazione con più strumenti (.wav, .mp3, .m4a) ricava melodia,
+accompagnamento, accordi, basso e batteria, da correggere ascoltando. È un punto di partenza, non una copia: basso e
+batteria riescono meglio, l'accompagnamento è la parte più incerta. Funziona con i brani in 4/4 a tempo costante; swing e
+terzine non riescono bene.
+
+1. **Tempo e battute**: **Senti il clic** suona un clic sopra la registrazione; deve cadere sui battiti, quello più forte
+   sull'inizio della battuta. Se non torna, si scrive il tempo, lo si dimezza o raddoppia, o si sposta l'inizio della
+   battuta di un quarto alla volta: l'analisi riparte da sola. Un clic sulla registrazione fa ascoltare da quel punto.
+2. **Accordi**: uno per mezza battuta; quelli col bordo tratteggiato sono incerti. Un clic lo corregge, anche in tutti i
+   punti con lo stesso accordo: l'accompagnamento e la parte degli accordi lo seguono.
+3. **Le parti**: per ognuna se metterla nel brano, lo strumento e **Solo**. Le note piene si tengono, quelle col solo
+   contorno sono scartate: un clic le toglie o le rimette. Il cursore dell'accompagnamento va dalle note più sicure a
+   tutte; una nota scelta a mano resta com'è. La parte **Accordi** non è una trascrizione: tiene gli accordi riconosciuti.
+
+**Registrazione**, **Trascrizione** e **Insieme** si confrontano senza perdere il punto, e ogni modifica si sente mentre la
+musica continua. **Crea il brano** apre un brano nuovo con le parti scelte. Chiudendo la finestra il lavoro resta: si ritrova
+riaprendola, finché il programma è aperto.
+
 ## 26. Import/Export MIDI
 
 - **Progetto → Esporta → MIDI**: l'intero ensemble (tracce udibili secondo

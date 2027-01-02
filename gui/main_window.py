@@ -71,6 +71,7 @@ class MainWindow(AccessibilityMixin, MixerMixin, ProjectMixin, PlaybackMixin, QM
         # importa - il progetto appena caricato e' per definizione "a
         # riposo") e da save_project/save_project_as.
         self._dirty = False
+        self._audio_song_dialog = None     # «Da audio a brano», anche chiusa: riaprendola si ritrova il lavoro (vedi audio_song)
         self._song_trial_dialog = None     # «Prova sul brano», se e' aperta (vedi song_trial)
         # Copia di recupero delle modifiche non salvate (vedi
         # gui.project_autosave e core.autosave).
@@ -397,6 +398,9 @@ class MainWindow(AccessibilityMixin, MixerMixin, ProjectMixin, PlaybackMixin, QM
         file_menu.addAction(self._action(tr("Nuovo"), self.new_project, "Ctrl+N", tr("Crea un nuovo progetto vuoto.")))
         file_menu.addAction(self._action(tr("Nuovo brano in 60 secondi..."), self.new_quick_song, None, tr(
             "Un brano completo da un genere, un'atmosfera e una durata, in sezioni (box) da modificare.")))
+        file_menu.addAction(self._action(tr("Da audio a brano..."), self.audio_song, None, tr(
+            "Da una registrazione con più strumenti ricava melodia, accompagnamento, accordi, basso e batteria, da "
+            "correggere ascoltando e da aprire come brano nuovo.")))
         file_menu.addAction(self._action(tr("Apri..."), self.open_project, "Ctrl+O", tr("Apri un progetto .st esistente.")))
         file_menu.addAction(self._action(tr("Apri esempio..."), self.open_example, None,
                                           tr("Apri uno dei brani d'esempio .st, per studiarlo o partire da lì: "

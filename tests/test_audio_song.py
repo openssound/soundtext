@@ -297,3 +297,132 @@ def test_the_resampling_works_with_short_integers(monkeypatch):
     notes = song.analyze_song(x, 48000, SongOptions(TEMPO, 0.0)).notes
     assert score(found(notes, BASS), bass_notes()) >= 0.9
     assert score(found(notes, MELODY), melody_notes()) >= 0.9
+
+
+# ---- le note da disegnare
+
+def test_the_candidates_are_all_the_notes_kept_or_not():
+    a = small()
+    by_hand = {(BASS, 0, 36): False}
+    choices = SongChoices(0, chords={0: (9, "m")}, melody_range=(61, 68), by_hand=by_hand)
+    found_ = song.candidate_notes(a, choices)
+    assert [len(found_[p]) for p in (MELODY, COMP, BASS, DRUMS)] == [3, 20, 1, 3]
+    assert [c.kept for c in found_[MELODY]] == [False, True, False]          # fuori dall'estensione: si vedono, scartate
+    assert not found_[BASS][0].kept
+    chosen = song.select_notes(a, choices)
+    for part in PARTS:
+        assert [c.note for c in found_[part] if c.kept] == chosen[part]
+
+
+def test_the_volumes_can_be_given():
+    a = small()
+    project = song.build_project(a, song.select_notes(a), volumes={part: 60 + i for i, part in enumerate(PARTS)})
+    assert [t.volume for t in project.tracks] == [60, 61, 62, 63, 64]
+
+
+# ---- l'ascolto (core.audio_song_listen)
+
+LISTEN_TEMPO = 120.3
+
+
+class FakeSynth:
+    """Di ogni pezzo suona un quarto di secondo per nota, dall'inizio della nota."""
+
+    def __init__(self):
+        self.played = []
+
+    def __call__(self, project, track, stop_check):
+        from core.song_trial import hits_of_events, notes_of_events
+        self.played.append(track.name)
+        events = track.parsed_events(project.patterns)
+        starts = [n.start for n in (hits_of_events(events) if track.instrument.is_percussion else notes_of_events(events, track.instrument))]
+        out = np.zeros((int((max(starts) * 60 / project.tempo_bpm + 0.5) * 48000), 2), np.float32)
+        for start in starts:
+            out[int(round(start * 60 / project.tempo_bpm * 48000)):][:12000] += 0.1
+        return out, 48000
+
+
+def listening(tempo=LISTEN_TEMPO, start=0.5, bars=12):
+    from core.audio_song_listen import SongListener
+    synth = FakeSynth()
+    notes = {part: [] for part in PARTS}
+    notes[BASS] = [SongNote(s, 4, 36) for s in range(0, bars * 16, 8)]
+    notes[DRUMS] = [SongNote(s, 1, 0, 90, "kick") for s in range(0, bars * 16, 16)]
+    a = small(tempo=tempo, steps=bars * 16, notes=notes)
+    rng = np.random.default_rng(1)
+    recording = (0.1 * rng.normal(size=int((start + bars * 240 / tempo + 1) * 44100))).astype(np.float32)
+    project = song.build_project(a, notes, {BASS: "Bass", DRUMS: "Drums"})
+    return SongListener(recording, 44100, synth), synth, project, {"Basso": notes[BASS], "Batteria": notes[DRUMS]}
+
+
+def onsets(samples):
+    loud = np.abs(samples[:, 0].astype(int)) > 200
+    return [i for i in np.flatnonzero(loud) if not loud[max(0, i - 2000):i].any()]
+
+
+@pytest.mark.parametrize("tempo", [120.3, 120.34])
+def test_the_transcription_stays_on_the_recording(tempo):
+    """Anche in fondo, quando il tempo del brano e' arrotondato."""
+    listener, _synth, project, notes = listening(tempo)
+    samples, rate = listener.listen("song", project, notes, tempo, 0.5)
+    assert samples.shape == (listener.frames, 2) and samples.dtype == np.int16
+    expected = [(0.5 + s * 15 / tempo) * rate for s in range(0, 12 * 16, 8)]
+    assert np.abs(np.array(onsets(samples)) - expected).max() < 50          # un millesimo di secondo
+
+
+def test_a_changed_note_plays_again_only_its_piece():
+    listener, synth, project, notes = listening()
+    listener.listen("song", project, notes, LISTEN_TEMPO, 0.5)
+    assert sorted(synth.played) == ["Basso"] * 3 + ["Batteria"] * 3
+    synth.played.clear()
+    listener.listen("both", project, notes, LISTEN_TEMPO, 0.5)
+    listener.listen("song", project, notes, LISTEN_TEMPO, 0.5, solo=["Basso"], click=True)
+    assert synth.played == []
+    notes["Basso"] = [n for n in notes["Basso"] if n.step != 72]
+    listener.listen("song", project, notes, LISTEN_TEMPO, 0.5)
+    assert synth.played == ["Basso"]
+
+
+def test_listening_starts_from_the_point_and_the_rest_comes_later():
+    listener, synth, project, notes = listening()
+    delivered = []
+    samples, rate = listener.listen("song", project, notes, LISTEN_TEMPO, 0.5, position=0.5 + 9 * 240 / LISTEN_TEMPO,
+                                    deliver=lambda *sound: delivered.append((len(synth.played), sound)))
+    assert delivered[0][0] == 2 and len(synth.played) == 6  # basso e batteria del terzo pezzo, poi gli altri
+    first = onsets(delivered[0][1][0])
+    assert min(first) > (0.5 + 7.9 * 240 / LISTEN_TEMPO) * rate and set(first) < set(onsets(samples))
+
+
+def test_solo_keeps_the_level_and_the_sides_differ():
+    listener, _synth, project, notes = listening()
+    everything, _ = listener.listen("song", project, notes, LISTEN_TEMPO, 0.5)
+    alone, _ = listener.listen("song", project, notes, LISTEN_TEMPO, 0.5, solo=["Batteria"])
+    other, _ = listener.listen("song", project, notes, LISTEN_TEMPO, 0.5, solo=["Basso"])
+    assert np.abs(alone.astype(int) + other - everything).max() <= 2
+    recording, _ = listener.listen("recording")
+    assert np.abs(recording).max() == pytest.approx(0.89 * 32767, abs=2)
+    clicked, _rate = listener.listen("recording", tempo=100.0, start=-0.3, click=True)
+    assert not np.array_equal(clicked, recording)
+
+
+def test_the_click_is_stronger_on_the_first_beat():
+    from core.audio_song_listen import click_track
+    clicks = click_track(48000 * 5, 48000, 120.0, -0.3)     # la battuta e' cominciata prima del file: il primo battito e' il secondo
+    places = [0.2, 0.7, 1.2, 1.7, 2.2]
+    peaks = [float(np.abs(clicks[int(round(p * 48000)):][:500]).max()) for p in places]
+    assert peaks[3] > 1.5 * peaks[0] and np.ptp([peaks[i] for i in (0, 1, 2, 4)]) < 0.01
+    assert np.abs(clicks[:int(0.19 * 48000)]).max() == 0
+
+
+def test_listening_stops_when_it_is_no_longer_needed():
+    listener, synth, project, notes = listening()
+    with pytest.raises(RuntimeError):
+        listener.listen("song", project, notes, LISTEN_TEMPO, 0.5, stop_check=lambda: len(synth.played) >= 2)
+    assert len(synth.played) == 2
+
+
+def test_a_piece_ends_as_in_the_whole_song():
+    notes = [SongNote(0, 4, 60), SongNote(14, 20, 62), SongNote(18, 2, 64)]
+    assert song.piece_text(notes, 0, 16) == "16: 90@ 4c*4 10r 2d*4~ | 2d*4 14r |"        # tagliata dalla nota del pezzo dopo
+    assert song.piece_text(notes, 16, 32) == "16: 2r 90@ 2e*4 12r |"
+    assert song.piece_text(notes, 32, 48) == ""

@@ -114,6 +114,8 @@ class PlaybackMixin:
         self.effects_panel.stop_loop()
         if self._song_trial_dialog is not None:
             self._song_trial_dialog.bar.stop()
+        if self._audio_song_dialog is not None:
+            self._audio_song_dialog.stop()
         previous_time = self.playback_progress.format()
         self._show_preparing()
         for t in self.project.tracks:

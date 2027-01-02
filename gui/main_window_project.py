@@ -120,10 +120,34 @@ class ProjectMixin:
         if dialog is not None and dialog.isVisible():
             dialog.add_song(self.project)
         else:
-            dialog = self._song_trial_dialog = SongTrialDialog(self, self.project, use=self._use_trial, before_listening=self.stop)
+            dialog = self._song_trial_dialog = SongTrialDialog(self, self.project, use=self._use_trial,
+                                                                    before_listening=self._stop_other_listening)
             dialog.show()
         dialog.raise_()
         dialog.activateWindow()
+
+    def audio_song(self, *_args):
+        """Progetto -> Da audio a brano... (gui.audio_song_dialog, core.audio_song): chiede subito il file; se la finestra era gia'
+        stata usata la riapre com'era. «Crea il brano» apre la trascrizione come brano nuovo."""
+        from .audio_song_dialog import AudioSongDialog
+        dialog = self._audio_song_dialog
+        if dialog is None:
+            dialog = self._audio_song_dialog = AudioSongDialog(self, use=self._use_trial, before_listening=self._stop_other_listening)
+        dialog.show()
+        dialog.raise_()
+        dialog.activateWindow()
+        if dialog.recording is None:
+            dialog.choose_file()
+        else:
+            dialog.open_again()
+
+    def _stop_other_listening(self):
+        """Un solo ascolto alla volta: il brano, «Prova sul brano» e «Da audio a brano»."""
+        self.stop()
+        if self._song_trial_dialog is not None:
+            self._song_trial_dialog.bar.stop()
+        if self._audio_song_dialog is not None:
+            self._audio_song_dialog.stop()
 
     def _use_trial(self, project) -> bool:
         """Una prova diventa il brano aperto, da salvare. False se si annulla per le modifiche non salvate."""
@@ -1255,6 +1279,8 @@ class ProjectMixin:
         self.autosave.close()
         for worker in list(self._reorganize_workers):       # annullata, ma il thread sta ancora finendo un passo
             worker.wait(3000)
+        if self._audio_song_dialog is not None:
+            self._audio_song_dialog.close_audio()
         super().closeEvent(event)
 
     def manage_disk_cache(self):
