@@ -126,12 +126,12 @@ def test_picker_chooses_an_sfz_file(tmp_path, monkeypatch):
     dialog._accept_if_usable()                                   # scelta del file annullata: si resta qui
     assert dialog.result() == 0 and dialog.selected_ref() is None
     monkeypatch.setattr(QFileDialog, "getOpenFileName", staticmethod(lambda *a, **k: (path, "")))
-    from PySide6.QtWidgets import QMessageBox
-    answers, asked = [QMessageBox.No, QMessageBox.Yes], []
-    monkeypatch.setattr(QMessageBox, "warning", staticmethod(lambda *a: asked.append(a[2]) or answers.pop(0)))
-    dialog._accept_if_usable()                                   # solo *sine: avviso, "No" non lo sceglie
+    from gui import questions
+    answers, asked = [False, True], []
+    monkeypatch.setattr(questions, "confirm", lambda *a, **k: asked.append(a[2]) or answers.pop(0))
+    dialog._accept_if_usable()                                   # solo *sine: avviso, con Annulla non lo sceglie
     assert dialog.result() == 0 and dialog.selected_ref() is None and "sample=*sine" in asked[0]
-    dialog._accept_if_usable()                                   # "Si'": lo usa lo stesso
+    dialog._accept_if_usable()                                   # «Usa lo stesso»
     # il riferimento puo' essere "sfz:~/..." (su Windows la cartella dei file
     # temporanei sta in quella dell'utente): conta che porti allo stesso file
     from core.plugin_worker import parse_ref
