@@ -463,7 +463,6 @@ def test_double_click_on_track_name_does_not_open_the_box_scrolled_under_it(monk
 
 
 def test_convert_to_free_text_is_the_last_entry_of_the_track_menu_when_it_has_boxes(monkeypatch):
-    from PySide6.QtWidgets import QMessageBox
     w = MainWindow()
     w.resize(900, 600)
     w.show()
