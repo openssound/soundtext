@@ -9,6 +9,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 import _config_isolation  # noqa: F401,E402
 
 import pytest  # noqa: E402
+from PySide6.QtGui import QFontMetrics  # noqa: E402
 from PySide6.QtWidgets import QApplication, QScrollArea  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
@@ -77,13 +78,21 @@ class _Playback:
         return self.seconds
 
 
+def _room(width):
+    """Una larghezza in punti, misurata col carattere che c'e': offscreen su Windows non ci sono caratteri di sistema e quello di
+    riserva e' largo piu' del doppio di quelli veri. Col carattere normale il limite e' proprio 'width'."""
+    sample = "Tutto il brano, sezione per sezione"
+    metrics = QFontMetrics(QApplication.font())
+    return width * max(1.0, metrics.horizontalAdvance(sample) / (metrics.height() * 11.5))
+
+
 def test_every_window_fits_a_small_screen_even_with_everything_open():
     settings.set_generator_view(True, False)
     windows = list(_windows()) + [ArrangeDialog(None, _project())]
     windows[-1].more_btn.setChecked(True)
     for dialog in windows:
         needed = dialog.minimumSizeHint()
-        assert needed.width() <= 1060 and needed.height() <= 730, (dialog.windowTitle(), needed)
+        assert needed.width() <= _room(1060) and needed.height() <= 730, (dialog.windowTitle(), needed)
 
 
 def test_the_result_is_drawn_and_the_text_opens_on_request():
@@ -242,4 +251,4 @@ def test_quick_song_details_count_even_when_closed(quick):
     assert "1 cambiata" in quick.detail_check.text() and quick.options()["key"] == "Am"
     quick.detail_check.setChecked(True)
     assert isinstance(quick.detail_box, QScrollArea) and quick.detail_box.isVisibleTo(quick)
-    assert quick.detail_box.widget().minimumSizeHint().width() <= 600
+    assert quick.detail_box.widget().minimumSizeHint().width() <= _room(600)

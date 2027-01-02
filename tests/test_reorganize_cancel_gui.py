@@ -63,7 +63,15 @@ def _press_cancel(dialog):
 def test_cancel_stops_the_work_and_leaves_the_project(window):
     before = copy.deepcopy(window.project)
     done = []
-    window._run_reorganize(extract_patterns_for_project, done.append, "prova")
+
+    def unhurried(project, progress_callback):
+        # a ogni passo un respiro: altrimenti su un computer veloce il lavoro finisce, e la finestra si chiude, prima di Annulla
+        def step(frac):
+            time.sleep(0.05)
+            progress_callback(frac)
+        return extract_patterns_for_project(project, progress_callback=step)
+
+    window._run_reorganize(unhurried, done.append, "prova")
     dialog = _dialog(window)
     _until(lambda: dialog.value() >= 1)
     assert window._reorganize_workers

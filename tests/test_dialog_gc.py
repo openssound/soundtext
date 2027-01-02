@@ -60,7 +60,8 @@ def test_a_dialog_in_a_cycle_survives_collections_during_its_construction(name):
     """PySide6 6.11: una riga riempita prima di essere messa nella finestra manda in crash il garbage collector, se passa
     in quel momento. Nelle finestre a riquadri le righe si attaccano appena create: qui il collector passa di continuo."""
     script = textwrap.dedent(f"""
-        import gc, os, sys
+        import faulthandler, gc, sys
+        faulthandler.dump_traceback_later(110, exit=True)
         sys.path.insert(0, {os.path.join(ROOT, 'tests')!r})
         sys.path.insert(0, {ROOT!r})
         import _config_isolation
@@ -80,11 +81,18 @@ def test_a_dialog_in_a_cycle_survives_collections_during_its_construction(name):
             make(loose)
             gc.collect()
         print("ok", flush=True)
-        os._exit(0)
     """)
     env = dict(os.environ, QT_QPA_PLATFORM="offscreen")
-    result = subprocess.run([sys.executable, "-c", script], env=env, capture_output=True, text=True, timeout=120)
-    assert result.returncode == 0 and "ok" in result.stdout, (result.returncode, result.stderr[-2000:])
+    # Conta arrivare a «ok»: dopo, il processo si chiude da fuori. Su Windows, con la libreria audio caricata, os._exit puo' restare
+    # bloccato mentre il sistema la scarica. Se invece si ferma prima, faulthandler scrive dove.
+    with subprocess.Popen([sys.executable, "-c", script], env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) as process:
+        lines = []
+        for line in process.stdout:
+            lines.append(line)
+            if line.strip() == "ok":
+                process.kill()
+                break
+    assert lines and lines[-1].strip() == "ok", (process.returncode, "".join(lines)[-3000:])
 
 
 @pytest.mark.parametrize("name", sorted(DIALOGS))
