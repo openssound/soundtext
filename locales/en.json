@@ -4131,5 +4131,8 @@
  "Blues acustico, introduzione sulla tonica (I7)": "Acoustic blues, intro on the tonic (I7)",
  "Blues acustico minore di 12 battute (col VI e il V)": "Minor acoustic blues, 12 bars (with VI and V)",
  "Blues acustico minore di 8 battute, con le settime": "Minor acoustic blues, 8 bars, with sevenths",
- "Blues acustico minore, introduzione sulla tonica (im7)": "Minor acoustic blues, intro on the tonic (im7)"
+ "Blues acustico minore, introduzione sulla tonica (im7)": "Minor acoustic blues, intro on the tonic (im7)",
+ "Non sento musica in questo file.": "I can't hear any music in this file.",
+ "La registrazione e' troppo corta: servono almeno due battute.": "The recording is too short: at least two bars are needed.",
+ "Non sono sicuro del tempo. Controllalo con il clic prima di proseguire.": "I'm not sure about the tempo. Check it with the click before going on."
 }

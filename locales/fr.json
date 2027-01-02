@@ -4131,5 +4131,8 @@
  "Blues acustico, introduzione sulla tonica (I7)": "Blues acoustique, introduction sur la tonique (I7)",
  "Blues acustico minore di 12 battute (col VI e il V)": "Blues acoustique mineur de 12 mesures (avec le VI et le V)",
  "Blues acustico minore di 8 battute, con le settime": "Blues acoustique mineur de 8 mesures, avec les septièmes",
- "Blues acustico minore, introduzione sulla tonica (im7)": "Blues acoustique mineur, introduction sur la tonique (im7)"
+ "Blues acustico minore, introduzione sulla tonica (im7)": "Blues acoustique mineur, introduction sur la tonique (im7)",
+ "Non sento musica in questo file.": "Je n'entends pas de musique dans ce fichier.",
+ "La registrazione e' troppo corta: servono almeno due battute.": "L'enregistrement est trop court : il faut au moins deux mesures.",
+ "Non sono sicuro del tempo. Controllalo con il clic prima di proseguire.": "Je ne suis pas sûr du tempo. Vérifiez-le avec le clic avant de continuer."
 }
