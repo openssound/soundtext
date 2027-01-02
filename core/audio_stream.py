@@ -86,6 +86,9 @@ class PcmPlayer:
         # Nuovo contenuto per la sezione in loop, applicato al prossimo giro
         # (vedi queue_loop_update): cosi' il cambio non arriva a meta' giro.
         self._pending_loop = None
+        # Il contenuto sostituito (vedi replace_now) e quanti frame mancano
+        # alla fine della dissolvenza.
+        self._fading, self._fade_left, self._fade_frames = None, 0, 1
         # Per il log di un flusso che si chiude da solo prima della fine
         # (vedi _on_finished): fermato da stop(), arrivato in fondo, o il
         # primo avviso del driver (underrun...) visto nel callback.
@@ -129,6 +132,38 @@ class PcmPlayer:
             loop = self._loop or (0, self.total_frames)
             if samples.shape == self._samples[loop[0]:loop[1]].shape:
                 self._pending_loop = np.ascontiguousarray(samples, dtype=self._samples.dtype)
+
+    def replace_now(self, samples: np.ndarray, fade_seconds: float = 0.03) -> bool:
+        """Sostituisce tutto il contenuto da subito, nello stesso punto, con
+        una breve dissolvenza dal vecchio al nuovo. False (e niente cambia)
+        se la durata o i canali sono diversi."""
+        samples = np.ascontiguousarray(samples, dtype=self._samples.dtype)
+        with self._lock:
+            if samples.shape != self._samples.shape:
+                return False
+            self._fading, self._samples, self._pending_loop = self._samples, samples, None
+            self._fade_frames = self._fade_left = max(1, int(fade_seconds * self._samplerate))
+        return True
+
+    def content(self) -> np.ndarray:
+        """I campioni che si stanno suonando."""
+        with self._lock:
+            return self._samples
+
+    def _copy(self, pos: int, frames: int) -> np.ndarray:
+        """I frame da scrivere, con la dissolvenza in corso (con il lock preso)."""
+        new = self._samples[pos:pos + frames]
+        if not self._fade_left:
+            return new
+        n = min(frames, self._fade_left)
+        done = self._fade_frames - self._fade_left
+        weight = ((np.arange(done, done + n, dtype=np.float32) + 1) / self._fade_frames)[:, None]
+        out = new.copy()
+        out[:n] = np.rint(self._fading[pos:pos + n] * (1 - weight) + new[:n] * weight)
+        self._fade_left -= n
+        if not self._fade_left:
+            self._fading = None
+        return out
 
     def start(self, start_frame: int = 0):
         self._pos = max(0, min(self.total_frames, int(start_frame)))
@@ -243,7 +278,7 @@ class PcmPlayer:
                     end = self._loop[1]
                 chunk = min(frames - written, end - self._pos)
                 if chunk > 0:
-                    outdata[written:written + chunk] = self._samples[self._pos:self._pos + chunk]
+                    outdata[written:written + chunk] = self._copy(self._pos, chunk)
                     written += chunk
                     self._pos += chunk
                 if self._pos >= end:

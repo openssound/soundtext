@@ -112,6 +112,8 @@ class PlaybackMixin:
         self.flush_validation()                  # gli errori della traccia scritta adesso
         self.arrangement_view._stop_preview()   # un solo ascolto alla volta
         self.effects_panel.stop_loop()
+        if self._song_trial_dialog is not None:
+            self._song_trial_dialog.bar.stop()
         previous_time = self.playback_progress.format()
         self._show_preparing()
         for t in self.project.tracks:

@@ -111,6 +111,28 @@ class ProjectMixin:
         self._mark_dirty()                  # e' un brano nuovo, da salvare
         self.balance_volumes(text=dlg.song["text"], automatic=True)      # i volumi col suono vero (un passo di Annulla)
 
+    def song_trial(self, *_args):
+        """Componi -> Prova sul brano... (gui.song_trial_dialog, core.song_trial): una finestra propria, che resta aperta mentre
+        si lavora. «Usa questa» apre la prova come brano nuovo."""
+        from .song_trial_dialog import SongTrialDialog
+        dialog = self._song_trial_dialog
+        if dialog is not None and dialog.isVisible():
+            dialog.add_song(self.project)
+        else:
+            dialog = self._song_trial_dialog = SongTrialDialog(self, self.project, use=self._use_trial, before_listening=self.stop)
+            dialog.show()
+        dialog.raise_()
+        dialog.activateWindow()
+
+    def _use_trial(self, project) -> bool:
+        """Una prova diventa il brano aperto, da salvare. False se si annulla per le modifiche non salvate."""
+        if not self._confirm_discard_unsaved():
+            return False
+        rewrite_project_texts(project, styled)
+        self._replace_project(project, title=project.name, status_msg=tr("Brano «{name}» creato.", name=project.name))
+        self._mark_dirty()
+        return True
+
     def balance_volumes(self, text: str = "", automatic: bool = False) -> dict:
         """Bilancia i volumi delle tracce (core.auto_balance): ognuna suonata da sola col suono vero del brano e portata al
         livello del suo ruolo rispetto alla melodia. 'text': il testo del brano generato (i ruoli delle sue parti). Un passo di
@@ -1222,6 +1244,10 @@ class ProjectMixin:
         gui.main_window): questo override e super().closeEvent(event) fanno
         proseguire la catena fino a PlaybackMixin.closeEvent (ferma
         playback/metronomo) e infine QMainWindow.closeEvent."""
+        dialog = self._song_trial_dialog
+        if dialog is not None and dialog.isVisible() and not dialog.close():
+            event.ignore()                     # ci sono prove tenute e non usate
+            return
         if self._dirty:
             reply = QMessageBox.question(
                 self, tr("Modifiche non salvate"),

@@ -2538,6 +2538,59 @@ duración; un **Break** deja un solo golpe de conjunto en el primer tiempo
   la melodía y de las demás pistas de notas (una pista escrita como texto
   libre, sin cajas, queda como está: hay que transponerla a mano).
 
+**Componer → Probar en la canción...**: pone un riff, un ritmo o una melodía
+sobre una canción existente y deja oír enseguida cómo queda. La canción de partida no cambia
+nunca: la prueba que gusta se convierte en una canción nueva. La ventana
+queda abierta mientras se trabaja, en tres pasos:
+
+1. **La canción**: la abierta ya está elegida; **Abrir otra canción...**
+   añade más (.st o .mid). Debajo se pueden cambiar la tonalidad y la pista
+   de la que leer los acordes, si no son los correctos.
+2. **Qué le pones**: en las pestañas **Melodía**, **Riff** y **Ritmo**, los
+   patrones de las canciones de la lista, o **Desde un archivo...** (.mid o
+   .st, también arrastrándolo): se eligen cómo usarlo, la parte, el compás en
+   que empieza y cuántos compases (ocho como máximo para un riff).
+3. **Cómo se adapta**: **Fiel al original** mantiene el dibujo del riff y lo
+   mueve con los acordes, cambiando solo las notas que desafinan con la
+   melodía; **Adaptarse a la canción** cambia las notas necesarias para estar
+   en la tonalidad. **Dónde suena** tiene un botón por cada sección: ya están
+   elegidas la introducción y las secciones en las que la melodía calla, o si
+   no introducción, estribillos y final. **Instrumento** parte del del riff.
+   Para el ritmo solo se elige dónde suena. Para la melodía no hay ninguna
+   sección ya elegida: la ventana pregunta en cuáles ponerla.
+
+**Escuchar** repite el primer estribillo elegido (o la primera sección
+elegida). Cada cambio entra mientras la música continúa, en el mismo punto;
+**Original** y **Con la prueba** se comparan del mismo modo. Un clic en la
+barra vuelve a empezar desde ahí, un clic en un acorde lo corrige: vale para
+todas las pruebas sobre esa canción mientras la ventana siga abierta.
+
+El riff es siempre una pista nueva. En las secciones en las que suena callan
+las intervenciones de los metales y el acompañamiento demasiado denso a la
+misma altura, y los demás acompañamientos pueden bajar o dejar la tercera;
+bajo, batería y melodía no cambian.
+
+El **ritmo** ocupa el lugar de la batería en las secciones elegidas: el bajo
+suena sobre los golpes de bombo y caja y los acordes sobre la caja, con las
+notas que tenían. De la canción quedan el redoble de final de sección, la
+fuerza y las pequeñas variaciones del batería; en las estrofas el ritmo es
+más ligero. Melodía, metales y acordes mantenidos no cambian. De una parte
+con notas se usan solo los ataques y su fuerza: los golpes fuertes van a
+bombo y caja, los demás al charles.
+
+La **melodía** sustituye a la de la canción en las secciones elegidas, en una
+pista nueva. Pasa a la tonalidad de la canción y a la extensión del
+instrumento; el ritmo y la dirección de la línea no cambian. **Fiel al
+original** cambia solo las notas largas que desentonan, **Adaptarse a la
+canción** lleva a los acordes también las de los tiempos fuertes y las del
+final de las frases. Si es corta se repite, si es larga se detiene al final
+de una frase.
+
+**Guardar esta prueba** la pone en la lista de abajo, para volver a oírla;
+**Usar esta** hace con ella una canción nueva, por guardar. Las pruebas de la
+lista no se guardan con la canción. Por ahora solo funciona con canciones en
+4/4.
+
 **Tesitura** (Generar riff/melodía con un instrumento a una voz, Melodía a
 partir de la letra): Soprano (Do4-La5), Contralto (Fa3-Re5), Tenor
 (Do3-La4) o Bajo (Mi2-Re4) mantienen la melodía en la extensión de esa voz

@@ -69,6 +69,7 @@ class MainWindow(AccessibilityMixin, MixerMixin, ProjectMixin, PlaybackMixin, QM
         # importa - il progetto appena caricato e' per definizione "a
         # riposo") e da save_project/save_project_as.
         self._dirty = False
+        self._song_trial_dialog = None     # «Prova sul brano», se e' aperta (vedi song_trial)
         # Copia di recupero delle modifiche non salvate (vedi
         # gui.project_autosave e core.autosave).
         self.autosave = ProjectAutosave(self)
@@ -619,6 +620,10 @@ class MainWindow(AccessibilityMixin, MixerMixin, ProjectMixin, PlaybackMixin, QM
             tooltip=tr("Dalle sezioni della traccia degli accordi (i box Intro, Strofa, Ritornello...) batteria, "
                        "basso e accompagnamento in un passaggio, con l'intensita' di ogni sezione, i fill a fine "
                        "sezione e il finale.")))
+        compose_menu.addAction(self._action(
+            tr("Prova sul brano..."), self.song_trial,
+            tooltip=tr("Mette un riff, un ritmo o una melodia (da un pattern o da un file .mid o .st) su un brano e fa "
+                       "sentire subito come sta. Il brano non cambia: la prova scelta diventa un brano nuovo.")))
         styles_menu = compose_menu.addMenu(tr("Stili dei generatori"))
         styles_menu.addAction(self._action(
             tr("Salva la traccia come stile..."), self.generators.save_as_style,

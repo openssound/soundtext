@@ -2589,6 +2589,63 @@ grosse caisse, la fondamentale, l'accord). Dans le dialogue :
   (une piste écrite en texte libre, sans boîtes, reste telle quelle : à
   transposer à la main).
 
+**Composer → Essai sur le morceau...** : met un riff, un rythme ou une
+mélodie sur un morceau existant et fait entendre tout de suite ce que cela
+donne. Le morceau de départ ne
+change jamais : l'essai qui plaît devient un nouveau morceau. La fenêtre
+reste ouverte pendant le travail, en trois étapes :
+
+1. **Le morceau** : celui qui est ouvert est déjà choisi ; **Ouvrir un autre
+   morceau...** en ajoute d'autres (.st ou .mid). En dessous, on peut changer
+   la tonalité et la piste d'où lire les accords, si ce ne sont pas les bons.
+2. **Ce que vous y mettez** : dans les onglets **Mélodie**, **Riff** et
+   **Rythme**, les patterns des morceaux de la liste, ou **Depuis un
+   fichier...** (.mid ou .st, aussi en le glissant) : on choisit comment
+   l'utiliser, la partie, la mesure où il commence et le nombre de mesures
+   (huit au maximum pour un riff).
+3. **Comment il s'adapte** : **Rester fidèle à l'original** garde le dessin
+   du riff et le déplace avec les accords, en changeant seulement les notes
+   qui détonnent avec la mélodie ; **S'adapter au morceau** change les notes
+   nécessaires pour rester dans la tonalité. **Où il joue** a un bouton par
+   section : l'introduction et les sections où la mélodie se tait sont déjà
+   choisies, ou sinon introduction, refrains et fin. **Instrument** part de
+   celui du riff. Pour le rythme, on choisit seulement où il joue. Pour la
+   mélodie, aucune section n'est choisie d'avance : la fenêtre demande dans
+   lesquelles la mettre.
+
+**Écouter** répète le premier refrain choisi (ou la première section
+choisie). Chaque changement entre pendant que la musique continue, au même
+endroit ; **Original** et **Avec l'essai** se comparent de la même façon. Un
+clic sur la barre repart de là, un clic sur un accord le corrige : cela vaut
+pour tous les essais sur ce morceau tant que la fenêtre reste ouverte.
+
+Le riff est toujours une nouvelle piste. Dans les sections où il joue, les
+interventions des cuivres et l'accompagnement trop dense à la même hauteur se
+taisent, et les autres accompagnements peuvent baisser ou laisser la tierce ;
+basse, batterie et mélodie ne changent pas.
+
+Le **rythme** prend la place de la batterie dans les sections choisies : la
+basse joue sur les coups de grosse caisse et de caisse claire et les accords
+sur la caisse claire, avec les notes qu'ils avaient. Du morceau restent le
+break de fin de section, la force et les petites variations du batteur ; dans
+les couplets le rythme est plus léger. La mélodie, les cuivres et les accords
+tenus ne changent pas. D'une partie avec des notes, on ne prend que les
+attaques et leur force : les coups forts vont à la grosse caisse et à la
+caisse claire, les autres au charleston.
+
+La **mélodie** remplace celle du morceau dans les sections choisies, sur une
+nouvelle piste. Elle passe dans la tonalité du morceau et dans l'étendue de
+l'instrument ; le rythme et la direction de la ligne restent les mêmes.
+**Rester fidèle** ne change que les notes longues qui détonnent, **S'adapter
+au morceau** amène aussi sur les accords celles des temps forts et des fins
+de phrase. Courte, elle se répète ; longue, elle s'arrête à la fin d'une
+phrase.
+
+**Garder cet essai** le met dans la liste du bas, pour le réécouter ;
+**Utiliser celui-ci** en fait un nouveau morceau, à enregistrer. Les essais
+gardés ne sont pas enregistrés avec le morceau. Pour l'instant, cela ne
+fonctionne qu'avec des morceaux en 4/4.
+
 **Tessiture** (Générer riff/mélodie avec un instrument à une voix, Mélodie
 à partir des paroles) : Soprano (Do4-La5), Alto (Fa3-Ré5), Ténor (Do3-La4)
 ou Basse (Mi2-Ré4) gardent la mélodie dans l'étendue de cette voix au lieu

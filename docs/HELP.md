@@ -2502,6 +2502,57 @@ la fondamentale, l'accordo). Nel dialogo:
   quelli della melodia e delle altre tracce di note (una traccia scritta come
   testo libero, senza box, resta com'è: va trasposta a mano).
 
+**Componi → Prova sul brano...**: mette un riff, un ritmo o una melodia su un
+brano esistente e fa sentire subito come sta. Il brano di partenza non cambia mai: la prova che
+piace diventa un brano nuovo. La finestra resta aperta mentre si lavora, in
+tre passi:
+
+1. **Il brano**: quello aperto è già scelto; **Apri un altro brano...** ne
+   aggiunge altri (.st o .mid). Sotto si possono cambiare la tonalità e la
+   traccia da cui leggere gli accordi, se non sono quelli giusti.
+2. **Che cosa ci metti**: nelle schede **Melodia**, **Riff** e **Ritmo**, i
+   pattern dei brani dell'elenco, o **Da un file...** (.mid o .st, anche
+   trascinandolo): si scelgono come usarlo, la parte, la battuta da cui
+   comincia e quante battute (al massimo otto per un riff).
+3. **Come si adatta**: **Resta fedele all'originale** tiene il disegno del
+   riff e lo sposta con gli accordi, cambiando solo le note che stonano con
+   la melodia; **Si adatta al brano** cambia le note che servono per stare
+   nella tonalità. **Dove suona** ha un pulsante per ogni sezione: sono già
+   scelte l'introduzione e le sezioni in cui la melodia tace, o altrimenti
+   introduzione, ritornelli e finale. **Strumento** parte da quello del riff.
+   Per il ritmo si sceglie solo dove suona. Per la melodia non c'è nessuna
+   sezione già scelta: la finestra chiede in quali metterla.
+
+**Ascolta** ripete il primo ritornello scelto (o la prima sezione scelta).
+Ogni cambiamento entra mentre la musica continua, nello stesso punto;
+**Originale** e **Con la prova** si confrontano nello stesso modo. Un clic
+sulla barra riparte da lì, un clic su un accordo lo corregge: vale per tutte
+le prove su quel brano finché la finestra resta aperta.
+
+Il riff è sempre una traccia nuova. Nelle sezioni in cui suona tacciono gli
+interventi dei fiati e l'accompagnamento troppo fitto alla stessa altezza, e
+gli altri accompagnamenti possono abbassarsi o lasciare la terza; basso,
+batteria e melodia non cambiano.
+
+Il **ritmo** prende il posto della batteria nelle sezioni scelte: il basso
+suona sui colpi di cassa e rullante e gli accordi sul rullante, con le note
+che avevano. Dal brano restano il passaggio di fine sezione, la forza e le
+piccole variazioni del batterista; nelle strofe il ritmo è più leggero.
+Melodia, fiati e accordi tenuti a lungo non cambiano. Di una parte con delle
+note si usano solo gli attacchi e la forza: i colpi forti vanno a cassa e
+rullante, gli altri al charleston.
+
+La **melodia** sostituisce quella del brano nelle sezioni scelte, su una
+traccia nuova. Va nella tonalità del brano e nell'estensione dello strumento;
+il ritmo e la direzione della linea restano gli stessi. **Resta fedele**
+cambia solo le note lunghe che stonano, **Si adatta al brano** porta sugli
+accordi anche quelle sui tempi forti e in fondo alle frasi. Se è corta si
+ripete, se è lunga si ferma alla fine di una frase.
+
+**Tieni questa prova** la mette nell'elenco in basso, da riascoltare; **Usa
+questa** ne fa un brano nuovo, da salvare. Le prove tenute non si salvano
+con il brano. Per ora funziona solo con brani in 4/4.
+
 **Tessitura** (Genera riff/melodia con uno strumento a una voce, Melodia
 dal testo): Soprano (Do4-La5), Contralto (Fa3-Re5), Tenore (Do3-La4) o
 Basso (Mi2-Re4) tengono la melodia nell'estensione di quella voce invece

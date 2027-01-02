@@ -50,6 +50,19 @@ def _pull(player, frames):
     return out[:, 0].tolist(), stopped
 
 
+def test_replace_now_fades_to_the_new_samples_at_the_same_point():
+    player = audio_stream.PcmPlayer(np.full((20, 1), 100, dtype=np.int16), 1000)
+    player._stream = types.SimpleNamespace(latency=0.1, time=1.0)
+    player.set_loop((0, 20))
+    assert _pull(player, 5)[0] == [100] * 5
+    assert player.replace_now(np.full((20, 1), 200, dtype=np.int16), fade_seconds=0.004)
+    assert _pull(player, 2)[0] == [125, 150]                 # la dissolvenza continua fra un blocco e l'altro
+    assert _pull(player, 3)[0] == [175, 200, 200]
+    assert _pull(player, 20)[0] == [200] * 20                # e non torna al giro dopo
+    assert not player.replace_now(np.zeros((10, 1), dtype=np.int16))
+    assert player.content()[0, 0] == 200
+
+
 @pytest.mark.skipif(audio_stream._sd is None, reason="sounddevice non installato")
 def test_callback_plays_from_start_frame_and_stops_at_the_end():
     player = _player(10)

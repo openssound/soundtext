@@ -2432,6 +2432,58 @@ the chord). In the dialog:
   boxes of the melody and of the other note tracks (a track written as free
   text, without boxes, stays as it is: transpose it by hand).
 
+**Compose → Try on a song...**: puts a riff, a rhythm or a melody on an
+existing song and lets you hear at once how it sounds. The original song never changes: the trial you
+like becomes a new song. The window stays open while you work, in three
+steps:
+
+1. **The song**: the open one is already chosen; **Open another song...**
+   adds more (.st or .mid). Below it you can change the key and the track the
+   chords are read from, if they are not the right ones.
+2. **What you put on it**: in the **Melody**, **Riff** and **Rhythm** tabs,
+   the patterns of the songs in the list, or **From a file...** (.mid or .st,
+   also by dragging it): you choose how to use it, the part, the bar it
+   starts from and how many bars (eight at most for a riff).
+3. **How it adapts**: **Stay faithful to the original** keeps the shape of
+   the riff and moves it with the chords, changing only the notes that clash
+   with the melody; **Adapt to the song** changes the notes it needs to, to
+   stay in the key. **Where it plays** has a button for each section: the
+   introduction and the sections where the melody is silent are already
+   chosen, or else introduction, choruses and ending. **Instrument** starts
+   from the one of the riff. For a rhythm you only choose where it plays.
+   For a melody no section is chosen in advance: the window asks which ones
+   it should go in.
+
+**Listen** repeats the first chosen chorus (or the first chosen section).
+Every change comes in while the music goes on, at the same point;
+**Original** and **With the trial** are compared in the same way. A click on
+the bar restarts from there, a click on a chord corrects it: it applies to
+every trial on that song as long as the window stays open.
+
+The riff is always a new track. In the sections where it plays, brass
+interjections and any accompaniment that is too dense at the same pitch go
+silent, and the other accompaniments may get softer or drop the third; bass,
+drums and melody do not change.
+
+The **rhythm** takes the place of the drums in the chosen sections: the bass
+plays on the kick and snare hits and the chords on the snare, with the notes
+they had. What stays from the song is the fill at the end of the section, the
+strength and the small variations of the drummer; in the verses the rhythm is
+lighter. Melody, brass and long held chords do not change. From a part with
+notes only the attacks and their strength are used: strong hits go to kick
+and snare, the others to the hi-hat.
+
+The **melody** replaces the one of the song in the chosen sections, on a new
+track. It moves to the key of the song and to the range of the instrument;
+the rhythm and the direction of the line stay the same. **Stay faithful**
+changes only the long notes that clash, **Adapt to the song** also moves onto
+the chords the notes on the strong beats and at the end of a phrase. A short
+melody repeats, a long one stops at the end of a phrase.
+
+**Keep this trial** puts it in the list below, to listen to again; **Use
+this one** makes a new song of it, to be saved. Kept trials are not saved
+with the song. For now it only works with songs in 4/4.
+
 **Vocal range** (Generate riff/melody with a single-voice instrument,
 Melody from lyrics): Soprano (C4-A5), Alto (F3-D5), Tenor (C3-A4) or Bass
 (E2-D4) keep the melody within that voice's range instead of the whole
