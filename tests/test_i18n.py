@@ -139,3 +139,23 @@ def test_main_window_in_every_language(code):
     assert effect.preset == "Più presenza" and effect.params["medi"] == 3        # il dato resta italiano
     assert card.preset_combo.currentText() == tr("Più presenza")
     w.effects_panel.close_panel()
+
+
+@pytest.mark.parametrize("code", TRANSLATED)
+def test_messages_of_the_notation_library_keep_its_spelling(code):
+    """La libreria st_language scrive ancora "piu'": una chiave del catalogo con l'accento («più») non verrebbe trovata."""
+    import st_language
+    with open(os.path.join(os.path.dirname(st_language.__file__), "locales", f"{code}.json"), encoding="utf-8") as f:
+        library = json.load(f)
+    with open(os.path.join(ROOT, "locales", f"{code}.json"), encoding="utf-8") as f:
+        catalog = json.load(f)
+
+    def plain(text):
+        return text.translate(str.maketrans({"à": "a'", "è": "e'", "é": "e'", "ì": "i'", "ò": "o'", "ù": "u'", "È": "E'"}))
+
+    spelling = {plain(key): key for key in library}
+    sys.path.insert(0, os.path.join(ROOT, "locales"))
+    from extract import source_strings
+    source = source_strings()
+    wrong = [key for key in catalog if key not in source and spelling.get(plain(key), key) != key]
+    assert wrong == []

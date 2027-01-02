@@ -122,7 +122,7 @@ def test_the_formation_dialog_lists_every_instrument_with_a_checkbox(app):
     assert dlg.buttons.button(QDialogButtonBox.Ok).text() == "Conferma formazione"
     assert "Batteria" in dlg.summary.text() or "Drums" in dlg.summary.text()
     dlg._clear()
-    assert dlg.selected() == [] and "organico" in dlg.summary.text()
+    assert dlg.selected() == [] and "decide il genere" in dlg.summary.text()
     dlg.filter.setText("sax")
     shown = [i.text(0) for i in items if not i.isHidden()]
     assert shown and all("sax" in s.lower() for s in shown)

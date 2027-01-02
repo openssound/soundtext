@@ -17,6 +17,7 @@ from PySide6.QtCore import QPoint, QSize, Qt
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QMenu, QToolButton, QVBoxLayout
 
+from .names import readable_name
 from . import theme
 from .effects_panel import fx_button_text, fx_summary, has_fx
 from .icons import icon
@@ -93,7 +94,7 @@ class TrackHeaderWidget(QFrame):
         row.setSpacing(2)
         self.mute_btn = self._small_button("M", tr("Muta questa traccia"))
         self.mute_btn.setObjectName("muteBtn")
-        self.solo_btn = self._small_button("S", tr("Solo: se almeno una traccia e' in Solo suonano solo quelle"))
+        self.solo_btn = self._small_button("S", tr("Solo: se almeno una traccia è in Solo suonano solo quelle"))
         self.solo_btn.setObjectName("soloBtn")
         self.mute_btn.toggled.connect(self._on_mute)
         self.solo_btn.toggled.connect(self._on_solo)
@@ -160,7 +161,7 @@ class TrackHeaderWidget(QFrame):
         """Riallinea i controlli al Track (cambiato altrove, es. dal mixer a
         colonna o da Annulla) senza generare altre modifiche."""
         t = self.track
-        subtitle = "Audio" if t.is_audio else t.instrument_name
+        subtitle = "Audio" if t.is_audio else readable_name(t.instrument_name)
         if t.synth and not t.is_audio:
             from core.plugins import display_name
             subtitle = f"{display_name(t.synth)} ({'SFZ' if t.synth.startswith('sfz:') else 'plugin'})"
@@ -211,8 +212,8 @@ class TrackHeaderWidget(QFrame):
 
     def _update_knob_tooltips(self):
         t = self.track
-        self.vol_knob.setToolTip(tr("Volume: {volume}%\nTrascina su/giu' o usa la rotellina; doppio clic: 100%", volume=t.volume))
-        self.pan_knob.setToolTip(tr("Pan: {0} (sinistra S - centro C - destra D)\nTrascina su/giu' o usa la rotellina; doppio clic: centro", _pan_label(t.pan)))
+        self.vol_knob.setToolTip(tr("Volume: {volume}%\nTrascina su/giù o usa la rotellina; doppio clic: 100%", volume=t.volume))
+        self.pan_knob.setToolTip(tr("Pan: {0} (sinistra S - centro C - destra D)\nTrascina su/giù o usa la rotellina; doppio clic: centro", _pan_label(t.pan)))
 
     def set_peak(self, peak):
         """Picco della traccia suonata da sola (core.levels.TrackPeak), o

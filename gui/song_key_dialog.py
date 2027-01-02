@@ -14,6 +14,8 @@ from PySide6.QtWidgets import (
 from core.i18n import tr
 from core.model import Project
 from core.song_key import MAX_SEMITONES, transposed_key, transposed_song, warnings_for
+from .dialog_style import explain
+from .listening import ListenButton
 from .theme import BAD, warn_text
 
 
@@ -26,8 +28,7 @@ class SongKeyDialog(QDialog):
         self.result_song: Optional[Project] = None
         self._results = {}
         layout = QVBoxLayout(self)
-        intro = QLabel(tr("Sposta tutto il brano di semitoni. Ascolta le prove: il brano cambia solo con OK."))
-        intro.setWordWrap(True)
+        intro = explain(tr("Sposta tutto il brano di semitoni. Ascolta le prove: il brano cambia solo con «Trasponi il brano»."))
         layout.addWidget(intro)
         row = QHBoxLayout()
         row.addWidget(QLabel(tr("Semitoni:")))
@@ -55,19 +56,16 @@ class SongKeyDialog(QDialog):
         self.status.setWordWrap(True)
         layout.addWidget(self.status)
         listen = QHBoxLayout()
-        self.play_btn = QPushButton(tr("▶ Ascolta"))
-        self.play_btn.setToolTip(tr("Suona il brano in questa tonalità dal punto in cui eri"))
-        self.play_btn.clicked.connect(self.play)
-        self.stop_btn = QPushButton(tr("■ Stop"))
-        self.stop_btn.clicked.connect(self.playback.stop)
-        listen.addWidget(self.play_btn)
-        listen.addWidget(self.stop_btn)
-        listen.addStretch(1)
         layout.addLayout(listen)
+        self.play_btn = ListenButton(self.play, self._stop, self.playback.is_playing,
+                                     tip=tr("Suona il brano in questa tonalità dal punto in cui eri"))
+        listen.addWidget(self.play_btn)
+        listen.addStretch(1)
         self.buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        self.buttons.button(QDialogButtonBox.Ok).setText(tr("Trasponi il brano"))
         self.buttons.accepted.connect(self.accept)
         self.buttons.rejected.connect(self.reject)
-        layout.addWidget(self.buttons)
+        listen.addWidget(self.buttons)
         # cambiando tonalita' mentre suona, si riascolta quella nuova
         self._replay = QTimer(self)
         self._replay.setSingleShot(True)

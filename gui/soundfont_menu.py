@@ -11,6 +11,7 @@ from PySide6.QtWidgets import QFileDialog, QMessageBox
 
 from core import settings as app_settings
 from core.i18n import tr
+from . import questions
 from .file_dialogs import file_dialog_options
 
 
@@ -28,8 +29,6 @@ class SoundFontMenu:
             return
         app_settings.set_soundfont_path(path)
         window.statusBar().showMessage(tr("SoundFont impostato: {path}", path=path), 6000)
-        QMessageBox.information(window, tr("SoundFont impostato"),
-                                tr("Verra' usato per la riproduzione:\n{path}", path=path))
 
     def reset(self):
         app_settings.clear_soundfont_path()
@@ -55,11 +54,11 @@ class SoundFontMenu:
             self._ask_download()
 
     def _ask_download(self):
-        answer = QMessageBox.question(
+        if questions.confirm(
             self.window, tr("Nessun SoundFont trovato"),
             tr("Per suonare, SoundText ha bisogno di un SoundFont General MIDI (.sf2 o .sf3), e non ne "
                "ha trovato nessuno.\n\nVuoi scaricare FluidR3 GM (gratuito, licenza MIT, circa 150 MB)? "
                "Si apre \"Scarica e installa\", dove ci sono anche altri SoundFont.\n\n"
-               "Se ne hai gia' uno, indicalo con Suoni → SoundFont → Scegli SoundFont (.sf2/.sf3)..."))
-        if answer == QMessageBox.Yes:
+               "Se ne hai già uno, indicalo con Suoni → SoundFont → Scegli SoundFont (.sf2/.sf3)..."),
+            tr("Apri Scarica e installa"), tr("Non ora")):
             self.window.open_download_dialog(preselect=["sf-fluidr3"])

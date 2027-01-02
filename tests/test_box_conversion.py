@@ -76,11 +76,13 @@ def test_a_track_that_would_sound_different_anyway_is_left_alone(monkeypatch):
 
 def test_menu_command_converts_and_undo_restores(monkeypatch):
     from PySide6.QtWidgets import QApplication, QMessageBox
+    from gui import questions
     from gui.main_window import MainWindow
 
     QApplication.instance() or QApplication([])
     messages = []
     monkeypatch.setattr(QMessageBox, "information", lambda *a, **k: messages.append(a[2]))
+    monkeypatch.setattr(questions, "tell", lambda _w, message, *_a: messages.append(message))
     win = MainWindow()
     win.project.add_track("Piano", "Piano", "4: c d e f  4: r r r r r r r r  4: g a b c")
     win._mark_dirty()

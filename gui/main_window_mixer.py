@@ -12,6 +12,8 @@ from core.completion import completions_for_word
 from core import midi_library
 from core import settings as app_settings
 
+from . import questions
+from .names import readable_name
 from .arrangement_view import DEFAULT_ROW_HEIGHT, HEADER_WIDTH
 from .track_header import TrackHeaderWidget
 from .add_track_dialog import AddTrackDialog
@@ -56,7 +58,7 @@ class MixerMixin:
             self.mixer_layout.insertWidget(self.mixer_layout.indexOf(self.mixer_add_track_btn), header)
             self.track_headers[track.name] = header
 
-        self.empty_state_label.setVisible(not self.project.tracks)
+        self.welcome.refresh(not self.project.tracks)
 
         # Il canvas della vista Struttura brano va tenuto sincronizzato ad
         # ogni refresh_mixer(), altrimenti una traccia appena aggiunta (o
@@ -125,7 +127,7 @@ class MixerMixin:
         uses_boxes = bool(track.clips)
         # nome e strumento, una volta sola se coincidono (come nelle testate)
         same = track.instrument_name.strip().lower() == track.name.strip().lower()
-        self.track_title.setText(track.name if same else f"{track.name}   ·   {track.instrument_name}")
+        self.track_title.setText(track.name if same else f"{track.name}   ·   {readable_name(track.instrument_name)}")
         self.boxes_banner.setVisible(uses_boxes)
         self.editor.blockSignals(True)
         self.editor.setPlainText(track.text)
@@ -185,7 +187,7 @@ class MixerMixin:
             return False
         QMessageBox.information(
             self, tr("Traccia audio"),
-            tr("'{name}' e' una traccia audio: {what} vale solo per le tracce con notazione.\nIn una traccia audio si importano file audio (Traccia → Importa file audio in questa traccia...).", name=track.name, what=what)
+            tr("'{name}' è una traccia audio: {what} vale solo per le tracce con notazione.\nIn una traccia audio si importano file audio (Traccia → Importa file audio in questa traccia...).", name=track.name, what=what)
         )
         return True
 
@@ -315,7 +317,7 @@ class MixerMixin:
         message = tr("Trasformazioni congelate: {0}.", done)
         if kept:
             QMessageBox.warning(self, tr("Congela la trasformazione"),
-                                message + "\n" + tr("Restano com'erano, perche' il suono cambierebbe: {0}",
+                                message + "\n" + tr("Restano com'erano, perché il suono cambierebbe: {0}",
                                                     ", ".join(kept)))
         else:
             self.statusBar().showMessage(message, 4000)
@@ -482,7 +484,7 @@ class MixerMixin:
                 QMessageBox.warning(self, tr("Nome mancante"), tr("Inserisci un nome traccia."))
                 return
             if any(t.name == name for t in self.project.tracks):
-                QMessageBox.warning(self, tr("Nome duplicato"), tr("Esiste gia' una traccia con questo nome."))
+                QMessageBox.warning(self, tr("Nome duplicato"), tr("Esiste già una traccia con questo nome."))
                 return
             self.project.add_track(name, instrument, "")
             self._mark_dirty()
@@ -513,7 +515,7 @@ class MixerMixin:
         if not ok or not name:
             return
         if name in existing:
-            QMessageBox.warning(self, tr("Nome duplicato"), tr("Esiste gia' una traccia con questo nome."))
+            QMessageBox.warning(self, tr("Nome duplicato"), tr("Esiste già una traccia con questo nome."))
             return
         track = self.project.add_track(name, "Piano", "")
         track.synth, track.synth_params, track.synth_state = ref, {}, ""
@@ -538,7 +540,7 @@ class MixerMixin:
         if not ok or not name:
             return
         if name in existing:
-            QMessageBox.warning(self, tr("Nome duplicato"), tr("Esiste gia' una traccia con questo nome."))
+            QMessageBox.warning(self, tr("Nome duplicato"), tr("Esiste già una traccia con questo nome."))
             return
         self.project.add_audio_track(name)
         self._mark_dirty()
@@ -806,7 +808,7 @@ class MixerMixin:
         box.addButton(tr("Tienile entrambe"), QMessageBox.RejectRole)
         box.setDefaultButton(take)
         box.setInformativeText(tr("Come nuova ripresa: la clip tiene tutte le riprese (tasto destro → "
-                                  "Riprese) e si puo' fare il comping. Tienile entrambe: suoneranno insieme."))
+                                  "Riprese) e si può fare il comping. Tienile entrambe: suoneranno insieme."))
         box.exec()
         clicked = box.clickedButton()
         return "take" if clicked is take else "replace" if clicked is replace else "both"
@@ -850,8 +852,8 @@ class MixerMixin:
     def remove_track(self):
         if not self.current_track_name:
             return
-        reply = QMessageBox.question(self, tr("Conferma"), tr("Rimuovere la traccia '{current_track_name}'?", current_track_name=self.current_track_name))
-        if reply == QMessageBox.Yes:
+        if questions.confirm(self, tr("Conferma"), tr("Rimuovere la traccia '{current_track_name}'?", current_track_name=self.current_track_name),
+                             tr("Elimina la traccia")):
             self.project.remove_track(self.current_track_name)
             self.current_track_name = None
             self._mark_dirty()
@@ -1090,7 +1092,7 @@ class MixerMixin:
         channel = None
         if len(channels) > 1:
             items = [tr("Canale {c} — {n} note — strumento suggerito: {g}", c=c, n=n, g=g) for c, n, g in channels]
-            item, ok = QInputDialog.getItem(self, tr("Scegli il canale"), tr("Il MIDI contiene piu' canali:"),
+            item, ok = QInputDialog.getItem(self, tr("Scegli il canale"), tr("Il MIDI contiene più canali:"),
                                               items, 0, False)
             if not ok:
                 return None
@@ -1111,11 +1113,10 @@ class MixerMixin:
         return tokens_text, guessed_instrument, newly_created
 
     def _maybe_update_instrument_from_midi(self, track, guessed_instrument):
-        reply = QMessageBox.question(
+        if questions.confirm(
             self, tr("Aggiorna strumento?"),
-            tr("Strumento riconosciuto nel MIDI: '{guessed_instrument}'.\nImpostarlo anche per la traccia '{name}' (attualmente '{instrument_name}')?", guessed_instrument=guessed_instrument, name=track.name, instrument_name=track.instrument_name)
-        )
-        if reply == QMessageBox.Yes:
+            tr("Strumento riconosciuto nel MIDI: '{guessed_instrument}'.\nImpostarlo anche per la traccia '{name}' (attualmente '{instrument_name}')?", guessed_instrument=guessed_instrument, name=track.name, instrument_name=track.instrument_name),
+            tr("Cambia strumento"), tr("Lascia com'è")):
             try:
                 self.project.update_track(track.name, track.name, guessed_instrument)
             except ValueError as e:

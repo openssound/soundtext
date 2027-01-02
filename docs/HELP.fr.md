@@ -158,6 +158,17 @@ MIDI). Chaque piste est associée à un instrument et contient une suite de
   syntaxe (un clic sur les avertissements des mesures mène au premier). Si
   la piste est faite de box, une bande en haut l'indique : le texte se
   modifie en ouvrant un box dans la vue Structure.
+- **Morceau vide** : au centre, trois invitations : **Un morceau en 60
+  secondes**, **Ajouter une piste** et **Ouvrir un morceau**.
+
+**Les fenêtres** suivent toutes les mêmes règles. En haut, une phrase dit à
+quoi elles servent ; le bouton bleu confirme, et son nom dit ce qui va se
+passer (dans les questions aussi : « Supprimer la piste », pas « Oui »). Les
+choix de tous les jours sont visibles, les autres dans **Autres réglages**,
+qui même fermé dit combien vous en avez changé. Il n'y a qu'un bouton
+d'écoute : pendant la lecture il devient **Arrêter**. Les notes sont
+dessinées, et **Modifier comme texte** ouvre la notation. Ce qui s'est bien
+passé se lit dans la barre d'état, sans fenêtre à fermer.
 
 ### 1.2 Votre premier morceau
 
@@ -191,7 +202,8 @@ Quatre mesures, pour voir comment ça marche :
 
 Pour un morceau déjà complet, sans rien écrire : **Projet → Nouveau morceau en 60 secondes...**. Choisissez un genre (57),
 une ambiance et une durée, et si vous voulez la **Formation** (voir plus bas) ; **Composer et écouter** écrit un morceau entier, en sections (boîtes) avec accords, basse, batterie,
-accompagnement et mélodie. **Un autre** change la graine, **Surprenez-moi** choisit au hasard ; avec **Détails** vous choisissez aussi
+accompagnement et mélodie. En appuyant de nouveau, on obtient un nouveau morceau avec les mêmes choix ; **Réécouter** rejoue le dernier.
+**Chercher un genre** raccourcit la liste, **Surprenez-moi** choisit au hasard ; avec **Détails ▸** vous choisissez aussi
 tonalité, tempo, forme, effectif et une grille d'accords à vous. **Créer le morceau** en fait le projet, à modifier comme les autres
 (les sections apparaissent dans la vue Structure). Le même morceau, avec la même graine, sort aussi sur SoundText Mobile.
 
@@ -517,10 +529,14 @@ utile pour enregistrer/jouer en mesure.
 Le son et le volume du clic se choisissent dans **Options → Métronome** :
 trois préréglages de son (Clic, Bip, Bois) et un curseur de volume
 (0-100 %), appliqués immédiatement (même à un clic déjà en cours) et
-testables sur place avec le bouton « Essai », sans besoin d'un Ok/Annuler
+testables sur place avec **▶ Essayer**, sans besoin d'un Ok/Annuler
 séparé. Les fichiers audio du clic sont synthétisés et mis en cache à la
 première exécution (aucune dépendance supplémentaire), de sorte qu'ils ne
 sont générés qu'une fois par machine.
+
+Métronome, Humaniser, Volume de synthèse, Import MIDI et Cache sur disque sont
+les onglets d'une seule fenêtre, **Préférences** : chaque entrée de menu ouvre
+le sien.
 
 ### 3.4 Humaniser
 
@@ -1451,7 +1467,7 @@ infaillible. Si le projet ne contient pas de notes à hauteur définie
 (aucune piste, ou seulement des percussions), il le signale au lieu de
 deviner.
 
-**Essayer une autre tonalité pour le chanteur.** **Composer → Tonalité du morceau...** monte ou descend tout le morceau par demi-tons. Écoutez chaque essai avec ▶, depuis l'endroit où vous étiez ; le morceau ne change qu'avec OK, et Ctrl+Z revient en arrière. Les notes, les accords, la ligne `Tonalita:` avec ses changements et les clips audio se déplacent ; les percussions restent. La fenêtre signale les notes qui sortent de l'étendue d'un instrument ou qu'un `.sfz` ne joue pas.
+**Essayer une autre tonalité pour le chanteur.** **Composer → Tonalité du morceau...** monte ou descend tout le morceau par demi-tons. Écoutez chaque essai avec ▶, depuis l'endroit où vous étiez ; le morceau ne change qu'avec **Transposer le morceau**, et Ctrl+Z revient en arrière. Les notes, les accords, la ligne `Tonalita:` avec ses changements et les clips audio se déplacent ; les percussions restent. La fenêtre signale les notes qui sortent de l'étendue d'un instrument ou qu'un `.sfz` ne joue pas.
 
 ### 8.4 Micro-timing, accordage, nombreuses pistes, MTXT
 
@@ -1713,9 +1729,10 @@ et on les appelle dans n'importe quelle piste avec `%GtrArp`.
 
 Dans la fenêtre **Composer → Gérer la bibliothèque de patterns**,
 chaque pattern sélectionné peut être écouté avec le bouton **▶ Écouter**, en
-choisissant l'instrument d'aperçu dans la liste à côté (le pattern reste de
-toute façon universel : le choix sert seulement au test audio). Les
-modifications pas encore enregistrées dans l'éditeur sont incluses
+choisissant l'instrument d'aperçu dans **Écouter avec :** (le pattern reste de
+toute façon universel : le choix sert seulement au test audio). La liste a
+une recherche ; le pattern est dessiné, et **Modifier comme texte** ouvre la
+notation. Les modifications pas encore enregistrées dans l'éditeur sont incluses
 automatiquement dans l'aperçu. Pendant la lecture, le passage que vous
 écoutez est surligné dans le corps du pattern, comme dans l'éditeur
 principal et dans les fenêtres de modification du box, de génération, de
@@ -1792,7 +1809,7 @@ autorisé.
 
 ### 10.4 Renommer un pattern
 
-Le bouton **Renommer** (à côté de « Nouveau » dans la fenêtre **Composer → Gérer la bibliothèque de patterns**) renomme le pattern sélectionné
+Le bouton **Renommer** (sous la liste, dans la fenêtre **Composer → Gérer la bibliothèque de patterns**) renomme le pattern sélectionné
 et met à jour automatiquement vers le nouveau nom toutes les références
 `%ancien_nom` déjà présentes — dans les pistes comme dans le corps des
 autres patterns — pour que le renommage ne casse pas en silence ce qui
@@ -1882,11 +1899,10 @@ est `Blues/bass-line` deux demi-tons plus bas (section 9.4).
 Gestion depuis l'interface : menu **Composer → Gérer la
 bibliothèque MIDI**. De là vous pouvez importer un fichier `.mid` existant
 (en indiquant aussi un sous-dossier de destination), le renommer/déplacer,
-le supprimer, l'écouter avec **▶ Écouter le fichier d'origine** (joue le
-fichier .mid tel quel, avec tous ses canaux), ou en voir/modifier un aperçu
-textuel (le canal avec le plus de notes est converti) et « régénérer » le
-fichier MIDI à partir du texte modifié, en choisissant l'instrument à
-utiliser pour le voicing. Quand vous renommez ou déplacez un fichier et que
+le supprimer, l'écouter avec **▶ Écouter** (joue le fichier .mid tel quel,
+avec tous ses canaux), ou voir ses notes (le canal qui en a le plus). Avec
+**Modifier comme texte** vous les corrigez, et **Enregistrer dans le fichier
+MIDI** réécrit le fichier, avec l'instrument choisi à côté. Quand vous renommez ou déplacez un fichier et que
 le morceau ouvert l'appelle, le programme propose de mettre à jour les
 appels `&"Nom"` (aussi dans les box et les motifs), en gardant
 multiplicateur et transposition.
@@ -2280,6 +2296,14 @@ téléchargements/GPU : algorithmique, basée sur une petite bibliothèque de
 motifs par genre (batterie) et sur la lecture des accords déjà écrits dans
 une autre piste (basse). Instantanée et sans dépendances lourdes.
 
+**La fenêtre** est la même pour batterie, basse, accompagnement, riff, suite d'accords et mélodie à partir du texte, en trois
+étapes : **1. D'où cela part** (les accords, les mesures), **2. Comment cela sonne** (style, intensité, variabilité) et
+**3. Le résultat**. Les autres choix sont sous **Autres réglages ▸** : même fermé, le bouton dit combien vous en avez modifié.
+Le résultat est dessiné : les notes, ou les coups de batterie sur trois lignes (cymbales, caisse claire, grosse caisse). Dans la
+suite d'accords, chaque accord est un bouton : un clic propose les accords de la tonalité, ou vous en laisse écrire un autre.
+**Modifier comme texte** affiche la notation à la place du dessin. La fenêtre se souvient si vous l'avez laissée avec les
+réglages ouverts ou avec le texte affiché.
+
 **Variabilité** (dans les deux fenêtres) : un curseur de 0 % à 100 % (par
 défaut 35 %) décide à quel point le résultat s'éloigne du motif de base du
 style. À 0 % le même style donne toujours le même texte ; plus haut le
@@ -2349,7 +2373,7 @@ avec trois préréglages :
 - **Créatif** : 75 %, beaucoup de variations, pour chercher des idées.
 
 Le menu affiche « Personnalisée » quand les valeurs ne correspondent à aucun
-préréglage. **Détails ▸** ouvre trois curseurs qui indiquent quelle part de
+préréglage. Sous **Autres réglages ▸**, trois curseurs indiquent quelle part de
 la variabilité va à chaque aspect (100 % = toute) :
 - **Rythme** : grooves et rythmes alternatifs, fills, anticipations, notes
   ou coups qui sautent, s'allongent ou s'ajoutent (la grosse caisse en plus
@@ -2367,7 +2391,7 @@ Par exemple, avec la variabilité à 60 % et Rythme et Notes à 0 %, les notes
 restent celles du motif et seule change la façon de les jouer.
 
 **Régénérer seulement quelques mesures.** Sous l'aperçu : « Régénérer
-seulement les mesures de N à M » et **🎲 Régénérer celles-ci** tirent une
+seulement les mesures de N à M » (on les choisit aussi en cliquant ou en faisant glisser sur le dessin) et **🎲 Régénérer celles-ci** tirent une
 nouvelle variation seulement pour ces mesures, en gardant les autres telles
 quelles. On peut le répéter sur d'autres mesures ; les retouches restent
 même en changeant les autres réglages (style, intensité...), **↺ Annuler
@@ -2402,14 +2426,14 @@ percussion sélectionnée) :
   rythme. En 6/8 et 12/8 la grille est en croches (`8:`). Remarque : les
   instruments qui jouent au même instant partagent la vélocité (limite de la
   notation en blocs `[...]`).
-- **▶ Écouter / ■ Stop** : joue l'aperçu tel qu'il est écrit (même après une
+- **▶ Écouter**, qui devient **■ Arrêter** pendant la lecture : joue l'aperçu tel qu'il est écrit (même après une
   modification de votre part à la main) avant de confirmer. Avec **Avec les
   autres pistes** coché vous l'entendez avec le reste du projet (les Mute
   sont respectés, le Solo non ; le contenu actuel de la piste de
   destination n'est pas joué) ; décoché, il joue seul. Pendant la lecture,
   le passage que vous écoutez est surligné dans l'aperçu (si vous modifiez
   le texte pendant l'écoute, le surlignage se suspend jusqu'au prochain
-  Écouter). Ok, Annuler ou la fermeture de la fenêtre arrêtent l'écoute.
+  Écouter). Mettre dans le morceau, Annuler ou la fermeture de la fenêtre arrêtent l'écoute.
   Cela vaut aussi pour **Générer la basse**, **Générer
   l'accompagnement/le riff** et **Générer une grille d'accords**.
 - **Mesures** : combien en générer.
@@ -2564,7 +2588,7 @@ d'accords (ses boîtes) batterie, basse et accompagnement en une seule
 passe, dans de nouvelles pistes avec une boîte par section. L'intensité
 vient du nom de la boîte : Intro sans batterie ni basse, Couplet léger,
 Pré-refrain et Pont en crescendo, Refrain plein, Fin légère avec le coup
-final ; le tableau du dialogue la change section par section. Chaque
+final ; le tableau de droite la change section par section. Chaque
 section finit par un break. Un seul Ctrl+Z supprime tout.
 
 Une boîte nommée **Stop** fait taire toutes les parties pendant sa durée ;
@@ -3041,8 +3065,7 @@ de l'ensemble.
 
 Depuis **Sons → Gérer les instruments...**, sélectionnez un
 instrument dans la liste (prédéfini ou personnalisé : ici le choix n'est
-pas limité aux personnalisés) et utilisez le panneau **SoundFont pour
-l'instrument sélectionné** :
+pas limité aux personnalisés) et utilisez le cadre **Sa SoundFont** :
 - **Choisir le SoundFont...** attribue un fichier `.sf2` à cet instrument :
   il sera utilisé à la place de celui par défaut sur chaque piste qui
   l'utilise, dans n'importe quel projet.
@@ -3624,6 +3647,9 @@ Dans l'en-tête du panneau :
 
 Le bouton FX montre combien d'effets sont allumés (ex. **FX 3**).
 
+Tant que la chaîne est vide, le panneau est plus bas, avec **Ajouter le premier
+effet** en son centre.
+
 ### 19.6 À savoir
 
 - **Comment ça sonne :** une piste avec des effets allumés est synthétisée
@@ -4051,11 +4077,11 @@ puis en important le fichier).
 
 Menu **Piste → Jouer au clavier dans cette piste...** (aussi comme entrée
 « Jouer au clavier... » du menu **⋯** de la piste, et comme « Jouer au
-clavier (dans ce pattern) » dans la fenêtre **Composer → Gérer la
+clavier... » dans la fenêtre **Composer → Gérer la
 bibliothèque de patterns**) : enregistre une performance jouée en direct
 avec le clavier de l'ordinateur — utilisé comme s'il était un petit
 instrument de musique — et la convertit en notation, avec le même
-déroulement final (aperçu modifiable, « Écouter l'aperçu », Ok/Annuler)
+déroulement final (aperçu modifiable, « Écouter l'aperçu », Insérer/Annuler)
 que la fenêtre d'import audio (section 25), dont elle est le pendant
 « instrument joué en direct » au lieu d'« audio enregistré/chargé ».
 
@@ -4226,7 +4252,7 @@ que la fenêtre d'import audio (section 25), dont elle est le pendant
     connaît déjà d'autres instruments/logiciels. Elle couvre 2 octaves
     pleines (moins que la chromatique) : c'est le prix de l'isomorphisme,
     pas un défaut.
-- **« Écouter aussi les autres pistes » (respecte Solo/Mute)** : case
+- **Avec les autres pistes** (respecte Solo/Mute) : case
   facultative (non cochée par défaut). Si elle est cochée, aussi bien
   pendant qu'on joue en direct (Enregistrer/Jouer) que pendant la
   réécoute de l'aperçu enregistré, on entend aussi les autres pistes du
@@ -4240,10 +4266,10 @@ que la fenêtre d'import audio (section 25), dont elle est le pendant
   l'instrument courant. La case est désactivée pendant l'enregistrement/
   l'essai lui-même (il faut décider avant d'appuyer sur Enregistrer ou
   Jouer).
-- **Enregistrer** démarre/arrête la capture de la performance ; **Jouer**
-  l'essaie sans rien enregistrer. Arrêter l'enregistrement génère l'aperçu
+- **Enregistrer** démarre/arrête la capture de la performance ; **Jouer sans
+  enregistrer** l'essaie seulement. Arrêter l'enregistrement génère l'aperçu
   texte quantifié, modifiable et réécoutable comme dans l'import audio,
-  avant de confirmer par Ok. Dans la piste (contrairement aux patterns, où
+  avant de confirmer par Insérer. Dans la piste (contrairement aux patterns, où
   il remplace toujours le corps) le résultat est ajouté à la suite du
   contenu déjà présent au lieu de l'écraser, pour ne pas perdre de la
   musique écrite à la main ou importée auparavant.
@@ -4534,7 +4560,7 @@ d'ici...** (part de ce point). La fenêtre d'enregistrement s'ouvre :
 
 **● Enregistrer** prépare l'accompagnement (le morceau comme en lecture ;
 sans SoundFont, seulement les pistes audio et le métronome), fait le
-décompte et enregistre jusqu'à ce que vous appuyiez sur **■ Stop**. La
+décompte et enregistre jusqu'à ce que vous appuyiez sur **■ Arrêter**. La
 fenêtre affiche la durée et la crête de la prise (et avertit si elle a
 saturé) : **Garder la prise** l'ajoute à la piste comme clip au point de
 départ ; **Enregistrer** de nouveau la remplace. Si la prise chevauche des
@@ -4674,7 +4700,7 @@ est recalculé à la prochaine écoute.
 
 Menu **Piste → Importer dans cette piste → Audio → notation (micro ou fichier)...**
 (aussi depuis le menu **⋯** de la piste, entrée « Importer de l'audio →
-notes... », et sous la forme « Importer de l'audio (dans ce pattern) » dans
+notes... », et sous la forme « Importer de l'audio... » dans
 la fenêtre **Composer → Gérer la bibliothèque de patterns**, pour
 capturer directement un pattern réutilisable plutôt qu'une piste) :
 convertit une idée musicale captée au micro ou depuis un fichier audio
@@ -4801,8 +4827,7 @@ mode), **2. Audio** (enregistrement ou fichier, tempo et mesure) et
   Un aperçu modifié à la main n'est pas écrasé par la conversion
   automatique : pour le refaire on appuie sur « Convertir à nouveau » (de
   même en choisissant un autre audio).
-- **Écouter** : le bouton « ▶ Écouter » (avec « ■ Stop »
-  à côté), activé après une conversion réussie, joue le contenu actuel de
+- **Écouter** : le bouton « ▶ Écouter » (qui devient « ■ Arrêter »), activé après une conversion réussie, joue le contenu actuel de
   l'aperçu avec l'instrument de destination avant de confirmer par
   « Insérer dans la piste » —
   utile pour vérifier à l'oreille la conversion (ou votre propre variante)
@@ -5036,8 +5061,8 @@ sens musical.
 **Slide guitar (Options → Import MIDI → Slides à l'import MIDI...)** : sur un canal avec
 une sensibilité de pitch bend large (12 demi-tons, typique des MIDI de
 guitare slide) le seuil habituel est d'environ 1,2 demi-ton, et les bends
-brefs d'un demi-ton restent des notes normales. En cochant **Slide** dans
-la fenêtre, on active le champ **Seuil** (0,5-1,2 demi-ton, 0,8 par
+brefs d'un demi-ton restent des notes normales. En cochant
+**Reconnaître aussi les slides plus petits**, on active le champ **Seuil** (0,5-1,2 demi-ton, 0,8 par
 défaut) : l'import reconnaît aussi comme slides les bends plus petits. Le
 seuil ne peut que descendre, donc sur les canaux à sensibilité étroite
 (p. ex. 2 demi-tons) rien ne change. Plus il est bas, plus on trouve de

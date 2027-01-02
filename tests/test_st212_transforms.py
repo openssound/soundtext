@@ -385,6 +385,12 @@ class _Playback:
     def play(self, project, **_kwargs):
         self.played.append(project)
 
+    def stop(self):
+        pass
+
+    def is_playing(self):
+        return False
+
 
 def _dialog(project, **kwargs):
     from gui.transform_dialog import TransformDialog

@@ -137,7 +137,7 @@ def test_two_chords_in_a_bar():
 @pytest.mark.parametrize("genre, mood", [("pop", "allegra"), ("rock", "tesa"), ("valzer", "serena"), ("polka", "allegra"),
                                          ("country", "allegra"), ("flamenco", "tesa")])
 def test_generated_songs_read_from_the_notes_like_their_symbols(genre, mood, monkeypatch):
-    """Tonalita', melodia e accordi dei brani generati; gli accordi letti dalle sole note coincidono con quelli scritti."""
+    """Tonalità, melodia e accordi dei brani generati; gli accordi letti dalle sole note coincidono con quelli scritti."""
     made = quick_song({"genre": genre, "mood": mood, "duration": "60", "seed": 11, "meter": "4/4"})
     project = parse_project_text(made["text"], made["name"])
     written = st.read_structure(project)

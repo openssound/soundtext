@@ -403,9 +403,9 @@ def _soundfont_advice(advice: Advice):
         return
     full = [p for p in (installed_path(find(k)) for k in FULL_SOUNDFONTS) if p]
     if not current:
-        advice.soundfont_note = tr("Non c'e' un SoundFont General MIDI: il brano non si sente.")
+        advice.soundfont_note = tr("Non c'è un SoundFont General MIDI: il brano non si sente.")
     else:
-        advice.soundfont_note = tr("TimGM6mb e' il SoundFont leggero: uno completo suona molto meglio.")
+        advice.soundfont_note = tr("TimGM6mb è il SoundFont leggero: uno completo suona molto meglio.")
     if full:
         advice.use_soundfont = full[0]
     else:
@@ -459,7 +459,7 @@ def describe(advice: Advice) -> List[str]:
         lines.append(advice.soundfont_note)
     usable = advice.usable
     if usable:
-        lines.append(tr("Strumenti campionati gia' scaricati: {list}",
+        lines.append(tr("Strumenti campionati già scaricati: {list}",
                         list=", ".join(f"{s.track} ({s.group_label})" for s in usable)))
     missing = [s for s in advice.tracks if not s.installed]
     if missing:

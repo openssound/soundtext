@@ -252,7 +252,7 @@ def _expanded(text: str, project: Project, instrument, midi_dir: Optional[str], 
                             key=meter.key_at(origin_beat))
     if sounding(text, project.patterns, instrument, meter, origin_beat, midi_dir) \
             != sounding(result, {}, instrument, meter, origin_beat, midi_dir):
-        raise NotationError(tr("Questo testo non si puo' scrivere per esteso senza cambiarne il suono"), text[:40])
+        raise NotationError(tr("Questo testo non si può scrivere per esteso senza cambiarne il suono"), text[:40])
     return result
 
 
@@ -285,7 +285,7 @@ def expand_patterns_for_project(project: Project, midi_dir: Optional[str] = None
             try:
                 result = _expanded(text, project, track.instrument, midi_dir, origin)
             except NotationError as e:
-                raise ValueError(tr("Traccia «{name}»: {msg}. Il brano non e' stato cambiato.",
+                raise ValueError(tr("Traccia «{name}»: {msg}. Il brano non è stato cambiato.",
                                     name=track.name, msg=e)) from e
             written.append((track, clip, result))
             before += len(tokenize(text))

@@ -52,7 +52,7 @@ class MasterStrip(QFrame):
             self.balance_btn.setAccessibleName(tr("Bilancia i volumi"))
             self.balance_btn.setToolTip(tr("Bilancia i volumi: ogni traccia suonata da sola, col suo suono e i suoi effetti, "
                                            "si porta al livello del suo ruolo rispetto alla melodia (basso e batteria appena "
-                                           "sotto, accompagnamenti piu' sotto, il tappeto in fondo). Si annulla con Annulla."))
+                                           "sotto, accompagnamenti più sotto, il tappeto in fondo). Si annulla con Annulla."))
             self.balance_btn.clicked.connect(on_balance)
             row.addWidget(self.balance_btn)
         self.vol_slider = QSlider(Qt.Horizontal)

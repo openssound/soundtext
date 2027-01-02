@@ -149,7 +149,7 @@ _opened_instruments: Dict[str, InstrumentProfile] = {}
 
 def add_custom_instrument(profile: InstrumentProfile):
     if profile.name in DEFAULT_INSTRUMENTS:
-        raise ValueError(tr("'{name}' e' gia' uno strumento predefinito: scegli un altro nome.", name=profile.name))
+        raise ValueError(tr("'{name}' è già uno strumento predefinito: scegli un altro nome.", name=profile.name))
     _load_custom_instruments()
     _custom_cache[profile.name] = profile
     _save_custom_instruments()
@@ -158,7 +158,7 @@ def add_custom_instrument(profile: InstrumentProfile):
 def remove_custom_instrument(name: str):
     _load_custom_instruments()
     if name in DEFAULT_INSTRUMENTS:
-        raise ValueError(tr("'{name}' e' uno strumento predefinito e non puo' essere rimosso.", name=name))
+        raise ValueError(tr("'{name}' è uno strumento predefinito e non può essere rimosso.", name=name))
     _opened_instruments.pop(name, None)
     if name in _custom_cache:
         del _custom_cache[name]

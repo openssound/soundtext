@@ -39,19 +39,19 @@ class QuantizeOptionsWidget(QWidget):
         rows.setContentsMargins(16, 0, 0, 0)
         first, second = QHBoxLayout(), QHBoxLayout()
         self.strength_spin = self._spin(first, tr("Forza:"), 0, 100, "%", tr(
-            "Di quanto ogni nota si sposta verso la griglia: 100% la porta sulla griglia, 50% a meta' "
+            "Di quanto ogni nota si sposta verso la griglia: 100% la porta sulla griglia, 50% a metà "
             "strada. Sotto il 100% (e con lo swing) il testo si scrive a 1/64, per tenere le sfumature."))
         self.window_spin = self._spin(first, tr("Finestra:"), 0, 100, "%", tr(
             "Si correggono solo le note vicine alla griglia (100% = tutte; 50% = entro un quarto di "
-            "suddivisione): gli anticipi e i ritardi piu' grandi, voluti, restano."))
+            "suddivisione): gli anticipi e i ritardi più grandi, voluti, restano."))
         self.swing_spin = self._spin(first, tr("Swing:"), 50, 75, "%", tr(
-            "Con la griglia da 1/8 o 1/16 la seconda suddivisione di ogni coppia va piu' tardi: 50% = "
-            "dritto, 66% = shuffle in terzine. Cosi' un'esecuzione swing non viene raddrizzata."))
+            "Con la griglia da 1/8 o 1/16 la seconda suddivisione di ogni coppia va più tardi: 50% = "
+            "dritto, 66% = shuffle in terzine. Così un'esecuzione swing non viene raddrizzata."))
         first.addStretch(1)
-        self.min_note_spin = self._spin(second, tr("Scarta le note piu' corte di:"), 0, 500, " ms", tr(
+        self.min_note_spin = self._spin(second, tr("Scarta le note più corte di:"), 0, 500, " ms", tr(
             "Toglie le note brevissime, come una corda sfiorata o un tasto premuto per sbaglio."))
         self.merge_spin = self._spin(second, tr("Unisci le note uguali entro:"), 0, 500, " ms", tr(
-            "Due note uguali di fila, separate da meno di cosi', diventano una nota sola (un attacco "
+            "Due note uguali di fila, separate da meno di così, diventano una nota sola (un attacco "
             "riconosciuto due volte)."))
         second.addStretch(1)
         rows.addLayout(first)

@@ -1394,7 +1394,7 @@ def generate_phrase_melody(chords: List[ChordSpan], style: str, octave: int, ran
     if not chords:
         raise ValueError(tr("Nessun accordo da seguire: la traccia sorgente non ne contiene."))
     if intensity not in INTENSITIES:
-        raise ValueError(tr("Intensita' sconosciuta: '{intensity}' (valide: {0})", ', '.join(INTENSITIES), intensity=intensity))
+        raise ValueError(tr("Intensità sconosciuta: '{intensity}' (valide: {0})", ', '.join(INTENSITIES), intensity=intensity))
     amount: Variability = _variability(variability)
     ch = melody_character(character or spec.get("character", ""), role)
     chords = _expand_chords_to_cover(chords, min_total_beats)

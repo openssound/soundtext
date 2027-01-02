@@ -74,9 +74,9 @@ class TempoFromTakeDialog(QDialog):
         self.bar_spin = QSpinBox()
         self.bar_spin.setRange(1, 9999)
         self.bar_spin.setValue(max(1, suggested_bar))
-        self.bar_spin.setToolTip(tr("La clip si sposta perche' il suo primo battito cada sull'inizio di "
+        self.bar_spin.setToolTip(tr("La clip si sposta perché il suo primo battito cada sull'inizio di "
                                     "questa battuta."))
-        form.addRow(tr("Il primo battito e' l'inizio della battuta:"), self.bar_spin)
+        form.addRow(tr("Il primo battito è l'inizio della battuta:"), self.bar_spin)
         layout.addLayout(form)
         self.follow_radio = QRadioButton(tr("Il brano segue il tempo dell'esecuzione"))
         self.follow_radio.setToolTip(tr(

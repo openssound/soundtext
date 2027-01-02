@@ -37,7 +37,54 @@ DIALOGS = {
                       "D(None, Project(name='t'), 'Piano', 't')"),
     "batteria": ("from gui.rhythm_generate_dialog import DrumGenerateDialog as D; "
                  "D(None, Project(name='t'), 'Drums', 't')"),
+    "sessanta_secondi": "from gui.quick_song_dialog import QuickSongDialog as D; D(None)",
+    "arrangia": ("from gui.arrange_dialog import ArrangeDialog as D; p = Project(name='t'); "
+                 "p.add_track('Piano', 'Piano', '4: 4C'); D(None, p)"),
+    "registra": ("from gui.audio_record_dialog import AudioRecordDialog as D; p = Project(name='t'); "
+                 "D(None, p, p.add_audio_track('Voce'), [('x', 0.0)], '.', devices=[])"),
+    "armonizza": ("from gui.harmonize_dialog import HarmonizeDialog as D; "
+                  "D(None, Project(name='t'), '4: e d c d | e e e r', 'Tema')"),
+    "riarmonizza": ("from gui.reharmonize_dialog import ReharmonizeDialog as D; "
+                    "D(None, Project(name='t'), '1: 1C 1Am 1F 1G', 'Giro')"),
+    "trasponi": "from gui.box_transpose_dialog import BoxTransposeDialog as D; D(None, '4: c d e f', {}, 4)",
+    "strumenti": "from gui.instrument_dialog import InstrumentManagerDialog as D; D()",
+    "nuovo_strumento": "from gui.instrument_dialog import NewInstrumentDialog as D; D()",
+    "cartelle_plugin": "from gui.plugin_dialogs import PluginDirsDialog as D; D()",
+    "converti_traccia": ("from gui.audio_track_convert_dialog import AudioTrackConvertDialog as D; p = Project(name='t'); "
+                         "D(None, p, p.add_audio_track('Voce'))"),
 }
+
+
+@pytest.mark.parametrize("name", sorted(DIALOGS))
+def test_a_dialog_in_a_cycle_survives_collections_during_its_construction(name):
+    """PySide6 6.11: una riga riempita prima di essere messa nella finestra manda in crash il garbage collector, se passa
+    in quel momento. Nelle finestre a riquadri le righe si attaccano appena create: qui il collector passa di continuo."""
+    script = textwrap.dedent(f"""
+        import gc, os, sys
+        sys.path.insert(0, {os.path.join(ROOT, 'tests')!r})
+        sys.path.insert(0, {ROOT!r})
+        import _config_isolation
+        from PySide6.QtWidgets import QApplication
+        app = QApplication([])
+        from core.model import Project
+        import core.sound_advice
+        core.sound_advice.prefetch = lambda *a: None
+
+        def make(loose):
+            gc.set_threshold(60 if loose else 700, 3, 100000)
+            {DIALOGS[name].replace("; D(", "; d = D(")}
+            gc.set_threshold(700, 10, 10)
+            d.me = d.show                # il ciclo
+
+        for loose in (False, True):
+            make(loose)
+            gc.collect()
+        print("ok", flush=True)
+        os._exit(0)
+    """)
+    env = dict(os.environ, QT_QPA_PLATFORM="offscreen")
+    result = subprocess.run([sys.executable, "-c", script], env=env, capture_output=True, text=True, timeout=120)
+    assert result.returncode == 0 and "ok" in result.stdout, (result.returncode, result.stderr[-2000:])
 
 
 @pytest.mark.parametrize("name", sorted(DIALOGS))

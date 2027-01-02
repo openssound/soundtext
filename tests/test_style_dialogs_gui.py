@@ -13,8 +13,9 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import _config_isolation  # noqa: F401,E402
 
 import pytest  # noqa: E402
-from PySide6.QtWidgets import QApplication, QMessageBox  # noqa: E402
+from PySide6.QtWidgets import QApplication  # noqa: E402
 
+from gui import questions
 from core import user_styles  # noqa: E402
 from core.model import Project  # noqa: E402
 from core.rhythm_generate import Variability, generate_drum_pattern, splice_bars  # noqa: E402
@@ -156,7 +157,7 @@ def test_save_style_dialog_drums_and_errors(styles_file, monkeypatch):
     again = SaveStyleDialog(None, [source], [], p.patterns)
     again.name_edit.setText("Groove")
     asked = []
-    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: asked.append(a) or QMessageBox.No)
+    monkeypatch.setattr(questions, "confirm", lambda *a, **k: asked.append(a) or False)
     again.accept()
     assert asked and again.saved_style() is None
     # una parte senza note: errore e Salva disattivato
@@ -189,7 +190,7 @@ def test_user_styles_dialog_rename_and_delete(styles_file, monkeypatch):
     monkeypatch.setattr(QInputDialog, "getText", lambda *a, **k: ("Due", True))
     dlg._rename()
     assert user_styles.user_style_names("riff") == ["Due"]
-    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.Yes)
+    monkeypatch.setattr(questions, "confirm", lambda *a, **k: True)
     dlg._delete()
     assert user_styles.user_style_names("riff") == [] and dlg.list_widget.count() == 0
     assert not dlg.delete_btn.isEnabled()

@@ -3,7 +3,7 @@ import shutil
 
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import (
-    QDialog, QVBoxLayout, QHBoxLayout, QListWidget, QLabel, QPushButton,
+    QDialog, QGroupBox, QVBoxLayout, QHBoxLayout, QListWidget, QLabel, QPushButton,
     QComboBox, QMessageBox, QFileDialog, QInputDialog
 )
 
@@ -11,7 +11,11 @@ from core import midi_convert, midi_library
 from core.instruments import get_instrument, list_instrument_names
 from core.playback import PlaybackEngine
 from core.i18n import tr
+from . import questions
+from .dialog_style import explain, primary
 from .file_dialogs import file_dialog_options
+from .list_filter import ListFilter
+from .listening import DrawnText, ListenButton
 
 
 class MidiLibraryDialog(QDialog):
@@ -27,81 +31,104 @@ class MidiLibraryDialog(QDialog):
         self.project_changed = False
         self.midi_dir = midi_library.ensure_midi_dir(midi_dir)
         self.setWindowTitle(tr('Libreria MIDI (&"Nome") — {midi_dir}', midi_dir=self.midi_dir))
-        self.resize(680, 480)
+        self.resize(860, 560)
+        self._current_name = None
+        self._loaded_text = ""                 # com'era il testo appena letto dal file
+        self._playback = PlaybackEngine()
 
-        layout = QHBoxLayout(self)
-
-        left = QVBoxLayout()
-        left.addWidget(QLabel(tr("File .mid disponibili (incluse le sottocartelle):")))
+        layout = QVBoxLayout(self)
+        layout.addWidget(explain(tr("I file .mid da richiamare in una traccia con &\"Nome\"."),
+            tr("&\"Nome\" cerca in tutte le sottocartelle; &\"Sottocartella/Nome\" indica il percorso esatto, per evitare "
+               "ambiguità.\nSi combina con ripetizione e trasposizione: 2&\"Nome\"+5.")))
+        columns = QHBoxLayout()
+        layout.addLayout(columns, 1)
+        files_box = QGroupBox(tr("I file"))
+        left = QVBoxLayout(files_box)
         self.list_widget = QListWidget()
+        self.list_widget.setAccessibleName(tr("I file"))
         self.list_widget.currentTextChanged.connect(self._load_selected)
-        left.addWidget(self.list_widget)
-
-        btn_row = QHBoxLayout()
+        self.filter_edit = ListFilter(self.list_widget, tr("Cerca un file"))
+        left.addWidget(self.filter_edit)
+        left.addWidget(self.list_widget, 1)
         import_btn = QPushButton(tr("Importa file..."))
         import_btn.setToolTip(tr("Copia un file .mid esistente nella libreria, opzionalmente in una sottocartella."))
         import_btn.clicked.connect(self._import_file)
-        rename_btn = QPushButton(tr("Rinomina/sposta"))
-        rename_btn.setToolTip(tr("Rinomina il file selezionato o spostalo in un'altra sottocartella."))
-        rename_btn.clicked.connect(self._rename_selected)
-        delete_btn = QPushButton(tr("Elimina"))
-        delete_btn.setToolTip(tr("Elimina definitivamente il file dalla libreria."))
-        delete_btn.clicked.connect(self._delete_selected)
-        btn_row.addWidget(import_btn)
-        btn_row.addWidget(rename_btn)
-        btn_row.addWidget(delete_btn)
+        left.addWidget(import_btn)
+        btn_row = QHBoxLayout()
         left.addLayout(btn_row)
+        self.rename_btn = QPushButton(tr("Rinomina/sposta"))
+        self.rename_btn.setToolTip(tr("Rinomina il file selezionato o spostalo in un'altra sottocartella."))
+        self.rename_btn.clicked.connect(self._rename_selected)
+        self.delete_btn = QPushButton(tr("Elimina"))
+        self.delete_btn.setToolTip(tr("Elimina definitivamente il file dalla libreria."))
+        self.delete_btn.clicked.connect(self._delete_selected)
+        btn_row.addWidget(self.rename_btn)
+        btn_row.addWidget(self.delete_btn)
 
-        right = QVBoxLayout()
-        right.addWidget(QLabel(
-            tr("Anteprima/modifica (canale con piu' note, convertito in notazione testuale).\n"
-            "Richiamabile in una traccia con &\"Nome\" (ricerca in tutte le sottocartelle) o\n"
-            "&\"Sottocartella/Nome\" (percorso esplicito, per evitare ambiguita').\n"
-            "Combinabile con ripetizione e trasposizione: 2&\"Nome\"+5.")
-        ))
+        self.file_box = QGroupBox(" ")
+        right = QVBoxLayout(self.file_box)
         from .voicing_picker import NotationEditor
         self.preview_edit = NotationEditor()
         self.preview_edit.setFont(QFont("Monospace", 10))
         from .highlighter import NotationHighlighter
         self._highlighter = NotationHighlighter(self.preview_edit.document())
         self.preview_edit.on_selection_context_menu = self._on_preview_selection_context_menu
-        right.addWidget(self.preview_edit)
-
-        instr_row = QHBoxLayout()
-        instr_row.addWidget(QLabel(tr("Strumento per rigenerare il MIDI:")))
+        self.preview_edit.textChanged.connect(self._update_buttons)
         self.instrument_combo = QComboBox()
         self.instrument_combo.addItems(list_instrument_names())
-        instr_row.addWidget(self.instrument_combo)
-        right.addLayout(instr_row)
+        self.instrument_combo.setToolTip(tr("Lo strumento con cui si riscrive il file .mid se ne salvi le modifiche."))
+        self.drawn = DrawnText(self.preview_edit, self._drawing_info, message=tr("Scegli un file dall'elenco."))
+        self.instrument_combo.currentTextChanged.connect(self.drawn.redraw)
+        right.addWidget(self.drawn.canvas, 1)
+        right.addWidget(self.preview_edit, 1)
+        play_row = QHBoxLayout()
+        right.addLayout(play_row)
+        self.play_btn = ListenButton(self._play_current, self._stop_playback, self._is_playing, tip=tr(
+            "Riproduce il file .mid selezionato così com'è (tutti i canali, non solo l'anteprima)."))
+        play_row.addWidget(self.play_btn)
+        play_row.addStretch(1)
+        instrument_label = QLabel(tr("Strumento:"))
+        instrument_label.setBuddy(self.instrument_combo)
+        play_row.addWidget(instrument_label)
+        play_row.addWidget(self.instrument_combo)
+        play_row.addWidget(self.drawn.button)
+        columns.addWidget(files_box, 2)
+        columns.addWidget(self.file_box, 5)
 
-        save_btn = QPushButton(tr("Rigenera file MIDI dal testo modificato"))
-        save_btn.setToolTip(tr("Riscrive il file .mid a partire dal testo modificato qui sopra, con lo strumento scelto."))
-        save_btn.clicked.connect(self._save_current)
-        right.addWidget(save_btn)
-
-        style_btn = QPushButton(tr("Salva come stile del generatore..."))
-        style_btn.setToolTip(
+        bottom = QHBoxLayout()
+        layout.addLayout(bottom)
+        self.style_btn = QPushButton(tr("Salva come stile del generatore..."))
+        self.style_btn.setToolTip(
             tr("Ricava da un canale del file (batteria, basso, accompagnamento, riff) un nuovo stile "
             "per i generatori; gli accordi si possono leggere da un altro canale dello stesso file."))
-        style_btn.clicked.connect(self._save_as_style)
-        right.addWidget(style_btn)
+        self.style_btn.clicked.connect(self._save_as_style)
+        bottom.addWidget(self.style_btn)
+        bottom.addStretch(1)
+        self.save_btn = primary(QPushButton(tr("Salva nel file MIDI")))
+        self.save_btn.setToolTip(tr("Riscrive il file .mid a partire dal testo modificato qui sopra, con lo strumento scelto."))
+        self.save_btn.clicked.connect(self._save_current)
+        bottom.addWidget(self.save_btn)
+        close_btn = QPushButton(tr("Chiudi"))
+        close_btn.clicked.connect(self.reject)
+        bottom.addWidget(close_btn)
+        for button in self.findChildren(QPushButton):
+            button.setAutoDefault(False)       # Invio nella ricerca non deve premere niente
 
-        play_row = QHBoxLayout()
-        self.play_btn = QPushButton(tr("▶ Ascolta file originale"))
-        self.play_btn.setToolTip(tr("Riproduce il file .mid selezionato cosi' com'e' (tutti i canali, non solo l'anteprima)."))
-        self.play_btn.clicked.connect(self._play_current)
-        play_row.addWidget(self.play_btn)
-        self.stop_btn = QPushButton(tr("■ Stop"))
-        self.stop_btn.clicked.connect(self._stop_playback)
-        play_row.addWidget(self.stop_btn)
-        right.addLayout(play_row)
-
-        layout.addLayout(left, 1)
-        layout.addLayout(right, 2)
-
-        self._current_name = None
-        self._playback = PlaybackEngine()
         self._refresh_list()
+        self._update_buttons()
+
+    def _drawing_info(self):
+        return {}, get_instrument(self.instrument_combo.currentText()), 4.0
+
+    def _is_playing(self) -> bool:
+        return self._playback.is_playing()
+
+    def _update_buttons(self):
+        """«Salva» si accende quando il testo e' cambiato; senza un file non c'e' niente da fare."""
+        chosen = self._current_name is not None
+        for button in (self.rename_btn, self.delete_btn, self.style_btn, self.play_btn):
+            button.setEnabled(chosen)
+        self.save_btn.setEnabled(chosen and self.preview_edit.toPlainText() != self._loaded_text)
 
     def _abspath(self, rel_name: str) -> str:
         """Percorso assoluto di un nome relativo tipo 'Guitar/Intro' -> midi_dir/Guitar/Intro.mid"""
@@ -117,27 +144,33 @@ class MidiLibraryDialog(QDialog):
             self.list_widget.setCurrentRow(names.index(select))
         elif names:
             self.list_widget.setCurrentRow(0)
+        else:
+            self._load_selected("")
+        self.filter_edit.apply()
 
     def _load_selected(self, name):
+        self._stop_playback()
         self._current_name = name or None
-        if not name:
-            self.preview_edit.setPlainText("")
-            return
-        path = self._abspath(name)
-        try:
-            tempo, tpb, channels = midi_convert.analyze_midi(path)
-            primary = midi_convert.pick_primary_channel(channels)
-            if primary is None:
-                self.preview_edit.setPlainText(tr("(nessuna nota trovata nel file)"))
-                return
-            tokens = midi_convert.channel_to_tokens(primary, tpb)
-            guess = midi_convert.guess_instrument_name(primary.program, primary.is_percussion)
-            idx = self.instrument_combo.findText(guess)
-            if idx >= 0:
-                self.instrument_combo.setCurrentIndex(idx)
-            self.preview_edit.setPlainText(" ".join(tokens))
-        except Exception as e:
-            self.preview_edit.setPlainText(tr("(errore lettura file: {e})", e=e))
+        self.file_box.setTitle(name or " ")
+        text, self.drawn.message = "", tr("Scegli un file dall'elenco.")
+        if name:
+            try:
+                _tempo, tpb, channels = midi_convert.analyze_midi(self._abspath(name))
+                primary_channel = midi_convert.pick_primary_channel(channels)
+                if primary_channel is None:
+                    self.drawn.message = tr("(nessuna nota trovata nel file)")
+                else:
+                    guess = midi_convert.guess_instrument_name(primary_channel.program, primary_channel.is_percussion)
+                    idx = self.instrument_combo.findText(guess)
+                    if idx >= 0:
+                        self.instrument_combo.setCurrentIndex(idx)
+                    text = " ".join(midi_convert.channel_to_tokens(primary_channel, tpb))
+            except Exception as e:
+                self.drawn.message = tr("(errore lettura file: {e})", e=e)
+        self._loaded_text = text
+        self.preview_edit.setPlainText(text)
+        self.drawn.redraw()
+        self._update_buttons()
 
     def _import_file(self):
         path, _ = QFileDialog.getOpenFileName(self, tr("Importa MIDI nella libreria"), "", tr("MIDI (*.mid *.midi)"),
@@ -155,8 +188,9 @@ class MidiLibraryDialog(QDialog):
         dest_name = dest_name.strip().strip("/")
         dest_path = self._abspath(dest_name)
         if os.path.exists(dest_path):
-            if QMessageBox.question(self, tr("Sovrascrivere?"),
-                                     tr("'{dest_name}' esiste gia' nella libreria. Sovrascrivere?", dest_name=dest_name)) != QMessageBox.Yes:
+            if not questions.confirm(self, tr("Sovrascrivere?"),
+                                     tr("'{dest_name}' esiste già nella libreria. Sovrascrivere?", dest_name=dest_name),
+                                     tr("Sovrascrivi"), safe=True):
                 return
         os.makedirs(os.path.dirname(dest_path), exist_ok=True)
         shutil.copy(path, dest_path)
@@ -179,7 +213,7 @@ class MidiLibraryDialog(QDialog):
         src = self._abspath(self._current_name)
         dst = self._abspath(new_name)
         if os.path.exists(dst):
-            QMessageBox.warning(self, tr("Errore"), tr("Esiste gia' un file con questo nome/percorso."))
+            QMessageBox.warning(self, tr("Errore"), tr("Esiste già un file con questo nome/percorso."))
             return
         before = midi_library.list_midi_library(self.midi_dir)
         os.makedirs(os.path.dirname(dst), exist_ok=True)
@@ -209,12 +243,11 @@ class MidiLibraryDialog(QDialog):
         count = sum(self.project.rename_midi_ref(names, new, apply=False) for names, new in renames)
         if not count:
             return
-        answer = QMessageBox.question(
+        if not questions.confirm(
             self, tr("Aggiorna il brano"),
             tr("Il brano aperto richiama '&{old}' {n} volte. Aggiornare i richiami a '&{new}'?",
                old=old_rel, n=count, new=new_rel),
-            QMessageBox.Yes | QMessageBox.No, QMessageBox.Yes)
-        if answer != QMessageBox.Yes:
+            tr("Aggiorna il brano"), tr("Lascia com'è")):
             return
         for names, new in renames:
             self.project.rename_midi_ref(names, new)
@@ -223,8 +256,8 @@ class MidiLibraryDialog(QDialog):
     def _delete_selected(self):
         if not self._current_name:
             return
-        reply = QMessageBox.question(self, tr("Conferma"), tr("Eliminare '{_current_name}.mid' dalla libreria?", _current_name=self._current_name))
-        if reply == QMessageBox.Yes:
+        if questions.confirm(self, tr("Conferma"), tr("Eliminare '{_current_name}.mid' dalla libreria?", _current_name=self._current_name),
+                             tr("Elimina il file"), safe=True):
             os.remove(self._abspath(self._current_name))
             midi_library.clear_midi_ref_cache()
             self._current_name = None
@@ -242,7 +275,9 @@ class MidiLibraryDialog(QDialog):
                 tempo_bpm=120,
                 path=path,
             )
-            QMessageBox.information(self, tr("Salvato"), tr("'{_current_name}.mid' rigenerato dal testo.", _current_name=self._current_name))
+            self._loaded_text = self.preview_edit.toPlainText()
+            self._update_buttons()
+            questions.tell(self, tr("'{_current_name}.mid' rigenerato dal testo.", _current_name=self._current_name))
         except Exception as e:
             QMessageBox.critical(self, tr("Errore"), tr("Impossibile rigenerare il file MIDI:\n{e}", e=e))
 
@@ -278,7 +313,7 @@ class MidiLibraryDialog(QDialog):
             return
         path = self._abspath(self._current_name)
         if not os.path.exists(path):
-            QMessageBox.warning(self, tr("File non trovato"), tr("Il file selezionato non esiste piu' su disco."))
+            QMessageBox.warning(self, tr("File non trovato"), tr("Il file selezionato non esiste più su disco."))
             return
         self._playback.play_file(path)
 
@@ -295,6 +330,11 @@ class MidiLibraryDialog(QDialog):
             {}, get_instrument(instrument_name), instrument_name, 120, self._playback, global_pos,
             midi_dir=self.midi_dir, play_only=True,
         )
+
+    def done(self, result):
+        # anche Esc e Chiudi passano da qui: il file non deve continuare a suonare
+        self._playback.stop()
+        super().done(result)
 
     def closeEvent(self, event):
         self._playback.stop()

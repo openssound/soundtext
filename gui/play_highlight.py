@@ -16,7 +16,7 @@ tempo.
 import time
 import weakref
 
-from PySide6.QtCore import QObject, QTimer
+from PySide6.QtCore import QObject, QTimer, Signal
 from PySide6.QtGui import QColor, QTextCharFormat, QTextCursor
 from PySide6.QtWidgets import QTextEdit
 
@@ -120,7 +120,11 @@ class PlayHighlighter(QObject):
     ferma entrambe. Il PlaybackEngine e' l'attributo playback_attr di owner,
     letto ogni volta (owner puo' sostituirlo, es. nei test); owner e' tenuto
     con un riferimento debole, per non creare un ciclo con il dialogo che
-    possiede l'editor (vedi gui.voicing_picker._WeakCallback)."""
+    possiede l'editor (vedi gui.voicing_picker._WeakCallback).
+    Chi disegna il risultato segue moved(quarti) e active_changed(suona?)."""
+
+    moved = Signal(float)
+    active_changed = Signal(bool)
 
     def __init__(self, editor, owner, playback_attr: str):
         super().__init__(editor)
@@ -157,6 +161,7 @@ class PlayHighlighter(QObject):
             play_kwargs["start_offset_beats"] = lead_beats
         self.playback.play(project, on_audio_started=self._mark_audio_started, **play_kwargs)
         self._timer.start()
+        self.active_changed.emit(True)
 
     def _compute_spans(self):
         patterns, midi_dir, default_octave, meter = self._span_args
@@ -181,10 +186,13 @@ class PlayHighlighter(QObject):
 
     def stop(self):
         self.playback.stop()
+        was_active = self._timer.isActive()
         self._timer.stop()
         self._text = None
         self._start_wall = None
         self.editor.setExtraSelections([])
+        if was_active:
+            self.active_changed.emit(False)
 
     def is_active(self) -> bool:
         return self._timer.isActive()
@@ -219,6 +227,8 @@ class PlayHighlighter(QObject):
             self.editor.setExtraSelections([])
             return
         beat = self._elapsed_beats()
+        if beat is not None:
+            self.moved.emit(beat)
         span = find_span_at_beat(self._spans, beat) if beat is not None else None
         if span is None:
             self.editor.setExtraSelections([])

@@ -90,7 +90,7 @@ class LevelMonitor:
             detail = self._clip_detail(levels) if levels is not None else ""
             window.statusBar().showMessage(
                 tr("Attenzione: il master clippa (il suono si rompe). Abbassa il volume del master "
-                   "o delle tracce piu' forti.") + (" " + detail if detail else ""), 15000)
+                   "o delle tracce più forti.") + (" " + detail if detail else ""), 15000)
 
     # ------------------------------------------------------------ Analizza livelli
 
@@ -169,10 +169,10 @@ class LevelMonitor:
         loudest = sorted(report.tracks.items(), key=lambda kv: -kv[1].peak_db)[:5]
         if loudest:
             lines.append("")
-            lines.append(tr("Le tracce piu' forti (picco suonate da sole):"))
+            lines.append(tr("Le tracce più forti (picco suonate da sole):"))
             lines += [f"  • {n}: {p.peak_db:.1f} dBFS" for n, p in loudest]
         if report.master_clip_bars:
             lines.append("")
-            lines.append(tr("Per rimediare abbassa il volume delle tracce che clippano o di quelle piu' "
+            lines.append(tr("Per rimediare abbassa il volume delle tracce che clippano o di quelle più "
                             "forti, il volume del master, oppure Suoni -> Volume di sintesi (gain)."))
         QMessageBox.information(self.window, tr("Analizza livelli"), "\n".join(lines))

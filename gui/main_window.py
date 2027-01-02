@@ -18,6 +18,8 @@ from core.history import ProjectHistory
 from core.playback import PlaybackEngine
 from core import settings as app_settings
 
+from . import questions
+from .welcome import Welcome
 from .voicing_picker import NotationEditor
 from .tempo_spin import TempoSpinBox
 from .highlighter import NotationHighlighter
@@ -188,13 +190,6 @@ class MainWindow(AccessibilityMixin, MixerMixin, ProjectMixin, PlaybackMixin, QM
         self.mixer_layout = QVBoxLayout(self.mixer_container)
         self.mixer_layout.setContentsMargins(0, 0, 0, 0)
         self.mixer_layout.setSpacing(ROW_GAP)
-        self.empty_state_label = QLabel(
-            tr("Nessuna traccia nel progetto.\n\nUsa '+ Aggiungi traccia' qui sotto\nper iniziare a comporre.")
-        )
-        self.empty_state_label.setAlignment(Qt.AlignCenter)
-        dim(self.empty_state_label, "font-size: 13px; padding: 30px 10px;")
-        self.empty_state_label.setWordWrap(True)
-        self.mixer_layout.addWidget(self.empty_state_label)
         # Come nella vista Struttura: un solo pulsante, subito sotto l'ultima
         # testata (refresh_mixer inserisce le testate prima di lui); le
         # azioni sulle singole tracce stanno nel menu ⋯ di ogni testata.
@@ -276,7 +271,7 @@ class MainWindow(AccessibilityMixin, MixerMixin, ProjectMixin, PlaybackMixin, QM
         self.boxes_banner.setObjectName("boxesBanner")
         banner_layout = QHBoxLayout(self.boxes_banner)
         banner_layout.setContentsMargins(10, 4, 6, 4)
-        self.boxes_banner_label = QLabel(tr("Questa traccia e' fatta di box: qui si legge il testo completo, "
+        self.boxes_banner_label = QLabel(tr("Questa traccia è fatta di box: qui si legge il testo completo, "
                                             "per modificarlo apri un box nella vista Struttura."))
         self.boxes_banner_label.setWordWrap(True)
         banner_layout.addWidget(self.boxes_banner_label, 1)
@@ -302,7 +297,7 @@ class MainWindow(AccessibilityMixin, MixerMixin, ProjectMixin, PlaybackMixin, QM
             "(corallo), blocchi [...] (giallo), pause (grigio). Doppio click su un accordo per "
             "scegliere un voicing alternativo. Seleziona una sequenza e tasto destro per "
             "Play / Raggruppa / Trasforma in pattern. Durante la digitazione compare un "
-            "autocompletamento per qualita' d'accordo, stili di voicing, percussioni/dinamiche "
+            "autocompletamento per qualità d'accordo, stili di voicing, percussioni/dinamiche "
             "e riferimenti %pattern/&midi: frecce per scorrere, Invio/Tab per confermare, Esc per chiudere.")
         )
         self.editor.setPlaceholderText(
@@ -344,6 +339,7 @@ class MainWindow(AccessibilityMixin, MixerMixin, ProjectMixin, PlaybackMixin, QM
         self.center_stack.addWidget(right)
         self.arrangement_view = ArrangementView(self)
         self.center_stack.addWidget(self.arrangement_view)
+        self.welcome = Welcome(self.center_stack, self)     # col brano vuoto (refresh_mixer)
 
         splitter.addWidget(left)
         splitter.addWidget(self.center_stack)
@@ -403,7 +399,7 @@ class MainWindow(AccessibilityMixin, MixerMixin, ProjectMixin, PlaybackMixin, QM
             "Un brano completo da un genere, un'atmosfera e una durata, in sezioni (box) da modificare.")))
         file_menu.addAction(self._action(tr("Apri..."), self.open_project, "Ctrl+O", tr("Apri un progetto .st esistente.")))
         file_menu.addAction(self._action(tr("Apri esempio..."), self.open_example, None,
-                                          tr("Apri uno dei brani d'esempio .st, per studiarlo o partire da li': "
+                                          tr("Apri uno dei brani d'esempio .st, per studiarlo o partire da lì: "
                                              "l'originale non viene modificato, Salva chiede dove salvare la copia.")))
         file_menu.addAction(self._action(tr("Salva"), self.save_project, "Ctrl+S", tr("Salva il progetto corrente.")))
         file_menu.addAction(self._action(tr("Salva con nome..."), self.save_project_as, "Ctrl+Shift+S",
@@ -500,14 +496,14 @@ class MainWindow(AccessibilityMixin, MixerMixin, ProjectMixin, PlaybackMixin, QM
         view_menu.addAction(self.arrangement_action)
         view_menu.addAction(self._action(
             tr("Partitura..."), self.show_score_view, "Ctrl+Shift+P",
-            tr("Mostra le tracce su pentagramma, aggiornate mentre scrivi; da li' esporti in PDF e stampi.")))
+            tr("Mostra le tracce su pentagramma, aggiornate mentre scrivi; da lì esporti in PDF e stampi.")))
         view_menu.addSeparator()
         view_menu.addAction(self._view_action(tr("Ingrandisci (zoom)"), self.arrangement_view.zoom_in,
                                               ["Ctrl+=", "Ctrl++"]))
         view_menu.addAction(self._view_action(tr("Riduci (zoom)"), self.arrangement_view.zoom_out, ["Ctrl+-"]))
         view_menu.addAction(self._view_action(tr("Zoom normale"), self.arrangement_view.zoom_reset, ["Ctrl+0"]))
         row_height_menu = view_menu.addMenu(tr("Altezza delle tracce"))
-        row_height_menu.setToolTip(tr("Nella vista Struttura brano: righe piu' alte mostrano meglio le note "
+        row_height_menu.setToolTip(tr("Nella vista Struttura brano: righe più alte mostrano meglio le note "
                                       "dentro i box (anche Ctrl+Maiusc+rotellina)."))
         self._row_height_group = QActionGroup(self)
         self._row_height_actions = {}
@@ -590,24 +586,24 @@ class MainWindow(AccessibilityMixin, MixerMixin, ProjectMixin, PlaybackMixin, QM
         generate_menu.addAction(self._action(
             tr("Batteria..."), self.generators.drums,
             tooltip=tr("Genera un giro di batteria per genere (rock, funk, disco, reggae, punk, soul, bossa nova, rock'n'roll, shuffle, swing), senza IA: "
-            "istantaneo, con variabilita' regolabile, nessun modello. Richiede una traccia percussiva.")
+            "istantaneo, con variabilità regolabile, nessun modello. Richiede una traccia percussiva.")
         ))
         generate_menu.addAction(self._action(
             tr("Basso da accordi..."), self.generators.bass,
-            tooltip=tr("Genera una linea di basso che segue gli accordi gia' scritti in un'altra traccia "
+            tooltip=tr("Genera una linea di basso che segue gli accordi già scritti in un'altra traccia "
             "del progetto (fondamentale, walking, blues, ottavi, reggae, bossa, shuffle...), senza IA.")
         ))
         generate_menu.addAction(self._action(
             tr("Giro armonico..."), self.generators.progression,
             tooltip=tr("Genera una progressione di accordi (pop, rock, blues, jazz, cadenza andalusa...) "
-            "nella tonalita' scelta, da cui far derivare poi basso e accompagnamento, senza IA. "
+            "nella tonalità scelta, da cui far derivare poi basso e accompagnamento, senza IA. "
             "Richiede uno strumento polifonico.")
         ))
         generate_menu.addAction(self._action(
             tr("Accompagnamento o riff..."), self.generators.melody,
             tooltip=tr("Genera un accompagnamento (strumenti polifonici: accordi battuti, arpeggio, "
             "accordo spezzato, sostenuto, montuno) o un riff/melodia (strumenti monofonici: riff, "
-            "botta e risposta, note guida, passaggio scalare, lick blues) che segue gli accordi gia' "
+            "botta e risposta, note guida, passaggio scalare, lick blues) che segue gli accordi già "
             "scritti in un'altra traccia del progetto, senza IA. Non per tracce percussive.")
         ))
         compose_menu.addAction(self._action(
@@ -618,7 +614,7 @@ class MainWindow(AccessibilityMixin, MixerMixin, ProjectMixin, PlaybackMixin, QM
         compose_menu.addAction(self._action(
             tr("Arrangia il brano..."), self.arrange_song,
             tooltip=tr("Dalle sezioni della traccia degli accordi (i box Intro, Strofa, Ritornello...) batteria, "
-                       "basso e accompagnamento in un passaggio, con l'intensita' di ogni sezione, i fill a fine "
+                       "basso e accompagnamento in un passaggio, con l'intensità di ogni sezione, i fill a fine "
                        "sezione e il finale.")))
         compose_menu.addAction(self._action(
             tr("Prova sul brano..."), self.song_trial,
@@ -671,19 +667,19 @@ class MainWindow(AccessibilityMixin, MixerMixin, ProjectMixin, PlaybackMixin, QM
         compose_menu.addAction(self._action(
             tr("Alterazioni con i simboli"), self.accidentals_with_symbols_action,
             tooltip=tr("Riscrive bemolli e diesis con ♭ e ♯ (eb diventa e♭, F#m7 diventa F♯m7): sulla selezione, "
-                       "se c'e', altrimenti su tutto il brano. Il suono non cambia.")))
+                       "se c'è, altrimenti su tutto il brano. Il suono non cambia.")))
         compose_menu.addAction(self._action(
             tr("Alterazioni come b e #"), self.accidentals_as_letters_action,
             tooltip=tr("Riscrive ♭ e ♯ con le lettere b e #, per i file letti da altri programmi: sulla "
-                       "selezione, se c'e', altrimenti su tutto il brano.")))
+                       "selezione, se c'è, altrimenti su tutto il brano.")))
         compose_menu.addAction(self._action(
             tr("Percussioni con le abbreviazioni"), self.percussion_abbreviations_action,
             tooltip=tr("Scrive le percussioni con le abbreviazioni (kick diventa bd, hihat diventa hh): sulla "
-                       "selezione, se c'e', altrimenti su tutto il brano.")))
+                       "selezione, se c'è, altrimenti su tutto il brano.")))
         compose_menu.addAction(self._action(
             tr("Percussioni con i nomi lunghi"), self.percussion_long_names_action,
             tooltip=tr("Scrive per intero le abbreviazioni delle percussioni (bd diventa kick): sulla "
-                       "selezione, se c'e', altrimenti su tutto il brano.")))
+                       "selezione, se c'è, altrimenti su tutto il brano.")))
 
     def _build_playback_menu(self, menubar):
         playback_menu = menubar.addMenu(tr("&Riproduzione"))
@@ -691,7 +687,7 @@ class MainWindow(AccessibilityMixin, MixerMixin, ProjectMixin, PlaybackMixin, QM
         playback_menu.addAction(self.play_pause_action)
         playback_menu.addAction(self._action(tr("Stop"), self.stop, "F6"))
         playback_menu.addAction(self._action(tr("Suona la nota o l'accordo sotto il cursore"), self.play_token_at_cursor,
-                                             "Ctrl+Alt+1", tr("Per controllare quello che si e' appena scritto.")))
+                                             "Ctrl+Alt+1", tr("Per controllare quello che si è appena scritto.")))
         playback_menu.addAction(self._action(tr("Suona la battuta corrente"), self.play_bar_at_cursor, "Ctrl+Alt+2",
                                              tr("Il testo fra due stanghette |, intorno al cursore.")))
         playback_menu.addAction(self._action(tr("Suona dal cursore"), self.play_from_cursor, "Ctrl+Alt+3",
@@ -721,7 +717,7 @@ class MainWindow(AccessibilityMixin, MixerMixin, ProjectMixin, PlaybackMixin, QM
         loop_menu.addAction(self._action(tr("Cancella loop"), self.clear_loop))
         # Le stesse velocita' della tendina della barra (vedi speed_combo):
         # scegliere qui cambia la tendina, e la tendina spunta la voce qui.
-        speed_menu = playback_menu.addMenu(tr("Velocita' d'ascolto"))
+        speed_menu = playback_menu.addMenu(tr("Velocità d'ascolto"))
         speed_menu.setToolTipsVisible(True)
         self.speed_actions = QActionGroup(self)
         for percent in LISTENING_SPEEDS:
@@ -729,7 +725,7 @@ class MainWindow(AccessibilityMixin, MixerMixin, ProjectMixin, PlaybackMixin, QM
             action.setData(percent / 100.0)
             action.setChecked(percent == 100)
             action.setToolTip(tr("Rallenta il brano senza cambiarne l'intonazione, per esercitarsi (anche con "
-                                 "il loop A-B). Non cambia il brano ne' l'esportazione."))
+                                 "il loop A-B). Non cambia il brano né l'esportazione."))
             action.triggered.connect(lambda _checked=False, i=len(self.speed_actions.actions()):
                                      self.speed_combo.setCurrentIndex(i))
             self.speed_actions.addAction(action)
@@ -741,7 +737,7 @@ class MainWindow(AccessibilityMixin, MixerMixin, ProjectMixin, PlaybackMixin, QM
         self.humanize_checkbox.setToolTip(
             tr("Aggiunge una piccola variazione casuale a timing e velocity delle note "
             "(non alla batteria, che riceve solo la variazione di velocity), diversa "
-            "ad ogni riproduzione. Intensita' regolabile in Opzioni → Umanizza.")
+            "ad ogni riproduzione. Intensità regolabile in Opzioni → Umanizza.")
         )
         self.humanize_checkbox.toggled.connect(self._on_humanize_toggled)
         playback_menu.addAction(self.humanize_checkbox)
@@ -760,8 +756,8 @@ class MainWindow(AccessibilityMixin, MixerMixin, ProjectMixin, PlaybackMixin, QM
             tooltip=tr("Ogni traccia al livello del suo ruolo rispetto alla melodia, misurato col suono vero del brano.")))
         sounds_menu.addAction(self._action(
             tr("Volume di sintesi (gain)..."), self.show_playback_gain_settings,
-            tooltip=tr("Regola il guadagno del sintetizzatore: troppo alto puo' causare "
-                    "crepitii/distorsione nei passaggi piu' densi.")
+            tooltip=tr("Regola il guadagno del sintetizzatore: troppo alto può causare "
+                    "crepitii/distorsione nei passaggi più densi.")
         ))
         sounds_menu.addAction(self._action(
             tr("Cartelle dei plugin VST3 e AU...") if sys.platform == "darwin" else tr("Cartelle dei plugin VST3..."),
@@ -802,7 +798,7 @@ class MainWindow(AccessibilityMixin, MixerMixin, ProjectMixin, PlaybackMixin, QM
         ))
         options_menu.addAction(self._action(
             tr("Umanizza..."), self.show_humanize_settings,
-            tooltip=tr("Imposta l'intensita' della variazione casuale di timing/velocity.")
+            tooltip=tr("Imposta l'intensità della variazione casuale di timing/velocity.")
         ))
         options_menu.addAction(self._action(
             tr("Sorgenti dei download..."), self.edit_download_sources,
@@ -814,7 +810,7 @@ class MainWindow(AccessibilityMixin, MixerMixin, ProjectMixin, PlaybackMixin, QM
         symbols_action.setToolTip(
             tr("Acceso: scrivendo, eb diventa e♭ e F# diventa F♯ appena chiudi la nota o l'accordo, e il testo "
                "che i generatori scrivono usa gli stessi simboli. Spento: restano b e #. Chi usa uno screen "
-               "reader che legge male i simboli puo' spegnerlo."))
+               "reader che legge male i simboli può spegnerlo."))
         symbols_action.toggled.connect(app_settings.set_accidental_symbols)
         options_menu.addAction(symbols_action)
         abbreviations_action = QAction(tr("Abbreviazioni nelle percussioni generate"), self, checkable=True)
@@ -831,7 +827,7 @@ class MainWindow(AccessibilityMixin, MixerMixin, ProjectMixin, PlaybackMixin, QM
         recognize_chords_action.setToolTip(
             tr("Se spuntato, un gruppo di note simultanee riconosciuto come accordo standard "
             "viene importato in forma implicita (es. 'Cmaj7') invece che come blocco "
-            "esplicito '[...]'. L'accordo verra' pero' ri-vocalizzato automaticamente dal "
+            "esplicito '[...]'. L'accordo verrà però ri-vocalizzato automaticamente dal "
             "motore per lo strumento di destinazione al prossimo export, invece di "
             "riprodurre esattamente il voicing/registro originale del MIDI importato.")
         )
@@ -839,7 +835,7 @@ class MainWindow(AccessibilityMixin, MixerMixin, ProjectMixin, PlaybackMixin, QM
         midi_import_menu.addAction(recognize_chords_action)
         midi_import_menu.addAction(self._action(
             tr("Slide nell'import MIDI..."), self.show_midi_import_slide_settings,
-            tooltip=tr("Spunta 'Slide' per riconoscere anche i bend piu' piccoli come slide "
+            tooltip=tr("Spunta 'Slide' per riconoscere anche i bend più piccoli come slide "
                     "(slide guitar) e regolare la soglia.")
         ))
 
@@ -847,7 +843,7 @@ class MainWindow(AccessibilityMixin, MixerMixin, ProjectMixin, PlaybackMixin, QM
         audio_import_menu.addAction(self._action(
             tr("Parametri avanzati del pitch tracking..."), self.show_audio_pitch_settings,
             tooltip=tr("Frequenza minima, finestra e passo di analisi, soglie dell'import audio in "
-                       "modalita' melodica. Di solito non servono.")
+                       "modalità melodica. Di solito non servono.")
         ))
 
         theme_menu = options_menu.addMenu(tr("Tema"))
@@ -891,14 +887,14 @@ class MainWindow(AccessibilityMixin, MixerMixin, ProjectMixin, PlaybackMixin, QM
         self.palette_btn = palette_btn
         help_menu.addAction(self._action(
             tr("Apri il file di log"), self.open_log_file,
-            tooltip=tr("Errori e problemi registrati dall'app (utile per capire perche' qualcosa non funziona).")
+            tooltip=tr("Errori e problemi registrati dall'app (utile per capire perché qualcosa non funziona).")
         ))
         from core.version import SUPPORT_URL
         self.support_action = None
         if SUPPORT_URL:
             self.support_action = self._action(
                 tr("Sostieni SoundText..."), self.open_support_page,
-                tooltip=tr("SoundText e' gratuito e libero: se ti e' utile puoi sostenerne lo sviluppo "
+                tooltip=tr("SoundText è gratuito e libero: se ti è utile puoi sostenerne lo sviluppo "
                            "(si apre la pagina nel browser)."))
             help_menu.addAction(self.support_action)
         help_menu.addSeparator()
@@ -957,8 +953,8 @@ class MainWindow(AccessibilityMixin, MixerMixin, ProjectMixin, PlaybackMixin, QM
         self.speed_combo = QComboBox()
         for percent in LISTENING_SPEEDS:
             self.speed_combo.addItem(f"{percent}%", percent / 100.0)
-        self.speed_combo.setToolTip(tr("Velocita' d'ascolto: rallenta il brano senza cambiarne l'intonazione, "
-                                       "per esercitarsi (anche con il loop A-B). Non cambia il brano ne' "
+        self.speed_combo.setToolTip(tr("Velocità d'ascolto: rallenta il brano senza cambiarne l'intonazione, "
+                                       "per esercitarsi (anche con il loop A-B). Non cambia il brano né "
                                        "l'esportazione."))
         self.speed_combo.currentIndexChanged.connect(self._on_speed_changed)
         toolbar.addWidget(self.speed_combo)
@@ -1005,9 +1001,9 @@ class MainWindow(AccessibilityMixin, MixerMixin, ProjectMixin, PlaybackMixin, QM
         self.key_combo.setCurrentText(self.project.key)
         self.key_combo.setFixedWidth(64)
         self.key_combo.setToolTip(
-            tr("Tonalita' del brano, es. C, Am, G, Em... (vuota = non impostata).\n"
+            tr("Tonalità del brano, es. C, Am, G, Em... (vuota = non impostata).\n"
             "Importando un file MIDI viene riconosciuta e impostata automaticamente, se presente.\n"
-            "In 'Suona con la tastiera' puo' essere usata per limitare i tasti alle sole note della scala.")
+            "In 'Suona con la tastiera' può essere usata per limitare i tasti alle sole note della scala.")
         )
         self.key_combo.currentTextChanged.connect(self._on_key_changed)
 
@@ -1019,14 +1015,14 @@ class MainWindow(AccessibilityMixin, MixerMixin, ProjectMixin, PlaybackMixin, QM
         self.pickup_spin.setValue(self.project.pickup)
         self.pickup_spin.setFixedWidth(70)
         self.pickup_spin.setToolTip(
-            tr("Battuta in levare, in quarti (0 = nessuna): la battuta 1 e' la prima intera "
+            tr("Battuta in levare, in quarti (0 = nessuna): la battuta 1 è la prima intera "
                "e comincia dopo il levare. Conta per i controlli di battuta '|', le ancore bar=N, "
                "i cambi di tempo e di metrica per battuta, il metronomo e la partitura.")
         )
         self.pickup_spin.valueChanged.connect(self._on_pickup_changed)
 
         for caption, widget in ((tr("Tempo"), self.tempo_spin), (tr("Metrica"), self.metrica_combo),
-                                (tr("Levare"), self.pickup_spin), (tr("Tonalita'"), self.key_combo)):
+                                (tr("Levare"), self.pickup_spin), (tr("Tonalità"), self.key_combo)):
             column = QVBoxLayout()
             column.setSpacing(0)
             label = QLabel(caption.upper())
@@ -1406,12 +1402,11 @@ class MainWindow(AccessibilityMixin, MixerMixin, ProjectMixin, PlaybackMixin, QM
         app_settings.set_language(code)
         if code == current_language():
             return
-        answer = QMessageBox.question(
+        if questions.confirm(
             self, tr("Lingua"),
             tr("La lingua dell'interfaccia sarà {language} dal prossimo avvio di SoundText.\n\n"
                "Riavviare SoundText adesso?", language=LANGUAGES[code]),
-            QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
-        if answer == QMessageBox.Yes:
+            tr("Riavvia adesso"), tr("Più tardi"), safe=True):
             self._restart_requested = True
             if not self.close():          # chiusura annullata (modifiche da salvare)
                 self._restart_requested = False
@@ -1423,7 +1418,7 @@ class MainWindow(AccessibilityMixin, MixerMixin, ProjectMixin, PlaybackMixin, QM
         if value == jack_output.OUTPUT_JACK and not jack_output.jack_available():
             QMessageBox.information(
                 self, tr("Uscita audio"),
-                tr("Nessun server JACK risponde: finche' non ne parte uno (jackd, o PipeWire con "
+                tr("Nessun server JACK risponde: finché non ne parte uno (jackd, o PipeWire con "
                    "pipewire-jack) l'audio continua a uscire dal dispositivo del sistema."))
             return
         self.statusBar().showMessage(
@@ -1436,7 +1431,7 @@ class MainWindow(AccessibilityMixin, MixerMixin, ProjectMixin, PlaybackMixin, QM
         if PluginDirsDialog(self).exec() == QDialog.Accepted:
             from core import plugins
             plugins.forget_scan()
-            self.statusBar().showMessage(tr("Cartelle dei plugin aggiornate: l'elenco si rifa' alla prossima scelta."),
+            self.statusBar().showMessage(tr("Cartelle dei plugin aggiornate: l'elenco si rifà alla prossima scelta."),
                                          5000)
 
     def open_support_page(self, *_):

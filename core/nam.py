@@ -357,7 +357,7 @@ def _film_params(spec: dict, key: str):
 def _parse_array(spec: dict, weights: _Weights, index: int) -> _LayerArray:
     extra = set(spec) - _LAYER_KEYS
     if extra:
-        raise NamError(tr("formato NAM piu' recente non ancora supportato: ") + ", ".join(sorted(extra)))
+        raise NamError(tr("formato NAM più recente non ancora supportato: ") + ", ".join(sorted(extra)))
     slim = spec.get("slimmable")
     if isinstance(slim, dict) and slim.get("method", "") not in ("", "slice_channels_uniform"):
         raise NamError(tr("metodo slimmable '{0}' non supportato", slim.get('method')))
@@ -507,7 +507,7 @@ def _parse_lstm(data: dict) -> _LSTM:
 
 def _parse_dsp(data: dict):
     if not isinstance(data, dict):
-        raise NamError(tr("non e' un file .nam"))
+        raise NamError(tr("non è un file .nam"))
     if data.get("architecture") == "SlimmableContainer":
         # piu' misure dello stesso modello: la piena (l'ultima) e' la migliore
         submodels = (data.get("config") or {}).get("submodels") or []
@@ -562,9 +562,9 @@ def load_nam(path: str) -> NamModel:
             with open(path, "r", encoding="utf-8") as f:
                 data = json.load(f)
         except (OSError, ValueError) as e:
-            raise NamError(tr("non e' un file .nam leggibile ({__name__})", __name__=e.__class__.__name__))
+            raise NamError(tr("non è un file .nam leggibile ({__name__})", __name__=e.__class__.__name__))
         if not isinstance(data, dict):
-            raise NamError(tr("non e' un file .nam"))
+            raise NamError(tr("non è un file .nam"))
         try:
             _cache[key] = _parse(data, path)
         except (KeyError, TypeError, ValueError, AttributeError, IndexError) as e:

@@ -88,7 +88,7 @@ def read_wav_info(path: str) -> WavInfo:
     with open(path, "rb") as f:
         header = f.read(12)
         if len(header) < 12 or header[:4] != b"RIFF" or header[8:12] != b"WAVE":
-            raise ValueError(tr("'{0}' non e' un file WAV", os.path.basename(path)))
+            raise ValueError(tr("'{0}' non è un file WAV", os.path.basename(path)))
         fmt = None
         while True:
             chunk = f.read(8)

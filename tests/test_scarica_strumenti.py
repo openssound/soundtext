@@ -126,7 +126,7 @@ def test_a_download_with_the_wrong_sha256_is_deleted_and_not_installed(monkeypat
     assert (tmp_path / "ok.zip").read_bytes() == corpo
     storto = ss.UrlVerificato("https://x/p.zip")
     storto.sha256 = "00" * 32
-    with pytest.raises(ss.Errore, match="non quello atteso|non e' quello atteso"):
+    with pytest.raises(ss.Errore, match="non è quello atteso"):
         ss.scarica_file(storto, tmp_path / "no.zip")
     assert not (tmp_path / "no.zip").exists()                                 # non resta nulla da installare
     ss.scarica_file("https://x/senza-sha.zip", tmp_path / "libero.zip")        # un URL qualsiasi non si controlla

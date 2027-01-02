@@ -108,7 +108,7 @@ class AccessibilityMixin:
 
     def where_am_i(self):
         said = self.where_am_i_text()
-        message = said or tr("Qui non c'e' una traccia di note.")
+        message = said or tr("Qui non c'è una traccia di note.")
         self.statusBar().showMessage(message, 6000)
         announce(self, message)
 
@@ -139,7 +139,7 @@ class AccessibilityMixin:
     def _play_range(self, start: int, end: int):
         track = self._editing_track()
         if track is None:
-            self.statusBar().showMessage(tr("Qui non c'e' una traccia di note."), 4000)
+            self.statusBar().showMessage(tr("Qui non c'è una traccia di note."), 4000)
             return
         text = self.editor.toPlainText()
         selected = text[start:end]

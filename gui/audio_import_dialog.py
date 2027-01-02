@@ -27,6 +27,9 @@ from core.audio_decode import can_decode_compressed_audio
 from core.audio_recorder import MicRecorder, is_sounddevice_available
 from core.notation import validate_track_text
 from core.playback import PlaybackEngine
+from .dialog_style import explain
+from .listening import ListenButton
+from .names import readable_name
 from .worker import Worker
 from .highlighter import NotationHighlighter
 from .metronome_engine import MetronomeEngine
@@ -151,9 +154,8 @@ class AudioImportDialog(QDialog):
         layout.setSpacing(7)         # tre riquadri alti: la finestra deve stare in uno schermo da 768
 
         instr = get_instrument(self.instrument_name)
-        layout.addWidget(QLabel(
-            tr("Destinazione: <b>{context_label}</b> (strumento: {instrument_name})", context_label=self.context_label, instrument_name=self.instrument_name)
-        ))
+        layout.addWidget(explain(tr("Trasforma una registrazione in note. Destinazione: {context_label} (strumento: {instrument_name}).",
+                                    context_label=self.context_label, instrument_name=readable_name(self.instrument_name))))
 
         # ================= 2. Audio: registrazione o file, tempo del brano
         # (costruito prima, mostrato dopo "Cosa riconoscere": prima si sceglie
@@ -319,7 +321,7 @@ class AudioImportDialog(QDialog):
         self.convert_btn.setEnabled(False)
         self.convert_btn.setToolTip(
             tr("La conversione parte da sola quando scegli l'audio o cambi le opzioni; questo "
-               "pulsante la rifa' (anche dopo aver modificato a mano l'anteprima)."))
+               "pulsante la rifà (anche dopo aver modificato a mano l'anteprima)."))
         self.convert_btn.clicked.connect(self._on_convert_clicked)
         convert_row.addWidget(self.convert_btn)
         self.progress_bar = QProgressBar()
@@ -349,26 +351,21 @@ class AudioImportDialog(QDialog):
         result_layout.addWidget(self.preview_edit)
 
         preview_play_row = QHBoxLayout()
-        self.preview_play_btn = QPushButton(tr("▶ Ascolta"))
+        result_layout.addLayout(preview_play_row)
+        self.preview_play_btn = ListenButton(self._on_preview_play, self._stop_preview_playback, self._is_previewing, tip=tr(
+            "Riproduce il contenuto attuale dell'anteprima, comprese le eventuali "
+            "modifiche fatte a mano dopo la conversione."))
         self.preview_play_btn.setEnabled(False)
-        self.preview_play_btn.setToolTip(
-            tr("Riproduce il contenuto attuale dell'anteprima, comprese le eventuali "
-            "modifiche fatte a mano dopo la conversione.")
-        )
-        self.preview_play_btn.clicked.connect(self._on_preview_play)
         preview_play_row.addWidget(self.preview_play_btn)
         self.compare_combo = QComboBox()
         self.compare_combo.addItem(tr("solo il risultato"), "result")
         self.compare_combo.addItem(tr("prima l'audio, poi il risultato"), "sequence")
         self.compare_combo.addItem(tr("audio e risultato insieme"), "together")
         self.compare_combo.setToolTip(tr("Anteprima a confronto: l'audio di partenza e le note riconosciute, "
-                                         "una dopo l'altro o insieme, per sentire cosa e' rimasto fuori."))
+                                         "una dopo l'altro o insieme, per sentire cosa è rimasto fuori."))
         preview_play_row.addWidget(self.compare_combo)
-        self.preview_stop_btn = QPushButton(tr("■ Stop"))
-        self.preview_stop_btn.clicked.connect(self._stop_preview_playback)
-        preview_play_row.addWidget(self.preview_stop_btn)
+        self.compare_combo.setAccessibleName(tr("Che cosa ascoltare"))
         preview_play_row.addStretch(1)
-        result_layout.addLayout(preview_play_row)
         layout.addWidget(result_box, 1)
 
         self.button_box = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
@@ -747,6 +744,9 @@ class AudioImportDialog(QDialog):
         if not self._preview_playback.play_buffer(samples, AUDIO_SAMPLE_RATE):
             QMessageBox.information(self, tr("Anteprima a confronto"), tr(
                 "Il confronto richiede la riproduzione diretta (libreria sounddevice)."))
+
+    def _is_previewing(self) -> bool:
+        return self._preview_playback.is_playing()      # anche il confronto, che non passa dall'evidenziazione
 
     def _stop_preview_playback(self):
         self._preview_highlight.stop()

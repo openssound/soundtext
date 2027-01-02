@@ -821,7 +821,7 @@ def test_track_notes_gives_the_melody_of_a_track_in_beats():
     notes = e.track_notes(made["text"], melody)
     assert len(notes) > 8 and all(0 <= n[2] < 128 and n[1] > 0 for n in notes)
     assert all(a[0] + a[1] <= b[0] + 1e-9 for a, b in zip(notes, notes[1:]))         # una voce, senza sovrapposizioni
-    assert e.track_notes(made["text"], "Non c'e'") == []
+    assert e.track_notes(made["text"], "Non c'è") == []
     drums = [n for n in tracks if "rum" in n or "Drum" in n]
     assert all(e.track_notes(made["text"], n) == [] for n in drums)
 
@@ -868,7 +868,7 @@ def test_track_delete_in_a_song_made_of_boxes_and_its_limits():
     assert _track_names(e, r["text"]) == names[1:] and r["boxes"] >= 1
     assert names[0] + " \"" not in r["text"] and f"Box {names[0]} " not in r["text"]
     with pytest.raises(ValueError):
-        e.box_edit(made["text"], "track_delete", {"track": "Non c'e'"})
+        e.box_edit(made["text"], "track_delete", {"track": "Non c'è"})
     single = "ST: 2.6\nTempo: 100 BPM\nMetrica: 4/4\n\nPiano:\n  4: c d e f |\n"
     if len(_track_names(e, single)) == 1:
         with pytest.raises(ValueError):
@@ -972,7 +972,7 @@ def test_quick_from_melody_harmonizes_it_and_puts_it_in_the_first_sung_section()
     assert len(voice) == 1 and voice[0]["bar"] == first["start_bar"] + 1
     assert "e*5 g*5 a*5 g*5" in r["text"]                                      # la melodia e' quella scritta
     with pytest.raises(ValueError):
-        e.quick_from_melody(text, "Non c'e'", {})
+        e.quick_from_melody(text, "Non c'è", {})
     with pytest.raises(ValueError):
         e.quick_from_melody("ST: 2.6\\nTempo: 100 BPM\\nMetrica: 4/4\\n\\nFlute:\\n  4: r r r r |\\n", "Flute", {})
 

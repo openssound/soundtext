@@ -159,6 +159,17 @@ separados por espacios, conformes a la ST-Syntax.
   (un clic en los avisos de los compases lleva al primero). Si la pista
   está hecha de box, una franja arriba lo indica: el texto se modifica
   abriendo un box en la vista Estructura.
+- **Canción vacía**: en el centro hay tres invitaciones: **Una canción en 60
+  segundos**, **Añadir una pista** y **Abrir una canción**.
+
+**Las ventanas** siguen todas las mismas reglas. Arriba, una frase dice para
+qué sirven; el botón azul confirma, y su nombre dice qué va a pasar (también
+en las preguntas: «Eliminar la pista», no «Sí»). Las opciones de todos los días
+están a la vista, las demás en **Más ajustes**, que incluso cerrado dice
+cuántas has cambiado. El botón de escucha es uno solo: mientras suena pasa a
+ser **Parar**. Las notas se ven dibujadas, y **Editar como texto** abre la
+notación. Lo que ha ido bien se lee en la barra de estado, sin una ventana que
+cerrar.
 
 ### 1.2 Tu primera canción
 
@@ -190,7 +201,8 @@ Cuatro compases, para ver cómo funciona:
 
 Para una canción ya completa, sin escribir nada: **Proyecto → Nueva canción en 60 segundos...**. Elige un género (56),
 un ambiente y una duración, y si quieres la **Formación** (mira abajo); **Componer y escuchar** escribe una canción entera, en secciones (cajas) con acordes, bajo, batería,
-acompañamiento y melodía. **Otra** cambia la semilla, **Sorpréndeme** elige al azar; con **Detalles** eliges también
+acompañamiento y melodía. Si lo pulsas otra vez sale una canción nueva con las mismas opciones; **Escuchar otra vez** toca de nuevo la última.
+**Busca un género** acorta la lista, **Sorpréndeme** elige al azar; con **Detalles ▸** eliges también
 tonalidad, tempo, forma, conjunto y una secuencia de acordes tuya. **Crear la canción** la convierte en el proyecto, para editarla
 como cualquier otra (las secciones se ven en la vista Estructura). La misma canción, con la misma semilla, sale también en SoundText Mobile.
 
@@ -502,10 +514,14 @@ el diálogo de importación de audio y en el diálogo «Tocar con el teclado»
 El sonido y el volumen del clic se eligen en **Opciones → Metrónomo**: tres
 preajustes de sonido (Clic, Pitido, Madera) y un control deslizante de
 volumen (0-100%), que se aplican enseguida (incluso a un clic ya en marcha)
-y se pueden probar en el momento con el botón «Prueba», sin necesidad de un
+y se pueden probar en el momento con **▶ Probar**, sin necesidad de un
 Ok/Cancelar aparte. Los archivos de audio del clic se sintetizan y se
 guardan en caché la primera vez (sin dependencias adicionales), así que se
 generan una sola vez por máquina.
+
+Metrónomo, Humanizar, Volumen de síntesis, Importación MIDI y Caché en disco son
+las pestañas de una sola ventana, **Preferencias**: cada entrada de menú abre
+la suya.
 
 ### 3.4 Humanizar
 
@@ -1420,7 +1436,7 @@ cromáticas o que modulan — un buen punto de partida, no un veredicto
 infalible. Si el proyecto no contiene notas con altura (ninguna pista, o
 solo de percusión), lo indica en lugar de adivinar.
 
-**Probar otra tonalidad para quien canta.** **Componer → Tonalidad de la canción...** sube o baja toda la canción por semitonos. Se escucha cada prueba con ▶, desde donde estabas; la canción solo cambia con OK, y Ctrl+Z vuelve atrás. Se mueven las notas, los acordes, la línea `Tonalita:` con sus cambios y los clips de audio; la percusión se queda. La ventana avisa de las notas que salen de la extensión de un instrumento o que un `.sfz` no toca.
+**Probar otra tonalidad para quien canta.** **Componer → Tonalidad de la canción...** sube o baja toda la canción por semitonos. Se escucha cada prueba con ▶, desde donde estabas; la canción solo cambia con **Transponer la canción**, y Ctrl+Z vuelve atrás. Se mueven las notas, los acordes, la línea `Tonalita:` con sus cambios y los clips de audio; la percusión se queda. La ventana avisa de las notas que salen de la extensión de un instrumento o que un `.sfz` no toca.
 
 ### 8.4 Microtiempo, afinación, muchas pistas, MTXT
 
@@ -1678,9 +1694,9 @@ y se llaman en cualquier pista con `%GtrArp`.
 
 En el diálogo **Componer → Gestionar biblioteca de patterns**, cada
 pattern seleccionado se puede escuchar con el botón **▶ Escuchar**,
-eligiendo el instrumento de la vista previa en la lista desplegable de al
-lado (el pattern sigue siendo universal: la elección solo sirve para la
-prueba de audio). Los cambios todavía no guardados en el editor se incluyen
+eligiendo el instrumento de la vista previa en **Escuchar con:** (el pattern sigue siendo universal: la elección solo sirve para la
+prueba de audio). La lista tiene un buscador; el pattern se ve dibujado, y **Editar
+como texto** abre la notación. Los cambios todavía no guardados en el editor se incluyen
 automáticamente en la vista previa. Mientras suena, en el cuerpo del pattern
 se resalta el punto que estás escuchando, como en el editor principal y en
 los diálogos de edición del box, de generación, de «Tocar con el teclado» y
@@ -1756,7 +1772,7 @@ existe.
 
 ### 10.4 Cambiar el nombre de un pattern
 
-El botón **Cambiar nombre** (junto a «Nuevo» en el diálogo **Componer → Gestionar biblioteca de patterns**) cambia el nombre del pattern
+El botón **Cambiar nombre** (debajo de la lista, en el diálogo **Componer → Gestionar biblioteca de patterns**) cambia el nombre del pattern
 seleccionado y actualiza automáticamente al nuevo nombre cada referencia
 `%nombreantiguo` que ya exista — tanto en las pistas como en el cuerpo de
 los demás patterns —, para que el cambio de nombre no rompa en silencio lo
@@ -1845,11 +1861,10 @@ guiones y espacios no dan problemas: `&"Blues/bass-line"-2` es
 Gestión desde la interfaz: menú **Componer → Gestionar biblioteca
 MIDI**. Desde allí puedes importar un archivo `.mid` existente (indicando
 también una subcarpeta de destino), cambiarle el nombre/moverlo,
-eliminarlo, escucharlo con **▶ Escuchar el archivo original** (reproduce el
-archivo .mid tal cual, con todos sus canales), o ver/editar una vista previa
-en texto (se convierte el canal con más notas) y «regenerar» el archivo MIDI
-a partir del texto editado, eligiendo el instrumento que se usará para el
-voicing. Cuando cambias el nombre de un archivo o lo mueves y la canción
+eliminarlo, escucharlo con **▶ Escuchar** (reproduce el archivo
+.mid tal cual, con todos sus canales), o ver sus notas (el canal que tiene
+más). Con **Editar como texto** las corriges, y **Guardar en el archivo
+MIDI** reescribe el archivo, con el instrumento elegido al lado. Cuando cambias el nombre de un archivo o lo mueves y la canción
 abierta lo llama, el programa propone actualizar las llamadas `&"Nombre"`
 (también en los box y los patrones), manteniendo multiplicador y
 transposición.
@@ -2239,6 +2254,13 @@ algorítmica, basada en una pequeña biblioteca de patrones por género
 (batería) y en la lectura de los acordes ya escritos en otra pista (bajo).
 Instantánea y sin dependencias pesadas.
 
+**La ventana** es la misma para batería, bajo, acompañamiento, riff, progresión de acordes y melodía a partir de la letra, en
+tres pasos: **1. De dónde nace** (los acordes, los compases), **2. Cómo suena** (estilo, intensidad, variabilidad) y
+**3. El resultado**. Las demás opciones están en **Más ajustes ▸**: el botón dice, también cerrado, cuántos has cambiado.
+El resultado se ve dibujado: las notas, o los golpes de batería en tres filas (platillos, caja, bombo). En la progresión cada
+acorde es un botón: un clic propone los acordes de la tonalidad, o te deja escribir otro. **Editar como texto** muestra la
+notación en lugar del dibujo. La ventana recuerda si la dejaste con los ajustes abiertos o con el texto a la vista.
+
 **Variabilidad** (en los dos diálogos): un control deslizante de 0% a 100%
 (predeterminado 35%) decide cuánto se aleja el resultado del patrón básico
 del estilo. Al 0% el mismo estilo siempre da el mismo texto; más arriba el
@@ -2302,7 +2324,7 @@ tres preajustes:
 - **Creativo**: 75%, muchas variaciones, para buscar ideas.
 
 El menú muestra «Personalizada» cuando los valores no corresponden a un
-preajuste. **Detalles ▸** abre tres controles que indican qué parte de la
+preajuste. En **Más ajustes ▸** tres controles indican qué parte de la
 variabilidad va a cada aspecto (100% = toda):
 - **Ritmo**: ritmos y grooves alternativos, fills, anticipaciones, notas o
   golpes que se saltan, se alargan o se añaden (el bombo extra de la
@@ -2320,7 +2342,7 @@ Por ejemplo, con la variabilidad al 60% y Ritmo y Notas al 0%, las notas
 siguen siendo las del patrón y solo cambia cómo se tocan.
 
 **Regenerar solo algunos compases.** Debajo de la vista previa: «Regenerar
-solo los compases desde N hasta M» y **🎲 Regenerar estos** generan una
+solo los compases desde N hasta M» (también los eliges con un clic o arrastrando sobre el dibujo) y **🎲 Regenerar estos** generan una
 nueva variación solo para esos compases, dejando los demás como están. Se
 puede repetir en compases distintos; los retoques se mantienen aunque
 cambies los demás controles (estilo, intensidad...), **↺ Deshacer
@@ -2354,13 +2376,13 @@ percusión seleccionada):
   la rejilla es de corcheas (`8:`). Nota: los instrumentos que suenan en el
   mismo instante comparten la velocidad (límite de la notación en bloques
   `[...]`).
-- **▶ Escuchar / ■ Stop**: reproduce la vista previa tal como está escrita
+- **▶ Escuchar**, que mientras suena pasa a **■ Parar**: reproduce la vista previa tal como está escrita
   (también después de un cambio tuyo a mano) antes de confirmar. Con **Con
   las demás pistas** marcado la oyes junto con el resto del proyecto (se
   respetan los Mute, el Solo no; el contenido actual de la pista de destino
   no suena); sin marcar suena sola. Mientras suena, en la vista previa se
   resalta el punto que estás escuchando (si editas el texto durante la
-  escucha, el resaltado se suspende hasta el siguiente Escuchar). Ok,
+  escucha, el resaltado se suspende hasta el siguiente Escuchar). Poner en la canción,
   Cancelar o cerrar la ventana detienen la escucha. Vale también para
   **Generar bajo**, **Generar acompañamiento/riff** y **Generar progresión
   de acordes**.
@@ -2514,7 +2536,7 @@ pista de acordes (sus cajas) batería, bajo y acompañamiento en una sola
 pasada, en pistas nuevas con una caja por sección. La intensidad viene del
 nombre de la caja: Intro sin batería ni bajo, Estrofa ligera,
 Pre-estribillo y Puente en crescendo, Estribillo lleno, Final ligero con el
-golpe de cierre; la tabla del diálogo la cambia sección por sección. Cada
+golpe de cierre; la tabla de la derecha la cambia sección por sección. Cada
 sección termina con un redoble. Un solo Ctrl+Z lo quita todo.
 
 Una caja llamada **Stop** hace callar todas las partes durante su
@@ -2977,8 +2999,7 @@ del conjunto.
 
 Desde **Sonidos → Gestionar instrumentos...**, selecciona un
 instrumento de la lista (predefinido o personalizado: aquí la elección no
-se limita a los personalizados) y usa el panel **SoundFont para el
-instrumento seleccionado**:
+se limita a los personalizados) y usa el recuadro **Su SoundFont**:
 - **Elegir SoundFont...** asigna un archivo `.sf2` a ese instrumento: se
   usará en lugar del predeterminado en cada pista que lo use, en cualquier
   proyecto.
@@ -3545,6 +3566,9 @@ En la cabecera del panel:
 
 El botón FX muestra cuántos efectos están encendidos (p. ej. **FX 3**).
 
+Mientras la cadena está vacía el panel es más bajo, con **Añadir el primer
+efecto** en el centro.
+
 ### 19.6 Conviene saber
 
 - **Cómo suena:** una pista con efectos encendidos se sintetiza aparte y
@@ -3960,11 +3984,11 @@ archivo).
 
 Menú **Pista → Tocar con el teclado en esta pista...** (también como opción
 «Tocar con el teclado...» del menú **⋯** de la pista, y como «Tocar con el
-teclado (en este pattern)» en el diálogo **Componer → Gestionar
+teclado...» en el diálogo **Componer → Gestionar
 biblioteca de patterns**): graba una interpretación tocada en directo con
 el teclado del ordenador — usado como si fuera un pequeño instrumento
 musical — y la convierte en notación, con el mismo flujo final (vista
-previa editable, «Escuchar vista previa», Ok/Cancelar) que el diálogo de
+previa editable, «Escuchar vista previa», Insertar/Cancelar) que el diálogo de
 importación de audio (sección 25), del que es el equivalente
 «instrumento tocado en directo» en lugar de «audio grabado/cargado».
 
@@ -4125,7 +4149,7 @@ importación de audio (sección 25), del que es el equivalente
     cualquier parte del teclado, cómoda para quien ya la conoce de otros
     instrumentos/programas. Cubre 2 octavas completas (menos que la
     cromática): es el precio del isomorfismo, no un defecto.
-- **«Escuchar también las demás pistas» (respeta Solo/Mute)**: casilla
+- **Con las demás pistas** (respeta Solo/Mute): casilla
   opcional (desmarcada por defecto). Si está marcada, tanto mientras tocas
   en directo (Grabar/Tocar) como mientras vuelves a escuchar la vista
   previa grabada, se oyen también las demás pistas del proyecto, con el
@@ -4138,10 +4162,10 @@ importación de audio (sección 25), del que es el equivalente
   siempre, solo se oye el instrumento actual. La casilla se desactiva
   durante la propia grabación/prueba (hay que decidirlo antes de pulsar
   Grabar o Tocar).
-- **Grabar** inicia/detiene la captura de la interpretación; **Tocar** la
-  prueba sin grabar nada. Al detener la grabación se genera la vista previa
+- **Grabar** inicia/detiene la captura de la interpretación; **Tocar sin
+  grabar** solo la prueba. Al detener la grabación se genera la vista previa
   de texto cuantizada, editable y reproducible como en la importación de
-  audio, antes de confirmar con Ok. En la pista (a diferencia de los
+  audio, antes de confirmar con Insertar. En la pista (a diferencia de los
   patterns, donde siempre sustituye el cuerpo) el resultado se añade al
   final del contenido ya presente en lugar de sobrescribirlo, para no
   perder música escrita a mano o importada antes.
@@ -4426,7 +4450,7 @@ ese punto). Se abre el diálogo de grabación:
 
 **● Grabar** prepara la base (la canción como en la reproducción; sin
 SoundFont, solo las pistas de audio y el metrónomo), hace la cuenta atrás y
-graba hasta que pulses **■ Stop**. El diálogo muestra la duración y el pico
+graba hasta que pulses **■ Parar**. El diálogo muestra la duración y el pico
 de la toma (y avisa si ha saturado): **Conservar la toma** la añade a la
 pista como clip en el punto de partida; **Grabar** de nuevo la sustituye.
 Si la toma se superpone a clips que ya existen, SoundText pregunta qué
@@ -4565,7 +4589,7 @@ escucha.
 
 Menú **Pista → Importar en esta pista → Audio → notación (micrófono o archivo)...** (también
 desde el menú **⋯** de la pista, opción «Importar audio → notas...», y como
-«Importar audio (en este pattern)» en el diálogo **Componer →
+«Importar audio...» en el diálogo **Componer →
 Gestionar biblioteca de patterns**, para capturar directamente un pattern
 reutilizable en lugar de una pista): convierte una idea musical captada con
 el micrófono o desde un archivo de audio (`.wav`/`.mp3`/`.m4a`)
@@ -4687,8 +4711,7 @@ Acordes, con debajo solo las opciones de ese modo), **2. Audio**
   continuar. Una vista previa modificada a mano no se sobrescribe con la
   conversión automática: para rehacerla se pulsa «Convertir de nuevo» (lo
   mismo pasa al elegir otro audio).
-- **Escuchar**: el botón «▶ Escuchar» (con
-  «■ Stop» al lado), habilitado tras una conversión correcta, reproduce el
+- **Escuchar**: el botón «▶ Escuchar» (que pasa a ser «■ Parar»), habilitado tras una conversión correcta, reproduce el
   contenido actual de la vista previa con el instrumento de destino antes
   de confirmar con «Insertar en la pista» — útil para comprobar de oído la conversión (o tu
   propia variante) antes de sustituir el contenido de la pista/del pattern.
@@ -4914,8 +4937,8 @@ normal, para evitar un slide sin sentido musical.
 **Slide guitar (Opciones → Importación MIDI → Slides en la importación MIDI...)**: en un canal
 con una sensibilidad de pitch bend amplia (12 semitonos, típica de los MIDI
 de guitarra slide) el umbral de siempre es de unos 1,2 semitonos, y los
-bends breves de un semitono siguen siendo notas normales. Marcando **Slide**
-en el diálogo se activa el campo **Umbral** (0,5-1,2 semitonos, 0,8 por
+bends breves de un semitono siguen siendo notas normales. Marcando
+**Reconocer también los slides más pequeños** se activa el campo **Umbral** (0,5-1,2 semitonos, 0,8 por
 defecto): la importación reconoce como slides también los bends más
 pequeños. El umbral solo puede bajar, así que en los canales con
 sensibilidad estrecha (p. ej. 2 semitonos) no cambia nada. Cuanto más bajo,

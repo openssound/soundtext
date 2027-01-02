@@ -20,6 +20,7 @@ from core.arrangement import flatten_clips_to_text
 from core.i18n import tr
 from core.model import AudioClip, Clip
 
+from . import questions
 from .audio_import_dialog import AudioImportDialog
 from .file_dialogs import file_dialog_options
 
@@ -49,13 +50,13 @@ class AudioClipActions:
             follow_action.setChecked(clip.source_bpm > 0)
             follow_action.setToolTip(tr("Se il tempo del brano cambia, la clip si allunga o si accorcia "
                                         "(time-stretch) per restare a tempo."))
-        speed_action = menu.addAction(tr("Velocita' (time-stretch)...")) if not missing else None
+        speed_action = menu.addAction(tr("Velocità (time-stretch)...")) if not missing else None
         trim_action = menu.addAction(tr("Taglio preciso (secondi)...")) if not missing else None
         curve_action = menu.addAction(tr("Curva del volume: punto qui")) \
             if not missing and at_beat is not None and at_beat >= clip.start_beat else None
         if curve_action is not None:
             curve_action.setToolTip(tr("Aggiunge un punto alla curva del volume dentro la clip: trascinalo "
-                                       "su e giu'; Ctrl+clic sulla clip ne aggiunge altri, doppio clic su un "
+                                       "su e giù; Ctrl+clic sulla clip ne aggiunge altri, doppio clic su un "
                                        "punto lo toglie."))
         uncurve_action = menu.addAction(tr("Togli la curva del volume")) if clip.gain_points else None
         loop_action = menu.addAction(tr("Ripeti in loop...")) if not missing else None
@@ -268,12 +269,12 @@ class AudioClipActions:
                      track_name=track_name, path=path)
         if file_tempo:
             song_tempo = self._tempo_at(clip.start_beat)
-            message = tr("Clip '{name}' aggiunta: il file e' a {file_bpm:g} BPM e segue il tempo del brano "
+            message = tr("Clip '{name}' aggiunta: il file è a {file_bpm:g} BPM e segue il tempo del brano "
                          "({song_bpm:g} BPM): dura le stesse battute (tasto destro → Segui il tempo del brano per "
                          "disattivarlo).",
                          name=name, file_bpm=file_tempo, song_bpm=round(song_tempo, 2))
             if not 1 / FOLLOW_WARN_RATIO <= clip.stretch <= FOLLOW_WARN_RATIO:
-                message += " " + tr("Attenzione: l'audio e' allungato del {percent}%, il suono puo' risentirne.",
+                message += " " + tr("Attenzione: l'audio è allungato del {percent}%, il suono può risentirne.",
                                     percent=round(abs(clip.stretch - 1.0) * 100))
         self.host.statusBar().showMessage(message, 10000)
 
@@ -290,7 +291,7 @@ class AudioClipActions:
     def _split_clip(self, track_name: str, clip: AudioClip, at_beat: float):
         second = audio_tracks.split_clip(clip, at_beat, self._tempo_map())
         if second is None:
-            self.host.statusBar().showMessage(tr("Il punto scelto e' troppo vicino ai bordi della clip."), 4000)
+            self.host.statusBar().showMessage(tr("Il punto scelto è troppo vicino ai bordi della clip."), 4000)
             return
         self.host.project.get_track(track_name).audio_clips.append(second)
         self.on_clip_changed(track_name)
@@ -314,6 +315,7 @@ class AudioClipActions:
             form.addRow(label, spin)
             spins.append(spin)
         buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        buttons.button(QDialogButtonBox.Ok).setText(tr("Taglia"))
         buttons.accepted.connect(dlg.accept)
         buttons.rejected.connect(dlg.reject)
         form.addRow(buttons)
@@ -450,25 +452,25 @@ class AudioClipActions:
             text = run_with_wait(self, tr("Riconosco gli accordi di '{name}'...", name=track_name),
                                  audio_track_chord_text, project, track)
         except RuntimeError as e:
-            QMessageBox.warning(self, tr("Tonalita' dalla ripresa"), str(e))
+            QMessageBox.warning(self, tr("Tonalità dalla ripresa"), str(e))
             return
         key = detect_key_of_text(text, project.patterns) if text.strip() else None
         if not key:
-            QMessageBox.information(self, tr("Tonalita' dalla ripresa"), tr(
+            QMessageBox.information(self, tr("Tonalità dalla ripresa"), tr(
                 "Nella traccia audio '{name}' non ho riconosciuto accordi: serve una parte che suoni accordi "
                 "(chitarra ritmica, pianoforte, un brano intero), non una melodia.", name=track_name))
             return
         if key == project.key:
-            QMessageBox.information(self, tr("Tonalita' dalla ripresa"), tr(
-                "La tonalita' riconosciuta in '{name}' e' {key}, quella gia' impostata.", name=track_name, key=key))
+            questions.tell(self, tr(
+                "La tonalità riconosciuta in '{name}' è {key}, quella già impostata.", name=track_name, key=key))
             return
         current = project.key or tr("non impostata")
-        answer = QMessageBox.question(self, tr("Tonalita' dalla ripresa"), tr(
-            "Dagli accordi di '{name}' la tonalita' e' {key}.\nImpostarla come tonalita' del brano "
-            "(ora: {current})?", name=track_name, key=key, current=current))
-        if answer == QMessageBox.Yes:
+        if questions.confirm(self, tr("Tonalità dalla ripresa"), tr(
+            "Dagli accordi di '{name}' la tonalità è {key}.\nImpostarla come tonalità del brano "
+            "(ora: {current})?", name=track_name, key=key, current=current),
+                tr("Imposta la tonalità"), tr("Lascia com'è")):
             self.host.key_combo.setCurrentText(key)        # come scriverla a mano (_on_key_changed)
-            self.host.statusBar().showMessage(tr("Tonalita' del brano: {key} (da '{name}').",
+            self.host.statusBar().showMessage(tr("Tonalità del brano: {key} (da '{name}').",
                                                  key=key, name=track_name), 6000)
 
     def reconvert_tracks(self, note_track_names):
@@ -592,7 +594,7 @@ class AudioClipActions:
         message = tr("Traccia '{source}' convertita: {n} box nella traccia '{target}'.",
                      source=source_name, n=len(boxes), target=target.name)
         if moved:
-            message += " " + tr("{n} spostati nello spazio libero piu' vicino.", n=moved)
+            message += " " + tr("{n} spostati nello spazio libero più vicino.", n=moved)
         if silent:
             message += " " + tr("Clip senza note riconosciute: {names}.", names=", ".join(silent))
         self.host.statusBar().showMessage(message, 8000)
@@ -600,7 +602,7 @@ class AudioClipActions:
 
     def _set_clip_gain(self, track_name: str, clip: AudioClip):
         value, ok = QInputDialog.getDouble(
-            self, tr("Guadagno clip"), tr("Guadagno in dB (0 = originale, negativo = piu' piano):"),
+            self, tr("Guadagno clip"), tr("Guadagno in dB (0 = originale, negativo = più piano):"),
             clip.gain_db, -48.0, 24.0, 1)
         if not ok or value == clip.gain_db:
             return
@@ -674,7 +676,7 @@ class AudioClipActions:
         key = self.host.project.key or tr("stimata dalle note")
         value, ok = QInputDialog.getInt(
             self, tr("Correggi l'intonazione"),
-            tr("Ogni nota si avvicina alla nota della scala piu' vicina (tonalita': {key}).\n"
+            tr("Ogni nota si avvicina alla nota della scala più vicina (tonalità: {key}).\n"
                "Forza in % (0 = nessuna correzione, 100 = esattamente sulla nota; il vibrato resta):",
                key=key), clip.pitch_correct or 60, 0, 100, 10)
         if not ok or value == clip.pitch_correct:
@@ -687,7 +689,7 @@ class AudioClipActions:
         anche frazionaria, per correggere una ripresa scordata."""
         value, ok = QInputDialog.getDouble(
             self, tr("Trasponi"),
-            tr("Semitoni (0 = originale, negativo = piu' basso; i decimali correggono "
+            tr("Semitoni (0 = originale, negativo = più basso; i decimali correggono "
                "una ripresa scordata: 0,1 = 10 cent):"),
             clip.transpose, -24.0, 24.0, 2, step=0.1)
         if not ok or abs(value - clip.transpose) < 1e-6:
@@ -711,18 +713,20 @@ class AudioClipActions:
             return
         if not tuning.detune_to_correct(offset):
             if not after_recording:
+                if offset is not None:
+                    questions.tell(self, tr("'{name}' è intonata (La a 440 Hz).", name=clip.name))
+                    return
                 QMessageBox.information(self, tr("Accordatura"), tr(
-                    "'{name}' e' intonata (La a 440 Hz).", name=clip.name) if offset is not None else tr(
                     "In '{name}' non trovo un'accordatura chiara (serve una parte con delle note, "
                     "non batteria o rumore).", name=clip.name))
             return
         cents = int(round(abs(offset) * 100))
         where = tr("calante") if offset < 0 else tr("crescente")
-        answer = QMessageBox.question(self, tr("Ripresa scordata"), tr(
-            "'{name}' e' {where} di {cents} cent rispetto al La a 440 Hz.\n\nCorreggerla tutta? "
-            "(Trasponi {semitones:+.2f} semitoni: il file non cambia, si puo' annullare.)",
-            name=clip.name, where=where, cents=cents, semitones=-offset))
-        if answer != QMessageBox.Yes:
+        if not questions.confirm(self, tr("Ripresa scordata"), tr(
+            "'{name}' è {where} di {cents} cent rispetto al La a 440 Hz.\n\nCorreggerla tutta? "
+            "(Trasponi {semitones:+.2f} semitoni: il file non cambia, si può annullare.)",
+            name=clip.name, where=where, cents=cents, semitones=-offset),
+                tr("Correggi l'accordatura"), tr("Lascia com'è")):
             return
         clip.transpose = round(clip.transpose - offset, 3)
         self.on_clip_changed(track_name)
@@ -853,8 +857,8 @@ class AudioClipActions:
         """Velocita' della clip in percentuale (time-stretch senza cambiare
         l'intonazione): 50% = lunga il doppio."""
         value, ok = QInputDialog.getDouble(
-            self, tr("Velocita' — {name}", name=clip.name),
-            tr("Velocita' in percentuale (100 = originale, 50 = lenta il doppio; l'intonazione non cambia):"),
+            self, tr("Velocità — {name}", name=clip.name),
+            tr("Velocità in percentuale (100 = originale, 50 = lenta il doppio; l'intonazione non cambia):"),
             round(100.0 / clip.stretch, 2), 100.0 / audio_tracks.MAX_STRETCH, 100.0 / audio_tracks.MIN_STRETCH, 1)
         if not ok:
             return
@@ -874,11 +878,10 @@ class AudioClipActions:
 
     def _keep_only_active_take(self, track_name: str, clip: AudioClip):
         others = len(clip.takes) - 1
-        reply = QMessageBox.question(
+        if not questions.confirm(
             self, tr("Tieni solo la ripresa attiva"),
             tr("Togliere dalla clip '{name}' le altre {n} riprese? I loro file restano nella cartella "
-               "audio del progetto; Ctrl+Z le rimette.", name=clip.name, n=others))
-        if reply != QMessageBox.Yes:
+               "audio del progetto; Ctrl+Z le rimette.", name=clip.name, n=others), tr("Togli le altre")):
             return
         audio_takes.keep_only_active_take(clip)
         self.on_clip_changed(track_name)
@@ -904,7 +907,7 @@ class AudioClipActions:
     def _normalize_clip(self, track_name: str, clip: AudioClip):
         before = clip.gain_db
         if not audio_tracks.normalize_clip(clip):
-            self.host.statusBar().showMessage(tr("La clip '{name}' e' muta: niente da normalizzare.", name=clip.name), 4000)
+            self.host.statusBar().showMessage(tr("La clip '{name}' è muta: niente da normalizzare.", name=clip.name), 4000)
             return
         if clip.gain_db != before:
             self.on_clip_changed(track_name)
@@ -931,10 +934,11 @@ class AudioClipActions:
             spins.append(spin)
         shape = QComboBox()
         shape.addItem(tr("Lineare"), "linear")
-        shape.addItem(tr("Equal power (nessun calo di volume a meta')"), "equal")
+        shape.addItem(tr("Equal power (nessun calo di volume a metà)"), "equal")
         shape.setCurrentIndex(max(0, shape.findData(clip.fade_shape)))
         form.addRow(tr("Forma:"), shape)
         buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        buttons.button(QDialogButtonBox.Ok).setText(tr("Applica"))
         buttons.accepted.connect(dlg.accept)
         buttons.rejected.connect(dlg.reject)
         form.addRow(buttons)

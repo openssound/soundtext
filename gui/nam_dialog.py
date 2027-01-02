@@ -12,7 +12,7 @@ from typing import Optional
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import (
-    QAbstractItemView, QDialog, QDialogButtonBox, QFileDialog, QHBoxLayout, QLabel, QLineEdit, QPushButton,
+    QAbstractItemView, QDialog, QDialogButtonBox, QFileDialog, QHBoxLayout, QLineEdit, QPushButton,
     QTreeWidget, QTreeWidgetItem, QVBoxLayout,
 )
 
@@ -21,6 +21,8 @@ from core.nam import GEAR_TYPE_LABELS
 from core.nam_profiles import (GROUP_AMP, GROUP_AMP_CAB, GROUP_OTHER, GROUP_PEDAL, GROUPS, existing_nam_dir,
                                list_profiles)
 
+from .columns import fit_columns
+from .dialog_style import explain
 from .file_dialogs import file_dialog_options
 
 _PATH_ROLE = Qt.UserRole
@@ -48,7 +50,7 @@ class NamProfileDialog(QDialog):
     def __init__(self, parent=None, current: str = "", start_dir: str = ""):
         super().__init__(parent)
         self.setWindowTitle(tr("Scegli un profilo NAM"))
-        self.resize(760, 520)
+        self.resize(960, 600)
         self.current = current
         self.start_dir = start_dir
         self._path = ""
@@ -58,35 +60,38 @@ class NamProfileDialog(QDialog):
         self.entries = list_profiles([f for f in folders if f])
 
         layout = QVBoxLayout(self)
-        intro = QLabel(
-            tr("Profili NAM sul computer, per tipologia. Un amplificatore senza cassa riceve da solo una cassa "
-               "interna; i pedali vanno messi prima di un amplificatore (interno o profilo).")
+        intro = explain(
+            tr("Profili NAM sul computer, per tipologia. I pedali vanno messi prima di un amplificatore.")
             if self.entries else
             tr("Nessun profilo NAM nella cartella dei profili: scaricane una trentina con Suoni → Scarica e "
                "installa... (voce «Profili NAM consigliati»), oppure scegli un file con «Altro file…»."))
-        intro.setWordWrap(True)
+        intro.setToolTip(tr("Profili NAM sul computer, per tipologia. Un amplificatore senza cassa riceve da solo una cassa "
+            "interna; i pedali vanno messi prima di un amplificatore (interno o profilo)."))
         layout.addWidget(intro)
         self.search = QLineEdit()
         self.search.setPlaceholderText(tr("Cerca per nome, tipo, suono o uso…"))
+        self.search.setAccessibleName(tr("Cerca per nome, tipo, suono o uso…"))
         self.search.textChanged.connect(self._fill)
         layout.addWidget(self.search)
         self.tree = QTreeWidget()
         self.tree.setHeaderLabels([tr("Profilo"), tr("Tipo"), tr("Suono"), tr("Adatto a")])
         self.tree.setSelectionMode(QAbstractItemView.SingleSelection)
+        fit_columns(self.tree, 3)
         self.tree.itemDoubleClicked.connect(lambda item, _col: self._accept_item(item))
         self.tree.currentItemChanged.connect(lambda *_: self._update_ok())
         layout.addWidget(self.tree, 1)
         row = QHBoxLayout()
+        layout.addLayout(row)
         other = QPushButton(tr("Altro file…"))
         other.setToolTip(tr("Scegli un file .nam qualsiasi"))
         other.clicked.connect(self._choose_file)
         row.addWidget(other)
         row.addStretch(1)
         self.buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        self.buttons.button(QDialogButtonBox.Ok).setText(tr("Usa il profilo"))
         self.buttons.accepted.connect(lambda: self._accept_item(self.tree.currentItem()))
         self.buttons.rejected.connect(self.reject)
         row.addWidget(self.buttons)
-        layout.addLayout(row)
         self._fill()
 
     def selected_path(self) -> str:
@@ -120,8 +125,6 @@ class NamProfileDialog(QDialog):
                         os.path.normcase(os.path.abspath(self.current)):
                     current_item = item
             head.setExpanded(True)
-        for col in range(4):
-            self.tree.resizeColumnToContents(col)
         if current_item is not None:
             self.tree.setCurrentItem(current_item)
         self._update_ok()

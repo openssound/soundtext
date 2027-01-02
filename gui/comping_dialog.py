@@ -10,10 +10,11 @@ nei punti di cambio.
 from PySide6.QtCore import QPointF, QRectF, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QFont, QPainter, QPen
 from PySide6.QtWidgets import (
-    QCheckBox, QDialog, QDialogButtonBox, QHBoxLayout, QLabel, QMessageBox, QPushButton, QVBoxLayout, QWidget,
+    QCheckBox, QDialog, QDialogButtonBox, QHBoxLayout, QMessageBox, QPushButton, QVBoxLayout, QWidget,
 )
 
 from core import audio_takes, audio_tracks
+from .dialog_style import explain
 from core.i18n import tr
 
 LABEL_WIDTH = 120
@@ -170,10 +171,10 @@ class CompingDialog(QDialog):
         self.setWindowTitle(tr("Comping — {name}", name=clip.name))
         self.resize(820, 140 + COMP_ROW + LANE_HEIGHT * len(clip.takes))
         layout = QVBoxLayout(self)
-        hint = QLabel(tr("Trascina su una ripresa per usarla in quel tratto (Shift: senza aggancio); un click "
-                         "sceglie la ripresa per tutto il tratto sotto il mouse. Nei punti di cambio va una "
-                         "dissolvenza incrociata di 10 ms."))
-        hint.setWordWrap(True)
+        hint = explain(tr("Trascina su una ripresa per usarla in quel tratto; un clic la sceglie per tutto il tratto sotto il mouse."),
+            tr("Trascina su una ripresa per usarla in quel tratto (Shift: senza aggancio); un click "
+               "sceglie la ripresa per tutto il tratto sotto il mouse. Nei punti di cambio va una "
+               "dissolvenza incrociata di 10 ms."))
         layout.addWidget(hint)
         self.lanes = CompLanes(clip, start, end)
         layout.addWidget(self.lanes, 1)

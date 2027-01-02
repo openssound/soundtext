@@ -156,3 +156,51 @@ def test_the_filter_reaches_a_new_window():
         _app.removeEventFilter(styler)
     assert box.button(QDialogButtonBox.Save).property("primary")
     dialog.close()
+
+
+# ---- le parole
+
+def _program_texts():
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "locales"))
+    from extract import source_strings
+    return source_strings()
+
+
+def test_accents_are_written_with_the_right_letter():
+    """"Tonalità" e non "Tonalita'". Restano gli apostrofi veri (po', di') e i due preset salvati nei brani."""
+    wrong = re.compile(r"(?<!\w)(?<!\W')(?<!^')(?:e|piu|gia|puo|cosi|perche|finche|cioe|pero|li|giu|meta|ne|se|"
+                       r"\w{2,}(?:ita|eta|erra))'(?!\w)", re.I)
+    found = [t for t in _program_texts() if wrong.search(t) and t not in ("Piu' spinto", "Piu' pulito")]
+    assert not found, found[:5]
+
+
+def test_every_confirm_button_says_what_it_does():
+    """Chi usa il pulsante Ok gli da' un verbo ("Trasponi", "Crea il brano"): "OK" da solo non dice che cosa succede."""
+    folder = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "gui")
+    for name in sorted(os.listdir(folder)):
+        if name.endswith(".py"):
+            with open(os.path.join(folder, name), encoding="utf-8") as f:
+                source = f.read()
+            boxes = source.count("QDialogButtonBox(QDialogButtonBox.Ok")
+            named = len(re.findall(r"button\(QDialogButtonBox\.Ok\)\.setText\(", source))
+            if name == "audio_import_dialog.py":
+                named += source.count("ok.setText(")
+            assert named >= boxes, name
+
+
+def test_explanations_are_short_and_the_rest_is_in_the_tooltip():
+    label = dialog_style.explain("Breve.", "Tutto il resto.")
+    assert label.property("dim") and label.wordWrap() and label.toolTip() == "Tutto il resto."
+
+
+def test_the_longest_choice_of_a_menu_is_not_cut(themed):
+    from PySide6.QtWidgets import QStyle, QStyleOptionComboBox
+    combo = QComboBox()
+    combo.addItem("dello strumento")
+    combo.show()
+    combo.adjustSize()
+    _app.processEvents()
+    option = QStyleOptionComboBox()
+    combo.initStyleOption(option)
+    field = combo.style().subControlRect(QStyle.CC_ComboBox, option, QStyle.SC_ComboBoxEditField, combo)
+    assert field.width() >= combo.fontMetrics().horizontalAdvance("dello strumento")

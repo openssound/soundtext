@@ -130,7 +130,7 @@ def assign(names: List[str]) -> Tuple[Dict[str, str], List[str]]:
     """({parte: strumento}, strumenti lasciati fuori) per l'elenco scelto. ValueError se uno strumento non si conosce o
     se l'elenco e' vuoto."""
     if not names:
-        raise ValueError(tr("la formazione e' vuota: scegli almeno uno strumento"))
+        raise ValueError(tr("la formazione è vuota: scegli almeno uno strumento"))
     parts: Dict[str, str] = {}
     left_out: List[str] = []
     seen = set()

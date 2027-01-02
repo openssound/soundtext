@@ -39,6 +39,7 @@ from PySide6.QtGui import QContextMenuEvent
 from PySide6.QtWidgets import QApplication
 from PySide6.QtTest import QTest
 
+from gui import questions
 from core.model import Clip
 from gui.main_window import MainWindow
 from gui.arrangement_view import BoxItem
@@ -480,7 +481,7 @@ def test_convert_to_free_text_is_the_last_entry_of_the_track_menu_when_it_has_bo
     assert "Converti in testo libero..." not in actions
 
     text_before = boxed.text
-    monkeypatch.setattr(QMessageBox, "question", staticmethod(lambda *a, **k: QMessageBox.Yes))
+    monkeypatch.setattr(questions, "confirm", staticmethod(lambda *a, **k: True))
     w.arrangement_view._convert_to_free_text("Piano")
     assert boxed.clips == [] and boxed.text == text_before
 

@@ -690,7 +690,7 @@ def test_ir_file_is_resampled_and_normalized_like_the_internal_cabinets(tmp_path
     assert ir_file_problem(str(tmp_path / "manca.wav")) == "file non trovato"
     bad = tmp_path / "rotto.wav"
     bad.write_bytes(b"non e' un wav")
-    assert ir_file_problem(str(bad)) == "non e' un WAV leggibile"
+    assert ir_file_problem(str(bad)) == "non è un WAV leggibile"
 
 
 @needs_pedalboard

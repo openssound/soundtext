@@ -33,9 +33,9 @@ La guida è divisa in sei parti; un clic su un titolo porta alla sezione.
   - [4.5 Tuplet (terzine / quintine / settimine)](#4.5)
   - [4.6 Legature e swing](#4.6)
   - [4.7 Modificatori della nota (e dell'accordo)](#4.7)
-  - [4.8 Piu' voci nella stessa traccia (`{ ; }`)](#4.8)
+  - [4.8 Più voci nella stessa traccia (`{ ; }`)](#4.8)
   - [4.9 Testo cantato (`"..."`)](#4.9)
-  - [4.10 Ottave relative e tonalita'](#4.10)
+  - [4.10 Ottave relative e tonalità](#4.10)
   - [4.11 Trasposizione (`transpose=`, `%Nome+N`)](#4.11)
 - [5. Accordi](#5)
   - [5.1 Voicing esplicito sugli accordi (`.stile`)](#5.1)
@@ -51,7 +51,7 @@ La guida è divisa in sei parti; un clic su un titolo porta alla sezione.
 - [8. Tempo, metrica e tonalità](#8)
   - [8.1 Cambi di tempo (accelerando/rallentando)](#8.1)
   - [8.2 Cambi di tempo e metrica per battuta](#8.2)
-  - [8.3 Tonalita' del brano](#8.3)
+  - [8.3 Tonalità del brano](#8.3)
   - [8.4 Micro-tempo, accordatura, molte tracce, MTXT](#8.4)
 - [9. Forma del brano: ritornelli, segni, levare](#9)
   - [9.1 Ritornelli, segni e indicazioni](#9.1)
@@ -131,7 +131,7 @@ La guida è divisa in sei parti; un clic su un titolo porta alla sezione.
 
 Il programma separa tre livelli: **intenzione astratta** (note e accordi
 scritti in SoundText Language), **voicing concreto** (il SoundText Engine,
-dipendente dallo strumento) e **playback** (motore MIDI). Ogni traccia e'
+dipendente dallo strumento) e **playback** (motore MIDI). Ogni traccia è
 associata a uno strumento e contiene una sequenza di *token* separati da
 spazi, conformi alla ST-Syntax.
 
@@ -139,25 +139,36 @@ spazi, conformi alla ST-Syntax.
 
 - **Barra dei comandi**, da sinistra: il **trasporto** (torna all'inizio,
   Play/Pausa, Stop, **●** Registra nella traccia audio selezionata, loop
-  A-B, metronomo, velocita' d'ascolto), il **display del tempo** (tempo
+  A-B, metronomo, velocità d'ascolto), il **display del tempo** (tempo
   trascorso e durata, e sotto la battuta e il movimento: un clic scambia
-  quale dei due e' in grande), il blocco **Brano** (tempo, metrica, levare,
-  tonalita') e la scelta della vista **Struttura / Testo**. Passando il
+  quale dei due è in grande), il blocco **Brano** (tempo, metrica, levare,
+  tonalità) e la scelta della vista **Struttura / Testo**. Passando il
   mouse su un pulsante compare a cosa serve e la sua scorciatoia. Se la
-  finestra e' troppo stretta, il blocco Brano scende nella riga in fondo.
+  finestra è troppo stretta, il blocco Brano scende nella riga in fondo.
 - **In fondo**, sotto le due viste: la riga del **Master**, larga quanto
   la colonna delle tracce, con il volume del mix, **FX** (gli effetti sul
   master) e il **livello del mix**, in due barre (sopra il canale sinistro,
   sotto il destro), con la spia rossa **CLIP** di
-  saturazione (resta accesa finche' non la si clicca); accanto la **barra
+  saturazione (resta accesa finché non la si clicca); accanto la **barra
   di avanzamento**: un clic salta in quel punto.
 - **Vista Struttura brano** (15): le tracce a box, con il mixer nelle
   testate delle righe (18); oppure **vista Testo**: le stesse testate in
   colonna a sinistra e la notazione della traccia selezionata, con i
   numeri di riga e, sotto, la riga della sintassi (un clic sugli avvisi
-  delle battute porta al primo). Se la traccia e' fatta di box, una banda
+  delle battute porta al primo). Se la traccia è fatta di box, una banda
   in alto lo dice: il testo si modifica aprendo un box nella vista
   Struttura.
+- **Brano vuoto**: al centro ci sono tre inviti: **Un brano in 60 secondi**,
+  **Aggiungi una traccia** e **Apri un brano**.
+
+**Le finestre** seguono tutte le stesse regole. In cima una frase dice a che
+cosa servono; il pulsante blu conferma, e il suo nome dice che cosa succede
+(anche nelle domande: «Elimina la traccia», non «Sì»). Le scelte di tutti i
+giorni sono in vista, le altre in **Altre regolazioni**, che anche da chiusa
+dice quante ne hai cambiate. Il pulsante di ascolto è uno solo: mentre suona
+diventa **Ferma**. Le note si vedono disegnate, e **Modifica come testo**
+apre la notazione. Una cosa andata bene si legge nella barra di stato, senza
+una finestra da chiudere.
 
 ### 1.2 Il primo brano
 
@@ -190,8 +201,9 @@ Quattro battute, per vedere come funziona:
 
 Per un brano già completo, senza scrivere niente: **Progetto → Nuovo brano in 60 secondi...**. Scegli un genere (57),
 un'atmosfera e una durata, e se vuoi la **Formazione** (vedi sotto); **Componi e ascolta** scrive un brano intero, in sezioni (box) con accordi, basso, batteria,
-accompagnamento e melodia. **Un'altra** cambia il seme, **Sorprendimi** sceglie a caso; con **Dettagli** scegli anche
-tonalità, tempo, forma, organico e un giro di accordi tuo. Mentre suona, la barra sopra i pulsanti dice a che punto
+accompagnamento e melodia. Premendolo di nuovo esce un brano nuovo con le stesse scelte; **Riascolta** suona ancora quello di prima.
+**Cerca un genere** accorcia l'elenco, **Sorprendimi** sceglie a caso; con **Dettagli ▸** scegli anche
+tonalità, tempo, forma, organico e un giro di accordi tuo. Mentre suona, la barra accanto ai pulsanti dice a che punto
 è l'ascolto: tempo, sezione e battuta; trascinandola si riparte da lì. Con **Crea il brano** diventa il progetto, da modificare
 come ogni altro (le sezioni si vedono nella vista Struttura). Lo stesso brano, con lo stesso seme, esce anche su
 SoundText Mobile.
@@ -274,7 +286,7 @@ Maiuscole e accenti non contano.
 
 **Scorciatoie nella vista Struttura brano** (con il mouse o il fuoco sul
 canvas; nell'editor di testo questi tasti servono a scrivere). Un
-promemoria e' in **? Come si usa**, in alto a sinistra nella vista.
+promemoria è in **? Come si usa**, in alto a sinistra nella vista.
 
 | Tasto | Azione |
 |---|---|
@@ -366,7 +378,7 @@ una clip sola, intera. Se tieni o scarti la ripresa, la copia si toglie da sola.
 SoundText parla **italiano, inglese, francese e spagnolo**. La lingua si
 sceglie in **Opzioni → Lingua** e vale dal prossimo avvio: SoundText
 chiede se riavviarsi subito (se ci sono modifiche non salvate, prima
-chiede di salvarle). La prima volta si usa la lingua del sistema, se e'
+chiede di salvarle). La prima volta si usa la lingua del sistema, se è
 una delle quattro, altrimenti l'inglese.
 
 Nella lingua scelta sono menu, finestre, messaggi e questa guida. **Non
@@ -380,7 +392,7 @@ con l'interfaccia in inglese, e viceversa.
 Il progetto si salva in formato testuale nativo `.st` (leggibile e
 modificabile anche a mano), che include tempo, metrica, pattern, tracce e
 le definizioni degli eventuali strumenti personalizzati usati (vedi 14.1),
-cosi' che il file sia autosufficiente e portabile tra installazioni diverse.
+così che il file sia autosufficiente e portabile tra installazioni diverse.
 La libreria MIDI (`midi/`) resta invece condivisa a livello di installazione
 e non viaggia dentro al file `.st`.
 
@@ -399,17 +411,17 @@ nel sistema) o, se installati, `ffplay`/`mpv`; su Windows `ffplay`/`mpv` se
 installati, altrimenti il modulo `winsound` della libreria standard di
 Python, sempre disponibile) invece che in tempo reale: questo evita i
 crepitii/dropout dovuti a underrun del driver audio, tipici della sintesi
-MIDI realtime su PulseAudio/PipeWire, e da un risultato piu' pulito. Se c'e'
+MIDI realtime su PulseAudio/PipeWire, e da un risultato più pulito. Se c'è
 la libreria FluidSynth (SoundText la usa direttamente), questo
 rendering offline usa un'unica istanza di fluidsynth **persistente** per
 tutta la sessione, con il SoundFont caricato in memoria una sola volta
-invece che ad ogni Play: latenza di avvio molto piu' bassa (il costo di
+invece che ad ogni Play: latenza di avvio molto più bassa (il costo di
 caricamento del SoundFont, anche centinaia di ms per un GM da decine di MB,
-si paga solo la prima volta), a parita' di strategia anti-crepitio (il
+si paga solo la prima volta), a parità di strategia anti-crepitio (il
 rendering resta offline, non tocca l'output audio in tempo reale). Se il
-rendering offline non riesce (con o senza la libreria), o non c'e' un
+rendering offline non riesce (con o senza la libreria), o non c'è un
 player WAV disponibile, si ripiega sul binario CLI `fluidsynth` e poi sulla
-riproduzione fluidsynth in tempo reale; se fluidsynth non e' disponibile
+riproduzione fluidsynth in tempo reale; se fluidsynth non è disponibile
 del tutto, su `timidity` o `wildmidi`; in mancanza di tutto, sul player
 MIDI predefinito del sistema (`xdg-open` su Linux, `open` su macOS,
 apertura diretta col programma associato su Windows).
@@ -420,28 +432,28 @@ programma invece che da un player esterno, e il rendering viene
 **memorizzato**: solo il primo Play (o il primo dopo una modifica che
 cambia il suono, come note, mixer o umanizzazione) deve attendere la
 sintesi, mentre pausa/ripresa e salti ripartono all'istante. La posizione
-mostrata da barra, evidenziazione, testina e metronomo e' quella letta dal
-dispositivo audio, quindi resta allineata a cio' che si sente.
+mostrata da barra, evidenziazione, testina e metronomo è quella letta dal
+dispositivo audio, quindi resta allineata a ciò che si sente.
 
 ### Saltare a un punto e ripetere una sezione (loop A-B)
 
 - **Salto**: clicca sulla barra di avanzamento in fondo alla finestra,
   oppure sul righello delle battute (o su una sezione) nella vista
   Struttura brano. Se il brano sta
-  suonando riparte da li'; se e' fermo o in pausa, il prossimo Play
-  partira' da quel punto.
+  suonando riparte da lì; se è fermo o in pausa, il prossimo Play
+  partirà da quel punto.
 - **Loop A-B** (menu **Riproduzione → Loop**): **Loop: inizio (A) qui** (`Ctrl+[`) e
   **Loop: fine (B) qui** (`Ctrl+]`) fissano i due estremi sul beat in
   riproduzione (o sul punto di pausa/salto), arrotondato al beat intero.
   Impostare B attiva il loop; **Ripeti la sezione A-B** (`Ctrl+L`) lo
   accende e spegne senza perdere A e B, **Cancella loop** li azzera. La
   sezione appare come una fascia colorata sul righello della Struttura
-  brano. Si puo' attivare, spostare o togliere il loop anche mentre il
+  brano. Si può attivare, spostare o togliere il loop anche mentre il
   brano suona, senza interruzioni.
-- **Velocita' d'ascolto** (menu a tendina in barra, 100%-50%, o Riproduzione → Velocita' d'ascolto): rallenta il
+- **Velocità d'ascolto** (menu a tendina in barra, 100%-50%, o Riproduzione → Velocità d'ascolto): rallenta il
   brano senza cambiarne l'intonazione, per esercitarsi su un passaggio
-  (anche in loop); il metronomo segue. La prima volta a una velocita' nuova
-  il brano si prepara per qualche secondo. Non cambia ne' il brano ne'
+  (anche in loop); il metronomo segue. La prima volta a una velocità nuova
+  il brano si prepara per qualche secondo. Non cambia né il brano né
   l'esportazione.
 - Il loop richiede la riproduzione diretta descritta sopra
   (libreria FluidSynth + `sounddevice`): con i player di ripiego il brano non
@@ -454,7 +466,7 @@ mostra il tempo trascorso e la durata totale del brano (es. "00:42 /
 01:30") e la posizione (battuta e movimento); la barra di avanzamento in
 fondo alla finestra avanza con il brano. Nella
 traccia visualizzata nell'editor, il token attualmente in esecuzione (nota,
-pausa, accordo, blocco, o l'intero riferimento se e' un `%pattern`/`&"midi"`)
+pausa, accordo, blocco, o l'intero riferimento se è un `%pattern`/`&"midi"`)
 viene evidenziato con i colori invertiti rispetto al tema (sfondo chiaro,
 testo scuro), per seguire visivamente l'esecuzione riga per riga. L'editor
 scorre automaticamente quando necessario per tenere sempre visibile il
@@ -468,9 +480,9 @@ traccia selezionata, sempre sincronizzata con lo stesso tempo trascorso.
 
 Mute, Solo, Volume e Pan possono essere modificati anche a brano in corso:
 il programma riavvia automaticamente la riproduzione dalla posizione in cui
-si trovava (non da capo), applicando subito le nuove impostazioni. E'
+si trovava (non da capo), applicando subito le nuove impostazioni. È
 percepibile una breve interruzione al momento del riavvio (il brano va
-risintetizzato con le nuove impostazioni), ma non e' necessario fermare
+risintetizzato con le nuove impostazioni), ma non è necessario fermare
 manualmente e far ripartire la riproduzione per sentire l'effetto di una
 modifica al mixer.
 
@@ -478,9 +490,9 @@ modifica al mixer.
 - **Suoni → SoundFont → Mostra SoundFont in uso** indica esattamente quale motore e
   quale file `.sf2` verranno usati: se non mostra "fluidsynth persistente
   (libreria) + ...sf2" o "fluidsynth (CLI) + ...sf2", il programma sta
-  silenziosamente ricorrendo a un fallback di qualita' inferiore (spesso
-  perche' `fluidsynth` non e' installato, o nessun `.sf2` e' stato trovato)
-  — installa `fluidsynth` e verifica il SoundFont da li'.
+  silenziosamente ricorrendo a un fallback di qualità inferiore (spesso
+  perché `fluidsynth` non è installato, o nessun `.sf2` è stato trovato)
+  — installa `fluidsynth` e verifica il SoundFont da lì.
 - Anche con un buon SoundFont, il **suono General MIDI ha un limite di
   realismo**: è pensato per una riproduzione fedele e riconoscibile della
   partitura. Per un suono più vero usa gli **strumenti campionati SFZ** e i
@@ -494,17 +506,20 @@ Il pulsante **Metronomo** (icona a piramide) nella barra dei comandi fa sentire 
 riproduzione dell'ensemble, sincronizzato con gli eventuali cambi di
 tempo/metrica del progetto (stessa mappa usata da barra di avanzamento e
 campi Tempo/Metrica, vedi 8.2); lo stesso controllo, con click a
-tempo/metrica costante, e' disponibile anche nel dialogo di importazione
+tempo/metrica costante, è disponibile anche nel dialogo di importazione
 audio e nel dialogo "Suona con la tastiera" (sezioni 25 e 23), utile
 per registrare/suonare a tempo.
 
 Suono e volume del click si scelgono in **Opzioni → Metronomo**: tre
 preset di suono (Click, Beep, Legno, Blocco di legno, Claves, Campanaccio, Triangolo, Hi-hat) e uno slider di volume (0-100%),
-applicati immediatamente (anche a click gia' in corso) e provabili sul
-posto col pulsante "Prova", senza bisogno di un Ok/Annulla separato. I
+applicati immediatamente (anche a click già in corso) e provabili sul
+posto con **▶ Prova**, senza bisogno di un Ok/Annulla separato. I
 file audio del click sono sintetizzati e salvati in cache alla prima
-esecuzione (nessuna dipendenza aggiuntiva), cosi' da generarli una sola
+esecuzione (nessuna dipendenza aggiuntiva), così da generarli una sola
 volta per macchina.
+
+Metronomo, Umanizza, Volume di sintesi, Import MIDI e Cache su disco sono
+le schede di una finestra sola, **Preferenze**: ogni voce di menu apre la sua.
 
 ### 3.4 Umanizza
 
@@ -518,9 +533,9 @@ disattivabile anche a riproduzione in corso**: come un cambio di
 Volume/Pan, la riproduzione si riavvia automaticamente dalla posizione
 corrente con la nuova impostazione applicata.
 
-L'intensita' si regola in **Opzioni → Umanizza** con uno slider (0-100%,
+L'intensità si regola in **Opzioni → Umanizza** con uno slider (0-100%,
 predefinito 50%), applicato immediatamente (riavvia la riproduzione in
-corso, se Umanizza e' attivo). La variazione **non usa un seed fisso**:
+corso, se Umanizza è attivo). La variazione **non usa un seed fisso**:
 due riproduzioni consecutive con le stesse impostazioni non suoneranno mai
 identiche, proprio come due esecuzioni dal vivo dello stesso musicista.
 Riguarda solo la riproduzione/l'export MIDI (il rendering finale in tick
@@ -572,7 +587,7 @@ successiva.
 | `.stile` dopo un accordo | forza un voicing specifico (vedi 5.1) | `Cmaj7.drop2`, `C.power` |
 | parola minuscola (36 identificatori percussivi, vedi sezione 12) | evento percussivo | `kick` |
 | numero iniziale | moltiplicatore di durata | `2c`, `4Cmaj7` |
-| `r` / `Nr` | pausa (1 o N unita' di griglia) | `r`, `3r` |
+| `r` / `Nr` | pausa (1 o N unità di griglia) | `r`, `3r` |
 | `[...]` | eventi/note simultanee | `[c*4 e*4 g*4]`, `[kick hihat]` |
 | `N:` | cambia la griglia ritmica corrente | `16:` (sedicesimi) |
 | `NT:` / `NQ:` / `NS:` | tuplet: terzine / quintine / settimine (vedi 4.5) | `8T:`, `16Q:`, `8S:` |
@@ -583,8 +598,8 @@ successiva.
 | `!` in fondo a nota o accordo | staccato (dimezza la durata udibile) | `c!`, `Cmaj7!` |
 | `x` in fondo a nota o accordo | mute/stop (nota molto breve, "stoppata") | `cx`, `Cmaj7x` |
 | `_` in fondo a nota o accordo | legato (nota leggermente prolungata) | `c_`, `Cmaj7_` |
-| `nota>nota[>nota...]` | slide/portamento (pitch bend continuo tra due o piu' note) | `c*4>d*4`, `c*4>d*4>c*4` |
-| `SON` / `SOFF` | pedale sustain: attiva/disattiva per tutto cio' che segue | `SON c*4 SOFF` |
+| `nota>nota[>nota...]` | slide/portamento (pitch bend continuo tra due o più note) | `c*4>d*4`, `c*4>d*4>c*4` |
+| `SON` / `SOFF` | pedale sustain: attiva/disattiva per tutto ciò che segue | `SON c*4 SOFF` |
 | `tempo=N` | imposta il tempo (BPM) a partire da questo punto | `tempo=120` |
 | `>>` dopo `tempo=N` | accelerando fino al prossimo `tempo=N` | `tempo=100 >> c*4 tempo=140` |
 | `<<` dopo `tempo=N` | rallentando fino al prossimo `tempo=N` | `tempo=140 << c*4 tempo=80` |
@@ -610,8 +625,8 @@ successiva.
 | `$"testo"` | indicazione sopra il pentagramma | `$"rit."`, `$"dolce"` |
 | `rel:` / `abs:` | ottave relative (ogni nota va vicino alla precedente) / assolute (vedi 4.10) | `rel: c d e f g a b c` |
 | `*+` / `*-` dopo una nota (in `rel:`) | un'ottava sopra / sotto | `rel: g c*+ c*-` |
-| `key=K` | le note prendono le alterazioni della tonalita' K (vedi 4.10) | `key=G f` (= fa diesis) |
-| `n` dopo una nota | bequadro: toglie l'alterazione della tonalita' | `key=G fn` |
+| `key=K` | le note prendono le alterazioni della tonalità K (vedi 4.10) | `key=G f` (= fa diesis) |
+| `n` dopo una nota | bequadro: toglie l'alterazione della tonalità | `key=G fn` |
 | `.octave` | funzione su un pattern (vedi 10.5): Sposta di n ottave | `%Tema.octave(-1)` |
 | `.invert` | funzione su un pattern (vedi 10.5): Inversione cromatica intorno a una nota | `%Tema.invert(e*4)` |
 | `.step` | funzione su un pattern (vedi 10.5): Trasposizione diatonica: n gradi nella scala | `%Tema.step(2)` |
@@ -625,7 +640,7 @@ successiva.
 | `.arpeggio` | funzione su un pattern (vedi 10.5): Gli accordi diventano arpeggi | `%Giro.arpeggio(alberti,8)` |
 | `arp=tipo,griglia` ... `arp=off` | gli accordi che seguono diventano arpeggi spezzati (vedi 10.5) | `arp=alberti,16 C F arp=off` |
 
-Il carattere `|` e' il **controllo di battuta** (vedi 4.3): non suona e non
+Il carattere `|` è il **controllo di battuta** (vedi 4.3): non suona e non
 sposta nulla, serve solo a dichiarare dove finisce una battuta. Le durate si
 accumulano comunque lungo la timeline, quindi le `|` sono facoltative. Nel
 file di progetto `.st` il carattere compare anche nell'intestazione di un
@@ -639,7 +654,7 @@ tempo) prima che ne arrivi uno dell'altro tipo, o prima della fine della
 traccia — altrimenti la validazione segnala un errore esplicito invece di
 lasciare la rampa "orfana" (aperta ma senza alcun effetto udibile, un bug
 silenzioso difficile da notare solo ascoltando). Un cambio di griglia (`N:`)
-in mezzo a una rampa gia' aperta non la chiude ne' la rompe — puo' comparire
+in mezzo a una rampa già aperta non la chiude né la rompe — può comparire
 liberamente prima della nota/accordo che la chiude.
 
 ### Bemolle e diesis con i simboli: `b` `♭` `#` `♯` (ST 2.13)
@@ -673,7 +688,7 @@ nota a inizio token (dopo uno spazio, `[`, `(`, `>`, o una cifra di
 moltiplicatore): digitare `-` in un altro contesto (es. dopo `snare`)
 resta un trattino normale.
 
-### Qualita' di accordo supportate
+### Qualità di accordo supportate
 `(vuoto)`/`maj`, `m`/`min`, `7`, `maj7`, `m7`, `dim`, `dim7`, `aug`,
 `sus2`, `sus4`, `6`, `m6`, `9`, `maj9`, `m9`, `mMaj7`, `m7b5`, `add9`,
 `7sus4`, `7b9`, `7#9`, `5`, `7alt`, `11`, `13`, `maj13`, `°`, `°7`.
@@ -682,8 +697,8 @@ Le ultime sei sono alias o estensioni pensate per la notazione che si
 scriverebbe "a naso" leggendo un chart reale:
 - **`5`** (es. `E5`): power chord, solo fondamentale+quinta, nessuna terza —
   equivalente a scrivere l'accordo con voicing `.power` (`E.power`), ma
-  riconosciuto anche come qualita' a se' stante (es. per l'import MIDI:
-  una semplice quinta suonata viene ora riconosciuta come `5`, non piu'
+  riconosciuto anche come qualità a sé stante (es. per l'import MIDI:
+  una semplice quinta suonata viene ora riconosciuta come `5`, non più
   lasciata come blocco esplicito ambiguo).
 - **`°`** / **`°7`** (es. `C°`, `C°7`): alias della notazione classica per
   `dim`/`dim7`, stessi intervalli, stesso voicing.
@@ -696,7 +711,7 @@ scriverebbe "a naso" leggendo un chart reale:
 
 ### 4.1 Stato Corrente
 
-Griglia e velocity restano attive finche' non vengono cambiate di nuovo:
+Griglia e velocity restano attive finché non vengono cambiate di nuovo:
 
 ```
 100@ 8: c e 60@ g a 100@ c
@@ -707,7 +722,7 @@ non consumano tempo sulla timeline.
 
 ### 4.2 Valori di nota espliciti (`'8.`)
 
-Oltre alla griglia (`N:` seguito da moltiplicatori), una durata si puo'
+Oltre alla griglia (`N:` seguito da moltiplicatori), una durata si può
 scrivere come **valore di nota**, con un apostrofo in fondo al token:
 
 | Scrittura | Valore | Durata in quarti |
@@ -730,9 +745,9 @@ Il valore vale **solo per quel token**: la griglia corrente resta quella di
 prima (nell'esempio, `e*4 e*4` sono crome della griglia `8:`). Funziona con
 note, accordi (`C7'2`), blocchi (`[c e g]'2`), pause (`r'4`), percussioni
 (`kick'16`) e slide. Un moltiplicatore davanti si somma: `2c'8` dura due
-crome. L'articolazione puo' stare prima o dopo: `c'8!` e `c!'8` sono la
+crome. L'articolazione può stare prima o dopo: `c'8!` e `c!'8` sono la
 stessa croma staccata. La griglia resta comoda per i ritmi regolari; il
-valore esplicito e' piu' leggibile per le frasi irregolari e per chi viene
+valore esplicito è più leggibile per le frasi irregolari e per chi viene
 dallo spartito.
 
 ### 4.3 Controlli di battuta (`|`) e commenti (`//`)
@@ -740,7 +755,7 @@ dallo spartito.
 **Controlli di battuta.** Una `|` fra due token dichiara "qui finisce una
 battuta". Non suona e non sposta il tempo: il programma controlla solo che
 in quel punto ci sia davvero una stanghetta, secondo la **Metrica** del
-progetto e i suoi cambi per battuta (sezione 8.2). Puo' stare anche
+progetto e i suoi cambi per battuta (sezione 8.2). Può stare anche
 attaccata a una nota (`d*4|`).
 
 ```
@@ -752,20 +767,20 @@ Se una `|` non cade su una stanghetta, la barra sotto l'editor diventa
 arancione e dice quale battuta non torna e di quanto, per esempio
 `battuta 2: manca 1 croma` o `battuta 3: 1 semiminima di troppo`; la `|`
 sbagliata diventa rossa e sottolineata. Il suggerimento sulla barra elenca
-tutti gli avvisi. **Non e' un errore di sintassi**: il brano suona ed
-esporta lo stesso, e' un aiuto per accorgersi di una nota mancante o di una
+tutti gli avvisi. **Non è un errore di sintassi**: il brano suona ed
+esporta lo stesso, è un aiuto per accorgersi di una nota mancante o di una
 durata sbagliata. Una nota che manca sposta tutto quel che segue, ma viene
 segnalata una volta sola: le `|` successive si misurano tenendone conto e
-avvisano solo se c'e' un altro errore.
+avvisano solo se c'è un altro errore.
 
 - Le stanghette sono quelle del **brano**: in un box della vista Struttura
-  brano contano dalla posizione del box (un box che inizia a meta' battuta
+  brano contano dalla posizione del box (un box che inizia a metà battuta
   ha la prima `|` dopo mezza battuta).
 - Dentro un pattern o un gruppo `N(...)` la `|` viene controllata a ogni
   ripetizione; l'avviso indica il riferimento `%Nome` o il gruppo.
-- Dentro un blocco `[...]` la `|` non e' ammessa (errore di sintassi).
+- Dentro un blocco `[...]` la `|` non è ammessa (errore di sintassi).
 
-**Commenti.** Da `//` alla fine della riga il testo e' ignorato: serve per
+**Commenti.** Da `//` alla fine della riga il testo è ignorato: serve per
 annotare sezioni, accordi, idee. Una barra sola (`C/E`, `&"Blues/basso"`)
 resta quella di sempre.
 
@@ -776,7 +791,7 @@ resta quella di sempre.
 
 I commenti e gli a capo si conservano nel file `.st`, nei box, nella
 trasposizione dei box e nel congelamento degli accordi. Non si conservano
-invece nel corpo dei pattern (che sono salvati come sequenza di token) ne'
+invece nel corpo dei pattern (che sono salvati come sequenza di token) né
 nelle operazioni che riscrivono tutto il testo della traccia (Riorganizza
 con i pattern, Espandi i pattern). I commenti fuori dalle tracce (la
 descrizione in cima, i titoli sopra i blocchi) restano sopra il blocco che
@@ -818,9 +833,9 @@ binaria, riducendo la durata di ciascuna nota in proporzione:
 8S: c d e f g a b    -> settimina di ottavi: le sette note riempiono due quarti
 ```
 
-Come per la griglia binaria, il comando resta attivo finche' non viene
+Come per la griglia binaria, il comando resta attivo finché non viene
 cambiato di nuovo (sezione 4.1): non serve ripeterlo prima di ogni singola
-nota del gruppo. Si puo' tornare alla suddivisione binaria in qualunque
+nota del gruppo. Si può tornare alla suddivisione binaria in qualunque
 momento con un comando `N:` senza lettera (es. `16:` dopo `16Q:`).
 
 ### 4.6 Legature e swing
@@ -837,8 +852,8 @@ intera:
 4: c'2~ c'8 r'8 d'4          // anche con i valori di nota
 ```
 
-La nota dopo il `~` deve essere la stessa (`c#~ db` va bene: e' lo stesso
-suono), altrimenti e' un errore; le percussioni, le pause e gli slide non
+La nota dopo il `~` deve essere la stessa (`c#~ db` va bene: è lo stesso
+suono), altrimenti è un errore; le percussioni, le pause e gli slide non
 si legano.
 
 **Legatura di portamento `( )`.** Un `(` in fondo alla prima nota e un
@@ -857,8 +872,8 @@ voci `{ ; }`.
 
 **Swing.** `swing=N` fa "dondolare" le crome dal punto in cui lo scrivi: in
 ogni battito la prima croma si allunga e la seconda si accorcia, come si
-suona nel jazz, nel blues e nello shuffle. N e' la parte del battito data
-alla prima croma: 50 e' diritto, 66 e' terzinato (lo swing classico), fino
+suona nel jazz, nel blues e nello shuffle. N è la parte del battito data
+alla prima croma: 50 è diritto, 66 è terzinato (lo swing classico), fino
 a 80. `swing16=N` fa lo stesso con le semicrome (funk, hip hop).
 `swing=50` toglie lo swing.
 
@@ -876,28 +891,28 @@ suona, nella riproduzione e nel MIDI esportato.
 Un singolo carattere in fondo a una nota o a un accordo (dopo l'eventuale
 ottava `*n`, e dopo l'eventuale `.stile` di voicing su un accordo) ne
 cambia l'articolazione, senza alterare la posizione delle note successive
-sulla timeline (la nota/accordo occupa comunque l'intera unita' di
+sulla timeline (la nota/accordo occupa comunque l'intera unità di
 griglia, cambia solo per quanto tempo resta udibile):
 
-- **`!` staccato**: suona per il 50% della durata nominale, il resto e'
+- **`!` staccato**: suona per il 50% della durata nominale, il resto è
   silenzio.
 - **`x` mute**: viene "stoppato" quasi subito (~15% della durata
   nominale), per un effetto smorzato/percussivo.
 - **`_` legato**: viene prolungato leggermente oltre la durata nominale
   (~115%), per farlo "legare" dolcemente al successivo.
 
-Sugli accordi si puo' combinare con il voicing esplicito (5.1), es.
+Sugli accordi si può combinare con il voicing esplicito (5.1), es.
 `Cmaj7.drop2!` (voicing Drop-2 + staccato). Lo stesso modificatore
 applicato a un accordo agisce su **tutte** le note del voicing, non solo
 sulla fondamentale. Nota: i blocchi simultanei `[...]` non supportano
 ancora questo modificatore finale; per un "power chord staccato" si usa
 un accordo nominale con voicing `.power`, es. `E.power!`.
 
-### 4.8 Piu' voci nella stessa traccia (`{ ; }`)
+### 4.8 Più voci nella stessa traccia (`{ ; }`)
 
-Un **blocco di voci** contiene due o piu' sequenze, separate da `;`, che
+Un **blocco di voci** contiene due o più sequenze, separate da `;`, che
 **partono insieme**, ognuna con le sue durate. Il blocco dura quanto la
-voce piu' lunga, poi la traccia prosegue:
+voce più lunga, poi la traccia prosegue:
 
 ```
 4: { c*5 d*5 e*5 f*5 ; 4c*4 } g*4           // melodia sopra una nota tenuta
@@ -909,25 +924,25 @@ voce piu' lunga, poi la traccia prosegue:
 ```
 
 A differenza di `[...]`, dove tutto inizia e finisce insieme, ogni voce ha
-il suo ritmo: e' quello che serve per il pianoforte a due mani, una
+il suo ritmo: è quello che serve per il pianoforte a due mani, una
 melodia sopra un accordo tenuto, la chitarra classica.
 
 - Ogni voce parte con lo **stato** (griglia, velocity) del punto in cui si
-  apre il blocco; i cambi fatti **dentro** una voce restano li'.
+  apre il blocco; i cambi fatti **dentro** una voce restano lì.
 - Dentro una voce vale tutta la grammatica: gruppi `N(...)`, pattern
   `%Nome`, controlli di battuta `|` (ogni voce si controlla per conto suo),
   testo cantato, anche altri blocchi di voci.
-- Il blocco puo' andare a capo; un `;` fuori da un blocco e' un errore.
+- Il blocco può andare a capo; un `;` fuori da un blocco è un errore.
 - Nell'editor ogni voce ha uno **sfondo colorato** diverso (azzurro la
   prima, ambra la seconda, poi lilla e verde; un blocco annidato parte da
   un altro colore): si vede subito dove inizia e finisce ciascuna, anche
   quando il blocco va a capo. Le parentesi e i `;` restano senza sfondo.
 - In partitura (sezioni 27.1 e 27.2) le voci diventano **voci dello
-  stesso pentagramma**, con i gambi in su e in giu'.
+  stesso pentagramma**, con i gambi in su e in giù.
 
 ### 4.9 Testo cantato (`"..."`)
 
-Una stringa fra virgolette e' il **testo cantato** delle note che la
+Una stringa fra virgolette è il **testo cantato** delle note che la
 **precedono**, a partire dalla nota dopo il testo precedente (o
 dall'inizio): una sillaba per nota, separate da spazi. Si scrive come
 sotto un rigo di spartito:
@@ -943,44 +958,44 @@ sotto un rigo di spartito:
   **prolunga** (melisma, con la linea di estensione in partitura).
 - `*` salta una nota (nessuna sillaba).
 - Pause e percussioni non ricevono sillabe.
-- La sillaba si puo' anche attaccare alla nota: `c"Ma-" d"ri-" e"a"`.
+- La sillaba si può anche attaccare alla nota: `c"Ma-" d"ri-" e"a"`.
 - Dentro un gruppo `2(...)` il testo si ripete con le note; dopo un blocco
-  di voci va sulla **prima voce** (una voce puo' avere anche il suo testo,
+  di voci va sulla **prima voce** (una voce può avere anche il suo testo,
   dentro il blocco).
 - Il testo non si sente: va nella partitura (sotto le note), nel MusicXML e
   nel MIDI esportato (eventi *lyrics*, letti dai programmi karaoke).
-- Se ci sono **piu' sillabe che note** l'editor lo segnala come avviso
+- Se ci sono **più sillabe che note** l'editor lo segnala come avviso
   (arancione), come i controlli di battuta. Un `//` dentro le virgolette fa
   parte del testo, non apre un commento.
 
-### 4.10 Ottave relative e tonalita'
+### 4.10 Ottave relative e tonalità
 
-Due comandi rendono le melodie molto piu' corte da scrivere. Si possono
+Due comandi rendono le melodie molto più corte da scrivere. Si possono
 usare insieme, ed entrambi sono facoltativi: senza, tutto funziona come
 prima.
 
-**Ottave relative (`rel:`).** Dopo `rel:` non serve piu' scrivere
-l'ottava: ogni nota va all'ottava **piu' vicina alla nota precedente**
+**Ottave relative (`rel:`).** Dopo `rel:` non serve più scrivere
+l'ottava: ogni nota va all'ottava **più vicina alla nota precedente**
 (al massimo una quarta sopra o sotto, contando le lettere). Per saltare
-piu' lontano si aggiunge `*+` (un'ottava sopra) o `*-` (un'ottava sotto),
+più lontano si aggiunge `*+` (un'ottava sopra) o `*-` (un'ottava sotto),
 anche ripetuti (`*++` due ottave sopra, `*--` due sotto); `*n` resta valido e fissa l'ottava esatta.
 
 ```
 rel: c d e f g a b c          // scala di Do salendo fino al Do sopra
 rel: c*5 b a g f e d c        // e scendendo
-rel: g c*+ c*- c                // c*+ salta in alto, c*- torna giu'
+rel: g c*+ c*- c                // c*+ salta in alto, c*- torna giù
 ```
 
 La prima nota dopo `rel:` va vicino al Do dell'ottava di default dello
 strumento. Dopo un blocco `[...]` si riparte dalla sua prima nota;
 accordi e percussioni non contano. `abs:` torna alle ottave assolute.
 Nei ritornelli e nei gruppi ogni ripetizione riparte dalla stessa nota,
-cosi' suona uguale.
+così suona uguale.
 
-**Tonalita' (`key=`).** Dopo `key=G` ogni nota **senza** alterazione
-prende quella della tonalita': in sol maggiore `f` e' fa diesis. Un
-diesis o un bemolle scritto vale solo per quella nota; `n` (o `♮`) e' il
-bequadro e toglie l'alterazione della tonalita'.
+**Tonalità (`key=`).** Dopo `key=G` ogni nota **senza** alterazione
+prende quella della tonalità: in sol maggiore `f` è fa diesis. Un
+diesis o un bemolle scritto vale solo per quella nota; `n` (o `♮`) è il
+bequadro e toglie l'alterazione della tonalità.
 
 ```
 key=G rel: g a b c d e f g    // sol maggiore senza scrivere il diesis
@@ -989,21 +1004,21 @@ key=Dm rel: d e f g a b c# d  // re minore (b bemolle) con il do diesis
 key=G f fn f#                 // fa diesis, fa naturale, fa diesis
 ```
 
-`key=off` toglie la tonalita'. Gli accordi (`C`, `F7`...) non cambiano:
-le sigle sono sempre assolute. La tonalita' del brano (nella barra in
+`key=off` toglie la tonalità. Gli accordi (`C`, `F7`...) non cambiano:
+le sigle sono sempre assolute. La tonalità del brano (nella barra in
 alto) serve all'armatura della partitura; `key=` dice come leggere le
 note della traccia.
 
 I **pattern** (`%Nome`) si leggono sempre con ottave assolute e senza
-tonalita', qualunque sia il modo della traccia che li usa: suonano uguali
+tonalità, qualunque sia il modo della traccia che li usa: suonano uguali
 ovunque.
 
 **Riscrivere una traccia esistente.** Il pulsante **Altezze relative e
-tonalita'**, sotto l'editor, riscrive la traccia corrente con `rel:` e,
-se il brano ha una tonalita', `key=`: le note restano le stesse, il testo
-diventa piu' corto. E' comodo dopo un'importazione da MIDI, MusicXML o
+tonalità**, sotto l'editor, riscrive la traccia corrente con `rel:` e,
+se il brano ha una tonalità, `key=`: le note restano le stesse, il testo
+diventa più corto. È comodo dopo un'importazione da MIDI, MusicXML o
 ABC. Anche **Trasponi** (nei box) conosce i due modi: in `rel:` le note
-restano relative, e con `key=` si traspone anche la tonalita'.
+restano relative, e con `key=` si traspone anche la tonalità.
 
 ### 4.11 Trasposizione (`transpose=`, `%Nome+N`)
 
@@ -1018,7 +1033,7 @@ transpose=2 4: c d e f g a b c*5  // la stessa melodia in Re
 transpose=0
 ```
 
-**Un pattern in un'altra tonalita'.** Dopo il nome di un pattern si scrive
+**Un pattern in un'altra tonalità.** Dopo il nome di un pattern si scrive
 di quanti semitoni trasporlo: `%Tema+7` lo suona una quinta sopra,
 `%Tema-12` un'ottava sotto, `2%Tema+3` due volte, tre semitoni sopra.
 Non servono pattern copiati: il tema si scrive una volta sola.
@@ -1031,17 +1046,17 @@ Violini1:
   %Tema  %Tema-3  %Tema+12     // Mi bemolle, poi Do (-3), poi un'ottava sopra
 ```
 
-- La trasposizione vale per **tutto** quello che c'e' dentro il pattern, anche
-  per i pattern che richiama, e si **somma** a quella gia' in vigore
+- La trasposizione vale per **tutto** quello che c'è dentro il pattern, anche
+  per i pattern che richiama, e si **somma** a quella già in vigore
   (`transpose=3 %Tema+4` suona 7 semitoni sopra).
 - Un `transpose=` scritto dentro un pattern finisce con il pattern.
 - Lo stesso vale per la libreria MIDI: `&"Basso"+7`, `&"Basso"-12`
   (sezione 11).
-- Con `key=` le note trasposte si scrivono nella tonalita' nuova: `key=G`
-  con `transpose=2` e' La maggiore (il fa diesis scritto diventa sol
-  diesis, il sol diventa la). Senza tonalita', un bemolle resta un bemolle
+- Con `key=` le note trasposte si scrivono nella tonalità nuova: `key=G`
+  con `transpose=2` è La maggiore (il fa diesis scritto diventa sol
+  diesis, il sol diventa la). Senza tonalità, un bemolle resta un bemolle
   e le altre note alterate prendono il diesis. Anche nella partitura.
-- Gli accordi cambiano nome (`C7/E` +5 e' `F7/A`) e salgono di ottava
+- Gli accordi cambiano nome (`C7/E` +5 è `F7/A`) e salgono di ottava
   quando scavalcano il Do; con +12 ogni accordo sale di un'ottava.
 - Le percussioni e le pause non cambiano. Se una nota trasposta esce
   dall'estensione MIDI, il programma lo segnala come errore.
@@ -1052,7 +1067,7 @@ Violini1:
 
 ### 5.1 Voicing esplicito sugli accordi (`.stile`)
 
-Un suffisso opzionale `.stile` dopo la qualita' dell'accordo (prima
+Un suffisso opzionale `.stile` dopo la qualità dell'accordo (prima
 dell'eventuale `/ottava`) forza il motore di voicing a usare un algoritmo
 specifico invece di quello automatico dello strumento:
 
@@ -1062,22 +1077,22 @@ Cmaj7.drop2    -> forza il voicing Jazz Drop-2
 C7.cagEd*3     -> forma E del sistema CAGED, ottava 3
 ```
 
-**Priorita'**: se presente, il suffisso ha sempre la precedenza
+**Priorità**: se presente, il suffisso ha sempre la precedenza
 sull'algoritmo automatico dello strumento. **Fallback intelligente**: se
 uno stile non ha senso per lo strumento della traccia (es. `.barre` su un
 Pianoforte), il motore lo sostituisce automaticamente con l'equivalente
-generico piu' vicino (es. `.close`) — non e' mai un errore. Uno stile
-**sconosciuto** (refuso), invece, e' segnalato dalla validazione come
+generico più vicino (es. `.close`) — non è mai un errore. Uno stile
+**sconosciuto** (refuso), invece, è segnalato dalla validazione come
 qualunque altro token non riconosciuto.
 
 Stili generali (validi su qualunque strumento):
 - `noroot`: omette la fondamentale.
 - `shell`: omette la quinta.
-- `close`: note impilate il piu' vicino possibile.
-- `open`: forma aperta, note distribuite su piu' ottave.
+- `close`: note impilate il più vicino possibile.
+- `open`: forma aperta, note distribuite su più ottave.
 - `inv1` / `inv2` / `inv3`: 1a, 2a o 3a inversione (rispettivamente 3a, 5a,
   7a al basso; se l'accordo non ha abbastanza note per l'inversione
-  richiesta, si usa la piu' alta disponibile).
+  richiesta, si usa la più alta disponibile).
 
 Stili per chitarra (fallback automatico se usati su altri strumenti):
 `barre`, `Caged`/`cAged`/`caGed`/`cagEd`/`cageD` (le 5 forme del sistema
@@ -1085,10 +1100,10 @@ CAGED), `drop2`, `drop3`, `triad`, `power` (fondamentale+quinta),
 `openpos` (approssimazione di accordi in prima posizione), `hendrix`
 (fondamentale sola in basso + resto un'ottava sopra), `top` (accordo
 un'ottava sopra), `bottom` (fondamentale+quinta+settima, senza la terza).
-Le combinazioni qualita'/stile piu' comuni (es. `Cmaj7.drop2`,
+Le combinazioni qualità/stile più comuni (es. `Cmaj7.drop2`,
 `C7#9.hendrix`) usano una tabella di voicing curata per maggiore
 accuratezza; le altre combinazioni usano un algoritmo generico
-equivalente. Come per il resto del motore, non c'e' un modello reale di
+equivalente. Come per il resto del motore, non c'è un modello reale di
 corde/tasti: sono approssimazioni musicalmente sensate su note MIDI
 astratte, non diteggiature fisiche.
 
@@ -1102,7 +1117,7 @@ Esempi validi: `Cmaj7`, `Cmaj7.drop2`, `C7.cagEd`, `C.power`,
 
 ### 5.2 Basso alternativo sugli accordi (accordo "slash")
 
-Un suffisso opzionale `/Nota` dopo la qualita' (e dopo l'eventuale `.stile`,
+Un suffisso opzionale `/Nota` dopo la qualità (e dopo l'eventuale `.stile`,
 prima dell'eventuale `*ottava`) specifica un basso diverso dalla
 fondamentale dell'accordo — la classica notazione "slash" dei chart (`C/E`
 = accordo di Do col basso Mi):
@@ -1114,16 +1129,16 @@ C.drop2/E*4    -> come sopra, voicing drop2, ottava 4
 ```
 
 Il motore di voicing calcola prima l'accordo normalmente (fondamentale,
-qualita', stile), poi aggiunge la nota di basso richiesta un'ottava sotto
+qualità, stile), poi aggiunge la nota di basso richiesta un'ottava sotto
 la voicing risultante (scendendo di ulteriori ottave se necessario per
-restare sotto a tutte le altre note) — e' sempre la nota piu' grave
+restare sotto a tutte le altre note) — è sempre la nota più grave
 suonata, come in un vero accordo slash. Trasporre un accordo con basso
-alternativo trasla anche il basso della stessa quantita' di semitoni.
+alternativo trasla anche il basso della stessa quantità di semitoni.
 
 **Nota tecnica**: `/` dopo un accordo indica solo il basso alternativo;
 l'ottava si scrive sempre con `*n` (vedi sez. 2), anche insieme al basso
 (`C/E*3`). La vecchia forma con le cifre dopo la barra (`C7/3`, `c/4`) non
-e' piu' valida.
+è più valida.
 
 ## 6. Congelare gli accordi
 
@@ -1198,37 +1213,37 @@ incontrato:
 8: 110@ << g*4 f*4 e*4 d*4 30@     -> diminuendo da 110 a 30
 ```
 
-Dopo le frecce si puo' scegliere la **curva** della rampa: `>>exp` parte
-piano e accelera, `>>log` parte veloce e rallenta, `>>s` e' morbida
+Dopo le frecce si può scegliere la **curva** della rampa: `>>exp` parte
+piano e accelera, `>>log` parte veloce e rallenta, `>>s` è morbida
 all'inizio e alla fine (`p@ >>exp c d e f ff@`). Vale anche per le rampe
 di tempo e per le automazioni (sezione 7.4).
 
 ### 7.2 Slide (pitch bend / portamento)
 
-Due o piu' note collegate da `>` (senza spazi) producono uno scivolamento
+Due o più note collegate da `>` (senza spazi) producono uno scivolamento
 continuo di altezza da una all'altra:
 
 ```
-c*4>d*4        -> scivola da Do4 a Re4 in un'unita' di griglia (come una nota)
-c*4>d*4>c*4    -> sale da Do4 a Re4 in un'unita' e torna a Do4 in un'altra
-                  (bend-and-release, 2 unita' in tutto)
+c*4>d*4        -> scivola da Do4 a Re4 in un'unità di griglia (come una nota)
+c*4>d*4>c*4    -> sale da Do4 a Re4 in un'unità e torna a Do4 in un'altra
+                  (bend-and-release, 2 unità in tutto)
 ```
 
-La regola e' una sola: il moltiplicatore di una tappa e' la durata della
+La regola è una sola: il moltiplicatore di una tappa è la durata della
 rampa che **parte** da quella tappa verso la successiva (1 se manca); il
-moltiplicatore dell'**ultima** tappa e' quanto la nota resta ferma
+moltiplicatore dell'**ultima** tappa è quanto la nota resta ferma
 sull'altezza raggiunta (0 se manca: lo slide finisce arrivando).
 
 ```
-5c*4>d*4       -> rampa lenta da Do4 a Re4 per 5 unita'
-2c*4>3d*4      -> sale in 2 unita', poi resta ferma su Re4 per altre 3
+5c*4>d*4       -> rampa lenta da Do4 a Re4 per 5 unità
+2c*4>3d*4      -> sale in 2 unità, poi resta ferma su Re4 per altre 3
                   (bend rapido poi tenuto)
-2c*4>2d*4>3c*4 -> sale in 2 unita', scende in altre 2, poi resta ferma
+2c*4>2d*4>3c*4 -> sale in 2 unità, scende in altre 2, poi resta ferma
                   sull'altezza di arrivo per altre 3
 ```
 
-Una catena puo' avere quante tappe si vuole (`c*4>d*4>c#*4>c*4`...). Uno
-slide che durerebbe zero (`0c*4>d*4`) e' un errore.
+Una catena può avere quante tappe si vuole (`c*4>d*4>c#*4>c*4`...). Uno
+slide che durerebbe zero (`0c*4>d*4`) è un errore.
 
 Tecnicamente viene esportato come una singola nota MIDI (un solo note_on/
 note_off per l'intera catena) con una sequenza di messaggi di Pitch Bend
@@ -1241,8 +1256,8 @@ bend-and-release) da un file esistente e lo traduce in questa sintassi.
 ### 7.3 Pedale del sustain (SON / SOFF)
 
 I token `SON` e `SOFF`, inseriti liberamente nel flusso delle note,
-attivano/disattivano il pedale del sustain (pianoforte) per tutto cio'
-che segue, finche' non si incontra il comando opposto:
+attivano/disattivano il pedale del sustain (pianoforte) per tutto ciò
+che segue, finché non si incontra il comando opposto:
 
 ```
 Piano — AcousticPiano:
@@ -1256,10 +1271,10 @@ nota resti incastrata in un riverbero infinito.
 
 ### 7.4 Automazioni (volume, espressione, pan... che cambiano nel tempo)
 
-Le dinamiche (`p@`, `>>`) cambiano la **velocity**, cioe' la forza con cui
-viene suonata ogni nota: una nota gia' partita resta com'e'. Le
+Le dinamiche (`p@`, `>>`) cambiano la **velocity**, cioè la forza con cui
+viene suonata ogni nota: una nota già partita resta com'è. Le
 **automazioni** invece agiscono sullo strumento in modo **continuo**, anche
-mentre una nota e' tenuta, come muovere un fader del mixer durante
+mentre una nota è tenuta, come muovere un fader del mixer durante
 l'esecuzione:
 
 | Comando | Cosa cambia | Valori | Di partenza |
@@ -1274,7 +1289,7 @@ l'esecuzione:
 | `ccN=V` | qualunque controller MIDI N (0-119), es. `cc74` brillantezza | 0-127 | 0 |
 
 Scritto da solo, il comando cambia il valore in quel punto. Seguito da `>>`
-(o `<<`, e' lo stesso) apre una **rampa** che arriva al prossimo comando
+(o `<<`, è lo stesso) apre una **rampa** che arriva al prossimo comando
 con lo stesso nome, passando per tutti i valori intermedi:
 
 ```
@@ -1291,8 +1306,8 @@ fine).
 
 **Forcelle sulle note.** Un `<` in fondo a una nota (o a un accordo, un
 blocco, uno slide) fa un **crescendo durante la nota**, un `>` un
-diminuendo: e' la forcella dello spartito, fatta con l'espressione (dalla
-meta' al valore corrente o viceversa), che poi torna com'era:
+diminuendo: è la forcella dello spartito, fatta con l'espressione (dalla
+metà al valore corrente o viceversa), che poi torna com'era:
 
 ```
 4: 4c*5<            // nota tenuta che cresce
@@ -1334,7 +1349,7 @@ tempo=100 >> c*4 d*4 e*4 f*4 tempo=140    -> accelerando da 100 a 140 BPM
 tempo=140 << c*4 d*4 e*4 f*4 tempo=80      -> rallentando da 140 a 80 BPM
 ```
 
-Nota: il tempo e' per natura un concetto condiviso da tutto il progetto
+Nota: il tempo è per natura un concetto condiviso da tutto il progetto
 (tutte le tracce suonano sulla stessa timeline); un cambio di tempo
 dichiarato in una traccia si applica quindi all'intero brano a partire da
 quel punto, non solo a quella traccia.
@@ -1370,16 +1385,16 @@ salta, e all'apertura SoundText lo dice.
 riproduzione**: il file MIDI esportato, la barra di avanzamento,
 l'evidenziazione del token in esecuzione nell'editor e i campi **Tempo
 (BPM)** e **Metrica** nella toolbar principale usano tutti la stessa mappa
-di tempo/metrica del progetto (tutti i cambi per battuta piu' i marcatori
+di tempo/metrica del progetto (tutti i cambi per battuta più i marcatori
 inline `tempo=N`): mostrano quindi sempre il valore realmente in vigore in quel
 punto del brano, non una stima basata sul solo tempo/metrica iniziale.
 Fermata la riproduzione, i campi Tempo/Metrica tornano al valore "a
 riposo" del progetto (quello della battuta 1).
 
-### 8.3 Tonalita' del brano
+### 8.3 Tonalità del brano
 
-L'intestazione del progetto puo' anche dichiarare la tonalita' del brano
-(riga `Tonalita: <valore>`), impostabile anche dal campo **Tonalita'**
+L'intestazione del progetto può anche dichiarare la tonalità del brano
+(riga `Tonalita: <valore>`), impostabile anche dal campo **Tonalità**
 nella toolbar principale, accanto a Tempo e Metrica:
 
 ```
@@ -1387,29 +1402,29 @@ Tonalita: Am
 ```
 
 Formato: lettera nota (A-G) + alterazione opzionale (`#` o `b`) + `m`
-opzionale per il minore, es. `C`, `F#`, `Ebm`, `Am` (maggiore se `m` e'
-assente). E' un'informazione descrittiva/di riferimento (non influenza
+opzionale per il minore, es. `C`, `F#`, `Ebm`, `Am` (maggiore se `m` è
+assente). È un'informazione descrittiva/di riferimento (non influenza
 voicing o riconoscimento accordi); importando un file MIDI che dichiara una
-tonalita' (evento meta *key signature*) viene riconosciuta e impostata
-automaticamente. Se il file dichiara Do maggiore o non dichiara nulla (Do e'
-il valore predefinito di molti sequencer, quindi non e' affidabile), la
-tonalita' viene stimata dalle note come fa **Analizza tonalita'**. Viene usata anche da **Suona con la tastiera** (sezione
-10ter) dai layout tastiera "Scala della tonalita'".
+tonalità (evento meta *key signature*) viene riconosciuta e impostata
+automaticamente. Se il file dichiara Do maggiore o non dichiara nulla (Do è
+il valore predefinito di molti sequencer, quindi non è affidabile), la
+tonalità viene stimata dalle note come fa **Analizza tonalità**. Viene usata anche da **Suona con la tastiera** (sezione
+10ter) dai layout tastiera "Scala della tonalità".
 
-Se non la conosci gia' (o non sei sicuro), **Componi → Analizza
-tonalita'...** la stima automaticamente analizzando le note effettivamente
+Se non la conosci già (o non sei sicuro), **Componi → Analizza
+tonalità...** la stima automaticamente analizzando le note effettivamente
 scritte in tutte le tracce non percussive del progetto (batteria esclusa),
 con l'algoritmo classico di Krumhansl-Schmuckler: confronta la distribuzione
 delle 12 classi di altezza usate (pesata per durata) con i profili tonali
-tipici di ciascuna delle 24 tonalita' possibili e sceglie quella piu'
-somigliante, impostandola automaticamente nel campo Tonalita' (sovrascrive
-un eventuale valore gia' presente). E' una stima statistica, non
-un'analisi armonica vera e propria: puo' sbagliare su brani molto brevi,
+tipici di ciascuna delle 24 tonalità possibili e sceglie quella più
+somigliante, impostandola automaticamente nel campo Tonalità (sovrascrive
+un eventuale valore già presente). È una stima statistica, non
+un'analisi armonica vera e propria: può sbagliare su brani molto brevi,
 cromatici o che modulano — un buon punto di partenza, non un verdetto
 infallibile. Se il progetto non contiene note intonate (nessuna traccia, o
 solo percussive), lo segnala invece di indovinare.
 
-**Provare un'altra tonalita' per chi canta.** **Componi → Tonalità del brano...** alza o abbassa tutto il brano di semitoni. Si ascolta ogni prova con ▶, dal punto in cui si era, e il brano cambia solo con OK; Ctrl+Z torna indietro. Si spostano le note, gli accordi, la riga `Tonalita:` con i suoi cambi e le clip audio; le percussioni restano. La finestra avvisa delle note che escono dall'estensione di uno strumento o che un `.sfz` non suona.
+**Provare un'altra tonalità per chi canta.** **Componi → Tonalità del brano...** alza o abbassa tutto il brano di semitoni. Si ascolta ogni prova con ▶, dal punto in cui si era, e il brano cambia solo con **Trasponi il brano**; Ctrl+Z torna indietro. Si spostano le note, gli accordi, la riga `Tonalita:` con i suoi cambi e le clip audio; le percussioni restano. La finestra avvisa delle note che escono dall'estensione di uno strumento o che un `.sfz` non suona.
 
 ### 8.4 Micro-tempo, accordatura, molte tracce, MTXT
 
@@ -1428,7 +1443,7 @@ Serve per il "feeling" e per allineare una parte a una registrazione;
 i ritmi veri si scrivono con i valori, i gruppi irregolari e lo swing.
 
 **Accordatura (`tune=`).** `tune=N` accorda lo strumento di N cent
-(da -100 a 100: 100 cent sono un semitono). E' un'automazione come
+(da -100 a 100: 100 cent sono un semitono). È un'automazione come
 `vol=` o `bend=`: vale per tutta la traccia, anche durante una nota, e
 accetta le rampe.
 
@@ -1437,9 +1452,9 @@ tune=-20 4: c d e f              // per suonare con un disco accordato un po' ba
 tune=0 >> 4: c d e f tune=50     // sale di un quarto di tono in quattro note
 ```
 
-**Piu' di 15 tracce.** Ogni traccia ha sempre il suo canale MIDI: dalla
+**Più di 15 tracce.** Ogni traccia ha sempre il suo canale MIDI: dalla
 sedicesima traccia melodica l'export MIDI usa una seconda "porta" (16
-canali in piu'), poi una terza e cosi' via. SoundText le suona e le
+canali in più), poi una terza e così via. SoundText le suona e le
 reimporta correttamente; qualche lettore MIDI molto vecchio ignora le
 porte e suona quelle tracce sui canali delle prime.
 
@@ -1468,7 +1483,7 @@ precedente).
 Per un finale diverso a ogni passaggio si usano le **caselle**: `|1.`
 apre la prima, `:|` la chiude e torna all'inizio, `|2.` apre la seconda,
 che finisce con `||` (o con la fine del testo). Con tre caselle si
-suona tre volte, e cosi' via.
+suona tre volte, e così via.
 
 ```
 4: |: c d e f |1. g a b c :| |2. 4c*5 || d e f g |
@@ -1488,11 +1503,11 @@ vede in partitura e si sente:
 
 | Segno | Cosa fa |
 | --- | --- |
-| `$accent` | accento: la nota suona piu' forte |
+| `$accent` | accento: la nota suona più forte |
 | `$marcato` | accento forte |
 | `$tenuto` | tenuto |
 | `$fermata` | corona: tutto il brano si ferma sulla nota (durata doppia); va anche su una pausa |
-| `$tr` | trillo con la nota sopra (nella tonalita' del brano) |
+| `$tr` | trillo con la nota sopra (nella tonalità del brano) |
 | `$mordent` | mordente: nota, nota sotto, nota |
 | `$turn` | gruppetto: sopra, nota, sotto, nota |
 
@@ -1521,21 +1536,21 @@ basso), `Cmaj7#11`, `C7#11`, `C9sus4`, `C7b13`, `Cadd11`, `Cmadd9`,
 `whistle_short`, `whistle_long`, `cuica_mute`, `cuica_open`, `vibraslap`
 e `side_stick` (lo stesso suono di `rimshot`).
 
-**Valori e tempo.** `c'128` e' la semifusa; la lettera `D` fa le duine
+**Valori e tempo.** `c'128` è la semifusa; la lettera `D` fa le duine
 (`8D: c d`, due crome nel tempo di tre, come in 6/8). Il tempo accetta i
 decimali (`tempo=72.5`) e la figura che si conta: `tempo=60'4.` sono 60
-semiminime puntate al minuto; la partitura scrive il metronomo cosi'.
+semiminime puntate al minuto; la partitura scrive il metronomo così.
 
-**Note di abbellimento.** `d'g c` e' un'acciaccatura (il Re prima del
+**Note di abbellimento.** `d'g c` è un'acciaccatura (il Re prima del
 Do), `d'G c` un'appoggiatura; vale anche per accordi, blocchi e
-percussioni (`snare'g snare` e' un flam). Non occupano tempo scritto:
+percussioni (`snare'g snare` è un flam). Non occupano tempo scritto:
 suonano un attimo prima della nota, che ne perde la durata.
 
 **Nuovi segni sulle note.** `C$arp` (accordo arpeggiato), `c$staccatissimo`,
 `c$sfz` (sforzando), `c$fp` (forte-piano), `c$trem` (tremolo; sulla
-batteria `snare$trem` e' una rullata), `c$harmonic` (armonico).
+batteria `snare$trem` è una rullata), `c$harmonic` (armonico).
 
-`C$arp` e' l'accordo **rullato**: le note entrano una dopo l'altra e poi restano tenute. `.arpeggio` e `arp=` fanno invece l'accordo **spezzato**, con note separate sulla griglia (vedi 10.5).
+`C$arp` è l'accordo **rullato**: le note entrano una dopo l'altra e poi restano tenute. `.arpeggio` e `arp=` fanno invece l'accordo **spezzato**, con note separate sulla griglia (vedi 10.5).
 
 **Sigle senza suono.** `$Am7` scrive la sigla sopra il pentagramma senza
 suonarla: comodo per un lead sheet con la sola melodia
@@ -1551,14 +1566,14 @@ con l'ultima casella:
 4: $segno c d e f | g a b c*5 $tocoda | 4e $ds $coda | 4c |   // D.S. al Coda
 ```
 
-**Piu' strofe.** Un testo che comincia con il numero della strofa va
+**Più strofe.** Un testo che comincia con il numero della strofa va
 sotto la stessa musica: `"Ma- ry had a lit- tle lamb"` e poi
 `"2: Ev- ry where that Ma- ry went"`. La partitura scrive una riga per
 strofa.
 
-**Titolo, autori, tonalita' che cambia, strumenti traspositori.** In cima
+**Titolo, autori, tonalità che cambia, strumenti traspositori.** In cima
 al file `.st` si possono scrivere `Titolo:`, `Autore:` e `Parole:` (vanno
-nella partitura), e la tonalita' per battuta come il tempo:
+nella partitura), e la tonalità per battuta come il tempo:
 `Tonalita: 1: C, 17: G`. In uno strumento definito nel file,
 `trasposizione=-2` lo rende traspositore (tromba in Si♭: -2, sax
 contralto in Mi♭: -9): si scrive sempre in suoni reali e la partitura
@@ -1576,28 +1591,28 @@ Guitar 2:
   8: 100@ c d e f g a b c
 ```
 
-- Se la traccia e' **prima** di quel punto, il vuoto si riempie di
-  silenzio; se e' **esattamente** li', non succede nulla.
-- Se la traccia e' **gia' oltre** (una parte piu' lunga del previsto),
-  l'ancora non torna indietro: la parte continua dov'e', e l'editor
-  mostra un **avviso** sull'ancora ("battuta 29: la traccia e' gia' 2
+- Se la traccia è **prima** di quel punto, il vuoto si riempie di
+  silenzio; se è **esattamente** lì, non succede nulla.
+- Se la traccia è **già oltre** (una parte più lunga del previsto),
+  l'ancora non torna indietro: la parte continua dov'è, e l'editor
+  mostra un **avviso** sull'ancora ("battuta 29: la traccia è già 2
   quarti oltre l'inizio"), come per i controlli di battuta `|`.
 - Le battute si contano come nel resto del programma: dalla 1, secondo
   la metrica del brano e i suoi cambi. Dentro un pattern o un gruppo
   ripetuto vale la battuta del brano a ogni ripetizione.
-- Una legatura `~` non puo' attraversare un'ancora che richiede un
+- Una legatura `~` non può attraversare un'ancora che richiede un
   silenzio.
 
 `bar=` posiziona e `|` verifica: insieme dicono dove deve stare ogni
-parte e avvisano quando una si e' spostata. Nella finestra di
-**Estrai pattern** i blocchi con un'ancora non vengono estratti, perche'
+parte e avvisano quando una si è spostata. Nella finestra di
+**Estrai pattern** i blocchi con un'ancora non vengono estratti, perché
 un pattern non sa in che battuta si trova.
 
 ### 9.4 `reset:`, levare e versione del file (ST 2.6)
 
 **`reset:` — ripartire da zero.** Riporta tutto allo stato iniziale:
-griglia `4:`, velocity 80, niente swing ne' spostamento, trasposizione 0,
-ottave assolute, nessuna tonalita'. Le automazioni (`vol=`, `pan=`...)
+griglia `4:`, velocity 80, niente swing né spostamento, trasposizione 0,
+ottave assolute, nessuna tonalità. Le automazioni (`vol=`, `pan=`...)
 restano dove sono. Serve quando un pezzo di testo deve suonare uguale
 qualunque cosa ci sia prima:
 
@@ -1606,15 +1621,15 @@ rel: key=G 8: 100@ transpose=2 g a b c
 reset: c d e f           // di nuovo semiminime, velocity 80, Do maggiore
 ```
 
-Ogni box della vista Struttura comincia con un `reset:`: cosi' un
+Ogni box della vista Struttura comincia con un `reset:`: così un
 `transpose=` o un `key=` scritto in un box non passa mai al box dopo.
 
 **Battuta in levare.** Se il brano comincia con un levare, scrivi quanti
 quarti dura nel campo **Levare** della barra del brano (o `Levare: 1` nel
 file). La battuta 1 diventa la prima intera: i controlli di battuta `|`,
 le ancore `bar=N`, i cambi di tempo e di metrica per battuta, il righello
-della vista Struttura, il metronomo e la partitura contano da li'. Il
-levare e' la battuta 0.
+della vista Struttura, il metronomo e la partitura contano da lì. Il
+levare è la battuta 0.
 
 ```
 Levare: 1
@@ -1626,15 +1641,15 @@ Violino:
 
 **Nomi dei file MIDI fra virgolette.** Il nome di un file della libreria
 MIDI si scrive sempre fra virgolette: `&"Riff"`, `&"Blues/bass-line"`,
-anche con spazi (`&"intro take 2"`). Quello che segue le virgolette e'
-sempre la trasposizione: `&"Riff"-2` e' il file `Riff` due semitoni sotto,
-`&"take-2"` e' il file che si chiama `take-2`. I brani scritti prima (con
+anche con spazi (`&"intro take 2"`). Quello che segue le virgolette è
+sempre la trasposizione: `&"Riff"-2` è il file `Riff` due semitoni sotto,
+`&"take-2"` è il file che si chiama `take-2`. I brani scritti prima (con
 `&Riff`) si convertono da soli quando li apri, e restano uguali; scrivendo
 `&Riff` senza virgolette l'editor ti dice come correggerlo.
 
 **Versione e parole inglesi nel file.** Il file `.st` comincia con
-`ST: 2.7`, la versione del linguaggio con cui e' scritto; aprendo un file
-di una versione piu' recente il programma avvisa. Il programma legge anche
+`ST: 2.7`, la versione del linguaggio con cui è scritto; aprendo un file
+di una versione più recente il programma avvisa. Il programma legge anche
 le parole chiave in inglese (`Track`, `Instrument`, `Meter`, `Key`,
 `Pickup`, `percussion=`, `octave=`, `yes`), comodo per chi scrive i file a
 mano; salvando usa sempre le forme italiane.
@@ -1659,9 +1674,10 @@ e si richiamano in qualsiasi traccia con `%GtrArp`.
 ### 10.1 Ascoltare un pattern
 
 Nel dialogo **Componi → Gestisci libreria pattern**, ogni pattern
-selezionato puo' essere ascoltato con il pulsante **▶ Ascolta**, scegliendo
-lo strumento di anteprima dalla tendina accanto (il pattern resta comunque
-universale: la scelta serve solo per il test audio). Le modifiche non
+selezionato può essere ascoltato con il pulsante **▶ Ascolta**, scegliendo
+lo strumento di anteprima in **Ascolta con:** (il pattern resta comunque
+universale: la scelta serve solo per il test audio). L'elenco ha una ricerca; il pattern si vede
+disegnato, e **Modifica come testo** apre la notazione. Le modifiche non
 ancora salvate nell'editor vengono incluse automaticamente nell'anteprima.
 Mentre suona, nel corpo del pattern è evidenziato il punto che stai
 ascoltando, come nell'editor principale e nei dialoghi di modifica del box,
@@ -1674,33 +1690,33 @@ tracce del progetto corrente, individua blocchi di eventi che si ripetono
 (anche non consecutivamente) e li converte automaticamente in pattern
 riutilizzabili, sostituendo le occorrenze con `%Nome` (con ripetizione
 `N%Nome` quando le occorrenze sono consecutive). Il contenuto musicale non
-cambia: e' solo una riscrittura piu' compatta e leggibile della stessa
+cambia: è solo una riscrittura più compatta e leggibile della stessa
 sequenza di eventi. Se non vengono trovate ripetizioni sufficientemente
 lunghe, il programma lo segnala senza modificare nulla.
 
 I pattern generati prendono il nome dallo **strumento della traccia** da cui
 provengono (es. `%Guitar1`, `%Guitar2`, `%Bass1`...), non un prefisso
 generico. Inoltre un pattern estratto **non contiene mai riferimenti ad
-altri pattern**: se una traccia usa gia' `%Lib1` insieme a materiale
+altri pattern**: se una traccia usa già `%Lib1` insieme a materiale
 letterale ripetuto, `%Lib1` resta un riferimento a se stante e non viene mai
 incluso dentro un nuovo pattern (nessun pattern nidificato).
 
 Menu **Componi → Espandi pattern nelle tracce...**: l'operazione
 inversa. Sostituisce ogni riferimento `%pattern` e `&"midi"` presente nelle
-tracce con i token letterali corrispondenti (ripetizione gia' applicata),
+tracce con i token letterali corrispondenti (ripetizione già applicata),
 rendendo il progetto completamente autosufficiente; i
-pattern non piu' utilizzati vengono rimossi. Utile prima di condividere una
+pattern non più utilizzati vengono rimossi. Utile prima di condividere una
 song senza doverne allegare anche la libreria pattern, o per ispezionare/
 modificare a mano ogni singolo evento senza l'indirezione dei riferimenti.
 
 Entrambe le operazioni agiscono sull'intero progetto, chiedono conferma
 prima di applicarsi, e vengono eseguite in background con una barra di
-progresso: l'interfaccia resta reattiva e l'operazione e' annullabile. Il
-tempo di ricerca dei blocchi ripetuti e' comunque sempre limitato (per
-traccia), cosi' che anche su tracce molto lunghe la riorganizzazione non
+progresso: l'interfaccia resta reattiva e l'operazione è annullabile. Il
+tempo di ricerca dei blocchi ripetuti è comunque sempre limitato (per
+traccia), così che anche su tracce molto lunghe la riorganizzazione non
 resti mai bloccata a tempo indefinito.
 
-**Se Espandi pattern non puo' farlo.** Dopo ogni pattern il testo espanso rimette lo stato di prima, e il comando controlla che il suono resti identico con lo strumento della traccia. Se per una traccia non ci riesce lo dice e non cambia niente nel brano.
+**Se Espandi pattern non può farlo.** Dopo ogni pattern il testo espanso rimette lo stato di prima, e il comando controlla che il suono resti identico con lo strumento della traccia. Se per una traccia non ci riesce lo dice e non cambia niente nel brano.
 
 ### 10.3 Menu contestuale su una selezione (tasto destro)
 
@@ -1713,7 +1729,7 @@ ferma prima l'eventuale ascolto dell'anteprima intera:
 
 - **▶ Play**: riproduce solo la selezione, con lo strumento della traccia
   corrente, ricostruendo automaticamente l'ultima griglia ritmica e
-  velocity attive prima della selezione (cosi' suona come suonerebbe nel
+  velocity attive prima della selezione (così suona come suonerebbe nel
   contesto originale, non sempre a 1/4 e velocity 80).
 - **Raggruppa**: racchiude la selezione tra parentesi tonde, trasformandola
   in un gruppo `(...)` (vedi sezione 4.4); utile prima di applicarvi un
@@ -1727,25 +1743,25 @@ ferma prima l'eventuale ascolto dell'anteprima intera:
 
 La selezione fatta con il mouse viene sempre "agganciata" ai confini dei
 token interi che tocca (non serve selezionare con precisione millimetrica);
-se l'ultimo token incluso e' un comando di stato senza seguito (`N:` o
-`N@`), viene scartato automaticamente, cosi' il gruppo o il pattern
+se l'ultimo token incluso è un comando di stato senza seguito (`N:` o
+`N@`), viene scartato automaticamente, così il gruppo o il pattern
 risultante non termina mai "in sospeso" senza un evento sonoro.
 
 Se la selezione contiene anche un riferimento a un pattern (`%Nome`) o a un
 file MIDI (`&"Nome"`), nel menu compare **solo Play**: raggruppare o
-trasformare in un nuovo pattern un'indirezione gia' esistente non e'
+trasformare in un nuovo pattern un'indirezione già esistente non è
 consentito.
 
 ### 10.4 Rinominare un pattern
 
-Il pulsante **Rinomina** (accanto a "Nuovo" nel dialogo **Componi →
+Il pulsante **Rinomina** (sotto l'elenco, nel dialogo **Componi →
 Gestisci libreria pattern**) rinomina il pattern selezionato e aggiorna
-automaticamente ogni riferimento `%vecchionome` gia' presente — sia nelle
-tracce sia nel corpo degli altri pattern — al nuovo nome, cosi' la
-rinomina non spezza silenziosamente cio' che lo richiama. Il nuovo nome
+automaticamente ogni riferimento `%vecchionome` già presente — sia nelle
+tracce sia nel corpo degli altri pattern — al nuovo nome, così la
+rinomina non spezza silenziosamente ciò che lo richiama. Il nuovo nome
 deve rispettare la stessa sintassi di un riferimento a pattern (lettere,
-cifre e underscore, senza spazi) e non puo' coincidere con quello di un
-pattern gia' esistente.
+cifre e underscore, senza spazi) e non può coincidere con quello di un
+pattern già esistente.
 
 ### 10.5 Trasformare i pattern
 
@@ -1767,16 +1783,16 @@ Dopo un richiamo si scrivono funzioni, applicate da sinistra a destra: `%Tema.in
 
 **Quello che un pattern scrive finisce con lui** (ST 2.12): griglia, velocity, swing e spostamento tornano come prima dopo il richiamo. I file vecchi si convertono da soli all'apertura e suonano come prima.
 
-Fermando il mouse su un richiamo con funzioni, o con Ctrl+I, compare l'anteprima: partitura, catena passo per passo, avvisi e ▶. Con il tasto destro, o da **Componi → Trasforma...**, si apre la finestra che scrive il richiamo. `.retro` da' errore con slide, automazioni o pedale; `.augment` e `.diminish` accettano numeri maggiori di 0, purche' nessuna durata scenda sotto `'128`.
+Fermando il mouse su un richiamo con funzioni, o con Ctrl+I, compare l'anteprima: partitura, catena passo per passo, avvisi e ▶. Con il tasto destro, o da **Componi → Trasforma...**, si apre la finestra che scrive il richiamo, in tre passi: che cosa fare, la catena (**Aggiungi alla catena** ne mette più d'una, e l'ordine si cambia), e prima e dopo, disegnati, da ascoltare con **▶ Prima** e **▶ Dopo**. `.retro` dà errore con slide, automazioni o pedale; `.augment` e `.diminish` accettano numeri maggiori di 0, purché nessuna durata scenda sotto `'128`.
 
-`$arp` e' l'accordo **rullato** (le note restano tenute); `.arpeggio` e `arp=tipo,griglia` ... `arp=off` fanno l'accordo **spezzato**. Tasto destro su un accordo: **Arpeggia...**.
+`$arp` è l'accordo **rullato** (le note restano tenute); `.arpeggio` e `arp=tipo,griglia` ... `arp=off` fanno l'accordo **spezzato**. Tasto destro su un accordo: **Arpeggia...**.
 
-**Congela la trasformazione** (tasto destro sul richiamo, pulsante nell'anteprima, **Scrivi le note** nella finestra Trasforma) scrive le note per esteso, per ritoccarle a mano: vale anche per un accordo con `.arpeggio` e per un tratto `arp=`. Il suono resta identico: se non puo', lo dice e non congela. Sopra le note scrive un commento con il richiamo di partenza (si toglie da **Componi → Congela con il commento d'origine**); **Traccia → Congela tutte le trasformazioni** lo fa per tutta la traccia.
+**Congela la trasformazione** (tasto destro sul richiamo, pulsante nell'anteprima, **Scrivi le note** nella finestra Trasforma) scrive le note per esteso, per ritoccarle a mano: vale anche per un accordo con `.arpeggio` e per un tratto `arp=`. Il suono resta identico: se non può, lo dice e non congela. Sopra le note scrive un commento con il richiamo di partenza (si toglie da **Componi → Congela con il commento d'origine**); **Traccia → Congela tutte le trasformazioni** lo fa per tutta la traccia.
 
 ## 11. Libreria MIDI (&"Nome")
 
 Nella cartella `midi/` (accanto al programma, vuota alla prima
-installazione: la libreria e' tua) puoi conservare brevi frasi musicali come
+installazione: la libreria è tua) puoi conservare brevi frasi musicali come
 file `.mid`, organizzate anche in sottocartelle per categoria (genere,
 artista, strumento...), ad esempio:
 
@@ -1804,8 +1820,8 @@ se hai un file `midi/Guitar/Intro.mid`, lo trova automaticamente (o
 qualunque altra sottocartella contenga un file `Intro.mid`), senza indicare
 il percorso.
 
-**Percorsi qualificati:** se lo stesso nome esiste in piu' sottocartelle, il
-riferimento e' ambiguo e la validazione lo segnala, indicando le alternative
+**Percorsi qualificati:** se lo stesso nome esiste in più sottocartelle, il
+riferimento è ambiguo e la validazione lo segnala, indicando le alternative
 trovate; per risolverlo basta qualificare il percorso:
 
 ```
@@ -1822,30 +1838,30 @@ trovate; per risolverlo basta qualificare il percorso:
 file di quel numero di semitoni: `&"Intro"+7` lo suona una quinta sopra,
 `&"Intro"-12` un'ottava sotto, `2&"Intro"+2` due volte, due semitoni sopra
 (sezione 4.11). Il nome sta fra le virgolette, quindi trattini e spazi
-non danno problemi: `&"Blues/bass-line"-2` e' `Blues/bass-line` due
+non danno problemi: `&"Blues/bass-line"-2` è `Blues/bass-line` due
 semitoni sotto (sezione 9.4).
 
-Gestione dalla GUI: menu **Componi → Gestisci libreria MIDI**. Da li'
+Gestione dalla GUI: menu **Componi → Gestisci libreria MIDI**. Da lì
 puoi importare un file `.mid` esistente (anche indicando una sottocartella
 di destinazione), rinominarlo/spostarlo, eliminarlo, ascoltarlo con
-**▶ Ascolta file originale** (riproduce il file .mid cosi' com'e', con
-tutti i suoi canali), o visualizzarne/modificarne un'anteprima testuale
-(viene convertito il canale con piu' note) e "rigenerare" il file MIDI dal
-testo modificato, scegliendo lo strumento da usare per il voicing.
+**▶ Ascolta** (riproduce il file .mid così com'è, con
+tutti i suoi canali), o vederne le note (il canale che ne ha di più). Con
+**Modifica come testo** le correggi, e **Salva nel file MIDI** riscrive il
+file, con lo strumento scelto lì accanto.
 Quando rinomini o sposti un file e il brano aperto lo richiama, il
 programma propone di aggiornare i richiami `&"Nome"` (anche nei box e nei
 pattern), tenendo moltiplicatore e trasposizione.
 
-Nota: `&"Nome"` importa solo il canale piu' significativo del file MIDI (in
-genere quello con piu' note); per un import multitraccia completo usa invece
+Nota: `&"Nome"` importa solo il canale più significativo del file MIDI (in
+genere quello con più note); per un import multitraccia completo usa invece
 **Progetto → Importa → MIDI...**, che crea una traccia per ciascun canale.
 
 ### 11.1 Cartella dei brani (songs/)
 
 I dialoghi **Apri progetto** e **Salva con nome** si aprono per default sulla
-cartella `songs/` (accanto al programma): e' il posto pensato per le tue
+cartella `songs/` (accanto al programma): è il posto pensato per le tue
 composizioni, distinto da `examples/`, che contiene invece i progetti
-dimostrativi delle funzionalita' del programma.
+dimostrativi delle funzionalità del programma.
 
 ## 12. Percussioni
 
@@ -1875,15 +1891,15 @@ intero.
 
 La notazione ha una **specifica formale pubblica**:
 [docs/spec/ST-language.it.md](https://github.com/openssound/st-language/blob/main/docs/spec/ST-language.it.md) (in inglese
-[ST-language.md](https://github.com/openssound/st-language/blob/main/docs/spec/ST-language.md)), con licenza **CC BY 4.0** (si puo'
+[ST-language.md](https://github.com/openssound/st-language/blob/main/docs/spec/ST-language.md)), con licenza **CC BY 4.0** (si può
 copiare, tradurre e adattare citando la fonte). Descrive la grammatica
 completa, come il testo diventa note nel tempo, gli errori e gli avvisi, il
 formato dei file `.st` e la corrispondenza con il MIDI, con una **suite di
-conformita'** ([`docs/spec/conformance/`](https://github.com/openssound/st-language/tree/main/docs/spec/conformance)): i casi di prova che un altro
+conformità** ([`docs/spec/conformance/`](https://github.com/openssound/st-language/tree/main/docs/spec/conformance)): i casi di prova che un altro
 programma deve superare per leggere ST-language come SoundText.
 
-Il motore della notazione e' anche una **libreria Python autonoma**,
-`st_language`, senza dipendenze esterne: e' la stessa che usa SoundText,
+Il motore della notazione è anche una **libreria Python autonoma**,
+`st_language`, senza dipendenze esterne: è la stessa che usa SoundText,
 quindi i due danno sempre lo stesso risultato. Si installa con
 `pip install st-language` e offre dei comandi da terminale:
 
@@ -1895,10 +1911,10 @@ st-language events brano.st          # gli eventi in JSON
 echo "4: c d e f | 2g 2g" | st2mid - -o melodia.mid --instrument Trumpet
 ```
 
-Un file senza intestazioni di traccia e' un brano di una traccia sola
+Un file senza intestazioni di traccia è un brano di una traccia sola
 (`--instrument` ne sceglie lo strumento). Da Python: `import st_language as
 st`, poi `st.parse(testo)`, `st.validate(testo)`, `st.check(testo)`,
-`st.load_song("brano.st")`, `st.to_midi(brano, "brano.mid")`. Cosi' i brani
+`st.load_song("brano.st")`, `st.to_midi(brano, "brano.mid")`. Così i brani
 scritti in ST si possono controllare ed esportare anche senza aprire
 SoundText (per esempio da uno script, o in un repository di canzoni).
 
@@ -1916,9 +1932,9 @@ SoundText (per esempio da uno script, o in un repository di canzoni).
     accordi**, **Accompagnamento o riff** (per l'ultimo si sceglie lo
     strumento: polifonico = accompagnamento, monofonico = riff/melodia).
     Si apre il dialogo del generatore e la traccia viene creata solo se lo
-    confermi, gia' riempita (un box nella vista Struttura, testo nella vista
+    confermi, già riempita (un box nella vista Struttura, testo nella vista
     Testo). Basso e accompagnamento seguono gli accordi di un'altra traccia:
-    finche' il brano non ne ha restano disattivati, con il motivo scritto
+    finché il brano non ne ha restano disattivati, con il motivo scritto
     accanto;
   - **Traccia da un file MIDI...**: un canale di un file MIDI diventa una
     nuova traccia, con lo strumento riconosciuto nel file.
@@ -1937,11 +1953,10 @@ SoundText (per esempio da uno script, o in un repository di canzoni).
   raggruppato per famiglia (Pianoforti, Chitarre, Bassi, Ottoni, Ance...) e
   ricercabile digitando (es. "sax", "organ"): non serve conoscere il numero
   di programma. Scegliendo un suono vengono precompilati automaticamente
-  ottava, estensione e stile di voicing piu' adatti (es. i bassi diventano
+  ottava, estensione e stile di voicing più adatti (es. i bassi diventano
   `root_fifth`, gli ottoni `monophonic`), sempre modificabili a mano.
-  Per uno strumento percussivo, spunta "Usa il canale percussioni (10)"
-  invece di scegliere un suono.
-  Parametri disponibili: nome (una sola parola), ottava predefinita,
+  Per uno strumento percussivo, spunta **È una batteria: scegli fra i kit**.
+  In **Estensione e accordi** si cambiano ottava predefinita,
   estensione (nota MIDI minima e massima suonabile) e stile di voicing per
   gli accordi:
   - `spread`: distribuisce tutte le note dell'accordo (adatto a piano/chitarra)
@@ -1951,45 +1966,45 @@ SoundText (per esempio da uno script, o in un repository di canzoni).
 - **SoundFont per singolo strumento**: da **Suoni → Gestisci
   strumenti...** puoi anche assegnare un file `.sf2` diverso da quello
   predefinito a un singolo strumento (predefinito o personalizzato) — vedi
-  sezione 17.2 piu' sotto.
+  sezione 17.2 più sotto.
 
 ### 14.1 Caricamento automatico degli strumenti personalizzati
 
-Quando salvi un progetto che usa uno o piu' strumenti personalizzati, la
+Quando salvi un progetto che usa uno o più strumenti personalizzati, la
 loro definizione (program GM, ottava, estensione, voicing...) viene
 **incorporata direttamente nel file `.st`**, in un blocco `Strumento
-Nome:` scritto prima dei pattern e delle tracce. Cosi', se apri quel
+Nome:` scritto prima dei pattern e delle tracce. Così, se apri quel
 progetto su un'altra installazione (o dopo aver ripulito la tua
-configurazione locale) e lo strumento non e' ancora disponibile, viene
+configurazione locale) e lo strumento non è ancora disponibile, viene
 **registrato automaticamente** al volo, e la traccia che lo usa non va
 persa. Il programma mostra un avviso con l'elenco degli strumenti caricati
 in questo modo.
 
-Se sul sistema esiste gia' uno strumento con lo stesso nome, la
+Se sul sistema esiste già uno strumento con lo stesso nome, la
 definizione incorporata nel file **non lo sovrascrive** nell'elenco degli
 strumenti (le tue modifiche fatte a mano restano), ma **per le tracce di
-quel brano vale la definizione del file**: un brano suona sempre come e'
+quel brano vale la definizione del file**: un brano suona sempre come è
 scritto, anche se prima hai aperto un altro brano che definisce in modo
 diverso uno strumento con lo stesso nome (per esempio "Archi" o "Viole").
 
 Questo vale anche per le tracce rinominate con **Modifica nome/strumento**:
-se il nome della traccia non coincide piu' con lo strumento (es. una
+se il nome della traccia non coincide più con lo strumento (es. una
 traccia "Guitar 1" rinominata in "SoloRinominato" e passata a un altro
 strumento), il file usa automaticamente un'intestazione esplicita
-(`Traccia SoloRinominato [Bass]:`) invece della forma abbreviata, cosi' che
+(`Traccia SoloRinominato [Bass]:`) invece della forma abbreviata, così che
 niente vada perso al salvataggio.
 
-Lo strumento fra parentesi quadre si puo' scrivere anche in italiano,
+Lo strumento fra parentesi quadre si può scrivere anche in italiano,
 francese o spagnolo: `Traccia Melodia [Flauto]:`, `[Basso]`,
 `[Violoncelle]`, `[Batería]` prendono il loro strumento, con la sua ottava
 di base, la sua estensione e il suo modo di suonare gli accordi. Un nome che
 non si riconosce (`[Flautoo]`) suona come **pianoforte** e la traccia lo
-segnala in ambra: nella testata (il perche' nel tooltip) e nella riga della
-sintassi sotto l'editor, con il nome noto piu' simile ("Forse intendevi
+segnala in ambra: nella testata (il perché nel tooltip) e nella riga della
+sintassi sotto l'editor, con il nome noto più simile ("Forse intendevi
 «flauto»?"). Un clic su quella riga, o **Usa «Flauto»** nel menu ⋯ della
 traccia (nella colonna della vista Testo e nella vista Struttura brano),
 corregge lo strumento. Un nome sconosciuto non viene salvato fra
-gli strumenti personalizzati, cosi' l'avviso torna a ogni apertura finche'
+gli strumenti personalizzati, così l'avviso torna a ogni apertura finché
 non lo correggi.
 
 Le versioni precedenti salvavano questi nomi come pianoforti (o, per
@@ -1999,26 +2014,26 @@ pianoforte chiamato "Flauto" potresti averlo voluto tu. La risposta vale
 anche per i brani salvati che incorporano lo strumento vecchio, e non viene
 chiesta di nuovo. Attenzione: con lo strumento giusto cambia anche
 l'ottava di base, quindi le note scritte senza ottava possono suonare
-un'ottava o due piu' in alto o in basso di prima.
+un'ottava o due più in alto o in basso di prima.
 
 ## 15. Struttura brano (vista a box)
 
 Un modo alternativo all'editor di testo lineare per lavorare sulla
 **struttura** del brano (intro/verse/chorus/assolo...) invece che nota per
 nota: ogni traccia diventa una riga su un unico asse del tempo condiviso,
-e il suo contenuto e' suddiviso in **box** — rettangoli trascinabili
+e il suo contenuto è suddiviso in **box** — rettangoli trascinabili
 orizzontalmente, ciascuno autosufficiente come il corpo di un pattern
 (sezione 10), con un proprio nome e una propria posizione nel tempo. Il
 contenuto effettivo di ogni traccia (`Track.text`, quello che
 playback/export/validazione leggono davvero) resta sempre ricalcolato
-automaticamente dalla sequenza dei suoi box: lavorare a box non e' "un
-altro formato", e' solo un modo diverso di scrivere lo stesso testo.
+automaticamente dalla sequenza dei suoi box: lavorare a box non è "un
+altro formato", è solo un modo diverso di scrivere lo stesso testo.
 
 **Attivazione**: pulsanti **Struttura** / **Testo** nella barra dei
 comandi (il terzo, **Partitura**, mostra la traccia selezionata su
 pentagramma al posto del testo: vedi 27.2), oppure menu **Vista → Struttura brano (a box)** (scorciatoia
 `Ctrl+Shift+B`): alternano questa vista e l'editor di testo lineare
-classico. E' la vista con cui SoundText si apre di default.
+classico. È la vista con cui SoundText si apre di default.
 
 Il colore di ogni box (e della striscia a sinistra della testata della
 traccia) riflette la famiglia dello strumento (basso, chitarra, fiati,
@@ -2030,16 +2045,16 @@ altezza per melodie e accordi, una riga per suono per la batteria; il nome
 sta nella striscia in alto. Le stanghette delle battute passano dietro i
 box. Il **righello** ha due fasce: sopra i numeri di battuta, sotto le
 **sezioni** del brano (Introduzione, Strofa, Ritornello...), ricavate dai
-box che cominciano insieme su piu' tracce; un clic su una sezione porta la
+box che cominciano insieme su più tracce; un clic su una sezione porta la
 testina al suo inizio. **Vista → Altezza delle tracce** (o
-**Ctrl+Maiusc+rotellina**) rende le righe piu' alte, per leggere meglio le
+**Ctrl+Maiusc+rotellina**) rende le righe più alte, per leggere meglio le
 note.
 
 ### Creare un box
 
 Doppio click su un punto vuoto di una riga apre l'editor di un nuovo box
 in quella posizione (stessa finestra di modifica descritta sotto). Il
-tasto destro su un punto vuoto offre in piu':
+tasto destro su un punto vuoto offre in più:
 
 - **Nuovo box da tastiera qui** / **Nuovo box da audio qui** / **Importa
   MIDI qui**: stessi flussi di "Suona con la tastiera"/"Importa
@@ -2048,9 +2063,9 @@ tasto destro su un punto vuoto offre in piu':
   traccia.
 - **Genera batteria in questa traccia...** / **Genera basso da accordi in
   questa traccia...** (sezione 16): visibili solo se lo strumento della
-  traccia e' rispettivamente percussivo o un basso; il box generato viene
-  accodato subito dopo l'ultimo box gia' presente.
-- **Incolla qui**: solo se e' stato prima tagliato o copiato un box (vedi
+  traccia è rispettivamente percussivo o un basso; il box generato viene
+  accodato subito dopo l'ultimo box già presente.
+- **Incolla qui**: solo se è stato prima tagliato o copiato un box (vedi
   sotto).
 - **Importa da .box...**: carica un box salvato in precedenza (vedi più
   sotto "Esportare/importare un singolo box").
@@ -2082,9 +2097,9 @@ tasto destro sull'etichetta della traccia a sinistra.
   il box usa dei `%Nome`) mostra il contenuto dei pattern al posto dei
   richiami, in sola lettura: con Play si vede evidenziata la nota che
   suona anche dentro i pattern. Togliendo la spunta tornano i `%Nome`.
-- La stessa casella c'e' anche nell'editor di testo della traccia, accanto
+- La stessa casella c'è anche nell'editor di testo della traccia, accanto
   al suo nome (visibile solo se la traccia usa dei `%Nome`): mostra la
-  traccia con il contenuto dei pattern, in sola lettura, finche' non si
+  traccia con il contenuto dei pattern, in sola lettura, finché non si
   toglie la spunta; durante la riproduzione evidenzia la nota che suona
   anche dentro i pattern.
 - **Doppio click su un `%Nome`** (nell'editor di testo o in quello del
@@ -2096,26 +2111,26 @@ tasto destro sull'etichetta della traccia a sinistra.
 - **▶ Play** / **■ Stop**: riproduce (o ferma) l'anteprima del contenuto
   del box con lo strumento della sua traccia — motore di anteprima
   dedicato, indipendente dal trasporto principale F5/F6. Se il box usa
-  un'ancora `bar=N`, l'anteprima lo suona dal suo punto del brano, cosi'
+  un'ancora `bar=N`, l'anteprima lo suona dal suo punto del brano, così
   l'ancora porta alla battuta giusta (lo stesso vale per **▶ Play** su una
   selezione).
 - **Trasponi...**: trasposizione per semitoni di tutto il contenuto del
   box. I richiami a pattern e file MIDI si trasportano con il suffisso:
   `%Giro` diventa `%Giro+2`, `&"Riff"+1` diventa `&"Riff"+3` (il pattern
-  resta com'e', perche' lo possono usare anche altri).
+  resta com'è, perché lo possono usare anche altri).
 - **Riarmonizza...** (box di soli accordi): lo stesso arricchimento del
-  giro armonico generato, applicato a un giro gia' scritto. Il cursore
-  **Quanto ricco** va da 0 (il giro com'e') a settime e none, dominanti
+  giro armonico generato, applicato a un giro già scritto. Il cursore
+  **Quanto ricco** va da 0 (il giro com'è) a settime e none, dominanti
   secondarie e II-V verso l'accordo dopo, sostituti di tritono e iv minore;
   **Altra versione** ne propone un'altra. Durate e pause restano, gli
   accordi che non cambiano restano scritti com'erano.
 - **Armonizza la melodia...** (box con una melodia, o clip audio con una
   parte a una voce): propone gli accordi in tre versioni, **Semplice** (I,
-  IV, V), **Diatonica** (tutti i gradi della tonalita') e **Ricca**
+  IV, V), **Diatonica** (tutti i gradi della tonalità) e **Ricca**
   (settime, dominanti secondarie; **Altra versione** ne propone un'altra),
-  uno per battuta o per mezza battuta, nella tonalita' riconosciuta dalla
+  uno per battuta o per mezza battuta, nella tonalità riconosciuta dalla
   melodia (modificabile). Gli accordi vanno in una traccia nuova "Accordi
-  di Nome", con un box dove comincia la melodia; da li' si possono generare
+  di Nome", con un box dove comincia la melodia; da lì si possono generare
   basso e accompagnamento.
 - **Rinomina...**
 - **Duplica**: crea una copia sulla stessa traccia, subito dopo la fine
@@ -2142,7 +2157,7 @@ invece nulla da annullare.
 
 ### Ascoltare solo il box selezionato
 
-C'e' un solo trasporto: **Play/Stop** nella barra dei comandi suonano il
+C'è un solo trasporto: **Play/Stop** nella barra dei comandi suonano il
 brano intero. Per ascoltare solo il box selezionato (clic su un box per
 selezionarlo): **Shift+Spazio**, oppure **Riproduzione → Ascolta il box
 selezionato**, oppure tasto destro sul box → **▶ Play**. Premuto di nuovo
@@ -2157,8 +2172,8 @@ resta un normale spazio.
 
 Sopra le testate delle tracce, **? Come si usa** riassume i comandi della
 vista (passandoci sopra col mouse, o cliccando). Le righe ancora vuote
-mostrano in grigio cosa si puo' fare: creare un box, importare o registrare
-audio (tracce audio), oppure che la traccia e' scritta a testo libero.
+mostrano in grigio cosa si può fare: creare un box, importare o registrare
+audio (tracce audio), oppure che la traccia è scritta a testo libero.
 
 ### La testina di riproduzione
 
@@ -2215,6 +2230,13 @@ Generazione di una linea di batteria o basso senza modelli/download/GPU:
 algoritmica, basata su una piccola libreria di pattern per genere (batteria)
 e sulla lettura degli accordi già scritti in un'altra traccia (basso).
 Istantanea e senza dipendenze pesanti.
+
+**La finestra** è la stessa per batteria, basso, accompagnamento, riff, giro armonico e melodia dal testo, in tre passi:
+**1. Da che cosa nasce** (gli accordi, le battute), **2. Come suona** (stile, intensità, variabilità) e **3. Il risultato**.
+Le altre scelte stanno in **Altre regolazioni ▸**: il pulsante dice, anche da chiuso, quante ne hai cambiate.
+Il risultato si vede disegnato: le note, o i colpi di batteria su tre righe (piatti, rullante, cassa). Nel giro armonico ogni
+accordo è un pulsante: un clic propone gli accordi della tonalità, o te ne fa scrivere un altro. **Modifica come testo** mostra
+la notazione al posto del disegno. La finestra ricorda se l'hai lasciata con le regolazioni aperte o con il testo in vista.
 
 **Variabilità** (in entrambi i dialoghi): un cursore da 0% a 100% (predefinito
 35%) decide quanto si allontana il risultato dal disegno di base dello stile.
@@ -2277,7 +2299,7 @@ preset:
 - **Creativo**: 75%, molte variazioni, per cercare idee.
 
 Il menu mostra «Personalizzata» quando i valori non corrispondono a un
-preset. **Dettagli ▸** apre tre cursori che dicono quanta parte della
+preset. In **Altre regolazioni ▸** tre cursori dicono quanta parte della
 variabilità va a ciascun aspetto (100% = tutta):
 - **Ritmo**: giri e ritmi alternativi, fill, anticipi, note o colpi che
   saltano, si allungano o si aggiungono (la cassa extra della batteria);
@@ -2293,7 +2315,7 @@ Per esempio, con la variabilità al 60% e Ritmo e Note a 0% le note restano
 quelle del disegno e cambia solo come vengono suonate.
 
 **Rigenera solo alcune battute.** Sotto l'anteprima: «Rigenera solo le
-battute da N a M» e **🎲 Rigenera queste** estraggono una nuova variazione
+battute da N a M» (le scegli anche cliccando o trascinando sul disegno) e **🎲 Rigenera queste** estraggono una nuova variazione
 solo per quelle battute, tenendo le altre come sono. Si può ripetere su
 battute diverse; i ritocchi restano anche cambiando gli altri controlli
 (stile, intensità...), **↺ Annulla ritocchi** li toglie e **🎲 Nuova
@@ -2303,9 +2325,9 @@ lungo) il tratto si allarga fino a comprenderla. Con la variabilità a 0% il
 pulsante è disattivato (il risultato sarebbe identico).
 
 Tutti i generatori di **Componi → Genera nella traccia selezionata** accodano
-il risultato a quel che la traccia ha gia': in modalita' Testo alla fine del
+il risultato a quel che la traccia ha già: in modalità Testo alla fine del
 suo testo; nella vista Struttura brano come un box nuovo dopo l'ultimo
-(Groove, Basso, Giro, Accompagnamento o Riff), e un testo libero gia' scritto
+(Groove, Basso, Giro, Accompagnamento o Riff), e un testo libero già scritto
 diventa a sua volta un box.
 
 **Componi → Genera nella traccia selezionata → Batteria...** (richiede una traccia
@@ -2319,20 +2341,20 @@ percussiva selezionata):
   Afro-cubano; in 7/8: Rock in 7/8 (2+2+3) e Balcanico in 7/8 (3+2+2); in
   12/8: Slow blues e Slow rock anni '50. Gli stili in 7/8 usano la griglia a
   ottavi (`8:`). Ogni
-  stile porta con se' la sua griglia ritmica: la maggior parte usa i
-  sedicesimi (`16:`), Shuffle e Swing le terzine di ottavo (`8T:`), che e' cio'
-  che ne produce il caratteristico "dondolo". Non c'e' un selettore di
-  griglia nel dialogo: un giro e' scritto per una griglia precisa e non si
-  puo' riadattare a un'altra senza cambiarne il ritmo. In 6/8 e 12/8 la
-  griglia e' a ottavi (`8:`). Nota: gli strumenti che suonano nello stesso istante condividono la
+  stile porta con sé la sua griglia ritmica: la maggior parte usa i
+  sedicesimi (`16:`), Shuffle e Swing le terzine di ottavo (`8T:`), che è ciò
+  che ne produce il caratteristico "dondolo". Non c'è un selettore di
+  griglia nel dialogo: un giro è scritto per una griglia precisa e non si
+  può riadattare a un'altra senza cambiarne il ritmo. In 6/8 e 12/8 la
+  griglia è a ottavi (`8:`). Nota: gli strumenti che suonano nello stesso istante condividono la
   velocity (limite della notazione a blocchi `[...]`).
-- **▶ Ascolta / ■ Stop**: riproduce l'anteprima cosi' com'e' scritta (anche
+- **▶ Ascolta**, che mentre suona diventa **■ Ferma**: riproduce l'anteprima così com'è scritta (anche
   dopo una tua modifica a mano) prima di confermare. Con **Con le altre
   tracce** spuntato la senti insieme al resto del progetto (i Mute restano
   rispettati, il Solo no; il contenuto attuale della traccia di destinazione
   non viene suonato); senza spunta suona da sola. Mentre suona, nell'anteprima
   è evidenziato il punto che stai ascoltando (se modifichi il testo durante
-  l'ascolto, l'evidenziazione si sospende fino al prossimo Ascolta). Ok,
+  l'ascolto, l'evidenziazione si sospende fino al prossimo Ascolta). Metti nel brano,
   Annulla o la chiusura della finestra fermano l'ascolto. Vale anche per
   **Genera basso**, **Genera accompagnamento/riff** e **Genera giro
   armonico**.
@@ -2352,11 +2374,11 @@ percussiva selezionata):
   dei box): un fill completo nell'ultima battuta prima di ogni box delle
   altre tracce (Strofa, Ritornello...) nella Struttura brano, e il crash
   quando la sezione nuova comincia, oltre ai fill ogni N battute.
-- **Segui la ripresa** (c'e' quando il brano ha una traccia audio con delle
+- **Segui la ripresa** (c'è quando il brano ha una traccia audio con delle
   clip): SoundText ascolta il groove della ripresa (per ogni sedicesimo
-  della battuta, quanto spesso e quanto forte c'e' un colpo) e mette la
+  della battuta, quanto spesso e quanto forte c'è un colpo) e mette la
   cassa anche sui suoi accenti forti e ricorrenti, lasciando il rullante
-  dov'e'. Il tempo e' quello del brano: per una ripresa suonata libera usa
+  dov'è. Il tempo è quello del brano: per una ripresa suonata libera usa
   prima **Ricava il tempo dalla ripresa...** sulla clip. Le battute
   proposte coprono anche le clip audio.
 - **Intensità**: vedi sopra.
@@ -2428,16 +2450,16 @@ un'altra traccia nel progetto con accordi già scritti):
 - **Accordi da**: quale traccia fornisce la sequenza armonica da seguire
   (le note singole/percussioni/pause in quella traccia vengono ignorate,
   solo gli accordi contano: sia scritti come simbolo, es. `Cmaj7`, sia come
-  blocco `[c*4 e*4 g*4]` di almeno due note, che e' come li scrive l'import
-  MIDI; il blocco e' riconosciuto come accordo noto, altrimenti la
-  fondamentale e' la nota piu' bassa). Una traccia fatta solo di note
+  blocco `[c*4 e*4 g*4]` di almeno due note, che è come li scrive l'import
+  MIDI; il blocco è riconosciuto come accordo noto, altrimenti la
+  fondamentale è la nota più bassa). Una traccia fatta solo di note
   singole (melodia, arpeggi) non ha accordi da seguire.
-  Anche una **traccia audio** puo' dare gli accordi (in elenco come
+  Anche una **traccia audio** può dare gli accordi (in elenco come
   "Nome (audio)"): una ripresa di chitarra ritmica o di pianoforte viene
   analizzata la prima volta che la scegli (qualche secondo), con lo stesso
-  riconoscimento della modalita' Accordi dell'import audio, e gli accordi
+  riconoscimento della modalità Accordi dell'import audio, e gli accordi
   di ogni clip stanno dove sta la clip. Vale anche per
-  **Accompagnamento o riff** e per la melodia, che ne ricava la tonalita'.
+  **Accompagnamento o riff** e per la melodia, che ne ricava la tonalità.
 - **Stile** (ognuno scrive la sua griglia ritmica: quarti, ottavi o, per lo
   shuffle, terzine di ottavo):
   - **Fondamentale**: ripete la tonica per tutta la durata dell'accordo.
@@ -2456,14 +2478,14 @@ un'altra traccia nel progetto con accordi già scritti):
   - **Bossa nova**: fondamentale sul 1 e 3, quinta sul "e" del 2 e del 4.
   - **Shuffle blues**: 1-3-5-6-b7-6-5-3 in ottavi "dondolanti" a terzine.
   I disegni sono modelli generici semplici (una battuta che si ripete
-  sull'accordo), non trascrizioni di brani; l'accordo piu' corto di una
+  sull'accordo), non trascrizioni di brani; l'accordo più corto di una
   battuta ne tronca il disegno. Con la Variabilità alcuni stili alternano
   un secondo disegno (vedi sopra).
 - **Intensità**: vedi sopra (anche in **Genera accompagnamento/riff**).
 
 **Esecuzione dello strumento** (basso, e accompagnamento per chitarra o
-pianoforte): la chitarra suona gli accordi a pennate (in giu' sui tempi, in
-su e piu' leggere in levare, le corde a pochi millisecondi l'una
+pianoforte): la chitarra suona gli accordi a pennate (in giù sui tempi, in
+su e più leggere in levare, le corde a pochi millisecondi l'una
 dall'altra); il pianoforte usa il pedale, cambiato a ogni accordo; il basso
 aggiunge note fantasma stoppate prima degli attacchi sul tempo e qualche
 slide verso la nota dell'accordo dopo.
@@ -2471,32 +2493,32 @@ slide verso la nota dell'accordo dopo.
 **Melodia dal testo...** (menu della traccia, strumenti a una voce): si
 scrivono le parole, una riga per frase, e nasce una melodia con una nota per
 sillaba sugli accordi della traccia scelta, con gli accenti delle parole sui
-tempi forti e le sillabe gia' sotto le note (vedi 4.9). Le parole si
+tempi forti e le sillabe già sotto le note (vedi 4.9). Le parole si
 dividono con le regole dell'italiano; per dividerle a modo proprio si
 scrivono i trattini (Ma-ri-a).
 
 **Componi → Arrangia il brano...**: dalle sezioni della traccia degli
 accordi (i suoi box) batteria, basso e accompagnamento in un passaggio, in
-tracce nuove con un box per sezione. L'intensita' viene dal nome del box:
-Intro senza batteria ne' basso, Strofa leggera, Pre-ritornello e Ponte in
+tracce nuove con un box per sezione. L'intensità viene dal nome del box:
+Intro senza batteria né basso, Strofa leggera, Pre-ritornello e Ponte in
 crescendo, Ritornello pieno, Finale leggero con il colpo di chiusura; la
-tabella del dialogo la fa cambiare sezione per sezione. Ogni sezione finisce
+tabella a destra la fa cambiare sezione per sezione. Ogni sezione finisce
 con un fill. Un solo Ctrl+Z toglie tutto.
 
 Un box chiamato **Stop** fa tacere tutte le parti per la sua durata; un
 **Break** lascia un solo colpo d'insieme sul primo tempo (piatto e cassa,
-la fondamentale, l'accordo). Nel dialogo:
+la fondamentale, l'accordo). Nel dialogo, sotto **Altre regolazioni ▸**:
 
 - **Finale con nota lunga e accordo tenuto**: nell'ultima battuta il basso
   tiene la fondamentale dell'ultimo accordo e l'accompagnamento tiene
   l'accordo, insieme al colpo finale della batteria. Con **Rallentando** il
   tempo scende di un quarto nelle ultime una o due battute: un marcatore
-  `tempo=` per beat nel box della batteria (o del basso, se non c'e').
+  `tempo=` per beat nel box della batteria (o del basso, se non c'è).
 - **Crescendo di frase**: la dinamica sale lungo ogni frase di quattro
-  battute, e il primo colpo di ogni ritornello ha un accento in piu'.
+  battute, e il primo colpo di ogni ritornello ha un accento in più.
 - **Lascia spazio alla melodia di**: nelle battute in cui la melodia scelta
   ha molte note (almeno sei in 4/4) l'accompagnamento suona solo sul primo
-  tempo e a meta' battuta.
+  tempo e a metà battuta.
 - **Modulazione**: l'ultimo ritornello e le sezioni dopo di lui salgono di
   mezzo tono o di un tono; si traspongono anche i loro box degli accordi e
   quelli della melodia e delle altre tracce di note (una traccia scritta come
@@ -2562,7 +2584,7 @@ che in tutta quella dello strumento, per una melodia da cantare.
 audio): la melodia tace dove canta la traccia scelta e suona nelle sue
 pause (almeno mezzo secondo), come un fiato che risponde alla voce.
 
-**Lascia spazio alle altre parti** (c'e' quando il brano ha gia' altre
+**Lascia spazio alle altre parti** (c'è quando il brano ha già altre
 parti scritte): l'accompagnamento sta sopra il basso e sotto la melodia,
 la melodia sopra l'accompagnamento, invece di usare tutta l'estensione
 dello strumento; il suggerimento mostra le note usate. **Ritornello
@@ -2582,10 +2604,10 @@ troppo dal registro di partenza. Vale per gli accordi di almeno tre note
 - **Variazione ogni N accordi**: ogni N accordi usa un trattamento
   leggermente diverso dello stesso accordo (salto d'ottava, nota diversa...)
   invece di ripetere identico il disegno — 0 disattiva le variazioni.
-- **Segui la cassa di** (c'e' quando il brano ha una traccia di
+- **Segui la cassa di** (c'è quando il brano ha una traccia di
   batteria): gli attacchi del basso cadono sui colpi di cassa della traccia
-  scelta, con le note dello stile, cosi' basso e batteria suonano insieme.
-  All'inizio di ogni accordo c'e' sempre una nota.
+  scelta, con le note dello stile, così basso e batteria suonano insieme.
+  All'inizio di ogni accordo c'è sempre una nota.
 
 Entrambi mostrano un'anteprima modificabile a mano prima di confermare
 (come l'importazione audio, sezione 25), e il risultato viene accodato
@@ -2594,7 +2616,7 @@ al contenuto già presente nella traccia di destinazione, non lo sostituisce.
 **Metrica**: si usa la metrica iniziale del progetto. Basso, accompagnamento
 e riff ripetono il disegno dello stile su battute della durata giusta
 (3 beat in 3/4 e 6/8, 6 in 12/8...), quindi funzionano con qualunque
-metrica; uno stile pensato per il 4/4 viene troncato alla battuta piu'
+metrica; uno stile pensato per il 4/4 viene troncato alla battuta più
 corta, e ci sono stili pensati apposta: **Valzer** per il basso (fondamentale
 sul 1), **Valzer** e **Arpeggio in 6/8** per l'accompagnamento. La batteria
 richiede invece uno stile scritto per quella metrica (4/4, 3/4, 5/4, 6/8,
@@ -2889,7 +2911,7 @@ circa 150 MB) e apre **Suoni → Scarica e installa...**, dove ci sono
 anche *MuseScore General* e *TimGM6mb*. Vanno bene sia i file `.sf2` sia
 i `.sf3` (compressi).
 
-Il programma cerca un SoundFont, in ordine di priorita':
+Il programma cerca un SoundFont, in ordine di priorità:
 
 1. il percorso impostato manualmente da **Suoni → SoundFont → Scegli SoundFont
    (.sf2/.sf3)...** (salvato nel file di impostazioni: `~/.config/soundtext/
@@ -2912,9 +2934,9 @@ Il programma cerca un SoundFont, in ordine di priorita':
 Se hai un SoundFont in una posizione diversa (o vuoi usarne un altro),
 basta selezionarlo da **Suoni → SoundFont → Scegli SoundFont (.sf2/.sf3)...**:
 resta impostato per tutte le riproduzioni successive, in tutti i progetti.
-**Suoni → SoundFont → Mostra SoundFont in uso** indica quale file verra' usato in
+**Suoni → SoundFont → Mostra SoundFont in uso** indica quale file verrà usato in
 questo momento (e con quale motore/player), e permette di verificare al
-volo se il problema e' davvero il SoundFont o un fallback silenzioso.
+volo se il problema è davvero il SoundFont o un fallback silenzioso.
 **Suoni → SoundFont → Usa rilevamento automatico del SoundFont** rimuove
 l'impostazione manuale e torna alla ricerca automatica.
 
@@ -2922,15 +2944,14 @@ l'impostazione manuale e torna alla ricerca automatica.
 
 Oltre al SoundFont predefinito (sezione 17.1, usato per tutta la
 riproduzione), puoi assegnare un file `.sf2` diverso a un singolo
-strumento — utile per usare un piano dedicato di buona qualita' insieme a
+strumento — utile per usare un piano dedicato di buona qualità insieme a
 un font generico per il resto, o una batteria diversa da tutto il resto
 dell'ensemble.
 
 Da **Suoni → Gestisci strumenti...**, seleziona uno strumento
-nell'elenco (predefinito o personalizzato: qui la scelta non e' limitata
-ai soli personalizzati) e usa il pannello **SoundFont per lo strumento
-selezionato**:
-- **Scegli SoundFont...** assegna un file `.sf2` a quello strumento: verra'
+nell'elenco (predefinito o personalizzato: qui la scelta non è limitata
+ai soli personalizzati) e usa il riquadro **Il suo SoundFont**:
+- **Scegli SoundFont...** assegna un file `.sf2` a quello strumento: verrà
   usato al posto del predefinito su ogni traccia che lo usa, in qualunque
   progetto.
 - **Usa predefinito** rimuove l'assegnazione e torna al SoundFont
@@ -2943,30 +2964,30 @@ per quelli con un override attivo.
 (la libreria FluidSynth, usata di default se disponibile — vedi sezione 3 sopra):
 con i fallback (CLI `fluidsynth`, `timidity`, `wildmidi`, player MIDI di
 sistema) l'override viene ignorato e si usa comunque il SoundFont
-predefinito su tutta la riproduzione. Con piu' strumenti overridati
+predefinito su tutta la riproduzione. Con più strumenti overridati
 contemporaneamente, la riproduzione richiede un rendering separato per
 ciascun SoundFont coinvolto (poi ricombinati): brani con molti strumenti
-diversamente assegnati impiegano quindi qualche istante in piu' a partire.
+diversamente assegnati impiegano quindi qualche istante in più a partire.
 
 ## 18. Mixer
 
 Ogni traccia ha **Mute (M)**, **Solo (S)**, **Volume** e **Pan**. Se almeno
-una traccia e' in Solo, in riproduzione/esportazione suonano solo le tracce
+una traccia è in Solo, in riproduzione/esportazione suonano solo le tracce
 in Solo (che non siano anche Mute).
 
 I controlli stanno nella **testata** di ogni traccia, uguale nelle due
 viste: nella vista Struttura brano a sinistra di ogni riga, nella vista
-Testo nella colonna **Tracce** a sinistra (li' serve anche a scegliere la
+Testo nella colonna **Tracce** a sinistra (lì serve anche a scegliere la
 traccia di cui modificare il testo). La testata contiene:
 
-- nome e strumento (lo strumento solo se e' diverso dal nome), **M**,
+- nome e strumento (lo strumento solo se è diverso dal nome), **M**,
   **S**, **●** (solo tracce audio: registra),
   **FX** (apre il pannello Effetti, vedi 18.3 e 19) e il menu
   **⋯** con tutte le azioni della traccia (genera, suona con la tastiera,
   importa MIDI o audio, nome e strumento, esporta MIDI, rimuovi);
 - a destra, due manopole: **Vol** (volume, il valore in %) e **Pan**
-  (C = centro, S/D = sinistra/destra). Si girano trascinando su/giu' (con
-  Maiusc piu' fine), con la rotellina o con le frecce; doppio click = torna
+  (C = centro, S/D = sinistra/destra). Si girano trascinando su/giù (con
+  Maiusc più fine), con la rotellina o con le frecce; doppio click = torna
   a 100% / al centro.
 
 Click sulla testata = seleziona la traccia; doppio click = rinomina/cambia
@@ -2975,14 +2996,14 @@ strumento; tasto destro = stesso menu di ⋯. Sotto l'ultima testata,
 
 ### 18.1 Volume: 0-200%, scala direttamente la velocity delle note
 
-La manopola Volume va da 0% a 200%, dove **100% e' l'intensita' originale**
-delle note cosi' come scritte nella traccia (nessuna modifica). Girare la
+La manopola Volume va da 0% a 200%, dove **100% è l'intensità originale**
+delle note così come scritte nella traccia (nessuna modifica). Girare la
 manopola scala direttamente la velocity di ogni nota della traccia in
 esportazione/riproduzione — non solo il Channel Volume MIDI (CC7), la cui
-curva di risposta su molti synth e' debole o poco percepibile. Questo rende
+curva di risposta su molti synth è debole o poco percepibile. Questo rende
 il controllo efficace su qualunque motore di riproduzione:
 
-- sotto 100%: la traccia suona piu' piano dell'originale;
+- sotto 100%: la traccia suona più piano dell'originale;
 - sopra 100% (fino a 200%): la traccia viene rinforzata oltre l'originale,
   utile per far emergere uno strumento troppo debole nel missaggio;
 - la velocity risultante resta comunque nei limiti MIDI validi (1-127).
@@ -2990,9 +3011,9 @@ il controllo efficace su qualunque motore di riproduzione:
 **Tracce con uno strumento campionato o plugin** (SFZ, VST3, LV2: Traccia →
 Strumento plugin): qui il Volume e il Master sono un **guadagno sull'audio**,
 come un fader, e le velocity restano quelle scritte. Con i campioni la
-velocity sceglie la registrazione (un colpo leggero non e' un colpo forte
-piu' piano): scalarla cambierebbe il timbro, e sopra 100% schiaccerebbe
-accenti e colpi leggeri tutti sul campione piu' forte.
+velocity sceglie la registrazione (un colpo leggero non è un colpo forte
+più piano): scalarla cambierebbe il timbro, e sopra 100% schiaccerebbe
+accenti e colpi leggeri tutti sul campione più forte.
 
 Le impostazioni di Volume, Pan, Mute e Solo di ogni traccia vengono salvate
 nel file `.st` (blocco `Mixer <Nome traccia>:`) e ripristinate
@@ -3003,7 +3024,7 @@ automaticamente alla riapertura del progetto.
 Oltre al Volume di ogni singola traccia (18.1), la riga **Master** in fondo alla
 colonna delle tracce ha uno slider **Master** (0-200%, stessa scala e stessa convenzione: 100% =
 guadagno originale) che scala insieme il volume di **tutte** le tracce, in
-aggiunta al volume gia' impostato su ciascuna — utile per un aggiustamento
+aggiunta al volume già impostato su ciascuna — utile per un aggiustamento
 generale del livello senza dover toccare ogni traccia singolarmente. Come
 per Mute/Solo/Volume/Pan di traccia, una modifica al Master a riproduzione
 in corso riavvia automaticamente la riproduzione dalla posizione corrente
@@ -3032,8 +3053,8 @@ non per quelle che passano da un profilo NAM, che come le altre tracce
 vanno nell'amplificatore senza riverbero.
 
 Il pulsante FX ha il contorno azzurro quando la traccia ha riverbero, chorus
-o effetti della catena, e il suo suggerimento ne mostra i valori; e'
-azzurro pieno quando il pannello Effetti e' aperto su quella traccia. La
+o effetti della catena, e il suo suggerimento ne mostra i valori; è
+azzurro pieno quando il pannello Effetti è aperto su quella traccia. La
 traccia selezionata ha la testata appena tinta del suo colore.
 
 Sono gli effetti già presenti nel synth (fluidsynth): si sentono subito con
@@ -3083,7 +3104,7 @@ destra. Gli effetti disponibili, divisi per famiglia nel menu **+ Effetto**:
     l'inizio o la fine delle note, abbassa la soglia o allunga il rilascio.
   - **Riduzione rumore** (riduzione, soglia): toglie il fruscio costante
     (ventola, amplificatore, preamplificatore) anche mentre si suona, al
-    contrario del noise gate. Lo impara da solo dal tratto piu' silenzioso
+    contrario del noise gate. Lo impara da solo dal tratto più silenzioso
     della traccia (non dai silenzi digitali fra una clip e l'altra): basta
     che la ripresa abbia mezzo secondo di solo rumore, all'inizio o alla
     fine. Preset Leggera, Fruscio, Forte.
@@ -3454,6 +3475,9 @@ effetto è una **card** con:
 - le **manopole**, con il valore sotto; doppio click sul valore per
   tornare al predefinito.
 
+Finché la catena è vuota il pannello è più basso e al centro c'è **Aggiungi
+il primo effetto**.
+
 Nella testata del pannello:
 - **Loop** (10 s, da 2 a 30): aprendo il pannello viene scelto un tratto
   da risentire mentre regoli, che diventa anche il loop A-B del brano
@@ -3551,7 +3575,7 @@ Da sapere:
 
 ## 21. Plugin esterni (VST3, AU e LV2)
 
-SoundText puo' usare i **plugin audio installati sul computer**, sia come
+SoundText può usare i **plugin audio installati sul computer**, sia come
 **effetti** nella catena di una traccia o del master, sia come
 **strumenti virtuali** che suonano le note di una traccia al posto del
 SoundFont.
@@ -3573,11 +3597,11 @@ SoundFont.
   - **LSP Plugins**: compressori, equalizzatori, limiter e delay da studio
     (solo su Linux: non esistono versioni per Windows e macOS).
 - **VST2**: SoundText non li carica. pedalboard, la libreria che usa per i plugin, non li supporta e Steinberg non concede
-  piu' l'SDK. Su Windows e macOS [Carla](https://kx.studio/Applications:Carla) incapsula un VST2 come VST3; su Linux
+  più l'SDK. Su Windows e macOS [Carla](https://kx.studio/Applications:Carla) incapsula un VST2 come VST3; su Linux
   yabridge carica i VST2 di Windows.
 - **Audio Unit (AU)**: solo su macOS. SoundText li cerca in
   `/Library/Audio/Plug-Ins/Components` e `~/Library/Audio/Plug-Ins/Components`
-  (i file `.component`, quelli che installano anche GarageBand e Logic), piu'
+  (i file `.component`, quelli che installano anche GarageBand e Logic), più
   le cartelle aggiunte in **Suoni → Cartelle dei plugin VST3 e AU...**.
   Nell'elenco dei plugin hanno l'etichetta **AU** e si usano come i VST3:
   parametri, finestra del plugin, stato salvato nel brano. Nel file il
@@ -3621,7 +3645,7 @@ SoundFont.
   (attiva) lascia solo il VST3.
 
 - **LV2**: solo su Linux, e serve la libreria di sistema `lilv` (su
-  Debian/Ubuntu il pacchetto `liblilv-0-0`, gia' presente se sono
+  Debian/Ubuntu il pacchetto `liblilv-0-0`, già presente se sono
   installati Ardour, Carla o Guitarix). I plugin LV2 si trovano da soli.
   Per esempio, con `guitarix-lv2` si hanno decine di amplificatori e pedali.
 
@@ -3658,7 +3682,7 @@ ricerca per nome. La card del plugin ha:
 
 Nella finestra dei parametri, **Interfaccia del plugin...** apre la
 finestra grafica del plugin stesso (solo VST3). Quando la chiudi, le
-regolazioni fatte li' restano nel progetto.
+regolazioni fatte lì restano nel progetto.
 
 **Un plugin come strumento**: **Traccia → Strumento plugin → Scegli (VST3/LV2)...**,
 oppure il tasto destro sul nome della traccia. Scegli uno strumento
@@ -3670,7 +3694,7 @@ SoundFont scegli **Nessuno: usa il SoundFont**. Sotto il nome della
 traccia compare il nome del plugin.
 
 Alcuni plugin LV2 caricano un file: per esempio sfizz LV2 suona un
-**file SFZ**. Nella finestra dei parametri queste proprieta' hanno una
+**file SFZ**. Nella finestra dei parametri queste proprietà hanno una
 riga con **Sfoglia...** e **Togli**; il file scelto resta nel progetto.
 
 **Scarica e installa.** **Suoni → Scarica e installa...** apre
@@ -3746,7 +3770,7 @@ Altre cose che la finestra sa fare:
   SoundText. Valgono per le installazioni avviate da SoundText.
 
 **Strumento SFZ interno.** Un file `.sfz` (strumento campionato, come
-quelli di **Suoni → Scarica e installa...**) si puo' suonare anche senza
+quelli di **Suoni → Scarica e installa...**) si può suonare anche senza
 plugin: nell'elenco degli strumenti scegli **Strumento SFZ (interno)...**
 e poi il file. Lo suona la libreria del motore **sfizioso** (o di
 **sfizz**), che si installa una volta da **Suoni → Scarica e installa...**,
@@ -3789,7 +3813,7 @@ SoundFont, e il motivo finisce nel file di log (Aiuto). Alcuni plugin non
 si possono proprio caricare: nell'elenco compaiono in grigio, con il
 motivo accanto: passa il mouse sul nome per leggerlo (per esempio "non
 risponde", o un plugin che accetta solo audio mono). Un plugin che non ha
-risposto o si e' chiuso alla prima ricerca (succede con plugin grandi,
+risposto o si è chiuso alla prima ricerca (succede con plugin grandi,
 come Surge XT, su un computer lento) si riprova da solo alla ricerca
 seguente; per gli altri errori usa **Aggiorna elenco**.
 
@@ -3801,11 +3825,11 @@ seguente; per gli altri errori usa **Aggiorna elenco**.
 - l'export MIDI e MusicXML contiene le note, non il suono del plugin;
 - dei plugin LV2 si salvano i valori dei parametri e i file scelti, non
   il resto dello "stato" interno;
-- alla prima ricerca SoundText deve sapere che cosa e' ogni VST3: lo legge
+- alla prima ricerca SoundText deve sapere che cosa è ogni VST3: lo legge
   dal bundle quando il bundle lo dice (file `moduleinfo.json`, come in
-  Dexed, Airwindows e LSP), altrimenti carica il plugin una volta, e puo'
-  volerci un po'; intanto la finestra mostra gia' i plugin noti. Poi l'elenco si ricorda finche' un plugin non cambia
-  (**Aggiorna elenco** rifa' la ricerca).
+  Dexed, Airwindows e LSP), altrimenti carica il plugin una volta, e può
+  volerci un po'; intanto la finestra mostra già i plugin noti. Poi l'elenco si ricorda finché un plugin non cambia
+  (**Aggiorna elenco** rifà la ricerca).
 
 ## 22. Re-amping: un simulatore esterno
 
@@ -3877,12 +3901,12 @@ audio virtuale, o registrando in un altro programma e importando il file).
 
 Menu **Traccia → Suona con la tastiera in questa traccia...** (anche come
 voce "Suona con la tastiera..." del menu **⋯** della traccia, e come
-"Suona con la tastiera (in questo pattern)" nel dialogo **Componi →
+**Suona con la tastiera...** nel dialogo **Componi →
 Gestisci libreria pattern**): registra una performance suonata dal vivo con
 la tastiera del computer — usata come se fosse un piccolo strumento
 musicale — e la converte in notazione, con lo stesso flusso finale
-(anteprima modificabile, "Ascolta anteprima", Ok/Annulla) del dialogo di
-importazione audio (sezione 25), di cui e' il pendant "strumento suonato
+(anteprima modificabile, **▶ Ascolta**, Inserisci/Annulla) del dialogo di
+importazione audio (sezione 25), di cui è il pendant "strumento suonato
 dal vivo" invece che "audio registrato/caricato".
 
 - **Disposizione tastiera** (layout italiano): tre righe di 12 tasti
@@ -3890,7 +3914,7 @@ dal vivo" invece che "audio registrato/caricato".
   partire da Do — riga numerica (`1`...`0`, `'`, `ì`) sull'ottava scelta col
   selettore "Ottava" del dialogo, riga `Q`...`P`, `è`, `+` un'ottava sopra,
   riga `A`...`L`, `ò`, `à`, `ù` due ottave sopra. La legenda esatta (con
-  l'ottava effettiva di ciascuna riga) e' sempre visibile nel dialogo.
+  l'ottava effettiva di ciascuna riga) è sempre visibile nel dialogo.
 - **Indipendenza dalla lingua della tastiera**: le note (tre righe sopra) e
   la fila qualità accordi (`Z X C V B N M , . /`, sezione successiva) sono
   agganciate alla POSIZIONE fisica del tasto premuto, non al carattere che
@@ -3983,25 +4007,24 @@ dal vivo" invece che "audio registrato/caricato".
   quello destro di Ctrl/Alt/Maiusc, quindi questi rispondono a Ctrl/Alt/
   Maiusc in generale (qualunque lato), non solo alla copia sinistra
   descritta sopra.
-- **Traccia percussiva**: se lo strumento di destinazione e' percussivo, le
+- **Traccia percussiva**: se lo strumento di destinazione è percussivo, le
   tre righe fisiche (numerica, Q, A - le stesse usate per le note, vedi
   sopra) suonano invece i 36 identificatori percussivi elencati nella
   sezione 12, nello stesso ordine con cui compaiono nella legenda del
   dialogo (che mostra a video quale tasto produce quale suono), senza
   ottava.
-- **Feedback sonoro immediato**: mentre si registra o si preme "Suona"
-  (prova senza registrare), ogni tasto premuto si sente subito, sintetizzato
+- **Feedback sonoro immediato**: mentre si registra o si preme **Suona senza registrare**, ogni tasto premuto si sente subito, sintetizzato
   in tempo reale con lo strumento di destinazione — a differenza del resto
   della riproduzione dell'app, sempre offline (vedi sezione 3), qui serve
   latenza minima. Se la traccia ha uno strumento plugin (Strumento SFZ
-  interno, LV2 o VST3), i tasti li suona quello, con il suono che avra' la
+  interno, LV2 o VST3), i tasti li suona quello, con il suono che avrà la
   traccia; lo strumento si comincia a caricare all'apertura del dialogo e,
   se non si apre, si usa il SoundFont (il dialogo lo segnala). Se la libreria FluidSynth o un SoundFont non sono disponibili, si
-  puo' comunque registrare/suonare, semplicemente senza sentire i tasti (il
+  può comunque registrare/suonare, semplicemente senza sentire i tasti (il
   dialogo lo segnala).
 - **Tempo, Metrica, Metronomo e Quantizzazione**: stessi controlli e stesso
   significato del dialogo di importazione audio (sezione 25) — il
-  metronomo (sezione 3.3) e' particolarmente utile qui per suonare a tempo
+  metronomo (sezione 3.3) è particolarmente utile qui per suonare a tempo
   prima della quantizzazione.
 - **Tonalità**: mostra la tonalità del progetto (sezione 8.3) già
   all'apertura del dialogo, e si può cambiare direttamente da qui — stesso
@@ -4009,53 +4032,53 @@ dal vivo" invece che "audio registrato/caricato".
   nel dialogo si riflette anche nella toolbar una volta chiuso il dialogo, e
   viceversa. Cambiarla aggiorna subito il layout "Scala della tonalità" (vedi
   sotto), se attivo.
-- **Layout**: selettore della disposizione dei tasti-nota, disattivo se lo
-  strumento e' percussivo (le percussioni usano sempre i tasti `1`-`9`).
-  Si puo' cambiare anche a registrazione o prova gia' in corso, come l'Ottava.
+- **Disposizione**: selettore della disposizione dei tasti-nota, disattivo se lo
+  strumento è percussivo (le percussioni usano sempre i tasti `1`-`9`).
+  Si può cambiare anche a registrazione o prova già in corso, come l'Ottava.
   Opzioni disponibili:
   - **Cromatica** (predefinita): comportamento descritto sopra, 12 semitoni
     per riga, 3 ottave totali.
-  - **Scala della tonalita' (diatonica/pentatonica/blues)**: richiede una
-    tonalita' impostata nella toolbar principale (sezione 8.3) — se non
+  - **Scala della tonalità (diatonica/pentatonica/blues)**: richiede una
+    tonalità impostata nella toolbar principale (sezione 8.3) — se non
     impostata (o non valida), ricade automaticamente sulla cromatica, senza
     bloccare la selezione. Ogni riga di tasti percorre solo le note della
-    scala scelta invece delle 12 cromatiche, cosi' i tasti suonano sempre
-    "in tonalita'", utile per improvvisare senza dover scegliere a orecchio
+    scala scelta invece delle 12 cromatiche, così i tasti suonano sempre
+    "in tonalità", utile per improvvisare senza dover scegliere a orecchio
     le note giuste: **diatonica** usa le 7 note della scala maggiore o
-    minore naturale della tonalita'; **pentatonica** le sue 5 note maggiori
-    o minori (piu' "sicura" per l'improvvisazione, quasi impossibile suonare
+    minore naturale della tonalità; **pentatonica** le sue 5 note maggiori
+    o minori (più "sicura" per l'improvvisazione, quasi impossibile suonare
     una nota stonata); **blues** le 6 note della scala blues (pentatonica
     minore + quinta diminuita di passaggio), sempre le stesse a partire dalla
-    tonica indipendentemente dal modo maggiore/minore. Piu' corta e' la
-    scala, piu' ottave copre la tastiera con gli stessi 12 tasti per riga
+    tonica indipendentemente dal modo maggiore/minore. Più corta è la
+    scala, più ottave copre la tastiera con gli stessi 12 tasti per riga
     (la diatonica arriva a ~3,6 ottave, la blues a ~3,8, la pentatonica a
     ~4,2).
   - **Jankó (isomorfa)**: disposizione a toni interi alternati tra le righe
     (riga numerica e riga A suonano le stesse note, la riga Q le note
-    intermedie un semitono sopra), indipendente dalla tonalita': una data
+    intermedie un semitono sopra), indipendente dalla tonalità: una data
     forma di accordo/intervallo suona sempre identica ovunque sulla
-    tastiera, comoda per chi la conosce gia' da altri strumenti/software.
-    Copre 2 ottave piene (meno della cromatica): e' il prezzo
+    tastiera, comoda per chi la conosce già da altri strumenti/software.
+    Copre 2 ottave piene (meno della cromatica): è il prezzo
     dell'isomorfismo, non un difetto.
-- **"Ascolta anche le altre tracce" (rispetta Solo/Mute)**: casella
+- **Con le altre tracce** (rispetta Solo/Mute): casella
   facoltativa (non spuntata di default). Se spuntata, sia mentre si suona
   dal vivo (Registra/Suona) sia mentre si riascolta l'anteprima registrata
   si sentono anche le altre tracce del progetto, con lo stesso stato
   Solo/Mute che hanno in quel momento nel mixer — utile per suonare o
   valutare la nuova parte nel contesto dell'arrangiamento invece che in
   isolamento. La traccia di destinazione stessa non viene mai duplicata: se
-  il dialogo e' stato aperto per una traccia gia' esistente, il suo
-  contenuto attuale resta escluso dall'ascolto di sottofondo, cosi' non si
+  il dialogo è stato aperto per una traccia già esistente, il suo
+  contenuto attuale resta escluso dall'ascolto di sottofondo, così non si
   sovrappone a quanto si sta registrando/riascoltando al suo posto. Se non
   spuntata: comportamento di sempre, si sente solo lo strumento corrente.
-  La casella e' disattivata durante la registrazione/prova stessa (va
+  La casella è disattivata durante la registrazione/prova stessa (va
   decisa prima di premere Registra o Suona).
-- **Registra** avvia/ferma la cattura della performance; **Suona** la prova
-  senza registrare nulla. Fermare la registrazione genera l'anteprima
-  testuale quantizzata, modificabile e riascoltabile come nell'importazione
-  audio, prima di confermare con Ok. Nella traccia (a differenza dei
+- **Registra** avvia/ferma la cattura della performance; **Suona senza
+  registrare** la prova soltanto. Fermare la registrazione genera l'anteprima
+  quantizzata, disegnata e (con **Modifica come testo**) modificabile, riascoltabile come nell'importazione
+  audio, prima di confermare con Inserisci. Nella traccia (a differenza dei
   pattern, dove sostituisce sempre il corpo) il risultato viene accodato al
-  contenuto gia' presente invece di sovrascriverlo, per non perdere musica
+  contenuto già presente invece di sovrascriverlo, per non perdere musica
   scritta a mano o importata in precedenza.
 
 ### Tastiera MIDI
@@ -4100,11 +4123,11 @@ programma.
 
 ## 24. Tracce audio (voce, chitarra, tastiera registrate)
 
-Oltre alle tracce con notazione, un brano puo' contenere **tracce audio**:
+Oltre alle tracce con notazione, un brano può contenere **tracce audio**:
 file audio veri (una voce registrata al microfono, una chitarra elettrica
 o una tastiera collegate con il jack alla scheda audio) che suonano insieme
 alle altre tracce. A differenza dell'importazione audio (25) il file
-**non viene convertito in note**: si sente cosi' com'e'.
+**non viene convertito in note**: si sente così com'è.
 
 Una traccia audio si riempie in due modi: **registrando** direttamente in
 SoundText mentre suona il resto del brano (vedi "Registrare" qui sotto),
@@ -4120,18 +4143,18 @@ oppure **importando** file registrati con un altro programma.
   oppure tasto destro → **Importa file audio qui...** per metterla in un
   punto preciso. I `.wav` si leggono sempre (anche a 32 bit float); mp3,
   m4a, flac, ogg e aiff li legge il decodificatore di Qt Multimedia
-  incluso in PySide6 (o `ffmpeg`, se c'e'), e si ricampionano a 48 kHz
+  incluso in PySide6 (o `ffmpeg`, se c'è), e si ricampionano a 48 kHz
   senza perdite sugli acuti.
-- **Clip nella vista Struttura brano**: ogni clip e' un box con la forma
+- **Clip nella vista Struttura brano**: ogni clip è un box con la forma
   d'onda, largo quanto la parte del file che suona. Si trascina come i box
   di notazione (agganciandosi al beat); doppio click per rinominarla; tasto
   destro per Play (anteprima della sola clip), Rinomina, **Guadagno clip
   (dB)**, Duplica, Taglia/Copia/Incolla (una clip audio si incolla solo in
   una traccia audio) ed Elimina. Tutto si annulla con Ctrl+Z.
 - **Tagliare inizio e fine**: porta il mouse su un bordo del box (il
-  cursore diventa ↔) e trascinalo. L'audio resta dov'e' nel tempo: si
+  cursore diventa ↔) e trascinalo. L'audio resta dov'è nel tempo: si
   nasconde (o si ritrova) solo l'inizio o la fine del file. Il taglio si
-  aggancia al sedicesimo (1/4 di beat); tenendo premuto **Shift** e' libero.
+  aggancia al sedicesimo (1/4 di beat); tenendo premuto **Shift** è libero.
   Trascinando il bordo sinistro verso sinistra si ritrova anche l'audio
   registrato durante il conteggio (utile per una nota d'attacco suonata in
   anticipo). Per valori esatti: tasto destro → **Taglio preciso
@@ -4139,22 +4162,22 @@ oppure **importando** file registrati con un altro programma.
 - **Dividere una clip**: tasto destro nel punto in cui dividerla →
   **Dividi qui**: diventa due clip consecutive dello stesso file, che si
   possono spostare, tagliare o eliminare separatamente (per esempio per
-  togliere un errore a meta' ripresa).
+  togliere un errore a metà ripresa).
 - **Dissolvenze**: con il mouse sul box compaiono due maniglie bianche
   agli angoli in alto; trascina quella di sinistra verso destra per la
   dissolvenza in entrata, quella di destra verso sinistra per quella in
   uscita. La forma d'onda e una curva scura mostrano l'effetto. Per valori
   esatti e per la forma (**Lineare** o **Equal power**, senza calo di volume
-  a meta', adatta alle dissolvenze incrociate): tasto destro →
+  a metà, adatta alle dissolvenze incrociate): tasto destro →
   **Dissolvenze...**. Anche senza dissolvenze, ogni bordo di clip ha una
-  microdissolvenza di 5 ms che toglie il clic di un taglio a meta' di un
+  microdissolvenza di 5 ms che toglie il clic di un taglio a metà di un
   suono (anche nel punto di una divisione).
 - **Quantizza l'audio...** (tasto destro): per una ripresa suonata un po'
   fuori tempo (batteria, chitarra ritmica). SoundText trova gli attacchi,
   taglia la clip poco prima di ognuno e sposta i pezzi verso la griglia
   scelta, con **Forza**, **Finestra** e **Swing** come per le note (vedi
   "Regola la quantizzazione"). Dove un pezzo spostato finisce sopra il
-  successivo si accorcia fino a li', con una dissolvenza incrociata breve;
+  successivo si accorcia fino a lì, con una dissolvenza incrociata breve;
   dove si apre un vuoto resta silenzio. Il file non cambia, e un solo
   Ctrl+Z annulla tutto.
 - **Rimuovi i silenzi...** (tasto destro): per una ripresa con lunghe pause
@@ -4175,13 +4198,13 @@ oppure **importando** file registrati con un altro programma.
   desktop usa Alt+trascina per spostare le finestre (succede su alcuni
   desktop Linux), usa **Ctrl+Alt+trascina**.
 - **Normalizza (picco a −1 dB)** (tasto destro): imposta il guadagno della
-  clip perche' il suo picco arrivi a −1 dB.
+  clip perché il suo picco arrivi a −1 dB.
 - **Dissolvenza incrociata automatica**: dove una clip comincia prima che
   la precedente della stessa traccia finisca, le due si incrociano per
-  tutta la sovrapposizione (a potenza costante), e la zona e' disegnata a
+  tutta la sovrapposizione (a potenza costante), e la zona è disegnata a
   X. Vale per sovrapposizioni fino a 2 secondi: oltre, le due clip suonano
   insieme (come con **Tienile entrambe** dopo una registrazione). Una
-  dissolvenza della clip piu' lunga resta la sua.
+  dissolvenza della clip più lunga resta la sua.
 - **Ripeti in loop**: **Ctrl+trascina il bordo destro** di una clip e la
   clip si ripete fin dove arrivi (una linea segna ogni giro); trascinando
   di nuovo il bordo destro si allunga o si accorcia la ripetizione. Dal
@@ -4189,13 +4212,13 @@ oppure **importando** file registrati con un altro programma.
   ripetizione**. Dividere una clip che si ripete toglie la ripetizione.
 - **Curva del volume** dentro la clip: **Ctrl+clic** sulla clip aggiunge un
   punto (o tasto destro → **Curva del volume: punto qui**); trascina i punti
-  su e giu' (lo 0 dB si aggancia), **doppio clic** su un punto lo toglie,
+  su e giù (lo 0 dB si aggancia), **doppio clic** su un punto lo toglie,
   **Togli la curva del volume** le toglie tutte. Fra un punto e l'altro il
   volume cambia gradualmente; la forma d'onda lo mostra. I punti restano
   sull'audio a cui si riferiscono anche tagliando o dividendo la clip.
 - **Editor della clip...** (tasto destro): una finestra con la forma d'onda
   grande. La rotella fa lo zoom (fino al singolo campione), Shift+rotella
-  scorre; trascinando si sceglie un tratto, che si puo' **ascoltare**,
+  scorre; trascinando si sceglie un tratto, che si può **ascoltare**,
   **silenziare**, **attenuare** di qualche dB, riportare com'era (**Togli
   le modifiche nel tratto**) o staccare dal resto (**Dividi ai bordi del
   tratto**). Silenziare e attenuare scrivono la curva del volume: il file
@@ -4203,28 +4226,28 @@ oppure **importando** file registrati con un altro programma.
 - **Silenzia clip** (tasto destro): la clip resta al suo posto, disegnata in
   grigio, ma non suona; si riattiva con la stessa voce.
 - **Trasponi...** (tasto destro): alza o abbassa la clip di qualche
-  semitono senza cambiarne la velocita'. Accetta i decimali (0,1 = 10 cent),
+  semitono senza cambiarne la velocità. Accetta i decimali (0,1 = 10 cent),
   per correggere una ripresa un po' scordata.
 - **Controlla l'accordatura...** (tasto destro): misura di quanti cent la
-  clip e' sopra o sotto il La a 440 Hz e, se si sente, propone di
+  clip è sopra o sotto il La a 440 Hz e, se si sente, propone di
   correggerla tutta con Trasponi. Lo stesso controllo parte da solo dopo
-  ogni registrazione, e tace se la ripresa e' intonata o se e' batteria.
+  ogni registrazione, e tace se la ripresa è intonata o se è batteria.
 - **Suona al contrario** e **Inverti la fase** (tasto destro): la clip
   suona dalla fine all'inizio, o con la fase rovesciata (per due microfoni
   sullo stesso strumento che si cancellano a vicenda). Dividere e tagliare
   una clip al contrario segue quello che si sente.
 - **Canale** (tasto destro, solo per i file stereo): **Solo sinistro**,
   **Solo destro** o **Mono (somma dei due)**, per esempio quando la
-  chitarra e' entrata solo nell'ingresso 1 di una ripresa stereo.
+  chitarra è entrata solo nell'ingresso 1 di una ripresa stereo.
 - **Correggi l'intonazione...** (tasto destro): ogni nota si avvicina alla
-  nota piu' vicina della scala del brano (Tonalita'; se non e' impostata,
+  nota più vicina della scala del brano (Tonalità; se non è impostata,
   stimata dalle note), di quanto dice la forza: 100% esattamente sulla
-  nota, 50% a meta' strada. Lavora nota per nota, quindi vibrato e
+  nota, 50% a metà strada. Lavora nota per nota, quindi vibrato e
   inflessioni restano. Il file non cambia; la prima volta la clip si
   prepara per qualche secondo.
-- **Tonalita' del brano da questa traccia...** (menu **⋯** della traccia
-  audio): riconosce gli accordi della traccia e propone la tonalita' che
-  ne viene come tonalita' del brano, utile al giro armonico e alla melodia.
+- **Tonalità del brano da questa traccia...** (menu **⋯** della traccia
+  audio): riconosce gli accordi della traccia e propone la tonalità che
+  ne viene come tonalità del brano, utile al giro armonico e alla melodia.
   Tutte queste voci non toccano il file e si annullano con Ctrl+Z.
 - **Converti in notazione...** (tasto destro su una clip): trasforma in note
   la parte che suona della clip, con lo stesso motore di "Importa audio"
@@ -4237,21 +4260,21 @@ oppure **importando** file registrati con un altro programma.
   accordi, quantizzazione), in **una sola** traccia di note con un box per
   clip, alla posizione della clip e con il suo nome. Le clip silenziate
   vengono saltate. Il risultato va in una nuova traccia oppure, con
-  **Aggiungi alla traccia**, in una traccia di note esistente: dove c'e'
-  gia' un box, quello nuovo va nello spazio libero piu' vicino.
+  **Aggiungi alla traccia**, in una traccia di note esistente: dove c'è
+  già un box, quello nuovo va nello spazio libero più vicino.
   La nuova traccia di note **ricorda da quale traccia audio viene** e con
   quali scelte (nel file, dalla versione 2.10 del formato). Dopo una
   modifica all'audio (silenzi tolti, quantizzazione, una ripresa nuova)
   basta **Riconverti da 'Nome'** dal menu **⋯** della traccia di note, o
   **Riconverti le tracce collegate** da quello della traccia audio: la
-  conversione si rifa' con le stesse scelte e i box nuovi prendono il posto
+  conversione si rifà con le stesse scelte e i box nuovi prendono il posto
   dei vecchi (Ctrl+Z riporta quelli di prima, comprese le modifiche fatte a
   mano). Per cambiare le scelte, riapri **Converti la traccia in
   notazione...**: propone la traccia collegata con la destinazione
   **Sostituisci il contenuto della traccia**. I box aggiunti con **Aggiungi
   alla traccia** non creano il collegamento.
 - **Melodia e accordi insieme**: nella conversione della traccia, con
-  **Melodia** si puo' spuntare **Anche gli accordi, in un'altra traccia
+  **Melodia** si può spuntare **Anche gli accordi, in un'altra traccia
   nuova**: dalla stessa ripresa (voce e chitarra, un brano intero) escono
   in un passaggio solo due tracce, la melodia e gli accordi.
 - **Nell'editor classico** una traccia audio mostra, in sola lettura,
@@ -4262,15 +4285,15 @@ oppure **importando** file registrati con un altro programma.
   registrata in SoundText **segue il tempo del brano**: se cambi il BPM si
   allunga o si accorcia (time-stretch, senza cambiare l'intonazione) e resta
   a tempo. Un file importato invece dura gli stessi secondi; tasto destro →
-  **Segui il tempo del brano** per farlo seguire da li' in poi. Fa eccezione
+  **Segui il tempo del brano** per farlo seguire da lì in poi. Fa eccezione
   un WAV che porta scritto il suo tempo (i WAV esportati da SoundText, i
   loop delle altre DAW, nel blocco "acid"): segue subito il tempo del brano
   e dura le stesse battute, per esempio un box di 4 battute esportato a 126
   BPM e importato in un brano a 120. Se l'allungamento supera il 25% la
   barra di stato lo avverte. Se il tempo
   cambia dentro la clip (per esempio dopo **Ricava il tempo dalla
-  ripresa**), ogni tratto segue il tempo della sua battuta. **Velocita' (time-stretch)...** la cambia a mano, in
-  percentuale; il box mostra la velocita' quando non e' 100%. Il primo
+  ripresa**), ogni tratto segue il tempo della sua battuta. **Velocità (time-stretch)...** la cambia a mano, in
+  percentuale; il box mostra la velocità quando non è 100%. Il primo
   ascolto di una clip stirata richiede qualche secondo, poi resta in
   memoria.
 - **Ricava il tempo dalla ripresa...** (tasto destro su una clip): per chi
@@ -4279,11 +4302,11 @@ oppure **importando** file registrati con un altro programma.
   scegli la battuta su cui cade il primo battito e **Applica il tempo**: il
   brano prende un cambio di tempo per battuta (riga `Tempo:` del file, con un
   decimale, per esempio `101.4`) e la
-  clip si sposta perche' i battiti cadano sui beat. Dopo la ripresa torna il
+  clip si sposta perché i battiti cadano sui beat. Dopo la ripresa torna il
   tempo di prima. Le note scritte, il metronomo, i generatori e la
   conversione in notazione della ripresa seguono quel tempo. Il primo
-  battito suonato e' preso come inizio di battuta; nelle metriche composte
-  (6/8, 12/8) il battito e' la semiminima puntata. In alternativa,
+  battito suonato è preso come inizio di battuta; nelle metriche composte
+  (6/8, 12/8) il battito è la semiminima puntata. In alternativa,
   **Tempo fisso, la ripresa si adatta**: il brano resta al tempo scelto e
   la ripresa si divide a ogni battuta, con ogni pezzo allungato o
   accorciato per durare una battuta giusta (dissolvenze incrociate di
@@ -4299,26 +4322,26 @@ qui...** (parte da quel punto). Si apre il dialogo di registrazione:
 - **Scheda audio**: l'ingresso da cui registrare (su Windows compaiono
   prima i driver a bassa latenza, ASIO e WASAPI). Viene ricordato.
 - **Cosa registri**: Voce/microfono, Chitarra o basso (jack), Tastiera
-  (uscita line). Sceglie l'ingresso piu' probabile e spiega cosa impostare
+  (uscita line). Sceglie l'ingresso più probabile e spiega cosa impostare
   sulla scheda: phantom +48V per un microfono a condensatore, ingresso
   INST/Hi-Z per la chitarra (si registra il suono pulito, senza
   amplificatore), ingressi 1+2 su LINE per una tastiera stereo.
 - **Ingresso**: un ingresso mono (1, 2, ...) o una coppia stereo (1+2).
   Tipo di sorgente e ingresso restano salvati nella traccia.
-- **Livello**: il misuratore si muove appena il dialogo e' aperto: regola
-  il gain sulla scheda audio perche' le parti piu' forti arrivino verso
+- **Livello**: il misuratore si muove appena il dialogo è aperto: regola
+  il gain sulla scheda audio perché le parti più forti arrivino verso
   -12/-6 dB senza accendere la spia rossa (saturazione).
 - **Accordatore**: sotto il misuratore, la nota che arriva dall'ingresso e
-  di quanti cent e' sopra o sotto quella giusta (La a 440 Hz), in verde
-  quando e' intonata entro 5 cent. Suona una nota alla volta.
+  di quanti cent è sopra o sotto quella giusta (La a 440 Hz), in verde
+  quando è intonata entro 5 cent. Suona una nota alla volta.
 - **Parti da**: posizione corrente, inizio del loop A (se impostato) o
   inizio del brano.
 - **Conteggio** (0-4 battute di click prima che parta il brano) e
   **Metronomo durante la ripresa**. Il click continua anche oltre la fine
-  del brano, quindi si puo' registrare anche in un brano ancora vuoto.
-- **Ascolta le clip gia' presenti in questa traccia**: toglilo per rifare
+  del brano, quindi si può registrare anche in un brano ancora vuoto.
+- **Ascolta le clip già presenti in questa traccia**: toglilo per rifare
   una parte senza sentire la ripresa precedente.
-- **Compensazione latenza**: la latenza dichiarata dalla scheda viene gia'
+- **Compensazione latenza**: la latenza dichiarata dalla scheda viene già
   compensata; se la ripresa risulta comunque in ritardo rispetto al brano,
   aumenta questo valore (in anticipo: diminuiscilo). Viene ricordato per
   ogni scheda. **Calibra...** lo misura da solo: collega con un cavo
@@ -4328,31 +4351,31 @@ qui...** (parte da quel punto). Si apre il dialogo di registrazione:
   le impostazioni di buffer/latenza del driver).
 
 **● Registra** prepara la base (il brano come in riproduzione, senza
-SoundFont solo tracce audio e metronomo), fa il conteggio e registra finche'
-non premi **■ Stop**. Il dialogo mostra durata e picco della ripresa (e
-avvisa se e' saturata): **Tieni la ripresa** la aggiunge alla traccia come
+SoundFont solo tracce audio e metronomo), fa il conteggio e registra finché
+non premi **■ Ferma**. Il dialogo mostra durata e picco della ripresa (e
+avvisa se è saturata): **Tieni la ripresa** la aggiunge alla traccia come
 clip al punto di partenza; **Registra** di nuovo la sostituisce. Se la
-ripresa si sovrappone a clip gia' presenti, SoundText chiede cosa farne:
+ripresa si sovrappone a clip già presenti, SoundText chiede cosa farne:
 **Come nuova ripresa** (proposta: la clip tiene tutte le riprese e si sceglie
 dopo), **Sostituisci** (elimina le clip sotto) o **Tienile entrambe**
 (suonano insieme).
 
-**Modalita'** (con i punti A e B del loop impostati, menu **Riproduzione →
+**Modalità** (con i punti A e B del loop impostati, menu **Riproduzione →
 Loop**):
-- **In loop fra A e B**: il tratto A-B si ripete senza fermarsi finche' non
-  premi Stop (il conteggio solo all'inizio). Si registra un file solo, e
+- **In loop fra A e B**: il tratto A-B si ripete senza fermarsi finché non
+  premi Ferma (il conteggio solo all'inizio). Si registra un file solo, e
   ogni giro completo diventa una ripresa della stessa clip ("Giro 1",
-  "Giro 2"...); resta attivo l'ultimo. Un giro interrotto dallo Stop non
+  "Giro 2"...); resta attivo l'ultimo. Un giro interrotto da Ferma non
   conta.
 - **Punch-in fra A e B**: il brano suona dal **pre-roll** (le battute
   scelte prima di A), ma della ripresa si tiene solo il tratto A-B, con
-  dissolvenze brevi ai due capi. Va come nuova ripresa della clip che c'e'
-  li': la clip si divide in A e in B e solo quel tratto riceve la ripresa,
+  dissolvenze brevi ai due capi. Va come nuova ripresa della clip che c'è
+  lì: la clip si divide in A e in B e solo quel tratto riceve la ripresa,
   quindi l'originale resta sempre disponibile. La registrazione si ferma
-  da sola un secondo dopo B. Una ripresa normale piu' lunga della clip su
+  da sola un secondo dopo B. Una ripresa normale più lunga della clip su
   cui va la allunga (fino alla clip successiva).
 
-**Riprese di una clip**: una clip con piu' riprese mostra nel box quale
+**Riprese di una clip**: una clip con più riprese mostra nel box quale
 suona (es. `[2/3]`); tasto destro → **Riprese** per sceglierne un'altra,
 **Comping...** o **Tieni solo la ripresa attiva** (i file delle altre
 restano nella cartella del progetto).
@@ -4363,28 +4386,28 @@ al sedicesimo; Shift: libero), un click la sceglie per tutto il tratto sotto
 il mouse. La riga **Comp** in cima mostra il risultato, **▶ Ascolta il
 comp** lo fa sentire. **Applica il comp** divide la clip nei tratti scelti,
 con una dissolvenza incrociata di 10 ms in ogni punto di cambio; ogni tratto
-tiene tutte le riprese, cosi' il comping si puo' rifare. Un solo Ctrl+Z lo
+tiene tutte le riprese, così il comping si può rifare. Un solo Ctrl+Z lo
 annulla.
 
 Per sentirti mentre suoni usa il **monitoraggio diretto** della scheda audio
-(manopola o tasto "direct monitor"): e' senza ritardo. SoundText manda in
+(manopola o tasto "direct monitor"): è senza ritardo. SoundText manda in
 cuffia solo il brano. Il file della ripresa contiene anche il conteggio,
 nascosto dal taglio iniziale della clip (trascinando il bordo sinistro lo si
-puo' ritrovare).
+può ritrovare).
 
 ### Dove finiscono i file
 
 Le riprese e i file importati (di cui SoundText fa una copia a 48 kHz, la
 stessa frequenza della riproduzione: l'originale non viene mai toccato)
 finiscono nella cartella **`<NomeProgetto>_audio/`**, accanto al file `.st`.
-Se il progetto non e' ancora stato salvato vanno nella cartella di recupero
+Se il progetto non è ancora stato salvato vanno nella cartella di recupero
 di SoundText, che un riavvio del computer non svuota, e il primo salvataggio
 li copia nella cartella del progetto. Quelli di un progetto mai salvato e non
-piu' recuperabile si tolgono da soli dopo 30 giorni. **Salva con nome** copia i file
+più recuperabile si tolgono da soli dopo 30 giorni. **Salva con nome** copia i file
 audio nella cartella del nuovo progetto. Per spostare un progetto su un
 altro computer copia insieme il file `.st` e la sua cartella `_audio`.
 
-Nel file `.st` una clip e' scritta cosi' (percorso relativo al file):
+Nel file `.st` una clip è scritta così (percorso relativo al file):
 
 ```
 Audio Voce "Strofa" |8:
@@ -4393,9 +4416,9 @@ Audio Voce "Strofa" |8:
 Traccia Voce [Audio]:
 ```
 
-`|8` e' il beat di inizio; `trim` sono i secondi saltati all'inizio e alla
+`|8` è il beat di inizio; `trim` sono i secondi saltati all'inizio e alla
 fine del file, `gain` il guadagno della clip in dB (entrambi facoltativi).
-Se un file non si trova piu' la clip resta nel progetto, disegnata in rosso,
+Se un file non si trova più la clip resta nel progetto, disegnata in rosso,
 e non suona: tasto destro → **Ritrova file...** per indicarlo di nuovo.
 
 **Congela in audio** (menu della traccia, anche per le tracce di note): la
@@ -4403,7 +4426,7 @@ traccia diventa una clip audio in una traccia nuova "Nome (congelata)",
 calcolata una volta sola come si sente in Solo (note, strumento plugin o
 SFZ, effetti, NAM, volume e pan). La traccia di partenza resta nel brano,
 silenziata e con ❄ sotto il nome; **Scongela** toglie la traccia audio e la
-fa tornare a suonare. Serve sui computer lenti: il Play non ricalcola piu'
+fa tornare a suonare. Serve sui computer lenti: il Play non ricalcola più
 le tracce pesanti.
 
 **Cache su disco**: le tracce elaborate dagli effetti, gli strumenti plugin
@@ -4456,13 +4479,13 @@ si ricalcola al prossimo ascolto.
   messaggio lo ricorda.
 - Salvataggio ed esportazioni propongono come nome del file quello del
   progetto (le esportazioni di una sola traccia quello della traccia), nella
-  cartella in cui il progetto e' salvato.
+  cartella in cui il progetto è salvato.
 
 ## 25. Importazione audio (voce/microfono/file)
 
 Menu **Traccia → Importa in questa traccia → Audio → notazione (microfono o file)...**
 (anche dal menu **⋯** della traccia, voce "Importa audio → note...", e
-come "Importa audio (in questo pattern)" nel dialogo **Componi →
+come **Importa audio...** nel dialogo **Componi →
 Gestisci libreria pattern**, per catturare direttamente un pattern
 riutilizzabile invece che una traccia): converte un'idea musicale
 catturata via microfono o file audio (`.wav`/`.mp3`/`.m4a`) direttamente
@@ -4470,7 +4493,7 @@ in notazione testuale, inserita nella traccia (o nel corpo del pattern)
 dopo un'anteprima testuale e un ascolto opzionale.
 
 La finestra procede in tre passi: **1. Cosa riconoscere** (Melodia,
-Percussioni o Accordi, con sotto solo le opzioni di quella modalita'),
+Percussioni o Accordi, con sotto solo le opzioni di quella modalità),
 **2. Audio** (registrazione o file, tempo e metrica) e **3. Risultato**.
 
 - **Sorgente**: pulsante di registrazione (Start/Stop) dal microfono,
@@ -4481,35 +4504,35 @@ Percussioni o Accordi, con sotto solo le opzioni di quella modalita'),
   della prima nota resta una pausa). Senza metronomo la trascrizione parte
   dalla prima nota, qualunque sia il momento in cui hai premuto Registra. Il microfono richiede
   `libportaudio2` installato a livello di sistema su Linux (capitolo 30); i file mp3, m4a, flac e ogg li legge il decodificatore
-  di Qt Multimedia, gia' incluso in PySide6 (o `ffmpeg`, se il PySide6
+  di Qt Multimedia, già incluso in PySide6 (o `ffmpeg`, se il PySide6
   della distribuzione non lo include). Se manca qualcosa il dialogo lo
   segnala con un messaggio esplicito invece di fallire silenziosamente.
 - **Quantizzazione**: selettore con Off, 1/4, 1/8, 1/16 (predefinito),
-  1/32, piu' una casella "Ternario" (terzine 8T/16T) abilitata solo per
+  1/32, più una casella "Ternario" (terzine 8T/16T) abilitata solo per
   1/8 e 1/16. "Off" non introduce un nuovo tipo di timing libero: usa
   internamente una griglia finissima (1/64), sotto la soglia di
   quantizzazione percepibile, restando comunque dentro la normale
   sintassi `N:`. L'ultima combinazione usata viene ricordata alla
   riapertura del dialogo.
-- **Regola la quantizzazione** (sotto la griglia, chiuso di base; c'e'
+- **Regola la quantizzazione** (sotto la griglia, chiuso di base; c'è
   anche in "Suona con la tastiera" e in "Converti la traccia in
   notazione"), per chi suona impreciso senza voler perdere il suo modo di
   suonare:
   - **Forza**: di quanto ogni nota si sposta verso la griglia (100% =
-    tutta, 50% = a meta' strada);
+    tutta, 50% = a metà strada);
   - **Finestra**: si correggono solo le note vicine alla griglia; quelle
-    piu' lontane (anticipi e ritardi voluti) restano dove sono;
+    più lontane (anticipi e ritardi voluti) restano dove sono;
   - **Swing** (griglie da 1/8 e 1/16): la seconda suddivisione di ogni
-    coppia va piu' tardi, 66% = shuffle in terzine, cosi' un'esecuzione
+    coppia va più tardi, 66% = shuffle in terzine, così un'esecuzione
     swing non viene raddrizzata;
-  - **Scarta le note piu' corte di** e **Unisci le note uguali entro**:
+  - **Scarta le note più corte di** e **Unisci le note uguali entro**:
     tolgono le corde sfiorate e gli attacchi riconosciuti due volte.
   Se le note non finiscono esattamente sulla griglia (forza o finestra
   sotto il 100%, swing), il testo si scrive a 1/64, come con "Off". I
   valori si ricordano come la griglia.
-- **Modalita' di analisi**: Melodica (pitch detection, per voce o
-  strumenti che suonano una nota alla volta; per gli accordi c'e' la
-  modalita' Accordi, qui sotto) oppure Percussiva (rilevamento transienti per
+- **Modalità di analisi**: Melodica (pitch detection, per voce o
+  strumenti che suonano una nota alla volta; per gli accordi c'è la
+  modalità Accordi, qui sotto) oppure Percussiva (rilevamento transienti per
   batteria/beatbox, classificati automaticamente in `kick`/`snare`/
   `hihat`). Precompilata in base allo strumento della traccia corrente,
   ma sempre modificabile manualmente. In modalità Percussiva la
@@ -4523,28 +4546,28 @@ Percussioni o Accordi, con sotto solo le opzioni di quella modalita'),
   quarto al tempo del brano (impostalo prima), a battute con le
   legature: `4: 4G | 2C 2D | 4G~ | 4G`. Riconosce triadi maggiori,
   minori, diminuite e sus4, i rivolti (`C/E`, dal basso) e scrive le
-  alterazioni secondo la tonalita' (D#dim in Mi, Bb in Fa). Le settime
+  alterazioni secondo la tonalità (D#dim in Mi, Bb in Fa). Le settime
   (7, maj7, m7) si cercano solo con **Riconosci le settime**: si
   confondono con gli armonici delle altre note, e qualcuna si perde.
 - **Algoritmi**: gli attacchi si trovano con SuperFlux (flusso spettrale
   che non scambia il vibrato per una nota nuova), l'altezza con YIN;
   sono scritti dentro SoundText (in numpy), senza librerie da installare.
-- **Parametri avanzati del pitch tracking** (solo modalita' Melodica), in
+- **Parametri avanzati del pitch tracking** (solo modalità Melodica), in
   **Opzioni → Import audio**: valgono per tutti gli import e di solito non
   servono. Permettono di adattare il riconoscimento a un audio specifico —
   cambia i valori e la conversione riparte da sola per riprovare
-  sullo stesso file, ripeti finche' il risultato non convince. La finestra
+  sullo stesso file, ripeti finché il risultato non convince. La finestra
   di import dice se sono in uso valori personalizzati:
   - **Frequenza minima**: automatica (dedotta dall'estensione grave dello
     strumento di destinazione) oppure un valore in Hz scelto a mano.
-  - **Finestra di analisi**: numero di campioni per stima — piu' ampia
+  - **Finestra di analisi**: numero di campioni per stima — più ampia
     aiuta sui bassi/note gravi ma peggiora la risoluzione temporale
     (attacchi/note brevi meno precisi).
   - **Passo di analisi (hop size)**: distanza in campioni tra una stima e
-    la successiva — piu' piccolo da' piu' risoluzione temporale ma
-    un'analisi piu' lenta.
+    la successiva — più piccolo dà più risoluzione temporale ma
+    un'analisi più lenta.
   - **Soglia di confidenza**: confidenza minima per accettare una stima.
-  - **Durata minima nota**: scarta le note piu' brevi di questa soglia,
+  - **Durata minima nota**: scarta le note più brevi di questa soglia,
     quasi sempre artefatti (onset spuri ravvicinati, tipici del vibrato
     marcato).
   - **Ripristina valori standard**: riporta tutti i valori ai default.
@@ -4554,7 +4577,7 @@ Percussioni o Accordi, con sotto solo le opzioni di quella modalita'),
   caratteristiche acustiche diverse da uno strumento reale: intonazione
   meno stabile nota per nota (frammenta facilmente in note brevi ed
   erratiche) e, per la batteria, nessuna vera risonanza grave come quella
-  di una cassa (il tratto vocale e' fisicamente troppo corto per
+  di una cassa (il tratto vocale è fisicamente troppo corto per
   produrla). Con la casella attiva: per la parte melodica non si allarga
   la finestra di analisi sull'estensione grave dello strumento di
   destinazione (inutile se si sta comunque cantando nella propria
@@ -4562,14 +4585,14 @@ Percussioni o Accordi, con sotto solo le opzioni di quella modalita'),
   batteria le soglie kick/snare/hihat vengono ricalibrate su un "boom" di
   bocca invece che su una cassa vera.
 - **Conversione**: parte da sola appena scegli o registri l'audio, e si
-  rifa' da sola quando cambi modalita', opzioni, tempo o metrica. Gira in
+  rifà da sola quando cambi modalità, opzioni, tempo o metrica. Gira in
   background, con la barra di avanzamento e "Annulla" accanto, e mostra il
   risultato in un'anteprima con evidenziazione sintattica, prima di un
   eventuale inserimento; il testo generato viene sempre validato e non
   viene mai inserito se risultasse sintatticamente non valido. "Converti
-  di nuovo" la rifa' a comando.
+  di nuovo" la rifà a comando.
 - **Anteprima modificabile**: una volta completata la conversione,
-  l'anteprima non e' piu' di sola lettura: si puo' correggere a mano una
+  l'anteprima non è più di sola lettura: si può correggere a mano una
   nota sbagliata o provare un'alternativa direttamente nel testo, prima di
   confermare. "Ascolta" riproduce sempre il contenuto ATTUALE
   dell'editor (comprese le modifiche fatte a mano, non il testo originale
@@ -4578,22 +4601,21 @@ Percussioni o Accordi, con sotto solo le opzioni di quella modalita'),
   procedere. Un'anteprima modificata a mano non viene sovrascritta dalla
   conversione automatica: per rifarla si preme "Converti di nuovo" (lo
   stesso succede scegliendo un altro audio).
-- **Ascolta**: il pulsante "▶ Ascolta" (con "■ Stop"
-  accanto), abilitato dopo una conversione riuscita, riproduce il
+- **Ascolta**: il pulsante "▶ Ascolta" (che diventa "■ Ferma"), abilitato dopo una conversione riuscita, riproduce il
   contenuto attuale dell'anteprima con lo strumento di destinazione prima
   di confermare con "Inserisci nella traccia" — utile per verificare a orecchio la conversione
   (o una propria variante) prima di sostituire il contenuto della
   traccia/pattern.
 - **Confronto**: accanto ad "▶ Ascolta" si sceglie cosa sentire: **solo il
   risultato**, **prima l'audio, poi il risultato** oppure **audio e
-  risultato insieme** (a meta' volume ciascuno), per sentire cosa la
+  risultato insieme** (a metà volume ciascuno), per sentire cosa la
   conversione ha lasciato fuori.
 
-Nota sulla qualita' del riconoscimento: il rilevamento delle note melodiche
+Nota sulla qualità del riconoscimento: il rilevamento delle note melodiche
 segmenta l'audio con un rilevatore di attacchi dedicato (affidabile anche
 in registro grave e sulle transizioni "legato" tipiche del canto, senza
 silenzio tra una nota e l'altra) e stima l'altezza di ciascuna nota con la
-mediana delle misure nell'intervallo — piu' robusta al vibrato e alle
+mediana delle misure nell'intervallo — più robusta al vibrato e alle
 piccole imprecisioni di intonazione di una voce non professionale rispetto
 a una singola misura istantanea. Ogni nota finisce quando il suono si
 spegne (non per forza all'attacco successivo), quindi le note staccate
@@ -4603,15 +4625,15 @@ mentre una nota tenuta con vibrato o tremolo resta una nota sola. La
 dinamica è relativa: la nota (o il colpo) più forte della registrazione
 diventa `110@` e le altre scendono in proporzione, a passi di 10, così
 anche una registrazione a volume basso suona piena e il testo non si
-riempie di piccoli cambi di `@`. Per le note piu' gravi (es. basso) la
+riempie di piccoli cambi di `@`. Per le note più gravi (es. basso) la
 finestra di analisi si allarga automaticamente in base all'estensione
-minima dello strumento di destinazione, per una stima di altezza piu'
+minima dello strumento di destinazione, per una stima di altezza più
 precisa (non incide sul rilevamento dell'attacco, gestito a parte). La
 classificazione percussiva automatica riconosce solo `kick`/`snare`/
 `hihat` dallo spettro del "corpo" del colpo (subito dopo il transiente
 d'attacco, non tom/crash/ride/hihat_open, inaffidabile senza un modello
 dedicato); il testo generato resta comunque modificabile a mano come
-qualunque altro token. Le soglie della modalita' "voce/beatbox" sono una
+qualunque altro token. Le soglie della modalità "voce/beatbox" sono una
 stima ragionata sul comportamento acustico del tratto vocale, non
 calibrata su registrazioni reali: se i risultati non sono soddisfacenti,
 lo script `diagnose_audio.py` (nella cartella del programma) permette di
@@ -4627,34 +4649,34 @@ correggere a mano il testo generato resta comunque sempre possibile.
   ogni canale del file MIDI; il canale 10 diventa sempre Batteria.
 - **Traccia → Esporta questa traccia / Importa in questa traccia → MIDI**: esporta solo la
   traccia selezionata, oppure importa un file MIDI (con scelta del canale,
-  se il file ne contiene piu' di uno) sostituendo il contenuto della
+  se il file ne contiene più di uno) sostituendo il contenuto della
   traccia corrente; viene proposto di aggiornare anche lo strumento in base
   al riconoscimento automatico.
 
 **Riconoscimento/creazione automatica dello strumento**: per ogni canale,
-se uno strumento gia' disponibile (predefinito o personalizzato) ha
+se uno strumento già disponibile (predefinito o personalizzato) ha
 esattamente il Program Change GM del canale, viene usato quello;
 altrimenti viene **creato e registrato automaticamente un nuovo strumento
 personalizzato** con quel programma esatto (nome derivato dal nome
 ufficiale General MIDI, es. programma 81 → `Lead2sawtooth`; parametri di
 ottava/estensione/voicing suggeriti in base alla famiglia, come nella
-creazione manuale da **Suoni → Gestisci strumenti**), cosi' la traccia
+creazione manuale da **Suoni → Gestisci strumenti**), così la traccia
 importata riflette sempre fedelmente lo strumento originale invece di
-limitarsi al piu' vicino approssimato. Al termine dell'import, se sono
+limitarsi al più vicino approssimato. Al termine dell'import, se sono
 stati creati nuovi strumenti, un avviso ne mostra l'elenco (sono comunque
 sempre modificabili a posteriori da **Suoni → Gestisci strumenti**).
 Questa creazione automatica avviene solo per un import effettivamente
 confermato (non per la sola anteprima nel selettore canale, che continua a
-mostrare il nome dello strumento gia' disponibile piu' vicino).
+mostrare il nome dello strumento già disponibile più vicino).
 
-**Canali che cambiano strumento**: se un canale cambia strumento a meta'
-brano (un Program Change fra le note: in *Layla* il riff dell'intro e' in
+**Canali che cambiano strumento**: se un canale cambia strumento a metà
+brano (un Program Change fra le note: in *Layla* il riff dell'intro è in
 chitarra overdrive e poi passa al pianoforte, sullo stesso canale),
 l'import multitraccia crea **una traccia per ogni strumento**, ciascuna con
 le sole note suonate con quello strumento e con il volume e il pan in
-vigore quando attacca. Se il canale torna piu' volte allo stesso strumento,
+vigore quando attacca. Se il canale torna più volte allo stesso strumento,
 quelle parti stanno nella stessa traccia. Il canale della batteria non si
-divide (li' il programma sceglie il kit).
+divide (lì il programma sceglie il kit).
 
 Nota sulla precisione dell'import: la notazione supporta note cromatiche
 (`c#`, `eb`, ecc.), quindi l'altezza viene preservata; la ritmica viene
@@ -4665,17 +4687,17 @@ una griglia a **terzine** quando gli attacchi lo richiedono (vedi sotto).
 spiega meglio gli attacchi. La griglia binaria (sedicesimi) vince se li
 spiega tutti; altrimenti una terzina di ottavi (`8T:`, sezione 4.5) viene
 usata quando li spiega e la binaria no — tipico di shuffle, swing 2:1 e
-blues in 12/8, dove prima le note venivano spostate sul sedicesimo piu'
+blues in 12/8, dove prima le note venivano spostate sul sedicesimo più
 vicino. Sestine (`16T:`), quintine (`16Q:`) e settimine (`16S:`) hanno soglie
-molto piu' severe (servono piu' attacchi nel beat e uno scarto molto
+molto più severe (servono più attacchi nel beat e uno scarto molto
 ridotto), altrimenti un suonato umano poco preciso verrebbe scambiato per
 una tuplet. Gli attacchi quasi simultanei (kick e ride con qualche tick di scarto) contano
 come un solo punto ritmico, e le quintine/settimine sono di fatto
 riconosciute solo su passaggi molto regolari. Il comando griglia viene
 scritto solo quando cambia. Una nota
 che partendo da una griglia finirebbe dentro un beat con un'altra griglia,
-in un punto che non e' un confine di beat, viene chiusa sul confine: puo'
-quindi risultare leggermente piu' corta dell'originale, ma il resto della
+in un punto che non è un confine di beat, viene chiusa sul confine: può
+quindi risultare leggermente più corta dell'originale, ma il resto della
 traccia non si sposta mai. Un file solo binario produce gli stessi token di
 prima.
 
@@ -4683,17 +4705,17 @@ prima.
 uno stesso blocco `[...]` (stessa durata), mentre nel MIDI una nota tenuta
 sotto una melodia, o un accordo che continua sotto una voce, si
 sovrappongono. Prima l'import saltava ogni attacco che cadeva dentro una nota
-piu' lunga: in una libreria di prova circa l'8% delle note spariva, e in
-alcuni file quasi la meta'. Ora l'**import di un file intero** separa ogni
+più lunga: in una libreria di prova circa l'8% delle note spariva, e in
+alcuni file quasi la metà. Ora l'**import di un file intero** separa ogni
 canale in **voci monofoniche** (al massimo 2 per canale, sempre: se a uno
-stesso attacco iniziano piu' gruppi di durate diverse che voci, i gruppi in
-eccesso si fondono con quello dalla durata piu' vicina; la batteria mai): le note che iniziano insieme e finiscono (entro un sedicesimo) insieme
+stesso attacco iniziano più gruppi di durate diverse che voci, i gruppi in
+eccesso si fondono con quello dalla durata più vicina; la batteria mai): le note che iniziano insieme e finiscono (entro un sedicesimo) insieme
 restano un unico blocco, ogni gruppo va nella prima voce libera, e una
 sovrapposizione minima (legato entro un sedicesimo) accorcia la nota
 precedente invece di aprire una voce. Le voci restano **nella stessa
-traccia**: dove suona solo la prima il testo e' quello di sempre, dove
+traccia**: dove suona solo la prima il testo è quello di sempre, dove
 suonano anche le altre diventa un **blocco di voci** `{ ; }` (sezione 4.8)
-su una riga a se', che comincia e finisce sulle stanghette quando non
+su una riga a sé, che comincia e finisce sulle stanghette quando non
 taglia nessuna nota; il testo unito suona esattamente come le voci
 separate. (Fino alla versione precedente ogni voce diventava una traccia a
 parte, `Piano voce 2`.) Vale anche per l'import di un **singolo canale** in
@@ -4710,8 +4732,8 @@ note, `*` per una nota senza sillaba e `""` prima di un tratto cantato che
 segue un passaggio strumentale.
 
  **Canali MIDI con molte tracce**: un file MIDI ha solo 15 canali melodici
-(il 10 e' della batteria) e su ogni canale c'e' un solo strumento, un solo
-volume/pan e un solo pitch bend. Con piu' di 15 tracce (facile con le voci
+(il 10 è della batteria) e su ogni canale c'è un solo strumento, un solo
+volume/pan e un solo pitch bend. Con più di 15 tracce (facile con le voci
 dell'import) l'export assegna prima un canale a ogni strumento *diverso*,
 poi i canali che avanzano alle voci extra, e le restanti condividono il canale
 del proprio strumento: nessuna traccia suona mai con lo strumento di
@@ -4727,34 +4749,34 @@ blocco `[...]`) ha una sola velocity, quindi le velocity diverse delle note
 di uno stesso gruppo (per esempio un accento sul cantabile di un accordo, o
 kick e hi-hat della batteria colpiti insieme) non si possono conservare una
 per una: il gruppo importato prende la **media arrotondata** delle velocity,
-che mantiene l'intensita' complessiva. Con velocity tutte uguali non cambia
+che mantiene l'intensità complessiva. Con velocity tutte uguali non cambia
 nulla.
 
 **Dinamiche da volume ed espressione (CC7/CC11)**: crescendo, diminuendo e
 fade del file MIDI sono automazioni continue, che ST esprime solo come
 velocity delle note (sezione 7.1). L'import calcola il livello CC7 x CC11 al
 momento di ogni attacco, lo normalizza al massimo del canale e lo applica
-alla velocity della nota: la nota piu' forte del canale mantiene la velocity
+alla velocity della nota: la nota più forte del canale mantiene la velocity
 originale, le altre scendono in proporzione, e il risultato compare come
 serie di `N@` (a scalini, uno per ogni nota che cambia, non come rampa
 `>>`). Un volume costante (tipicamente CC7 = 100) o una variazione sotto il
-15% del massimo non e' una dinamica e viene ignorata. Il volume *assoluto*
+15% del massimo non è una dinamica e viene ignorata. Il volume *assoluto*
 del canale rispetto agli altri non viene importato (si regola dal mixer).
 
 **Articolazioni (`!`, `x`, `_`)**: per le note singole e gli accordi
 impliciti (opzione "Riconosci accordi") l'import confronta la durata reale
-della nota con l'intervallo fino all'attacco successivo: circa la meta'
+della nota con l'intervallo fino all'attacco successivo: circa la metà
 → staccato `!` (sezione 4.7), meno del 30% → mute `x`, oltre il 105% (nota
 che si sovrappone alla successiva) → legato `_`. In quel caso il token
 occupa tutto l'intervallo fino alla nota successiva (es. `2c*4!`) invece di
-una nota corta seguita da pause, cosi' resta modificabile come la scrisse
+una nota corta seguita da pause, così resta modificabile come la scrisse
 un musicista. Una nota corta seguita da una lunga pausa (oltre un beat, o
-mezzo beat per il mute) resta nota + pausa: non e' un'articolazione. Le
+mezzo beat per il mute) resta nota + pausa: non è un'articolazione. Le
 note normali (circa 70%-105%), i blocchi espliciti `[...]` (senza
 modificatore finale, sezione 4.7), gli slide e la batteria non cambiano.
 
 **Tempo, metrica e pedale**: i cambi di tempo del file diventano marcatori
-`tempo=N` (sezione 8.1) — in **una sola** traccia, perche' il tempo e' globale in
+`tempo=N` (sezione 8.1) — in **una sola** traccia, perché il tempo è globale in
 ST: viene scelta quella su cui i marcatori slittano meno (in genere la
 batteria, fatta di colpi brevi; un marcatore che cadrebbe dentro una nota
 lunga viene emesso alla sua fine). Il tempo iniziale resta quello del
@@ -4765,60 +4787,60 @@ progetto; se cambia lungo il brano diventa l'elenco per battuta
 (`Metrica: 1: 3/4, 3: 4/4`, sezione 8.2). Il pedale del sustain (CC64,
 acceso da 64 in su) diventa `SON`/`SOFF` (sezione 7.3), solo alle
 transizioni effettive; un pedale ancora premuto a fine canale viene chiuso
-con un `SOFF` finale. L'export MIDI scrive ora anche la metrica, cosi' un
+con un `SOFF` finale. L'export MIDI scrive ora anche la metrica, così un
 giro export→import la conserva. Nell'import di un singolo canale in una
 traccia esistente i cambi di tempo e di metrica NON vengono importati
-(sono globali al progetto), il pedale si'.
+(sono globali al progetto), il pedale sì.
 
 **Bending (pitch bend)**: una nota singola (mai un accordo) il cui pitch
 bend raggiunge almeno un semitono pieno durante la sua durata viene
 importata come uno **slide** (`c*4>d*4`, sezione 4) dall'altezza di
 partenza al picco del bending, invece di essere appiattita all'altezza
 nominale — utile in particolare per i MIDI di chitarra blues/rock, dove il
-bending e' spesso parte integrante della frase. Se il pitch wheel rientra
+bending è spesso parte integrante della frase. Se il pitch wheel rientra
 poi in modo significativo verso un semitono diverso prima della fine della
 nota (bend-and-release, tecnica comune: sale e poi rilascia), lo slide
 importato ha una terza tappa (`c*4>d*4>c*4`, sezione 7.2) invece di
 fermarsi al solo picco. Le durate delle singole tappe (sezione 7.2)
 riflettono il timing REALE del bending rilevato nel MIDI sorgente — quando
 il picco viene raggiunto rispetto alla durata della nota — invece di
-assumere sempre una divisione a meta' fra rampa e mantenimento/rilascio:
+assumere sempre una divisione a metà fra rampa e mantenimento/rilascio:
 un bend rapido seguito da un lungo mantenimento (es. `1c*4>3d*4`) suona
-percio' diverso, e piu' fedele all'originale, da un bend lento che
-raggiunge il picco solo verso la fine (es. `3c*4>1d*4`). La sensibilita' del pitch bend dichiarata nel file
+perciò diverso, e più fedele all'originale, da un bend lento che
+raggiunge il picco solo verso la fine (es. `3c*4>1d*4`). La sensibilità del pitch bend dichiarata nel file
 (RPN 0, Pitch Bend Sensitivity) viene rispettata; se il file non la
 dichiara si assume il default General MIDI (±2 semitoni). Un bending che
 arrotonda a 0 semitoni (vibrato o imprecisioni di registrazione), troppo
 piccolo rispetto al fondo scala del pitch wheel (un'automazione continua
 di espressione/umanizzazione, non un bending deliberato) o implausibilmente
 ampio (oltre 12 semitoni: i bending chitarristici reali restano
-quasi sempre entro 2-3 semitoni, e un salto piu' ampio non e' un bending su
+quasi sempre entro 2-3 semitoni, e un salto più ampio non è un bending su
 nessuno strumento — sarebbe una nota diversa, non una piegatura della
-stessa; capita quando la sensibilita' RPN dichiarata riflette una capacita'
+stessa; capita quando la sensibilità RPN dichiarata riflette una capacità
 tecnica del canale, non l'intenzione di bending di quella nota specifica)
 resta una nota normale, per evitare uno slide senza senso musicale.
 
 **Slide guitar (Opzioni → Import MIDI → Slide nell'import MIDI...)**: su un canale con
-sensibilita' del pitch bend ampia (12 semitoni, tipica dei MIDI di chitarra
-slide) la soglia di sempre e' di circa 1,2 semitoni, e i bend brevi di un
-semitono restano note normali. Spuntando **Slide** nel dialogo si attiva il
+sensibilità del pitch bend ampia (12 semitoni, tipica dei MIDI di chitarra
+slide) la soglia di sempre è di circa 1,2 semitoni, e i bend brevi di un
+semitono restano note normali. Spuntando **Riconosci anche gli slide più piccoli** si attiva il
 campo **Soglia** (0,5-1,2 semitoni, predefinito 0,8): l'import riconosce come
-slide anche i bend piu' piccoli. La soglia puo' solo scendere, quindi sui
-canali con sensibilita' stretta (es. 2 semitoni) non cambia nulla. Piu' e'
-bassa, piu' slide si trovano ma piu' cresce il rischio di scambiare per uno
+slide anche i bend più piccoli. La soglia può solo scendere, quindi sui
+canali con sensibilità stretta (es. 2 semitoni) non cambia nulla. Più è
+bassa, più slide si trovano ma più cresce il rischio di scambiare per uno
 slide un'espressione del pitch wheel (visto su brani jazz): tienila alta per
 i brani non slide. L'impostazione vale dal prossimo import e senza la spunta
 l'import resta identico a prima.
 
 **Bottleneck: curva esatta del pitch bend** (nello stesso dialogo): con il
-bottleneck la nota scivola di continuo, si ferma fra due semitoni e fa piu'
+bottleneck la nota scivola di continuo, si ferma fra due semitoni e fa più
 movimenti dentro la stessa nota, che gli slide da un semitono all'altro non
 possono seguire. Con la spunta le note si importano senza slide e il pitch
 bend diventa la sua curva vera, un'automazione `bend=` (sezione 7.4) in una
 voce di pause parallela, in sessantaquattresimi, con decimali e rampe:
 `{ 4a*3 g*3 ; 64: bend=0 12r bend=-0.5 >> 6r bend=-1 }`. I box tagliati
-all'import hanno ciascuno il proprio pezzo di curva. Il suono e' quasi
-identico all'originale; il testo e' piu' lungo e meno leggibile di uno
+all'import hanno ciascuno il proprio pezzo di curva. Il suono è quasi
+identico all'originale; il testo è più lungo e meno leggibile di uno
 slide. Vale per i canali il cui pitch wheel si muove di almeno un quarto di
 semitono.
 
@@ -4827,9 +4849,9 @@ norma l'import scrive le note a sedicesimi e passa ai trentaduesimi solo in un
 battito che li richiede davvero (ribattuti, o un abbellimento preciso sul
 trentaduesimo). Con la spunta li usa in ogni battito in cui spiegano gli
 attacchi meglio dei sedicesimi: un brano suonato dal vivo (blues, slide)
-resta piu' vicino all'esecuzione, ma il testo cambia griglia piu' spesso.
+resta più vicino all'esecuzione, ma il testo cambia griglia più spesso.
 
-Il **timing del rilascio** e' quello reale del file: un bend che sale
+Il **timing del rilascio** è quello reale del file: un bend che sale
 subito, resta sul picco per quasi tutta la nota e rilascia solo alla fine
 diventa una catena a 4 tappe con la tenuta come rampa piatta
 (`1f*5>11g*5>1g*5>3f*5`: sale, tiene il sol, rilascia, resta sul fa); uno
@@ -4839,7 +4861,7 @@ nota (che faceva scivolare l'intonazione per tutta la durata). Se il
 rilascio inizia solo nell'ultimo istante, la nota finisce mentre sta ancora
 rilasciando e si scrive un semplice bend con tenuta (`1f*5>3g*5`). Una
 **coda di rilascio** della nota precedente (il wheel sta ancora scendendo
-verso il centro quando la nota inizia) non e' un bend: il riferimento resta
+verso il centro quando la nota inizia) non è un bend: il riferimento resta
 il centro.
 
 **Bend che parte tardi e bend a due direzioni** (tipici dello slide/
@@ -4849,55 +4871,55 @@ nota, con piccole derive) prima di muoversi, lo slide ha una tenuta iniziale
 Se il wheel ha escursioni significative da *entrambi* i lati della nota
 scritta (sale di un tono e poi scende sotto), il bend viene importato come
 percorso a tappe — la curva del wheel semplificata (scarto massimo 0,7
-semitoni) e arrotondata ai semitoni — invece di tenere solo l'escursione piu'
+semitoni) e arrotondata ai semitoni — invece di tenere solo l'escursione più
 grande. Su note di pochi sedicesimi la griglia limita la precisione: ogni
 rampa occupa almeno un sedicesimo.
 
-**Bend ampi (fino a un'ottava)**: prima il limite era di 4 semitoni; ora e'
-di **12** (un'ottava), perche' con una sensibilita' del wheel dichiarata
+**Bend ampi (fino a un'ottava)**: prima il limite era di 4 semitoni; ora è
+di **12** (un'ottava), perché con una sensibilità del wheel dichiarata
 (RPN) ampia esistono glissando e piegature vere di 5-12 semitoni — slide/
 bottleneck, il calo a nastro degli archi in *Strawberry Fields Forever*, i
-"dive" di leva. Oltre l'ottava resta una nota normale (non e' una
-piegatura). Se un canale parte gia' piegato (scoop) e dentro la nota il
-wheel si tuffa **piu' lontano** dal centro di dove era partito di almeno
+"dive" di leva. Oltre l'ottava resta una nota normale (non è una
+piegatura). Se un canale parte già piegato (scoop) e dentro la nota il
+wheel si tuffa **più lontano** dal centro di dove era partito di almeno
 1,5 semitoni (parte a -4, scende a -12, poi risale), il tuffo si conserva:
 percorso a tappe con il centro come riferimento, non un semplice scoop. Un
-tuffo tardivo (oltre meta' nota, con almeno 3 eventi nella discesa) lascia
-la nota ferma fin li'.
+tuffo tardivo (oltre metà nota, con almeno 3 eventi nella discesa) lascia
+la nota ferma fin lì.
 
 **Pre-bend della nota successiva**: quando il wheel si allontana dal centro
-negli ultimi tick di una nota (entro un decimo di beat) ed e' ancora fuori
-centro all'attacco della successiva, quel movimento e' il pre-bend
+negli ultimi tick di una nota (entro un decimo di beat) ed è ancora fuori
+centro all'attacco della successiva, quel movimento è il pre-bend
 dell'ALTRA nota e non un bend fantasma in coda alla prima. Se invece torna a
 0 proprio all'attacco successivo (un fall-off che si azzera), appartiene alla
 nota che sta finendo.
 
-Un **pre-bend / scoop** (il pitch wheel e' gia' fuori centro *prima*
-dell'attacco e rientra sul centro durante la nota: corda gia' piegata e poi
+Un **pre-bend / scoop** (il pitch wheel è già fuori centro *prima*
+dell'attacco e rientra sul centro durante la nota: corda già piegata e poi
 rilasciata, o nota "presa dal basso", tipico dei MIDI di chitarra e di
 voce) viene importato come slide dall'altezza di partenza *reale* verso la
 nota scritta: un wheel a -1 semitono che risale a 0 su un re diventa
 `c#*4>d*4` (do# che sale a re), e uno a +1 che scende diventa `d#*4>d*4`.
-L'altezza scritta nel MIDI e' sempre quella d'arrivo. Un wheel fuori centro
+L'altezza scritta nel MIDI è sempre quella d'arrivo. Un wheel fuori centro
 che NON rientra mai sul centro durante la nota resta un offset statico del
 canale (nota normale). Attenzione: gli slide di ST lavorano a semitoni
 interi, quindi una piegatura reale di circa mezzo tono viene arrotondata al
-semitono piu' vicino.
+semitono più vicino.
 
 **Opzione "Riconosci accordi nell'import MIDI"** (**Opzioni** → casella
 omonima, disattivata per default): quando un gruppo di note simultanee
-corrisponde a una qualita' di accordo standard (es. Do maggiore), viene
+corrisponde a una qualità di accordo standard (es. Do maggiore), viene
 importato nella forma implicita equivalente (`C*4`) invece che come blocco
-esplicito (`[c*4 e*4 g*4]`) — piu' leggibile e facile da trasporre a mano.
+esplicito (`[c*4 e*4 g*4]`) — più leggibile e facile da trasporre a mano.
 Un accordo non riconoscibile (es. una semplice quinta, ambigua tra
 maggiore e minore) resta comunque un blocco esplicito. **Attenzione**: a
 differenza del blocco esplicito, che riproduce sempre fedelmente il
 voicing e il registro originali del MIDI, la forma implicita viene
 **ri-vocalizzata automaticamente dal motore** in base allo strumento della
 traccia al successivo export — utile per adattare l'accordo allo
-strumento di destinazione, ma un giro import→export non riprodurra' piu'
+strumento di destinazione, ma un giro import→export non riprodurrà più
 necessariamente le stesse identiche note del file originale. Il
-comportamento predefinito (blocco esplicito) resta quindi il piu' fedele.
+comportamento predefinito (blocco esplicito) resta quindi il più fedele.
 
 ## 27. Partiture: MusicXML, ABC e stampa
 
@@ -4906,12 +4928,12 @@ comportamento predefinito (blocco esplicito) resta quindi il piu' fedele.
 **Progetto → Esporta → Partitura MusicXML...** salva il brano come
 partitura in formato **MusicXML** (`.musicxml`), che si apre con i
 programmi di notazione: MuseScore (gratuito), Finale, Sibelius, Dorico e
-molti altri. Da li' si puo' stampare, esportare in PDF, correggere la
+molti altri. Da lì si può stampare, esportare in PDF, correggere la
 grafica o aggiungere il testo. Come l'export MIDI, contiene le **tracce
 udibili** (tiene conto di Solo e Mute); le tracce audio non hanno note e
 restano fuori.
 
-Cosa c'e' nella partitura:
+Cosa c'è nella partitura:
 
 - **una parte per traccia**, con il nome della traccia;
 - **le note** esattamente come le suona SoundText: gli accordi compaiono
@@ -4919,8 +4941,8 @@ Cosa c'e' nella partitura:
   accordi scritti;
 - **le sigle degli accordi** (`Am7`, `C/E`...) sopra il pentagramma,
   scritte solo quando l'accordo cambia, come in un lead sheet;
-- **la tonalita'** del progetto (sezione 8.3) come armatura di chiave;
-  le note degli accordi usano i bemolle nelle tonalita' con i bemolle;
+- **la tonalità** del progetto (sezione 8.3) come armatura di chiave;
+  le note degli accordi usano i bemolle nelle tonalità con i bemolle;
 - **metrica e tempo**, compresi i cambi per battuta (sezione 8.2) e i
   marcatori di tempo nelle tracce;
 - **terzine, quintine e settimine** con la loro parentesi;
@@ -4928,7 +4950,7 @@ Cosa c'e' nella partitura:
   quando il nuovo livello dura almeno quattro note, **articolazioni**
   (staccato, stoppato, legato) e **pedale** del sustain.
 - **le voci** dei blocchi `{ ; }` (sezione 4.8) come voci dello stesso
-  pentagramma, con i gambi in su e in giu';
+  pentagramma, con i gambi in su e in giù;
 - **il testo cantato** (sezione 4.9) sotto le note, con trattini e
   linee di estensione.
 
@@ -4946,7 +4968,7 @@ prosegue legata nella battuta successiva.
 
 **Limiti**: dentro una stessa voce due note che si sovrappongono
 (succede nei brani importati da MIDI) non possono convivere: la prima
-viene accorciata fino all'attacco della seconda. Per scrivere davvero piu'
+viene accorciata fino all'attacco della seconda. Per scrivere davvero più
 voci si usano i blocchi `{ ; }`. Gli slide compaiono con la sola nota di
 partenza.
 
@@ -4976,7 +4998,7 @@ notazione. Zoom, PDF e stampa sono gli stessi della finestra. In entrambe,
 durante l'ascolto, le note che suonano diventano **rosse** e la pagina le
 segue.
 
-L'impaginazione e' di **Verovio**, una libreria libera di incisione
+L'impaginazione è di **Verovio**, una libreria libera di incisione
 musicale (LGPL) installata insieme a SoundText. Se manca, la finestra
 spiega come installarla (`pip install verovio`); l'esportazione MusicXML
 funziona comunque. Per ritocchi grafici (spaziature, testo libero sulla
@@ -4988,7 +5010,7 @@ pagina) resta la via MusicXML → MuseScore.
 **MusicXML** (`.musicxml`, `.mxl` compresso o `.xml`), il formato di
 scambio di MuseScore, Finale, Sibelius, Dorico e di quasi tutti i
 programmi di notazione; molte partiture gratuite online si scaricano in
-questo formato. Si puo' anche aprire direttamente dalla riga di comando
+questo formato. Si può anche aprire direttamente dalla riga di comando
 (`soundtext brano.musicxml`).
 
 Cosa diventa la partitura:
@@ -5001,7 +5023,7 @@ Cosa diventa la partitura:
 - **le note all'altezza reale**: gli strumenti traspositori (sax,
   clarinetto, tromba in Si♭, chitarra scritta all'ottava) suonano come si
   sentono, non come sono scritti;
-- **tempo, metrica e tonalita'**, con i cambi di tempo e di metrica, e le
+- **tempo, metrica e tonalità**, con i cambi di tempo e di metrica, e le
   **dinamiche** (`p`, `mf`, `f`...) come velocity;
 - **ritornelli, finali 1./2., D.C., D.S., Fine e Coda** restano scritti
   come nella partitura (`|:`, `|1.`, `$dc`...) e si suonano; dopo un D.C. o un D.S. i ritornelli non
@@ -5010,20 +5032,20 @@ Cosa diventa la partitura:
   all'inizio diventa il levare del brano (`Levare:`);
 - **le sigle degli accordi** (`Am7`, `G7b9`, `C/E`...) diventano una
   traccia **Accordi**: in un lead sheet (melodia e sigle) si sente e
-  accompagna la melodia; se la partitura ha gia' altre parti che suonano
-  l'armonia, la traccia e' muta (basta togliere il Mute per sentirla).
+  accompagna la melodia; se la partitura ha già altre parti che suonano
+  l'armonia, la traccia è muta (basta togliere il Mute per sentirla).
 
 La batteria scritta sul pentagramma a percussione diventa una traccia di
 percussioni, con i suoni indicati nella partitura. Le note di
 abbellimento (acciaccature, appoggiature scritte piccole) si leggono. Il
 **testo cantato** diventa testo fra virgolette (sezione 4.9), con
 trattini ed elisioni; le altre strofe restano sotto le stesse note (`"2: ..."`).
-Quello che non si puo' scrivere in ST viene elencato in un avviso alla fine
+Quello che non si può scrivere in ST viene elencato in un avviso alla fine
 dell'importazione.
 
 ### 27.4 Notazione ABC (importare ed esportare)
 
-L'**ABC** e' una notazione musicale in solo testo (standard 2.1), usata
+L'**ABC** è una notazione musicale in solo testo (standard 2.1), usata
 dalle grandi raccolte di musica tradizionale e folk e da programmi come
 abcjs, EasyABC, abcm2ps e abc2midi: un brano `.abc` si legge e si scrive
 anche a mano.
@@ -5031,12 +5053,12 @@ anche a mano.
 **Progetto → Esporta → Partitura ABC...** salva le tracce udibili come un
 brano ABC:
 
-- ogni traccia e' una **voce** (`V:`) con il suo nome e lo strumento
+- ogni traccia è una **voce** (`V:`) con il suo nome e lo strumento
   (`%%MIDI program`); pianoforte e organo hanno due pentagrammi uniti da
   una graffa, le voci dei blocchi `{ ; }` stanno sullo stesso pentagramma
-  (`%%score`); la batteria e' sul canale 10, con le note dei suoni General
+  (`%%score`); la batteria è sul canale 10, con le note dei suoni General
   MIDI;
-- **tonalita'** (`K:`), **metrica** (`M:`, con i cambi in tutte le voci),
+- **tonalità** (`K:`), **metrica** (`M:`, con i cambi in tutte le voci),
   **tempo** (`Q:`), **sigle degli accordi** fra virgolette, **dinamiche**
   (`!mf!`), staccato e tenuto, **terzine** e le altre tuplet, le note
   legate da una battuta all'altra e il **testo cantato** (`w:`);
@@ -5047,21 +5069,21 @@ Gli slide diventano la loro prima nota; il pedale e le automazioni
 (`vol=`, `pan=`... sezione 7.4) non si scrivono (non sono nello standard).
 
 **Progetto → Importa → ABC...** crea un nuovo progetto da un brano ABC; se
-il file ne contiene piu' d'uno, chiede quale (si puo' anche aprire dalla riga di comando: `soundtext brano.abc`).
-Si leggono note, pause, accordi `[CEG]`, unita' di nota (`L:`, o quella
+il file ne contiene più d'uno, chiede quale (si può anche aprire dalla riga di comando: `soundtext brano.abc`).
+Si leggono note, pause, accordi `[CEG]`, unità di nota (`L:`, o quella
 che deriva dalla metrica), ritmo puntato (`>` `<`), tuplet `(3`,
 `(p:q:r`, legature (anche fra battute, con le alterazioni), alterazioni
-che valgono fino alla stanghetta, tonalita' con i modi (`Dmix`, `Ador`...:
-diventano la tonalita' con la stessa armatura), cambi `[K:]` `[M:]` `[L:]`
+che valgono fino alla stanghetta, tonalità con i modi (`Dmix`, `Ador`...:
+diventano la tonalità con la stessa armatura), cambi `[K:]` `[M:]` `[L:]`
 `[Q:]`, **ritornelli e finali 1./2.**, la battuta **in levare**,
 dinamiche, sigle degli accordi (nella traccia **Accordi**, come per il
-MusicXML) e testo cantato con piu' strofe. Ogni voce e' una traccia; le
+MusicXML) e testo cantato con più strofe. Ogni voce è una traccia; le
 voci sullo stesso pentagramma (`%%score (S A)`) stanno in una traccia
-sola, e cosi' i due pentagrammi del pianoforte (`{RH | LH}`). Lo
+sola, e così i due pentagrammi del pianoforte (`{RH | LH}`). Lo
 strumento viene da `%%MIDI program` (`%%MIDI channel 10` o `clef=perc`
 per la batteria), altrimenti dal nome della voce. Le chiavi all'ottava,
 `transpose=` e `octave=` suonano all'altezza reale. Si leggono anche le note
-di abbellimento; quello che non si puo' scrivere viene elencato in un avviso.
+di abbellimento; quello che non si può scrivere viene elencato in un avviso.
 Si ignorano le parti (`P:`) e le decorazioni che non cambiano il
 suono.
 
@@ -5081,11 +5103,11 @@ terminale.
 ### 28.1 File di log
 
 Quando qualcosa non va come previsto (la riproduzione ripiega su un motore
-di qualita' inferiore, un SoundFont non si carica, un errore imprevisto),
+di qualità inferiore, un SoundFont non si carica, un errore imprevisto),
 SoundText lo annota con i dettagli tecnici nel file `soundtext.log` della
 cartella di configurazione (`~/.config/soundtext` su Linux,
 `%APPDATA%\SoundText` su Windows, `~/Library/Application Support/SoundText`
-su macOS). **Aiuto → Apri il file di log** lo apre direttamente: e' la
+su macOS). **Aiuto → Apri il file di log** lo apre direttamente: è la
 prima cosa da allegare se segnali un problema. Un errore imprevisto viene
 anche mostrato in una finestra, senza chiudere l'app.
 

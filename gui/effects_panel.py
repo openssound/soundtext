@@ -36,6 +36,7 @@ from core.effects import (
 )
 from core.model import Effect
 
+from .dialog_style import primary
 from . import theme
 from .file_dialogs import file_dialog_options
 from core.i18n import tr
@@ -566,6 +567,9 @@ def master_fx_summary(project) -> str:
 
 # ---------------------------------------------------------------- pannello
 
+CARDS_HEIGHT, EMPTY_HEIGHT = 315, 225        # con e senza effetti nella catena
+
+
 class EffectsPanel(QFrame):
     """Il pannello in fondo alla finestra principale ('host')."""
 
@@ -591,7 +595,7 @@ class EffectsPanel(QFrame):
         self.sends_card = None
         self.add_btn = None
         self.setObjectName("effectsPanel")
-        self.setMinimumHeight(315)
+        self.setMinimumHeight(EMPTY_HEIGHT)
         self.hide()
 
         outer = QVBoxLayout(self)
@@ -696,8 +700,8 @@ class EffectsPanel(QFrame):
             f"QFrame#effectsPanel QLabel, QFrame#effectsPanel QCheckBox {{ color: {text}; }}"
             f"QFrame#fxCard {{ background: {colors['bg']}; border: 1px solid {colors['border']}; "
             f"border-radius: 6px; }}"
-            f"QLabel#fxTrackChip {{ background: {theme.ACCENT_DIM}; color: white; border-radius: 8px; "
-            f"padding: 1px 8px; }}"
+            f"QFrame#effectsPanel QLabel#fxTrackChip {{ background: {'#c6dcef' if light else '#2f6490'}; "
+            f"color: {'#1f1f1f' if light else 'white'}; border-radius: 8px; padding: 1px 8px; }}"
             "QFrame#fxCard QToolButton { padding: 0px; font-size: 11px; }"
             f"QToolButton#fxPower:checked {{ color: {theme.GOOD}; }}"
             f"QToolButton#fxPower {{ color: {colors['text_dim']}; font-weight: bold; }}")
@@ -774,8 +778,8 @@ class EffectsPanel(QFrame):
             return
         sizes = splitter.sizes()
         total = sum(sizes)
-        want = min(345, max(self.minimumHeight(), total // 3))
-        if len(sizes) == 2 and sizes[1] < want and total > want:
+        want = min(345, max(self.minimumHeight(), total // 3)) if self.cards else EMPTY_HEIGHT
+        if len(sizes) == 2 and total > want and (sizes[1] < want or not self.cards):
             splitter.setSizes([total - want, want])
 
     def close_panel(self):
@@ -855,7 +859,7 @@ class EffectsPanel(QFrame):
             self.host.statusBar().showMessage(tr("Effetti applicati a tutta la traccia «{name}».", name=name), 5000)
         else:
             self.host.statusBar().showMessage(
-                tr("Effetti di «{name}»: la traccia verra' elaborata al prossimo Play.", name=name), 5000)
+                tr("Effetti di «{name}»: la traccia verrà elaborata al prossimo Play.", name=name), 5000)
 
     def project_changed(self):
         """Il progetto e' stato sostituito o ricaricato (Annulla/Ripeti,
@@ -910,7 +914,8 @@ class EffectsPanel(QFrame):
                 card = EffectCard(effect, self, i, len(track.effects))
                 self.cards_layout.addWidget(card)
                 self.cards.append(card)
-            self.add_btn = QPushButton(tr("+ Effetto"))
+            self.add_btn = QPushButton(tr("+ Effetto") if self.cards else tr("Aggiungi il primo effetto"))
+            primary(self.add_btn, not self.cards)
             self.add_btn.setToolTip(tr("Aggiunge un effetto in fondo alla catena"))
             menu = QMenu(self.add_btn)
             for family in EFFECT_FAMILIES:
@@ -919,8 +924,12 @@ class EffectsPanel(QFrame):
                     if info["family"] == family:
                         menu.addAction(tr(info["label"]), lambda k=kind: self.add_effect(k))
             self.add_btn.setMenu(menu)
-            column = QVBoxLayout()
+            holder = QWidget()
+            column = QVBoxLayout(holder)
             column.setSpacing(6)
+            if not self.cards:                   # al centro del pannello, non in fila con le card
+                self.cards_layout.addStretch(1)
+                column.addStretch(1)
             column.addWidget(self.add_btn)
             self.mastering_btn = None
             if self.is_master:
@@ -931,8 +940,6 @@ class EffectsPanel(QFrame):
                 self.mastering_btn.clicked.connect(self.add_mastering_chain)
                 column.addWidget(self.mastering_btn)
             column.addStretch(1)
-            holder = QWidget()
-            holder.setLayout(column)
             self.cards_layout.addWidget(holder)
         else:
             self.add_btn = None
@@ -945,7 +952,10 @@ class EffectsPanel(QFrame):
         has_chain = effects_available()
         for w in (self.bypass_btn, self.listen_btn, self.loop_spin, self.with_others_check):
             w.setEnabled(has_chain or not track.is_audio)
-        self.bypass_btn.setEnabled(has_chain)
+        self.bypass_btn.setEnabled(has_chain and bool(self.cards))       # senza effetti non c'e' un «Prima»
+        self.setMinimumHeight(CARDS_HEIGHT if self.cards else EMPTY_HEIGHT)
+        if self.isVisible() and self.cards:
+            self._ensure_height()
 
     def add_effect(self, kind: str):
         params = default_params(kind)
@@ -1264,7 +1274,7 @@ class EffectsPanel(QFrame):
         if self._session is not None and self._session.ready:
             self._start_loop()
         else:
-            self.status_label.setText(tr("Il loop partira' appena pronto…"))
+            self.status_label.setText(tr("Il loop partirà appena pronto…"))
 
     def _start_loop(self):
         from core.audio_tracks import AUDIO_SAMPLE_RATE

@@ -20,6 +20,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QApplication, QFileDialog, QInputDialog, QMessageBox
 
+from gui import questions
 from core import audio_tracks
 from core.audio_tracks import AUDIO_SAMPLE_RATE, write_wav
 from core.model import AudioClip, Clip
@@ -718,7 +719,7 @@ def test_clips_that_follow_the_tempo_stretch_when_it_changes(tmp_path):
     w, t, clip, item = _window_with_clip(tmp_path)               # 2 s a 120 BPM = 4 beat
     view = w.arrangement_view
     actions = _menu_actions(lambda: view._show_audio_box_menu("Voce", clip, w.mapToGlobal(w.rect().center())))
-    assert "Segui il tempo del brano" in actions and "Velocita' (time-stretch)..." in actions
+    assert "Segui il tempo del brano" in actions and "Velocità (time-stretch)..." in actions
     view._toggle_follow_tempo("Voce", clip)
     assert clip.source_bpm == pytest.approx(w.project.tempo_bpm)
     w.tempo_spin.setValue(w.project.tempo_bpm // 2)               # tempo dimezzato: la clip dura il doppio
@@ -868,7 +869,7 @@ def test_check_tuning_offers_to_fix_a_detuned_clip(tmp_path, monkeypatch):
     t.audio_clips.append(clip)
     w.refresh_mixer()
     asked = []
-    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: asked.append(a[2]) or QMessageBox.Yes)
+    monkeypatch.setattr(questions, "confirm", lambda *a, **k: asked.append(a[2]) or True)
     w.arrangement_view.check_clip_tuning("Voce", clip, after_recording=True)
     assert "calante di 31 cent" in asked[0] or "calante di 32 cent" in asked[0]
     assert clip.transpose == pytest.approx(0.318, abs=0.02)
@@ -882,7 +883,7 @@ def test_song_key_from_the_chords_of_an_audio_track(tmp_path, monkeypatch):
     w, t, clip, _item = _window_with_clip(tmp_path)
     monkeypatch.setattr(atn, "audio_track_chord_text", lambda project, track: "4: G | D | Em | C | D | G")
     asked = []
-    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: asked.append(a[2]) or QMessageBox.Yes)
+    monkeypatch.setattr(questions, "confirm", lambda *a, **k: asked.append(a[2]) or True)
     w.arrangement_view.key_from_audio_track("Voce")
     assert "G" in asked[0] and w.project.key == "G" and w.key_combo.currentText() == "G"
 

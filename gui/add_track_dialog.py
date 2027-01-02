@@ -52,6 +52,7 @@ class AddTrackDialog(QDialog):
         layout.addRow(tr("Nome traccia:"), self.name_edit)
 
         buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        buttons.button(QDialogButtonBox.Ok).setText(tr("Salva") if self.edit_mode else tr("Aggiungi"))
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         layout.addRow(buttons)

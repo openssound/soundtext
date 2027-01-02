@@ -54,6 +54,7 @@ from core.project_io import ensure_songs_dir
 from core.rhythm_generate import project_has_chords, tracks_duration_beats
 from core.tempo_map import build_tempo_beat_map
 
+from . import questions
 from .arrangement_audio import AudioClipActions
 from .audio_import_dialog import AudioImportDialog
 from .box_edit_dialog import BoxEditDialog
@@ -128,7 +129,6 @@ HELP_TEXT = (
 EMPTY_ROW_HINT = tr("Doppio click per creare un box · tasto destro per generare, suonare o importare")
 EMPTY_AUDIO_ROW_HINT = tr("Doppio click per importare un file audio · ● per registrare")
 FREE_TEXT_ROW_HINT = tr("Traccia scritta a testo (vista Testo) · doppio click per aggiungere un box")
-NO_TRACKS_HINT = tr("Nessuna traccia: comincia da \"+ Aggiungi traccia\" qui a sinistra")
 EDGE_GRAB_PX = 6            # bordo di un box audio che si afferra per tagliarlo
 FADE_HANDLE_PX = 7          # maniglia di una dissolvenza (angoli in alto di un box audio)
 FADE_GRAB_PX = 8            # distanza entro cui la maniglia si afferra
@@ -1178,11 +1178,6 @@ class ArrangementCanvas(QGraphicsView):
                 painter.setFont(_ui_font(12))
                 painter.drawText(QRectF(HEADER_WIDTH + 14, top, vw - HEADER_WIDTH - 20, view_scale.row_height),
                                  Qt.AlignLeft | Qt.AlignVCenter | Qt.TextSingleLine, hint)
-        if not self.row_ys:
-            painter.setPen(QColor(colors["text"]))
-            painter.setFont(_ui_font(13))
-            painter.drawText(QRectF(HEADER_WIDTH + 14, RULER_HEIGHT, vw - HEADER_WIDTH - 20, view_scale.row_height),
-                             Qt.AlignLeft | Qt.AlignVCenter | Qt.TextSingleLine, NO_TRACKS_HINT)
 
         painter.fillRect(0, 0, HEADER_WIDTH, RULER_HEIGHT, QColor(colors["header_bg"]))
         painter.setPen(pen)
@@ -1730,7 +1725,7 @@ class ArrangementView(AudioClipActions, QWidget):
                 reconvert_action = menu.addAction(tr("Riconverti le tracce collegate ({n})", n=len(linked)))
                 reconvert_action.setToolTip(", ".join(linked))
                 reconvert_action.setEnabled(bool(audible_clips(track)))
-            key_action = menu.addAction(tr("Tonalita' del brano da questa traccia..."))
+            key_action = menu.addAction(tr("Tonalità del brano da questa traccia..."))
             key_action.setEnabled(bool(audible_clips(track)))
             menu.addSeparator()
             rename_action = menu.addAction(tr("Rinomina traccia..."))
@@ -1785,7 +1780,7 @@ class ArrangementView(AudioClipActions, QWidget):
         reconvert_action = None
         if conversion:
             reconvert_action = menu.addAction(tr("Riconverti da '{name}'", name=conversion["from"]))
-            reconvert_action.setToolTip(tr("Rifa' la conversione dalla traccia audio con le stesse scelte: "
+            reconvert_action.setToolTip(tr("Rifà la conversione dalla traccia audio con le stesse scelte: "
                                            "il contenuto della traccia viene sostituito (Ctrl+Z lo riporta)."))
         menu.addSeparator()
         from core.instruments import instrument_suggestion
@@ -2038,7 +2033,7 @@ class ArrangementView(AudioClipActions, QWidget):
         elif reharmonize_action is not None and chosen is reharmonize_action:
             self.reharmonize_clip(track_name, clip)
         elif harmonize_action is not None and chosen is harmonize_action:
-            self.harmonize_melody(clip.name, clip.text, clip.start_beat)
+            self.harmonize_melody(clip.name, clip.text, clip.start_beat, self.host.project.get_track(track_name).instrument_name)
         elif chosen is rename_action:
             self._rename_clip(track_name, clip)
         elif chosen is duplicate_action:
@@ -2059,11 +2054,11 @@ class ArrangementView(AudioClipActions, QWidget):
             track.clips.remove(clip)
             self.on_clip_changed(track_name)
 
-    def harmonize_melody(self, source_name: str, text: str, start_beat: float):
+    def harmonize_melody(self, source_name: str, text: str, start_beat: float, instrument_name: str = "Piano"):
         """Armonizza una melodia (gui.harmonize_dialog): gli accordi vanno in
         una traccia nuova, con un box dove comincia la melodia."""
         from .harmonize_dialog import HarmonizeDialog, add_harmony_track
-        dlg = HarmonizeDialog(self, self.host.project, text, source_name)
+        dlg = HarmonizeDialog(self, self.host.project, text, source_name, instrument_name)
         self._harmonize_dialog = dlg   # per i test
         if dlg.exec() != HarmonizeDialog.Accepted or not dlg.result_text():
             return
@@ -2273,7 +2268,7 @@ class ArrangementView(AudioClipActions, QWidget):
         second = audio_tracks.split_clip(clip, beat, self._tempo_map())
         if second is None:
             self.host.statusBar().showMessage(
-                tr("La testina non e' dentro la clip selezionata: spostala (clic sul righello) e riprova."), 5000)
+                tr("La testina non è dentro la clip selezionata: spostala (clic sul righello) e riprova."), 5000)
             return
         track.audio_clips.append(second)
         self.on_clip_changed(track.name)
@@ -2391,7 +2386,9 @@ class ArrangementView(AudioClipActions, QWidget):
 
     def _transpose_clip(self, track_name: str, clip: Clip):
         track = self.host.project.get_track(track_name)
-        dlg = BoxTransposeDialog(self, clip.text, self.host.project.patterns, track.instrument.default_octave)
+        from .rhythm_generate_dialog import project_bar_beats
+        dlg = BoxTransposeDialog(self, clip.text, self.host.project.patterns, track.instrument.default_octave,
+                                 track.instrument, project_bar_beats(self.host.project) or 4.0)
         if dlg.exec() != BoxTransposeDialog.Accepted:
             return
         clip.text = dlg.result_text()
@@ -2492,11 +2489,10 @@ class ArrangementView(AudioClipActions, QWidget):
 
     def _convert_to_free_text(self, track_name: str):
         track = self.host.project.get_track(track_name)
-        reply = QMessageBox.question(
+        if not questions.confirm(
             self, tr("Convertire in testo libero?"),
-            tr("La traccia '{track_name}' tornera' a un unico editor di testo lineare (il contenuto attuale resta invariato) e uscira' dalla vista Struttura brano. Continuare?", track_name=track_name)
-        )
-        if reply != QMessageBox.Yes:
+            tr("La traccia '{track_name}' tornerà a un unico editor di testo lineare (il contenuto attuale resta invariato) e uscirà dalla vista Struttura brano. Continuare?", track_name=track_name),
+            tr("Converti in testo")):
             return
         track.clips = []
         self.host._mark_dirty()

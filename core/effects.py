@@ -691,7 +691,7 @@ def ir_file_problem(path: str) -> str:
     if not os.path.exists(path):
         return tr("file non trovato")
     if load_ir_file(path, 48000) is None:
-        return tr("non e' un WAV leggibile")
+        return tr("non è un WAV leggibile")
     return ""
 
 

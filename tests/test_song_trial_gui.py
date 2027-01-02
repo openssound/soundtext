@@ -13,6 +13,7 @@ pytest.importorskip("PySide6")
 from PySide6.QtCore import Qt  # noqa: E402
 from PySide6.QtWidgets import QApplication, QDialog, QMessageBox  # noqa: E402
 
+from gui import questions
 from core import audio_stream, song_trial  # noqa: E402
 from core.model import Clip, Project  # noqa: E402
 from core.project_io import project_to_text, save_project_file  # noqa: E402
@@ -87,7 +88,7 @@ def dialog(app, monkeypatch):
 
     monkeypatch.setattr(song_trial.LoopRenderer, "render", render)
     monkeypatch.setattr(audio_stream, "is_available", lambda: True)
-    monkeypatch.setattr(QMessageBox, "question", lambda *_a, **_k: QMessageBox.Yes)
+    monkeypatch.setattr(questions, "confirm", lambda *_a, **_k: True)
     used = []
     d = SongTrialDialog(None, song(), use=lambda project: used.append(project) or True)
     d.bar._player_class = FakePlayer
@@ -235,7 +236,7 @@ def test_use_makes_a_new_song_and_leaves_the_first(dialog):
 
 def test_closing_asks_only_for_unused_trials(dialog, monkeypatch):
     asked = []
-    monkeypatch.setattr(QMessageBox, "question", lambda *_a, **_k: asked.append(1) or QMessageBox.No)
+    monkeypatch.setattr(questions, "confirm", lambda *_a, **_k: asked.append(1) or False)
     dialog.show()
     dialog.keep()
     assert not dialog.close() and dialog.isVisible() and asked == [1]

@@ -1069,7 +1069,7 @@ def generate_drum_pattern(style: str, bars: int, fill_every: int = 4,
     if bars <= 0:
         raise ValueError(tr("Il numero di battute deve essere positivo"))
     if intensity not in INTENSITIES:
-        raise ValueError(tr("Intensita' sconosciuta: '{intensity}' (valide: {0})", ', '.join(INTENSITIES), intensity=intensity))
+        raise ValueError(tr("Intensità sconosciuta: '{intensity}' (valide: {0})", ', '.join(INTENSITIES), intensity=intensity))
 
     main = spec["main"]
     grid = spec.get("grid", DEFAULT_GRID)
@@ -1861,7 +1861,7 @@ def _apply_line_intensity(events: list, level: str, fuller_chords: bool, octave_
 
 def _line_level(intensity: str, idx: int, count: int) -> str:
     if intensity not in INTENSITIES:
-        raise ValueError(tr("Intensita' sconosciuta: '{intensity}' (valide: {0})", ', '.join(INTENSITIES), intensity=intensity))
+        raise ValueError(tr("Intensità sconosciuta: '{intensity}' (valide: {0})", ', '.join(INTENSITIES), intensity=intensity))
     return _intensity_at(intensity, idx, count)
 
 
@@ -2347,7 +2347,7 @@ def generate_melodic_line(chords: List[ChordSpan], style: str, octave: int,
         raise ValueError(tr("Nessun accordo da seguire: la traccia sorgente non ne contiene."))
     if style in MELODY_STYLES:
         if polyphonic:
-            raise ValueError(tr("Lo stile '{style}' e' per strumenti monofonici.", style=style))
+            raise ValueError(tr("Lo stile '{style}' è per strumenti monofonici.", style=style))
         from .melody_generate import generate_phrase_melody   # import locale: evita il ciclo
         return generate_phrase_melody(chords, style, octave, range_low, range_high, key=key,
                                       min_total_beats=min_total_beats, variability=variability, seed=seed,
@@ -2363,7 +2363,7 @@ def generate_melodic_line(chords: List[ChordSpan], style: str, octave: int,
         raise ValueError(tr("Stile melodico sconosciuto: '{style}' (validi: {0})", ', '.join(MELODIC_PATTERNS), style=style))
     if pattern["polyphonic"] != polyphonic:
         wanted = "polifonici" if pattern["polyphonic"] else "monofonici"
-        raise ValueError(tr("Lo stile '{style}' e' per strumenti {wanted}.", style=style, wanted=wanted))
+        raise ValueError(tr("Lo stile '{style}' è per strumenti {wanted}.", style=style, wanted=wanted))
 
     chords = _expand_chords_to_cover(chords, min_total_beats)
     amount = _variability(variability)
@@ -3116,7 +3116,7 @@ def generate_chord_progression(key: str, style: str, bars: int = 0, chord_bars: 
     tonic, mode, flats = parse_key(key)
     if spec["mode"] != mode:
         wanted = "maggiore" if spec["mode"] == "major" else "minore"
-        raise ValueError(tr("Lo stile '{style}' e' per tonalita' {wanted}: scegli una tonalita' {wanted}.", style=style, wanted=wanted))
+        raise ValueError(tr("Lo stile '{style}' è per tonalità {wanted}: scegli una tonalità {wanted}.", style=style, wanted=wanted))
     if bars < 0 or chord_bars <= 0 or bar_beats <= 0:
         raise ValueError(tr("Battute, durata degli accordi e metrica devono essere positive."))
     # nel giro armonico conta solo l'aspetto "note e armonia"

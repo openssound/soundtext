@@ -187,7 +187,7 @@ def convert_audio_to_track_text(source_path: str, is_percussion: bool, tempo_bpm
         _report(1.0, 0.0, 0.2)
 
         if audio_level_dbfs(wav_path) < SILENCE_LEVEL_DBFS:
-            raise SilentAudio(tr("L'audio e' quasi silenzioso: non c'e' niente da riconoscere. "
+            raise SilentAudio(tr("L'audio è quasi silenzioso: non c'è niente da riconoscere. "
                                  "Controlla il microfono o il volume della registrazione."))
 
         if chords:

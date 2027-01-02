@@ -9,8 +9,9 @@ import sys
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from PySide6.QtWidgets import QApplication, QMessageBox
+from PySide6.QtWidgets import QApplication
 
+from gui import questions
 from core.model import Clip
 from gui import main_window_project
 from gui.main_window import MainWindow
@@ -89,7 +90,7 @@ def test_midi_library_rename_updates_the_song(monkeypatch, tmp_path):
     w = MainWindow()
     w.project.add_track("Basso", "Bass", '&"riff" 2&"Blues/riff"+3 &"riff"-1')
     dlg = MidiLibraryDialog(w, midi_dir=str(tmp_path), project=w.project)
-    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.Yes)
+    monkeypatch.setattr(questions, "confirm", lambda *a, **k: True)
     dlg._update_project_refs("Blues/riff", "Funk/groove", ["Blues/riff", "altro"])
     assert dlg.project_changed
     assert w.project.get_track("Basso").text == '&"groove" 2&"Funk/groove"+3 &"groove"-1'
@@ -101,7 +102,7 @@ def test_midi_library_rename_keeps_the_folder_when_the_new_name_is_not_unique(mo
     w = MainWindow()
     w.project.add_track("Basso", "Bass", '&"riff"')
     dlg = MidiLibraryDialog(w, midi_dir=str(tmp_path), project=w.project)
-    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.Yes)
+    monkeypatch.setattr(questions, "confirm", lambda *a, **k: True)
     dlg._update_project_refs("riff", "Funk/groove", ["riff", "Rock/groove"])
     assert w.project.get_track("Basso").text == '&"Funk/groove"'
     dlg.close()

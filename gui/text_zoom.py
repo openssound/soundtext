@@ -78,8 +78,8 @@ def enable(edit):
     edit._text_zoom_filter = _WheelZoom(edit)
     edit.viewport().installEventFilter(edit._text_zoom_filter)
     actions = []
-    for label, slot, keys in ((tr("Testo piu' grande"), enlarge, ["Ctrl++", "Ctrl+=", "Ctrl+Num++"]),
-                              (tr("Testo piu' piccolo"), shrink, ["Ctrl+-", "Ctrl+Num+-"]),
+    for label, slot, keys in ((tr("Testo più grande"), enlarge, ["Ctrl++", "Ctrl+=", "Ctrl+Num++"]),
+                              (tr("Testo più piccolo"), shrink, ["Ctrl+-", "Ctrl+Num+-"]),
                               (tr("Testo di dimensione normale"), reset, ["Ctrl+0", "Ctrl+Num+0"])):
         act = QAction(label, edit)
         act.setShortcuts([QKeySequence(k) for k in keys])

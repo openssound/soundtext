@@ -225,6 +225,19 @@ def set_quick_song_sfz(value: bool):
     _save()
 
 
+def get_generator_view() -> dict:
+    """Le finestre Genera...: {"more": «Altre regolazioni» aperto, "text": anteprima come testo}, com'erano l'ultima volta."""
+    saved = _load().get("generator_view")
+    saved = saved if isinstance(saved, dict) else {}
+    return {"more": bool(saved.get("more", False)), "text": bool(saved.get("text", False))}
+
+
+def set_generator_view(more: bool, text: bool):
+    _load()
+    _cache["generator_view"] = {"more": bool(more), "text": bool(text)}
+    _save()
+
+
 def get_last_quantization_ternary() -> bool:
     return _load().get("audio_import_ternary", False)
 

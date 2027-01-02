@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (
 )
 
 from core import quick_formation
+from .dialog_style import explain
 from core.i18n import tr
 
 _NAME, _ROLE = 0, 1
@@ -23,9 +24,10 @@ class FormationDialog(QDialog):
         self.setWindowTitle(tr("Formazione"))
         self.resize(520, 640)
         layout = QVBoxLayout(self)
-        layout.addWidget(QLabel(tr("Spunta gli strumenti che devono suonare nel brano. Ogni strumento suona la parte "
-                                   "del suo ruolo: accordi, basso, melodia, tappeto o batteria. Senza nessuno strumento "
-                                   "vale l'organico della ricetta.")))
+        layout.addWidget(explain(tr("Spunta gli strumenti che suonano nel brano. Se non ne scegli nessuno, decide il genere."),
+            tr("Spunta gli strumenti che devono suonare nel brano. Ogni strumento suona la parte "
+               "del suo ruolo: accordi, basso, melodia, tappeto o batteria. Senza nessuno strumento "
+               "vale l'organico della ricetta.")))
         self.filter = QLineEdit()
         self.filter.setPlaceholderText(tr("Cerca uno strumento"))
         self.filter.setAccessibleName(tr("Cerca uno strumento"))
@@ -54,23 +56,26 @@ class FormationDialog(QDialog):
         self.tree.itemChanged.connect(lambda *_: self._update_summary())
         layout.addWidget(self.tree, 1)
 
-        self.summary = QLabel("")
+        self.summary = QLabel("")              # quelli scelti, sempre in vista anche quando l'elenco scorre
         self.summary.setWordWrap(True)
+        self.summary.setMinimumHeight(self.summary.fontMetrics().lineSpacing() * 2)
+        self.summary.setAlignment(Qt.AlignLeft | Qt.AlignTop)
         layout.addWidget(self.summary)
 
         row = QHBoxLayout()
-        clear = QPushButton(tr("Nessuno strumento"))
+        layout.addLayout(row)
+        self.clear_btn = clear = QPushButton(tr("Togli tutti"))
+        clear.setAutoDefault(False)
         clear.setToolTip(tr("Toglie tutte le spunte: il brano torna all'organico della ricetta."))
         clear.clicked.connect(self._clear)
         row.addWidget(clear)
         row.addStretch(1)
-        layout.addLayout(row)
         self.buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
         self.buttons.button(QDialogButtonBox.Ok).setText(tr("Conferma formazione"))
         self.buttons.button(QDialogButtonBox.Cancel).setText(tr("Annulla"))
         self.buttons.accepted.connect(self.accept)
         self.buttons.rejected.connect(self.reject)
-        layout.addWidget(self.buttons)
+        row.addWidget(self.buttons)
         self._update_summary()
 
     # ---- le scelte
@@ -105,8 +110,9 @@ class FormationDialog(QDialog):
 
     def _update_summary(self):
         chosen = self.selected()
+        self.clear_btn.setEnabled(bool(chosen))
         if not chosen:
-            self.summary.setText(tr("Nessuno strumento scelto: vale l'organico della ricetta."))
+            self.summary.setText(tr("Nessuno strumento scelto: decide il genere."))
             return
         try:
             parts, left_out = quick_formation.assign(chosen)
@@ -115,7 +121,7 @@ class FormationDialog(QDialog):
             return
         text = tr("{n} strumenti: {list}", n=len(chosen), list=quick_formation.describe(parts))
         if left_out:
-            text += "\n" + tr("Non c'e' posto per: {list} (ogni ruolo ha un numero limitato di parti).",
+            text += "\n" + tr("Non c'è posto per: {list} (ogni ruolo ha un numero limitato di parti).",
                               list=", ".join(n.replace("_", " ") for n in left_out))
         if "melody" not in parts:
             text += "\n" + tr("Senza uno strumento melodico il brano non ha la melodia.")

@@ -220,14 +220,13 @@ def test_dialog_remembers_the_bottleneck_option():
     from PySide6.QtWidgets import QApplication
     QApplication.instance() or QApplication([])
     from core import settings
-    from gui.midi_import_slide_dialog import MidiImportSlideDialog
+    from gui.preferences_dialog import MidiImportPage
     settings.set_midi_import_bend_curve(False)
-    dialog = MidiImportSlideDialog()
+    dialog = MidiImportPage(None)
     assert not dialog.curve_check.isChecked()
     dialog.curve_check.setChecked(True)
-    dialog._accept()
     assert settings.get_midi_import_bend_curve()
-    assert MidiImportSlideDialog().curve_check.isChecked()
+    assert MidiImportPage(None).curve_check.isChecked()
     settings.set_midi_import_bend_curve(False)
 
 
@@ -270,10 +269,9 @@ def test_dialog_remembers_the_fine_rhythm_option():
     from PySide6.QtWidgets import QApplication
     QApplication.instance() or QApplication([])
     from core import settings
-    from gui.midi_import_slide_dialog import MidiImportSlideDialog
+    from gui.preferences_dialog import MidiImportPage
     settings.set_midi_import_fine_rhythm(False)
-    dialog = MidiImportSlideDialog()
+    dialog = MidiImportPage(None)
     dialog.rhythm_check.setChecked(True)
-    dialog._accept()
     assert settings.get_midi_import_fine_rhythm()
     settings.set_midi_import_fine_rhythm(False)

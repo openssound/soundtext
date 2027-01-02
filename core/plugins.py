@@ -151,7 +151,7 @@ class _Host:
                 self._proc.stdin.flush()
             except OSError:
                 self.stop()
-                raise PluginError(tr("il processo dei plugin si e' chiuso"))
+                raise PluginError(tr("il processo dei plugin si è chiuso"))
             try:
                 status, value = self._replies.get(timeout=timeout)
             except queue.Empty:
@@ -159,7 +159,7 @@ class _Host:
                 raise PluginError(tr("il plugin non risponde"), fatal=True)
             if status == "died":
                 self.stop()
-                raise PluginError(tr("il plugin si e' chiuso in modo anomalo"), fatal=True)
+                raise PluginError(tr("il plugin si è chiuso in modo anomalo"), fatal=True)
             if status == "error":
                 raise PluginError(value)
             return value
@@ -232,7 +232,7 @@ def shutdown():
 
 def au_elsewhere_reason() -> str:
     """Perche' un brano con un Audio Unit, fuori da macOS, suona senza."""
-    return tr("Questo plugin e' un Audio Unit: funziona solo su macOS. Se esiste in VST3, sostituiscilo "
+    return tr("Questo plugin è un Audio Unit: funziona solo su macOS. Se esiste in VST3, sostituiscilo "
               "con quello per usare il brano anche qui")
 
 
@@ -404,6 +404,7 @@ class PluginParam:
     integer: bool = False
     logarithmic: bool = False
     choices: List[Tuple[float, str]] = field(default_factory=list)
+    group: str = ""            # il gruppo dichiarato dal plugin, se c'e'
 
 
 @dataclass
@@ -516,7 +517,7 @@ def _describe_bundle(bundle: str) -> List[dict]:
             # finestra «Python si e' chiuso inaspettatamente»); il motivo
             # da mostrare lo mette _scan
             out.append({"ref": f"{ref}|{name}", "format": "vst3", "name": name,
-                        "problem": tr("il plugin si e' chiuso in modo anomalo")})
+                        "problem": tr("il plugin si è chiuso in modo anomalo")})
             continue
         try:
             out.append(one(f"{ref}|{name}"))
@@ -604,8 +605,8 @@ def _should_retry(entry: dict, refresh: bool) -> bool:
                 if d.get("problem") and d.get("name") not in MULTI_OUTPUT_ALTERNATIVES]
     if not problems:
         return False
-    transient = (tr("il plugin non risponde"), tr("il plugin si e' chiuso in modo anomalo"),
-                 tr("il processo dei plugin si e' chiuso"))
+    transient = (tr("il plugin non risponde"), tr("il plugin si è chiuso in modo anomalo"),
+                 tr("il processo dei plugin si è chiuso"))
     return refresh or (not entry.get("retried") and any(p in transient for p in problems))
 
 
@@ -748,7 +749,7 @@ def _check_allowed(ref: str) -> None:
     if fmt == "au" and not plugin_worker.running_on_macos():
         raise PluginError(au_elsewhere_reason())
     if (is_pedalboard_format(fmt) or fmt == "clap") and os.path.exists(path) and not in_plugin_dirs(path):
-        raise PluginError(tr("Il plugin '{path}' non e' in una cartella dei plugin: per usarlo aggiungi "
+        raise PluginError(tr("Il plugin '{path}' non è in una cartella dei plugin: per usarlo aggiungi "
                              "la sua cartella in Suoni → Cartelle dei plugin VST3", path=path))
 
 

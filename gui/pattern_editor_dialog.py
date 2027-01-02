@@ -3,7 +3,7 @@ import re
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import (
-    QDialog, QHBoxLayout, QVBoxLayout, QLabel, QPushButton, QListWidget,
+    QDialog, QGroupBox, QHBoxLayout, QVBoxLayout, QLabel, QPushButton, QListWidget,
     QComboBox, QInputDialog, QMenu, QMessageBox,
 )
 
@@ -12,8 +12,13 @@ from core.notation import validate_track_text, tokenize, Pattern, comment_spans
 from core.completion import completions_for_word
 from core.instruments import get_instrument, list_instrument_names
 from core.playback import PlaybackEngine
+from core.rhythm_generate import project_bar_beats
 from core import midi_library
 
+from . import questions
+from .dialog_style import explain, primary
+from .list_filter import ListFilter
+from .listening import DrawnText, ListenButton
 from .play_highlight import PlayHighlighter
 from .voicing_picker import NotationEditor, handle_chord_double_click
 from .selection_actions import handle_selection_context_menu
@@ -48,39 +53,46 @@ class PatternEditorDialog(QDialog):
         super().__init__(parent)
         self.project = project
         self.setWindowTitle(tr("Libreria Pattern (%Nome)"))
-        self.resize(560, 420)
+        self.resize(860, 560)
+        self._current_name = None
+        self._loaded_text = ""
+        self._playback = PlaybackEngine()
 
-        layout = QHBoxLayout(self)
-
-        left = QVBoxLayout()
+        layout = QVBoxLayout(self)
+        layout.addWidget(explain(tr("Frammenti da richiamare con %Nome in qualunque traccia, quante volte vuoi.")))
+        columns = QHBoxLayout()
+        layout.addLayout(columns, 1)
+        list_box = QGroupBox(tr("I pattern"))
+        left = QVBoxLayout(list_box)
         self.list_widget = QListWidget()
+        self.list_widget.setAccessibleName(tr("I pattern"))
         self.list_widget.addItems(sorted(self.project.patterns.keys()))
         self.list_widget.currentTextChanged.connect(self._load_pattern)
-        left.addWidget(QLabel(tr("Pattern definiti:")))
-        left.addWidget(self.list_widget)
+        self.filter_edit = ListFilter(self.list_widget, tr("Cerca un pattern"))
+        left.addWidget(self.filter_edit)
+        left.addWidget(self.list_widget, 1)
         self.list_widget.setContextMenuPolicy(Qt.CustomContextMenu)
         self.list_widget.customContextMenuRequested.connect(self._on_list_menu)
-
-        btn_row = QHBoxLayout()
-        add_btn = QPushButton(tr("Nuovo"))
+        add_btn = QPushButton(tr("Nuovo pattern..."))
         add_btn.setToolTip(tr("Crea un nuovo pattern vuoto da riempire."))
         add_btn.clicked.connect(self._new_pattern)
-        rename_btn = QPushButton(tr("Rinomina"))
-        rename_btn.setToolTip(
+        left.addWidget(add_btn)
+        btn_row = QHBoxLayout()
+        left.addLayout(btn_row)
+        self.rename_btn = QPushButton(tr("Rinomina"))
+        self.rename_btn.setToolTip(
             tr("Rinomina il pattern selezionato, aggiornando automaticamente tutti i "
             "riferimenti %nome nelle tracce e negli altri pattern.")
         )
-        rename_btn.clicked.connect(self._rename_pattern)
-        del_btn = QPushButton(tr("Elimina"))
-        del_btn.setToolTip(tr("Elimina il pattern selezionato (le tracce che lo richiamano smetteranno di funzionare)."))
-        del_btn.clicked.connect(self._delete_pattern)
-        btn_row.addWidget(add_btn)
-        btn_row.addWidget(rename_btn)
-        btn_row.addWidget(del_btn)
-        left.addLayout(btn_row)
+        self.rename_btn.clicked.connect(self._rename_pattern)
+        self.delete_btn = QPushButton(tr("Elimina"))
+        self.delete_btn.setToolTip(tr("Elimina il pattern selezionato (le tracce che lo richiamano smetteranno di funzionare)."))
+        self.delete_btn.clicked.connect(self._delete_pattern)
+        btn_row.addWidget(self.rename_btn)
+        btn_row.addWidget(self.delete_btn)
 
-        right = QVBoxLayout()
-        right.addWidget(QLabel(tr("Corpo del pattern (token separati da spazi):")))
+        self.pattern_box = QGroupBox(" ")
+        right = QVBoxLayout(self.pattern_box)
         self.body_edit = NotationEditor()
         self.body_edit.setFont(QFont("Monospace"))
         self.body_edit.setToolTip(
@@ -94,54 +106,54 @@ class PatternEditorDialog(QDialog):
             self.body_edit.toolTip() +
             tr("\nSeleziona una sequenza e tasto destro per Play / Raggruppa / Trasforma in pattern.")
         )
+        self.body_edit.textChanged.connect(self._update_buttons)
         self._highlighter = NotationHighlighter(self.body_edit.document())
-        right.addWidget(self.body_edit)
-        save_btn = QPushButton(tr("Salva pattern corrente"))
-        save_btn.setToolTip(tr("Salva le modifiche al pattern selezionato."))
-        save_btn.clicked.connect(self._save_current)
-        right.addWidget(save_btn)
-
-        import_audio_btn = QPushButton(tr("Importa audio (in questo pattern)"))
-        import_audio_btn.setToolTip(
-            tr("Registra dal microfono o carica un file audio (.wav/.mp3/.m4a) e lo converte "
-            "in notazione, sostituendo il corpo del pattern corrente. Usa lo strumento scelto "
-            "in 'Ascolta con:' per decidere modalita' melodica/percussiva e anteprima.")
-        )
-        import_audio_btn.clicked.connect(self._import_audio)
-        right.addWidget(import_audio_btn)
-
-        keyboard_play_btn = QPushButton(tr("Suona con la tastiera (in questo pattern)"))
-        keyboard_play_btn.setToolTip(
-            tr("Registra una performance suonata con la tastiera del computer e la converte in "
-            "notazione, sostituendo il corpo del pattern corrente. Usa lo strumento scelto in "
-            "'Ascolta con:' per decidere modalita' melodica/percussiva e anteprima.")
-        )
-        keyboard_play_btn.clicked.connect(self._play_keyboard)
-        right.addWidget(keyboard_play_btn)
-
-        play_row = QHBoxLayout()
-        play_row.addWidget(QLabel(tr("Ascolta con:")))
         self.instrument_combo = QComboBox()
         self.instrument_combo.addItems(list_instrument_names())
         self.instrument_combo.setToolTip(tr("Strumento usato solo per l'anteprima audio (il pattern resta universale)."))
-        play_row.addWidget(self.instrument_combo)
-        self.play_btn = QPushButton(tr("▶ Ascolta"))
-        self.play_btn.setToolTip(tr("Riproduce il pattern selezionato con lo strumento scelto qui a fianco."))
-        self.play_btn.clicked.connect(self._play_current)
-        play_row.addWidget(self.play_btn)
-        self.stop_btn = QPushButton(tr("■ Stop"))
-        self.stop_btn.clicked.connect(self._stop_playback)
-        play_row.addWidget(self.stop_btn)
-        right.addLayout(play_row)
-
-        layout.addLayout(left, 1)
-        layout.addLayout(right, 2)
-
-        self._current_name = None
-        self._playback = PlaybackEngine()
+        self.drawn = DrawnText(self.body_edit, self._drawing_info, message=tr("Il pattern è vuoto: scrivilo come testo, o riempilo."))
+        self.instrument_combo.currentTextChanged.connect(self.drawn.redraw)
+        right.addWidget(self.drawn.canvas, 1)
+        right.addWidget(self.body_edit, 1)
         # Evidenziazione, nel corpo del pattern, di cio' che sta suonando
         # (l'anteprima suona %nome, che si espande nello stesso testo).
         self._play_highlight = PlayHighlighter(self.body_edit, self, "_playback")
+        self.drawn.follow(self._play_highlight)
+
+        play_row = QHBoxLayout()
+        right.addLayout(play_row)
+        self.play_btn = ListenButton(self._play_current, self._stop_playback, self._is_playing,
+                                     tip=tr("Riproduce il pattern selezionato con lo strumento scelto qui a fianco."))
+        play_row.addWidget(self.play_btn)
+        with_label = QLabel(tr("Ascolta con:"))
+        with_label.setBuddy(self.instrument_combo)
+        play_row.addWidget(with_label)
+        play_row.addWidget(self.instrument_combo)
+        play_row.addStretch(1)
+        play_row.addWidget(self.drawn.button)
+        columns.addWidget(list_box, 2)
+        columns.addWidget(self.pattern_box, 5)
+
+        bottom = QHBoxLayout()
+        layout.addLayout(bottom)
+        self.fill_btn = QPushButton(tr("Riempi il pattern"))
+        self.fill_btn.setToolTip(tr("Suonando o registrando: le note nuove prendono il posto di quelle del pattern."))
+        fill_menu = QMenu(self.fill_btn)
+        fill_menu.addAction(tr("Suona con la tastiera..."), self._play_keyboard)
+        fill_menu.addAction(tr("Importa audio..."), self._import_audio)
+        self.fill_btn.setMenu(fill_menu)
+        bottom.addWidget(self.fill_btn)
+        bottom.addStretch(1)
+        self.save_btn = primary(QPushButton(tr("Salva il pattern")))
+        self.save_btn.setToolTip(tr("Salva le modifiche al pattern selezionato."))
+        self.save_btn.clicked.connect(self._save_current)
+        bottom.addWidget(self.save_btn)
+        close_btn = QPushButton(tr("Chiudi"))
+        close_btn.clicked.connect(self.reject)
+        bottom.addWidget(close_btn)
+        for button in self.findChildren(QPushButton):
+            button.setAutoDefault(False)       # Invio nella ricerca non deve premere niente
+
         if instrument_name and self.instrument_combo.findText(instrument_name) >= 0:
             self.instrument_combo.setCurrentText(instrument_name)
         found = self.list_widget.findItems(pattern_name, Qt.MatchExactly) if pattern_name else []
@@ -149,13 +161,35 @@ class PatternEditorDialog(QDialog):
             self.list_widget.setCurrentItem(found[0])
         elif self.list_widget.count():
             self.list_widget.setCurrentRow(0)
+        else:
+            self._load_pattern("")
+
+    def _drawing_info(self):
+        return self.project.patterns, get_instrument(self.instrument_combo.currentText()), project_bar_beats(self.project)
+
+    def _is_playing(self) -> bool:
+        return self._play_highlight.is_active()
+
+    def _update_buttons(self):
+        """«Salva» si accende quando il testo e' cambiato; senza un pattern non c'e' niente da fare."""
+        chosen = self._current_name is not None
+        for button in (self.rename_btn, self.delete_btn, self.fill_btn, self.play_btn):
+            button.setEnabled(chosen)
+        self.body_edit.setReadOnly(not chosen)
+        self.save_btn.setEnabled(chosen and self.body_edit.toPlainText() != self._loaded_text)
 
     def _load_pattern(self, name):
-        self._current_name = name or None
-        if name and name in self.project.patterns:
-            self.body_edit.setPlainText(" ".join(self.project.patterns[name].tokens))
-        else:
-            self.body_edit.setPlainText("")
+        self._play_highlight.stop()
+        self._current_name = name if name and name in self.project.patterns else None
+        self.pattern_box.setTitle("%" + self._current_name if self._current_name else " ")
+        self._loaded_text = " ".join(self.project.patterns[name].tokens) if self._current_name else ""
+        self.drawn.message = (tr("Il pattern è vuoto: scrivilo come testo, o riempilo.") if self._current_name
+                              else tr("Nessun pattern: creane uno con «Nuovo pattern...»."))
+        self.body_edit.setPlainText(self._loaded_text)
+        if self._current_name and not self._loaded_text:
+            self.drawn.write()                 # un pattern nuovo si comincia scrivendo
+        self.drawn.redraw()
+        self._update_buttons()
 
     def _new_pattern(self):
         name, ok = QInputDialog.getText(self, tr("Nuovo pattern"), tr("Nome pattern (senza %):"))
@@ -185,8 +219,8 @@ class PatternEditorDialog(QDialog):
         items = self.list_widget.findItems(new_name, Qt.MatchExactly)
         if items:
             self.list_widget.setCurrentItem(items[0])
-        QMessageBox.information(
-            self, tr("Pattern rinominato"),
+        questions.tell(
+            self,
             tr("'%{old_name}' rinominato in '%{new_name}'. Riferimenti nelle tracce e negli altri pattern aggiornati automaticamente.", old_name=old_name, new_name=new_name)
         )
 
@@ -197,12 +231,11 @@ class PatternEditorDialog(QDialog):
                 shown = "\n".join("  - " + p for p in places[:12])
                 if len(places) > 12:
                     shown += "\n  ..."
-                answer = QMessageBox.question(
+                if not questions.confirm(
                     self, tr("Pattern in uso"),
-                    tr("'%{name}' e' usato in:\n{places}\n\nSe lo elimini, quei richiami daranno errore. Eliminarlo lo stesso?",
+                    tr("'%{name}' è usato in:\n{places}\n\nSe lo elimini, quei richiami daranno errore. Eliminarlo lo stesso?",
                        name=self._current_name, places=shown),
-                    QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
-                if answer != QMessageBox.Yes:
+                    tr("Elimina il pattern"), safe=True):
                     return
             del self.project.patterns[self._current_name]
             row = self.list_widget.currentRow()
@@ -215,7 +248,8 @@ class PatternEditorDialog(QDialog):
         self.project.patterns[self._current_name] = Pattern(
             name=self._current_name, tokens=tokenize(self.body_edit.toPlainText())
         )
-        QMessageBox.information(self, tr("Salvato"), tr("Pattern '%{_current_name}' aggiornato.", _current_name=self._current_name))
+        self._loaded_text = self.body_edit.toPlainText()
+        self._update_buttons()
 
     def _import_audio(self):
         if not self._current_name:

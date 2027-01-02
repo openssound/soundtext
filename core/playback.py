@@ -615,7 +615,7 @@ def _side_synth():
 
 def set_shared_synth_gain(value: float):
     """Applica value al synth condiviso gia' creato (se esiste): il
-    chiamante (gui.playback_gain_dialog) salva prima il nuovo default con
+    chiamante (gui.preferences_dialog) salva prima il nuovo default con
     core.settings.set_playback_gain, poi richiama questa funzione perche'
     il cambiamento sia udibile dalla riproduzione successiva senza dover
     riavviare l'app. No-op se _shared_synth e' None (libreria FluidSynth
@@ -1683,11 +1683,11 @@ def describe_playback_engine() -> str:
                 player_name = player[0]
             motore = tr("fluidsynth persistente (libreria)") if _shared_synth else "fluidsynth (CLI)"
             return tr("{motore} + {soundfont} ({origin}), rendering offline, playback con {player_name}", motore=motore, soundfont=soundfont, origin=origin, player_name=player_name)
-        return tr("fluidsynth trovato ma nessun SoundFont disponibile: verra' usato un fallback")
+        return tr("fluidsynth trovato ma nessun SoundFont disponibile: verrà usato un fallback")
     if shutil.which("timidity"):
-        return tr("timidity (fallback: fluidsynth non trovato, qualita' tipicamente inferiore)")
+        return tr("timidity (fallback: fluidsynth non trovato, qualità tipicamente inferiore)")
     if shutil.which("wildmidi"):
-        return tr("wildmidi (fallback: fluidsynth non trovato, qualita' tipicamente inferiore)")
+        return tr("wildmidi (fallback: fluidsynth non trovato, qualità tipicamente inferiore)")
     if _system_opener() or (sys.platform == "win32" and hasattr(os, "startfile")):
         return tr("player MIDI predefinito del sistema (nessun synth dedicato trovato)")
     return tr("nessun motore di riproduzione trovato")

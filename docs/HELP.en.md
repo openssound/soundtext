@@ -156,6 +156,17 @@ Each track is associated with an instrument and contains a sequence of
   and, below, the syntax line (a click on the bar warnings goes to the
   first one). If the track is made of boxes, a band at the top says so:
   the text is edited by opening a box in the Structure view.
+- **Empty song**: in the centre there are three invitations: **A song in 60
+  seconds**, **Add a track** and **Open a song**.
+
+**The dialogs** all follow the same rules. A sentence at the top says what
+they are for; the blue button confirms, and its name says what happens (in
+questions too: "Delete the track", not "Yes"). Everyday choices are in view,
+the others are under **More settings**, which even when closed says how many
+you have changed. There is a single listening button: while it plays it
+becomes **Stop**. Notes are drawn, and **Edit as text** opens the notation.
+When something has gone well you read it in the status bar, with no window to
+close.
 
 ### 1.2 Your first song
 
@@ -186,7 +197,8 @@ Four bars, to see how it works:
 
 For a ready-made song without writing anything: **Project → New song in 60 seconds...**. Pick a genre (57), a mood
 and a length, and if you like the **Lineup** (see below); **Compose and listen** writes a whole song, in sections (boxes) with chords, bass, drums, accompaniment
-and melody. **Another** changes the seed, **Surprise me** picks at random; with **Details** you also choose key, tempo,
+and melody. Pressing it again gives a new song with the same choices; **Listen again** plays the last one once more.
+**Search for a genre** shortens the list, **Surprise me** picks at random; with **Details ▸** you also choose key, tempo,
 form, ensemble and a chord loop of your own. **Create the song** makes it the project, to edit like any other (the
 sections show in the Structure view). The same song, with the same seed, also comes out on SoundText Mobile.
 
@@ -484,9 +496,12 @@ dialog and in the "Play with the keyboard" dialog (sections 25 and
 The sound and volume of the click are chosen in **Options → Metronome**:
 eight sound presets (Click, Beep, Wood, Wood block, Claves, Cowbell, Triangle, Hi-hat) and a volume slider (0-100%),
 applied immediately (even to a click already running) and testable on the
-spot with the "Test" button, without the need for a separate Ok/Cancel. The
+spot with **▶ Try**, without the need for a separate Ok/Cancel. The
 click's audio files are synthesised and cached at the first run (no
 additional dependency), so they are generated only once per machine.
+
+Metronome, Humanize, Synthesis volume, MIDI import and Disk cache are the tabs
+of a single window, **Preferences**: each menu entry opens its own.
 
 ### 3.4 Humanize
 
@@ -1372,7 +1387,7 @@ very short, chromatic or modulating songs — a good starting point, not an
 infallible verdict. If the project contains no pitched notes (no tracks, or
 only percussion ones), it says so instead of guessing.
 
-**Trying another key for the singer.** **Compose → Song key...** raises or lowers the whole song by semitones. Listen to each try with ▶, from where you were; the song only changes with OK, and Ctrl+Z goes back. Notes, chords, the `Tonalita:` line with its changes and audio clips all move; percussion stays. The window warns about notes that leave an instrument's range or that an `.sfz` does not play.
+**Trying another key for the singer.** **Compose → Song key...** raises or lowers the whole song by semitones. Listen to each try with ▶, from where you were; the song only changes with **Transpose the song**, and Ctrl+Z goes back. Notes, chords, the `Tonalita:` line with its changes and audio clips all move; percussion stays. The window warns about notes that leave an instrument's range or that an `.sfz` does not play.
 
 ### 8.4 Micro-timing, tuning, many tracks, MTXT
 
@@ -1622,8 +1637,9 @@ and are called in any track with `%GtrArp`.
 
 In the **Compose → Manage pattern library** dialog, each selected
 pattern can be listened to with the **▶ Listen** button, choosing the
-preview instrument from the drop-down next to it (the pattern stays
-universal anyway: the choice is only for the audio test). Changes not yet
+preview instrument next to **Listen with:** (the pattern stays
+universal anyway: the choice is only for the audio test). The list can be searched; the
+pattern is drawn, and **Edit as text** opens the notation. Changes not yet
 saved in the editor are automatically included in the preview. While it
 plays, the point you are listening to is highlighted in the pattern body,
 as in the main editor and in the box editing, generation, "Play with the
@@ -1697,7 +1713,7 @@ indirection or turning it into a new pattern is not allowed.
 
 ### 10.4 Renaming a pattern
 
-The **Rename** button (next to "New" in the **Compose → Manage
+The **Rename** button (below the list, in the **Compose → Manage
 pattern library** dialog) renames the selected pattern and automatically
 updates every `%oldname` reference already present — both in the tracks and
 in the body of the other patterns — to the new name, so the renaming does
@@ -1786,10 +1802,10 @@ problem: `&"Blues/bass-line"-2` is `Blues/bass-line` two semitones lower
 Management from the GUI: menu **Compose → Manage MIDI library**.
 From there you can import an existing `.mid` file (also giving a
 destination subfolder), rename/move it, delete it, listen to it with
-**▶ Listen to original file** (plays the .mid file as it is, with all its
-channels), or view/edit a text preview of it (the channel with the most
-notes is converted) and "regenerate" the MIDI file from the edited text,
-choosing the instrument to use for the voicing.
+**▶ Listen** (plays the .mid file as it is, with all its channels), or see
+its notes (the channel with the most). With **Edit as text** you correct
+them, and **Save to the MIDI file** rewrites the file, with the instrument
+chosen next to it.
 When you rename or move a file and the open song references it, the
 program offers to update the `&"Name"` references (also in boxes and
 patterns), keeping multiplier and transposition.
@@ -2153,6 +2169,13 @@ algorithmic, based on a small library of patterns by genre (drums) and on
 reading the chords already written in another track (bass). Instant and
 without heavy dependencies.
 
+**The window** is the same for drums, bass, accompaniment, riff, chord progression and melody from lyrics, in three steps:
+**1. Where it comes from** (the chords, the bars), **2. How it sounds** (style, intensity, variability) and **3. The result**.
+The other choices are under **More settings ▸**: even when closed, the button says how many you have changed.
+The result is drawn: the notes, or the drum hits on three rows (cymbals, snare, kick). In the chord progression every chord is a
+button: a click offers the chords of the key, or lets you write another one. **Edit as text** shows the notation instead of
+the drawing. The window remembers whether you left the settings open or the text showing.
+
 **Variability** (in both dialogs): a slider from 0% to 100% (default 35%)
 decides how far the result moves away from the basic pattern of the style.
 At 0% the same style always gives the same text; higher up the generator
@@ -2212,8 +2235,8 @@ three presets:
 - **Musician** (default): 35%, variations like those of a session player;
 - **Creative**: 75%, many variations, to look for ideas.
 
-The menu shows "Custom" when the values do not match a preset. **Details ▸**
-opens three sliders that say how much of the variability goes to each
+The menu shows "Custom" when the values do not match a preset. Under
+**More settings ▸** three sliders say how much of the variability goes to each
 aspect (100% = all of it):
 - **Rhythm**: alternative grooves and rhythms, fills, anticipations, notes
   or hits that skip, get longer or get added (the extra kick of the drums);
@@ -2230,7 +2253,7 @@ For example, with variability at 60% and Rhythm and Notes at 0%, the notes
 stay those of the pattern and only the way they are played changes.
 
 **Regenerate only some bars.** Below the preview: "Regenerate only the bars
-from N to M" and **🎲 Regenerate these** draw a new variation only for those
+from N to M" (you can also pick them by clicking or dragging on the drawing) and **🎲 Regenerate these** draw a new variation only for those
 bars, keeping the others as they are. It can be repeated on different
 bars; the tweaks stay even when changing the other controls (style,
 intensity...), **↺ Undo tweaks** removes them and **🎲 New variation**
@@ -2262,13 +2285,13 @@ track):
   another without changing its rhythm. In 6/8 and 12/8 the grid is in
   eighths (`8:`). Note: instruments playing at the same instant share the
   velocity (a limit of the `[...]` block notation).
-- **▶ Listen / ■ Stop**: plays the preview as it is written (even after an
+- **▶ Listen**, which becomes **■ Stop** while playing: plays the preview as it is written (even after an
   edit of yours by hand) before confirming. With **With the other tracks**
   checked you hear it together with the rest of the project (Mutes are
   still respected, Solo is not; the current content of the destination
   track is not played); unchecked, it plays on its own. While it plays, the
   point you are listening to is highlighted in the preview (if you edit the
-  text during playback, the highlighting pauses until the next Listen). Ok,
+  text during playback, the highlighting pauses until the next Listen). Put in the song,
   Cancel or closing the window stop playback. This also applies to
   **Generate bass**, **Generate accompaniment/riff** and **Generate chord
   progression**.
@@ -2409,7 +2432,7 @@ are split with Italian rules; to split them your own way write hyphens
 (its boxes) drums, bass and accompaniment in a single pass, in new tracks
 with one box per section. The intensity comes from the box name: Intro
 without drums or bass, Verse light, Pre-chorus and Bridge building, Chorus
-full, Ending light with the closing hit; the dialog's table changes it
+full, Ending light with the closing hit; the table on the right changes it
 section by section. Each section ends with a fill. A single Ctrl+Z removes
 everything.
 
@@ -2851,7 +2874,7 @@ a drum kit different from the rest of the ensemble.
 
 From **Sounds → Manage instruments...**, select an instrument in the
 list (built-in or custom: here the choice is not limited to custom ones)
-and use the **SoundFont for the selected instrument** panel:
+and use the **Its SoundFont** box:
 - **Choose SoundFont...** assigns a `.sf2` file to that instrument: it will
   be used instead of the default on every track using it, in any project.
 - **Use default** removes the assignment and goes back to the general
@@ -3394,6 +3417,9 @@ In the panel header:
 
 The FX button shows how many effects are on (e.g. **FX 3**).
 
+While the chain is empty the panel is lower, with **Add the first effect** in
+its centre.
+
 ### 19.6 Good to know
 
 - **How it sounds:** a track with effects on is synthesised separately and
@@ -3798,7 +3824,7 @@ with the keyboard (into this pattern)" in the **Compose → Manage
 pattern library** dialog): records a performance played live on the
 computer keyboard — used as if it were a small musical instrument — and
 converts it into notation, with the same final flow (editable preview,
-"Listen to preview", Ok/Cancel) as the audio import dialog (section 25),
+"Listen to preview", Insert/Cancel) as the audio import dialog (section 25),
 of which it is the "instrument played live" counterpart instead of
 "recorded/loaded audio".
 
@@ -3944,7 +3970,7 @@ of which it is the "instrument played live" counterpart instead of
     keyboard, handy for those who already know it from other instruments/
     software. It covers 2 full octaves (less than chromatic): that is the
     price of isomorphism, not a defect.
-- **"Also listen to the other tracks" (respects Solo/Mute)**: optional
+- **With the other tracks** (respects Solo/Mute): optional
   checkbox (unticked by default). If ticked, both while playing live
   (Record/Play) and while listening back to the recorded preview you also
   hear the project's other tracks, with the same Solo/Mute state they have
@@ -3956,10 +3982,10 @@ of which it is the "instrument played live" counterpart instead of
   place. If unticked: the usual behaviour, only the current instrument is
   heard. The checkbox is disabled during the recording/trying itself (it
   must be decided before pressing Record or Play).
-- **Record** starts/stops capturing the performance; **Play** tries it
-  without recording anything. Stopping the recording generates the
+- **Record** starts/stops capturing the performance; **Play without
+  recording** only tries it. Stopping the recording generates the
   quantised text preview, editable and playable back as in the audio
-  import, before confirming with Ok. In the track (unlike patterns, where it
+  import, before confirming with Insert. In the track (unlike patterns, where it
   always replaces the body) the result is appended to the content already
   there instead of overwriting it, so as not to lose music written by hand
   or imported earlier.
@@ -4465,8 +4491,7 @@ or Chords, with only the options of that mode below), **2. Audio**
   instead of proceeding. A preview edited by hand is not overwritten by
   the automatic conversion: to redo it press "Convert again" (the same
   happens when you choose another audio).
-- **Listen**: the "▶ Listen" button (with "■ Stop"
-  next to it), enabled after a successful conversion, plays the current
+- **Listen**: the "▶ Listen" button (which becomes "■ Stop"), enabled after a successful conversion, plays the current
   content of the preview with the target instrument before confirming with
   "Insert into the track" — useful to check the conversion (or your own variant) by ear before
   replacing the content of the track/pattern.
@@ -4680,7 +4705,7 @@ note) stays a normal note, to avoid a musically meaningless slide.
 **Slide guitar (Options → MIDI import → Slides in MIDI import...)**: on a channel with a
 wide pitch bend sensitivity (12 semitones, typical of slide guitar MIDI
 files) the usual threshold is about 1.2 semitones, and short one-semitone
-bends stay normal notes. Ticking **Slide** in the dialog enables the
+bends stay normal notes. Ticking **Recognise smaller slides too** enables the
 **Threshold** field (0.5-1.2 semitones, default 0.8): the import also
 recognises smaller bends as slides. The threshold can only go down, so on
 channels with a narrow sensitivity (e.g. 2 semitones) nothing changes. The

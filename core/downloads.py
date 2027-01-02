@@ -152,6 +152,18 @@ def _split(desc: str):
     return desc, ""
 
 
+_SIZE = re.compile(r"(\d+(?:[.,]\d+)?) ([GM])B")
+
+
+def size_mb(item: Item) -> Optional[float]:
+    """Quanto pesa il download, da quello che dice la voce («~740 MB», «~1,2 GB»); None se non lo dice."""
+    found = _SIZE.search(item.detail) or _SIZE.search(item.label)
+    if not found:
+        return None
+    value = float(found.group(1).replace(",", "."))
+    return value * 1000 if found.group(2) == "G" else value
+
+
 def catalog() -> List[Item]:
     """Tutte le voci, nell'ordine della finestra, con lo stato attuale."""
     script = load_script()

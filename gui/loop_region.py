@@ -99,7 +99,7 @@ class LoopRegion:
             elif active is not None:
                 status.showMessage(
                     tr("Il loop richiede la libreria FluidSynth e sounddevice: con il motore di "
-                    "riproduzione attuale il brano non verra' ripetuto."), 8000)
+                    "riproduzione attuale il brano non verrà ripetuto."), 8000)
                 return
         if active is not None:
             status.showMessage(tr("Loop attivo: beat {0:.0f} - {1:.0f}.", active[0], active[1]), 5000)

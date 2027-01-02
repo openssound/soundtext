@@ -86,7 +86,7 @@ def save_user_style(kind: str, name: str, spec: dict):
     _check_kind(kind)
     name = name.strip()
     if not name:
-        raise ValueError(tr("Il nome dello stile non puo' essere vuoto."))
+        raise ValueError(tr("Il nome dello stile non può essere vuoto."))
     load_user_styles()[kind][name] = spec
     _save()
 
@@ -102,9 +102,9 @@ def rename_user_style(kind: str, old: str, new: str):
     new = new.strip()
     styles = load_user_styles()[kind]
     if not new:
-        raise ValueError(tr("Il nome dello stile non puo' essere vuoto."))
+        raise ValueError(tr("Il nome dello stile non può essere vuoto."))
     if new != old and new in styles:
-        raise ValueError(tr("Esiste gia' uno stile '{new}'.", new=new))
+        raise ValueError(tr("Esiste già uno stile '{new}'.", new=new))
     styles[new] = styles.pop(old)
     _save()
 

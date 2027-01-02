@@ -61,7 +61,7 @@ class RemoveSilencesDialog(QDialog):
         regions = self.regions()
         removed = self._total - sum(b - a for a, b in regions)
         if not regions:
-            text = tr("La clip e' tutta sotto la soglia.")
+            text = tr("La clip è tutta sotto la soglia.")
         elif removed < 0.005:
             text = tr("Nessun silenzio da togliere.")
         else:

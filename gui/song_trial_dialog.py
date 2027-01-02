@@ -23,7 +23,9 @@ from core.i18n import tr
 from core.instruments import all_instruments
 from core.project_io import project_to_text
 from core.song_trial import ADAPTED, FAITHFUL, MAX_RIFF_BARS, MELODY, RHYTHM, RIFF, Chord, Material, Options, TrialError
+from . import questions
 from .theme import ACCENT, BAD, dim, text_dim
+from .dialog_style import explain
 from .trial_player import ChordDialog, ListenBar
 
 
@@ -243,9 +245,7 @@ class SongTrialDialog(QDialog):
         self._filling = True
 
         layout = QVBoxLayout(self)
-        intro = QLabel(tr("Metti un riff, un ritmo o una melodia su un brano e ascolta subito come sta. Il brano di partenza non cambia: "
-                          "la prova che scegli diventa un brano nuovo."))
-        intro.setWordWrap(True)
+        intro = explain(tr("Metti un riff, un ritmo o una melodia su un brano e ascolta come sta. Il brano di partenza non cambia."))
         layout.addWidget(intro)
         steps = QHBoxLayout()
         steps.addWidget(self._song_step(), 1)
@@ -311,7 +311,7 @@ class SongTrialDialog(QDialog):
         form = QFormLayout()
         self.key_combo = QComboBox()
         self.key_combo.currentIndexChanged.connect(self._reading_changed)
-        form.addRow(tr("Tonalita':"), self.key_combo)
+        form.addRow(tr("Tonalità:"), self.key_combo)
         self.chords_combo = QComboBox()
         self.chords_combo.setToolTip(tr("Da quali parti leggere gli accordi, quando non sono quelli giusti."))
         self.chords_combo.currentIndexChanged.connect(self._reading_changed)
@@ -343,7 +343,7 @@ class SongTrialDialog(QDialog):
         self.material_status.setWordWrap(True)
         layout.addWidget(self.material_status)
         self.file_btn = QPushButton(tr("Da un file..."))
-        self.file_btn.setToolTip(tr("Un file .mid o .st: si puo' anche trascinare qui."))
+        self.file_btn.setToolTip(tr("Un file .mid o .st: si può anche trascinare qui."))
         self.file_btn.clicked.connect(self._choose_file)
         layout.addWidget(self.file_btn)
         return box
@@ -396,8 +396,8 @@ class SongTrialDialog(QDialog):
     def _show_kind(self):
         """Il passo 3 come serve alla scheda aperta."""
         texts = {RIFF: {FAITHFUL: tr("Tiene il suo disegno e si sposta con gli accordi; cambia solo le note che stonano"),
-                        ADAPTED: tr("Cambia le note che servono per stare nella tonalita'")},
-                 MELODY: {FAITHFUL: tr("Va nella tonalita' del brano e cambia solo le note lunghe che stonano"),
+                        ADAPTED: tr("Cambia le note che servono per stare nella tonalità")},
+                 MELODY: {FAITHFUL: tr("Va nella tonalità del brano e cambia solo le note lunghe che stonano"),
                           ADAPTED: tr("Porta sugli accordi del brano anche le note sui tempi forti e quelle che chiudono una frase")}}
         for value, text in texts.get(self.kind, {}).items():
             self.adaptation_labels[value].setText(text)
@@ -429,14 +429,14 @@ class SongTrialDialog(QDialog):
         return self.songs[row] if 0 <= row < len(self.songs) else None
 
     def add_song(self, project, select: bool = True):
-        """Aggiunge un brano all'elenco (una sua copia). Uno gia' presente non si aggiunge due volte."""
+        """Aggiunge un brano all'elenco (una sua copia). Uno già presente non si aggiunge due volte."""
         text = project_to_text(project)
         row = next((i for i, s in enumerate(self.songs) if s.text == text), None)
         if row is None:
             song = TrialSong(copy.deepcopy(project), text)
             song.materials = {kind: song_trial.song_materials(song.project, kind) for kind in KINDS}
             self.songs.append(song)
-            key = project.key or tr("tonalita' da stimare")
+            key = project.key or tr("tonalità da stimare")
             self.song_list.addItem(QListWidgetItem(f"{project.name or tr('Senza titolo')}\n{key} · {project.tempo_bpm:g} BPM"))
             row = len(self.songs) - 1
             self._fill_materials()
@@ -552,9 +552,9 @@ class SongTrialDialog(QDialog):
         self._filling = False
         self._material_changed(row)
         self.material_status.setText("" if row >= 0 else {
-            RIFF: tr("Qui non c'e' ancora un riff: prendilo da un file .mid o .st."),
-            RHYTHM: tr("Qui non c'e' ancora un ritmo: prendilo da un file .mid o .st."),
-            MELODY: tr("Qui non c'e' ancora una melodia: prendila da un file .mid o .st.")}[self.kind])
+            RIFF: tr("Qui non c'è ancora un riff: prendilo da un file .mid o .st."),
+            RHYTHM: tr("Qui non c'è ancora un ritmo: prendilo da un file .mid o .st."),
+            MELODY: tr("Qui non c'è ancora una melodia: prendila da un file .mid o .st.")}[self.kind])
 
     def material(self) -> Optional[Material]:
         row = self.material_list.currentRow()
@@ -789,10 +789,10 @@ class SongTrialDialog(QDialog):
         unused = [k for k in self.kept if not k.used]
         if not unused:
             return True
-        return QMessageBox.question(
+        return questions.confirm(
             self, tr("Prove tenute"),
             tr("Hai tenuto delle prove che non hai usato: chiudendo si perdono. Chiudere?"),
-            QMessageBox.Yes | QMessageBox.No, QMessageBox.No) == QMessageBox.Yes
+            tr("Chiudi e perdile"), tr("Resta qui"), safe=True)
 
     def reject(self):
         """Chiudi, Esc e la X passano di qui."""

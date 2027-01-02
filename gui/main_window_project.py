@@ -27,6 +27,7 @@ from core import settings as app_settings
 
 from core.version import APP_NAME
 
+from . import questions
 from .instrument_dialog import InstrumentManagerDialog
 from .midi_library_dialog import MidiLibraryDialog
 from .pattern_editor_dialog import PatternEditorDialog
@@ -57,7 +58,7 @@ class ProjectMixin:
             fixed = [c for t in self.project.tracks if t.is_audio for c in t.audio_clips if c.source_bpm <= 0]
             if fixed:
                 self.statusBar().showMessage(
-                    tr("Nota: {n} clip audio non seguono il cambio di tempo (restano alla stessa velocita'); "
+                    tr("Nota: {n} clip audio non seguono il cambio di tempo (restano alla stessa velocità); "
                        "tasto destro su una clip → Segui il tempo del brano.", n=len(fixed)), 6000)
 
     def _on_metrica_changed(self, text):
@@ -151,7 +152,7 @@ class ProjectMixin:
             self.refresh_mixer()
             self._mark_dirty()
         message = (tr("Volumi bilanciati: {tracks}.", tracks=", ".join(f"{n} {a}→{b}" for n, (a, b) in changes.items()))
-                   if changes else tr("I volumi erano gia' bilanciati."))
+                   if changes else tr("I volumi erano già bilanciati."))
         self.statusBar().showMessage(message, 8000)
         return changes
 
@@ -297,7 +298,7 @@ class ProjectMixin:
         intatto, e la cartella dell'app puo' anche non essere scrivibile."""
         if not os.path.isdir(EXAMPLES_DIR):
             QMessageBox.warning(self, tr("Esempi non trovati"),
-                                tr("La cartella degli esempi non c'e':\n{path}", path=EXAMPLES_DIR))
+                                tr("La cartella degli esempi non c'è:\n{path}", path=EXAMPLES_DIR))
             return
         if not self._confirm_discard_unsaved():
             return
@@ -336,21 +337,22 @@ class ProjectMixin:
         from st_language.stfile import LANGUAGE_VERSION
         if project.st_version and project.st_version > LANGUAGE_VERSION:
             QMessageBox.warning(
-                self, tr("File di una versione piu' recente"),
-                tr("Il file e' scritto con ST {0}.{1}, questa versione di SoundText conosce la {2}.{3}: "
+                self, tr("File di una versione più recente"),
+                tr("Il file è scritto con ST {0}.{1}, questa versione di SoundText conosce la {2}.{3}: "
                    "qualcosa potrebbe non essere letto: una traccia che usa una notazione nuova (per esempio le "
                    "funzioni sui pattern) non suona. Salvandolo, quelle parti andrebbero perse.",
                    *project.st_version, *LANGUAGE_VERSION))
 
         if newly_loaded:
-            msg = (tr("Progetto caricato: {path}  —  strumenti personalizzati caricati automaticamente: {0}", ', '.join(newly_loaded), path=path))
+            msg = tr("Brano aperto: {name}  —  strumenti personalizzati caricati automaticamente: {0}",
+                     ', '.join(newly_loaded), name=project.name or os.path.basename(path))
             self.statusBar().showMessage(msg, 8000)
             # Solo nella barra di stato: gli strumenti arrivati con un brano
             # valgono per la sessione e non cambiano piu' la configurazione
             # (core.instruments._opened_instruments), quindi una finestra a ogni
             # apertura sarebbe solo un intralcio.
         else:
-            self.statusBar().showMessage(tr("Progetto caricato: {path}", path=path), 4000)
+            self.statusBar().showMessage(tr("Brano aperto: {name}", name=project.name or os.path.basename(path)), 4000)
 
     def _show_file_warnings(self, project, path):
         """Dice che cosa non e' stato letto di un file appena aperto. Se delle
@@ -470,8 +472,8 @@ class ProjectMixin:
         AudioPitchDialog(self).exec()
 
     def show_midi_import_slide_settings(self):
-        from .midi_import_slide_dialog import MidiImportSlideDialog
-        MidiImportSlideDialog(self).exec()
+        from .preferences_dialog import MIDI_IMPORT, PreferencesDialog
+        PreferencesDialog(self, MIDI_IMPORT).exec()
 
     def import_midi(self):
         if not self._confirm_discard_unsaved():
@@ -618,7 +620,7 @@ class ProjectMixin:
         con Annulla come ogni altra modifica."""
         if not convertible_tracks(self.project):
             QMessageBox.information(self, tr("Niente da convertire"),
-                                    tr("Tutte le tracce con delle note sono gia' divise in box."))
+                                    tr("Tutte le tracce con delle note sono già divise in box."))
             return
         QApplication.setOverrideCursor(Qt.WaitCursor)
         try:
@@ -643,7 +645,10 @@ class ProjectMixin:
                                    names="\n".join("  - " + n for n in kept))
         if converted:
             message += "\n\n" + tr("Per tornare indietro: Modifica → Annulla (Ctrl+Z).")
-        QMessageBox.information(self, tr("Converti le tracce in box"), message)
+        if single or kept:                   # c'e' qualcosa da sapere, oltre al numero
+            QMessageBox.information(self, tr("Converti le tracce in box"), message)
+        else:
+            questions.tell(self, message.replace("\n\n", " "), 8000)
 
     def _notify_new_instruments(self, newly_created):
         """Avvisa l'utente quando l'import MIDI ha registrato automaticamente
@@ -949,7 +954,7 @@ class ProjectMixin:
             QMessageBox.information(
                 self, tr("Nessuna nota da analizzare"),
                 tr("Non ci sono note intonate nelle tracce del progetto (percussioni escluse): "
-                "impossibile stimare una tonalita'.")
+                "impossibile stimare una tonalità.")
             )
             return
         self.key_combo.setCurrentText(detected)
@@ -985,14 +990,11 @@ class ProjectMixin:
             return
         from core.reorganize import extract_patterns_for_project
 
-        reply = QMessageBox.question(
+        if not questions.confirm(
             self, tr("Estrai pattern dalle tracce"),
             tr("Verranno cercati blocchi di note/eventi ripetuti in ciascuna traccia e "
             "convertiti automaticamente in pattern riutilizzabili (%Nome).\n\n"
-            "Il contenuto musicale non cambia: e' solo una riscrittura piu' compatta.\n\n"
-            "Procedere?")
-        )
-        if reply != QMessageBox.Yes:
+            "Il contenuto musicale non cambia: è solo una riscrittura più compatta."), tr("Estrai i pattern")):
             return
 
         def on_finished(summary):
@@ -1001,16 +1003,7 @@ class ProjectMixin:
                                          tr("Non sono stati trovati blocchi ripetuti abbastanza lunghi da convenire "
                                          "come pattern in nessuna traccia."))
                 return
-            lines = []
-            total_patterns = 0
-            for track_name, patterns in summary.items():
-                names = ", ".join(f"%{n}" for n in patterns)
-                lines.append(f"• {track_name}: {names}")
-                total_patterns += len(patterns)
-            QMessageBox.information(
-                self, tr("Pattern estratti"),
-                tr("Creati {total_patterns} nuovi pattern in {0} traccia/e:\n\n", len(summary), total_patterns=total_patterns) + "\n".join(lines)
-            )
+            total_patterns = sum(len(patterns) for patterns in summary.values())
             self._finish_reorganize_ui(tr("Estratti {total_patterns} pattern.", total_patterns=total_patterns))
 
         self._run_reorganize(extract_patterns_for_project, on_finished,
@@ -1028,15 +1021,12 @@ class ProjectMixin:
             return
         from core.reorganize import expand_patterns_for_project
 
-        reply = QMessageBox.question(
+        if not questions.confirm(
             self, tr("Espandi pattern nelle tracce"),
-            tr("Ogni riferimento %pattern e &midi verra' sostituito con i token letterali "
-            "corrispondenti, rendendo le tracce autosufficienti. I pattern non piu' "
+            tr("Ogni riferimento %pattern e &midi verrà sostituito con i token letterali "
+            "corrispondenti, rendendo le tracce autosufficienti. I pattern non più "
             "utilizzati verranno rimossi dal progetto.\n\n"
-            "Il contenuto musicale non cambia.\n\n"
-            "Procedere?")
-        )
-        if reply != QMessageBox.Yes:
+            "Il contenuto musicale non cambia."), tr("Espandi i pattern")):
             return
 
         def on_finished(summary):
@@ -1044,12 +1034,6 @@ class ProjectMixin:
                 QMessageBox.information(self, tr("Niente da espandere"),
                                          tr("Nessuna traccia conteneva riferimenti da espandere."))
                 return
-            lines = [tr("• {name}: {before} → {after} token", name=name, before=before, after=after) for name, (before, after) in summary.items()]
-            QMessageBox.information(
-                self, tr("Pattern espansi"),
-                tr("Espanse {0} traccia/e (pattern ora inutilizzati rimossi dal progetto):\n\n", len(summary))
-                + "\n".join(lines)
-            )
             self._finish_reorganize_ui(tr("Espanse {0} tracce.", len(summary)))
 
         self._run_reorganize(expand_patterns_for_project, on_finished,
@@ -1088,13 +1072,13 @@ class ProjectMixin:
         from core.accidental_style import convert_accidentals
         self.rewrite_text_action(lambda t: convert_accidentals(t, "symbols"),
                                  tr("Bemolli e diesis scritti con ♭ e ♯."),
-                                 tr("Niente da cambiare: bemolli e diesis sono gia' scritti con i simboli."))
+                                 tr("Niente da cambiare: bemolli e diesis sono già scritti con i simboli."))
 
     def accidentals_as_letters_action(self):
         from core.accidental_style import convert_accidentals
         self.rewrite_text_action(lambda t: convert_accidentals(t, "ascii"),
                                  tr("Bemolli e diesis scritti con b e #."),
-                                 tr("Niente da cambiare: bemolli e diesis sono gia' scritti con b e #."))
+                                 tr("Niente da cambiare: bemolli e diesis sono già scritti con b e #."))
 
     def percussion_abbreviations_action(self):
         from core.accidental_style import abbreviate_percussion
@@ -1221,11 +1205,10 @@ class ProjectMixin:
 
         for fresh in pending_instrument_fixes(get_declined_instrument_fixes()):
             old = all_instruments()[fresh.name]
-            reply = QMessageBox.question(
+            accepted = questions.confirm(
                 self, tr("Strumento da aggiornare"),
                 tr("«{name}» era salvato come {old}: ora la notazione lo riconosce come {new}. Aggiorno?",
-                   name=fresh.name, old=sound(old), new=sound(fresh)))
-            accepted = reply == QMessageBox.Yes
+                   name=fresh.name, old=sound(old), new=sound(fresh)), tr("Aggiorna"), tr("Lascia com'è"))
             if accepted:
                 replace_custom_instrument(fresh)
             record_instrument_fix(fresh.name, accepted)
@@ -1277,5 +1260,5 @@ class ProjectMixin:
     def manage_disk_cache(self):
         """Progetto → Cache su disco...: quanto occupano le cache dei
         rendering e i pulsanti per svuotarle (vedi core.disk_cache)."""
-        from .disk_cache_dialog import DiskCacheDialog
-        DiskCacheDialog(self).exec()
+        from .preferences_dialog import DISK_CACHE, PreferencesDialog
+        PreferencesDialog(self, DISK_CACHE).exec()

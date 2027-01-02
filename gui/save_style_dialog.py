@@ -17,6 +17,8 @@ from core import user_styles
 from core.notation import NotationError
 from core.rhythm_generate import extract_chords_from_track
 from core.style_learn import describe_style, learn_drum_style, learn_line_style
+from . import questions
+from .dialog_style import explain
 from core.i18n import tr
 
 METERS = ["4/4", "3/4", "2/4", "5/4", "6/8", "7/8", "9/8", "12/8"]
@@ -73,11 +75,10 @@ class SaveStyleDialog(QDialog):
 
         self.resize(560, 300)
         layout = QVBoxLayout(self)
-        intro = QLabel(
-            tr("Il disegno diventa un nuovo stile per i generatori: le battute piu' frequenti "
-            "fanno il giro base, le altre le alternative (per la batteria, quella con i tom il fill); "
-            "le note diventano gradi dell'accordo, cosi' lo stile segue qualunque giro."))
-        intro.setWordWrap(True)
+        intro = explain(tr("Le battute di questa parte diventano uno stile per i generatori, che poi segue qualunque giro di accordi."),
+            tr("Il disegno diventa un nuovo stile per i generatori: le battute più frequenti "
+               "fanno il giro base, le altre le alternative (per la batteria, quella con i tom il fill); "
+               "le note diventano gradi dell'accordo, così lo stile segue qualunque giro."))
         layout.addWidget(intro)
         form = QFormLayout()
         self.source_combo = QComboBox()
@@ -93,7 +94,7 @@ class SaveStyleDialog(QDialog):
         if self.chord_sources:
             self.chords_combo.setCurrentIndex(1)
         self.chords_combo.setToolTip(
-            tr("La parte con gli accordi su cui il disegno suonava: serve a capire quale nota e' "
+            tr("La parte con gli accordi su cui il disegno suonava: serve a capire quale nota è "
             "la fondamentale, la terza, la quinta..."))
         form.addRow(tr("Accordi da:"), self.chords_combo)
         self.meter_combo = QComboBox()
@@ -172,10 +173,10 @@ class SaveStyleDialog(QDialog):
         if self._spec is None or not name:
             return
         if name in user_styles.user_style_names(kind):
-            answer = QMessageBox.question(
-                self, tr("Stile gia' esistente"),
-                tr("Esiste gia' uno stile «{name}» ({0}). Sostituirlo?", user_styles.KIND_LABELS[kind], name=name))
-            if answer != QMessageBox.Yes:
+            if not questions.confirm(
+                self, tr("Stile già esistente"),
+                tr("Esiste già uno stile «{name}» ({0}). Sostituirlo?", user_styles.KIND_LABELS[kind], name=name),
+                    tr("Sostituisci lo stile")):
                 return
         user_styles.save_user_style(kind, name, self._spec)
         self._saved = (kind, name)
@@ -259,7 +260,8 @@ class UserStylesDialog(QDialog):
         if not selected:
             return
         kind, name = selected
-        if QMessageBox.question(self, tr("Elimina stile"), tr("Eliminare lo stile «{name}»?", name=name)) != QMessageBox.Yes:
+        if not questions.confirm(self, tr("Elimina stile"), tr("Eliminare lo stile «{name}»?", name=name), tr("Elimina lo stile"),
+                                 safe=True):
             return
         user_styles.delete_user_style(kind, name)
         self._refresh()

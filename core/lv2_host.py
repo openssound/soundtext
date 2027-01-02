@@ -49,6 +49,7 @@ _URI = {
     "patch_message": "http://lv2plug.in/ns/ext/patch#Message",
     "range": "http://www.w3.org/2000/01/rdf-schema#range",
     "label": "http://www.w3.org/2000/01/rdf-schema#label",
+    "group": "http://lv2plug.in/ns/ext/port-groups#group", "lv2_name": LV2_CORE + "name",
     "atom_path": "http://lv2plug.in/ns/ext/atom#Path",
 }
 _ATOM_SEQUENCE = "http://lv2plug.in/ns/ext/atom#Sequence"
@@ -120,7 +121,7 @@ def _load_library():
             "lilv_port_has_property": ([vp, vp, vp], ctypes.c_bool),
             "lilv_port_supports_event": ([vp, vp, vp], ctypes.c_bool),
             "lilv_port_get_symbol": ([vp, vp], vp), "lilv_port_get_name": ([vp, vp], vp),
-            "lilv_port_get_scale_points": ([vp, vp], vp),
+            "lilv_port_get_scale_points": ([vp, vp], vp), "lilv_port_get": ([vp, vp, vp], vp),
             "lilv_scale_points_begin": ([vp], vp), "lilv_scale_points_is_end": ([vp, vp], ctypes.c_bool),
             "lilv_scale_points_get": ([vp, vp], vp), "lilv_scale_points_next": ([vp, vp], vp),
             "lilv_scale_points_free": ([vp], None),
@@ -261,6 +262,7 @@ class LV2Param:
     integer: bool = False
     logarithmic: bool = False
     choices: List[Tuple[float, str]] = field(default_factory=list)
+    group: str = ""           # il gruppo dichiarato dal plugin (port-groups), con il suo nome
 
 
 @dataclass
@@ -288,6 +290,21 @@ _SUPPORTED_FEATURES = {_URID_MAP, _URID_UNMAP, _OPTIONS, _BOUNDED, _WORKER_SCHED
                        "http://lv2plug.in/ns/lv2core#isLive", "http://lv2plug.in/ns/lv2core#hardRTCapable",
                        "http://lv2plug.in/ns/ext/buf-size#powerOf2BlockLength",
                        "http://lv2plug.in/ns/ext/buf-size#fixedBlockLength"}
+
+
+def _port_group(lib, plugin, port) -> str:
+    """Il nome del gruppo a cui il plugin assegna il parametro, o ''."""
+    group = lib.lilv_port_get(plugin, port, _nodes["group"])
+    if not group:
+        return ""
+    name = ""
+    for predicate in ("lv2_name", "label"):
+        node = lib.lilv_world_get(_world, group, _nodes[predicate], None)
+        if node:
+            name = _node_str(lib, node, free=True)
+            break
+    lib.lilv_node_free(group)
+    return name
 
 
 def _plugin_info(lib, plugin) -> LV2PluginInfo:
@@ -345,7 +362,8 @@ def _plugin_info(lib, plugin) -> LV2PluginInfo:
                 toggled=bool(lib.lilv_port_has_property(plugin, port, n["toggled"])),
                 integer=bool(lib.lilv_port_has_property(plugin, port, n["integer"])),
                 logarithmic=bool(lib.lilv_port_has_property(plugin, port, n["logarithmic"])),
-                choices=sorted(choices) if (enumeration and choices) else []))
+                choices=sorted(choices) if (enumeration and choices) else [],
+                group=_port_group(lib, plugin, port)))
     required = []
     nodes = lib.lilv_plugin_get_required_features(plugin)
     if nodes:

@@ -79,7 +79,7 @@ def test_without_the_plugin_numpy_does_the_work(monkeypatch, tmp_path):
 
 def test_a_failing_plugin_is_not_retried(fake_plugin, monkeypatch):
     def broken(*_a, **_k):
-        raise plugins.PluginError("si e' chiuso")
+        raise plugins.PluginError("si è chiuso")
     monkeypatch.setattr(plugins, "process_audio_on", broken)
     x = np.zeros(48000, dtype=np.float32)
     assert nam_plugin.process("x.nam", x, 48000, 100) is None

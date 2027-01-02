@@ -837,7 +837,7 @@ def analyze_song(samples: np.ndarray, rate: int, options: Optional[SongOptions] 
             start = 0.0
     seconds = len(x) / rate - start
     if not tempo or seconds * tempo / 240 < MIN_BARS - 0.1:
-        raise AudioSongError(tr("La registrazione e' troppo corta: servono almeno due battute."))
+        raise AudioSongError(tr("La registrazione è troppo corta: servono almeno due battute."))
     tick(0.05)
     if rate != RATE:
         x = np.interp(np.arange(int(len(x) * RATE / rate)) * rate / RATE, np.arange(len(x)), x).astype(np.float32)

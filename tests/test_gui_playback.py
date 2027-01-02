@@ -240,14 +240,15 @@ def test_humanize_checkbox_persists_setting_and_is_safe_when_not_playing():
 
 def test_humanize_settings_dialog_reflects_and_updates_amount():
     from gui.main_window import MainWindow
-    from gui.humanize_dialog import HumanizeSettingsDialog
+    from gui.preferences_dialog import HUMANIZE, PreferencesDialog
     from core import settings
 
     original = settings.get_humanize_amount()
     win = MainWindow()
     try:
         settings.set_humanize_amount(30)
-        dlg = HumanizeSettingsDialog(win)
+        preferences = PreferencesDialog(win, HUMANIZE)
+        dlg = preferences.tabs.currentWidget()
         assert dlg.amount_slider.value() == 30
 
         dlg.amount_slider.setValue(80)

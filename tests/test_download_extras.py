@@ -23,6 +23,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from PySide6.QtCore import Qt  # noqa: E402
 from PySide6.QtWidgets import QApplication, QMessageBox  # noqa: E402
 
+from gui import questions
 from core import downloads  # noqa: E402
 from core import settings as app_settings  # noqa: E402
 
@@ -100,7 +101,7 @@ def _dialog_with(monkeypatch, missing, problem, answer):
     monkeypatch.setattr(downloads, "missing_build_tools", lambda: missing)
     monkeypatch.setattr(downloads, "build_tools_install_problem", lambda: problem)
     asked, warned = [], []
-    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: asked.append(a[2]) or answer)
+    monkeypatch.setattr(questions, "confirm", lambda *a, **k: asked.append(a[2]) or answer)
     monkeypatch.setattr(QMessageBox, "warning", lambda *a, **k: warned.append(a[2]))
     dlg = DownloadDialog()
     dlg._items["libreria"].installed = False
@@ -110,28 +111,28 @@ def _dialog_with(monkeypatch, missing, problem, answer):
 def test_dialog_offers_to_install_the_build_tools(script, monkeypatch):
     # dove la libreria e' gia' compilata (release libsfizz) non si compila niente
     monkeypatch.setattr(script, "LIBSFIZZ_FILES", {(script.SISTEMA, script.architettura()): ("lib", "0" * 64)})
-    dlg, asked, _w = _dialog_with(monkeypatch, ["cmake"], "", QMessageBox.Yes)
+    dlg, asked, _w = _dialog_with(monkeypatch, ["cmake"], "", True)
     assert dlg._add_requirements(["libreria", "piano"]) == ["libreria", "piano"] and not asked
     dlg.close()
     # senza (Linux ARM, per esempio) si compila e servono gli strumenti
     monkeypatch.setattr(script, "LIBSFIZZ_FILES", {})
-    dlg, asked, _w = _dialog_with(monkeypatch, ["cmake"], "", QMessageBox.Yes)
+    dlg, asked, _w = _dialog_with(monkeypatch, ["cmake"], "", True)
     assert dlg._add_requirements(["libreria", "piano"]) == ["strumenti-compilazione", "libreria", "piano"]
     assert "cmake" in asked[0]
     dlg.close()
-    dlg, _a, _w = _dialog_with(monkeypatch, ["cmake"], "", QMessageBox.No)
+    dlg, _a, _w = _dialog_with(monkeypatch, ["cmake"], "", False)
     assert dlg._add_requirements(["libreria", "piano"]) == ["piano"]       # senza strumenti, niente compilazione
     dlg.close()
-    dlg, asked, warned = _dialog_with(monkeypatch, ["cmake"], "manca winget", QMessageBox.Yes)
+    dlg, asked, warned = _dialog_with(monkeypatch, ["cmake"], "manca winget", True)
     assert dlg._add_requirements(["libreria"]) == [] and not asked and "manca winget" in warned[0]
     dlg.close()
 
 
 def test_dialog_offers_to_install_lilv_for_the_lv2_plugins(script, monkeypatch):
-    dlg, asked, _w = _dialog_with(monkeypatch, [], "", QMessageBox.Yes)
+    dlg, asked, _w = _dialog_with(monkeypatch, [], "", True)
     monkeypatch.setattr(downloads, "lilv_missing", lambda: True)
     assert dlg._add_requirements(["lv2"]) == ["lilv", "lv2"] and "lilv" in asked[0]
-    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.No)
+    monkeypatch.setattr(questions, "confirm", lambda *a, **k: False)
     assert dlg._add_requirements(["lv2"]) == ["lv2"]                     # i plugin si scaricano lo stesso
     monkeypatch.setattr(downloads, "lilv_missing", lambda: False)
     assert dlg._add_requirements(["lv2"]) == ["lv2"]
@@ -371,7 +372,7 @@ def test_overrides_reach_the_script_and_the_modules(script, monkeypatch):
 
 def test_sources_dialog_checks_saves_and_restores(no_sources, monkeypatch):
     from gui.download_sources_dialog import DownloadSourcesDialog
-    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.Yes)
+    monkeypatch.setattr(questions, "confirm", lambda *a, **k: True)
     dlg = DownloadSourcesDialog()
     assert dlg.set_value("sfz:piano", "ftp://non va") != ""              # rifiutato, resta l'originale
     assert dlg.changed_values() == {}
@@ -451,7 +452,7 @@ def test_startup_offers_the_soundfont_only_when_there_is_none(monkeypatch):
     w = MainWindow()
     opened, asked = [], []
     monkeypatch.setattr(w, "open_download_dialog", lambda preselect=None: opened.append(preselect))
-    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: asked.append(a[2]) or QMessageBox.Yes)
+    monkeypatch.setattr(questions, "confirm", lambda *a, **k: asked.append(a[2]) or True)
     monkeypatch.setattr(playback, "_find_soundfont", lambda: "/qualcosa/FluidR3_GM.sf2")
     w.soundfont.offer_download()
     assert asked == [] and opened == []

@@ -18,6 +18,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import pytest
 from PySide6.QtWidgets import QApplication, QMessageBox
 
+from gui import questions
 from core import instruments, settings
 from core.instruments import InstrumentProfile, all_instruments, replace_custom_instrument
 from core.project_io import parse_project_text
@@ -57,14 +58,14 @@ def test_startup_fix_of_legacy_pianos(monkeypatch):
                  polyphonic=True, voicing_style="spread")
     replace_custom_instrument(InstrumentProfile(name="Flauto", **piano))
     replace_custom_instrument(InstrumentProfile(name="Violoncelle", **piano))
-    answers = iter([QMessageBox.Yes, QMessageBox.No])
+    answers = iter([True, False])
     asked = []
 
     def question(_parent, _title, text, *a, **k):
         asked.append(text)
         return next(answers)
 
-    monkeypatch.setattr(QMessageBox, "question", staticmethod(question))
+    monkeypatch.setattr(questions, "confirm", staticmethod(question))
     window = MainWindow()
     window.offer_instrument_fixes()
     assert len(asked) == 2

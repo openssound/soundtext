@@ -133,7 +133,7 @@ def windows_load_diagnosis(bundle: str) -> str:
                   expected=expected, present=", ".join(present) or tr("nessuna"))
     arch = pe_machine(binary)
     if arch and arch != expected and not (machine == "ARM64" and arch in ("ARM64EC", "x64")):
-        return tr("il plugin e' per {arch}, SoundText e' per {expected}", arch=arch, expected=expected)
+        return tr("il plugin è per {arch}, SoundText è per {expected}", arch=arch, expected=expected)
     if sys.platform != "win32":
         return ""
     import ctypes
@@ -143,7 +143,7 @@ def windows_load_diagnosis(bundle: str) -> str:
         return tr("Windows non carica {name}: {error}", name=os.path.basename(binary),
                   error=(e.strerror or str(e)).strip())
     if not hasattr(dll, "GetPluginFactory"):
-        return tr("{name} non e' un plugin VST3 (manca GetPluginFactory)", name=os.path.basename(binary))
+        return tr("{name} non è un plugin VST3 (manca GetPluginFactory)", name=os.path.basename(binary))
     return ""
 
 
@@ -525,7 +525,7 @@ class _Worker:
         if parse_ref(ref)[0] == "clap":
             return self._clap_editor(ref, params, state)
         if not is_pedalboard_format(parse_ref(ref)[0]):
-            raise RuntimeError(tr("l'interfaccia grafica e' disponibile solo per i plugin VST3, AU e CLAP"))
+            raise RuntimeError(tr("l'interfaccia grafica è disponibile solo per i plugin VST3, AU e CLAP"))
         inst = self.configure(ref, 48000, params, state)
         if sys.platform == "win32":
             import threading
@@ -659,7 +659,7 @@ def _lv2_descriptor(info, with_params: bool = True) -> dict:
         out["params"] = [{"key": p.symbol, "label": p.name, "minimum": p.minimum, "maximum": p.maximum,
                           "default": p.default, "raw": False, "text": "", "units": "",
                           "toggled": p.toggled, "integer": p.integer, "logarithmic": p.logarithmic,
-                          "choices": p.choices} for p in info.params]
+                          "choices": p.choices, "group": p.group} for p in info.params]
         out["files"] = [{"key": f.uri, "label": f.label} for f in info.files]
     return out
 
@@ -676,7 +676,7 @@ def _clap_descriptor(inst) -> dict:
     out["params"] = [{"key": p.key, "label": p.name, "minimum": p.minimum, "maximum": p.maximum,
                       "default": p.default, "raw": False, "text": "", "units": "",
                       "toggled": p.toggled, "integer": p.integer, "logarithmic": False,
-                      "choices": p.choices} for p in inst.params]
+                      "choices": p.choices, "group": p.group} for p in inst.params]
     return out
 
 

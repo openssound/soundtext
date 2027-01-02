@@ -15,7 +15,7 @@ Riconverti (menu delle tracce) rifa' la conversione senza dialogo.
 """
 
 from PySide6.QtWidgets import (
-    QButtonGroup, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFormLayout, QHBoxLayout, QLabel,
+    QButtonGroup, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFormLayout, QGroupBox, QHBoxLayout,
     QRadioButton, QVBoxLayout, QWidget,
 )
 
@@ -23,6 +23,7 @@ from core import settings as app_settings
 from core.audio_track_notation import ConversionOptions, audible_clips, converted_from
 from core.i18n import tr
 from core.instruments import get_instrument, list_instrument_names
+from .dialog_style import explain
 from .quantize_options import QuantizeOptionsWidget
 from .audio_import_dialog import GRID_CHOICES, TERNARY_ENABLED_GRIDS, _min_freq_hz_for_instrument
 
@@ -53,14 +54,16 @@ class AudioTrackConvertDialog(QDialog):
         summary = tr("Clip da convertire: {n}, ciascuna in un box alla sua posizione.", n=len(clips))
         if skipped:
             summary += "\n" + tr("Saltate: {n} (silenziate o con il file mancante).", n=skipped)
-        layout.addWidget(QLabel(summary))
+        layout.addWidget(explain(summary))
 
-        form = self._form = QFormLayout()
+        what_box = QGroupBox(tr("1. Cosa riconoscere"))
+        layout.addWidget(what_box)
+        form = self._form = QFormLayout(what_box)
         self.mode_combo = QComboBox()
         for value, label in MODES:
             self.mode_combo.addItem(label, value)
         self.mode_combo.currentIndexChanged.connect(self._on_mode_changed)
-        form.addRow(tr("Cosa riconoscere:"), self.mode_combo)
+        form.addRow(tr("Riconosci:"), self.mode_combo)
 
         quant = QWidget()
         quant_row = QHBoxLayout(quant)
@@ -91,9 +94,10 @@ class AudioTrackConvertDialog(QDialog):
             "Dalla stessa ripresa, in un passaggio solo, la melodia e gli accordi che la accompagnano "
             "(una ripresa di voce e chitarra, o un brano intero): due tracce, ciascuna con un box per clip."))
         form.addRow("", self.with_chords_check)
-        layout.addLayout(form)
 
-        dest_form = QFormLayout()
+        where_box = QGroupBox(tr("2. Dove metterla"))
+        layout.addWidget(where_box)
+        dest_form = QFormLayout(where_box)
         self.new_radio = QRadioButton(tr("Nuova traccia, strumento:"))
         self.existing_radio = QRadioButton(tr("Aggiungi alla traccia:"))
         self.replace_radio = QRadioButton(tr("Sostituisci il contenuto della traccia:"))
@@ -113,13 +117,12 @@ class AudioTrackConvertDialog(QDialog):
         self.new_radio.setChecked(True)
         self.existing_radio.setEnabled(self.target_combo.count() > 0)
         self.replace_radio.setEnabled(self.replace_combo.count() > 0)
-        self.existing_radio.setToolTip(tr("I box vanno dove sono le clip, o nello spazio libero piu' vicino."))
+        self.existing_radio.setToolTip(tr("I box vanno dove sono le clip, o nello spazio libero più vicino."))
         self.replace_radio.setToolTip(tr("Per rifare la conversione dopo una modifica all'audio: i box e il testo "
                                          "della traccia si tolgono e al loro posto vanno quelli nuovi "
                                          "(Ctrl+Z riporta quelli di prima)."))
         self.new_radio.toggled.connect(self._on_destination_changed)
         self.replace_radio.toggled.connect(self._on_destination_changed)
-        layout.addLayout(dest_form)
 
         self.button_box = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
         self.button_box.button(QDialogButtonBox.Ok).setText(tr("Converti"))

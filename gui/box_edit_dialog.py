@@ -3,7 +3,7 @@ Dialogo di modifica del contenuto di un box (Clip) della vista Struttura
 brano: aperto con doppio click su un box nel canvas (gui.arrangement_view).
 Stesso schema di gui.pattern_editor_dialog (un box e' autosufficiente come
 il corpo di un pattern) ridotto all'essenziale: nome + editor con
-evidenziazione/autocompletamento/menu contestuale, Play/Stop di anteprima,
+evidenziazione/autocompletamento/menu contestuale, le note disegnate sopra, l'ascolto,
 Ok/Annulla con validazione della sintassi prima di chiudere.
 """
 
@@ -20,7 +20,6 @@ from PySide6.QtWidgets import (
     QLabel,
     QLineEdit,
     QMessageBox,
-    QPushButton,
     QVBoxLayout,
 )
 
@@ -33,9 +32,13 @@ from core.notation import validate_track_text, notation_warnings, bar_issues_sum
 from core.playback import PlaybackEngine
 
 from .highlighter import NotationHighlighter
+from .listening import ListenButton
+from .names import readable_name
+from .note_drawing import NoteCanvas
 from .pattern_editor_dialog import PatternEditorDialog, pattern_ref_at
-from .theme import BAD, good_text, warn_text
+from .theme import BAD, dim, good_text, warn_text
 from .play_highlight import PlayHighlighter
+from .rhythm_generate_dialog import project_bar_beats
 from .selection_actions import handle_selection_context_menu
 from .voicing_picker import NotationEditor, handle_chord_double_click
 from core.i18n import tr
@@ -60,20 +63,27 @@ class BoxEditDialog(QDialog):
         self.instrument = get_instrument(instrument_name)
         self.tempo_bpm = tempo_bpm
         self.setWindowTitle(title)
-        self.resize(560, 420)
+        self.resize(640, 520)
 
         layout = QVBoxLayout(self)
 
         self.name_edit = None
         if with_name:
             name_row = QHBoxLayout()
-            name_row.addWidget(QLabel(tr("Nome:")))
-            self.name_edit = QLineEdit(clip_name)
-            name_row.addWidget(self.name_edit)
             layout.addLayout(name_row)
+            name_label = QLabel(tr("Nome:"))
+            name_row.addWidget(name_label)
+            self.name_edit = QLineEdit(clip_name)
+            name_label.setBuddy(self.name_edit)
+            name_row.addWidget(self.name_edit)
+
+        # le note come si sentono, sopra il testo: seguono quello che si scrive
+        self.canvas = NoteCanvas()
+        layout.addWidget(self.canvas, 2)
 
         score_row = QHBoxLayout()
-        score_row.addWidget(QLabel(tr("Partitura (strumento: {instrument_name}):", instrument_name=instrument_name)))
+        layout.addLayout(score_row)
+        score_row.addWidget(dim(QLabel(tr("Strumento: {name}", name=readable_name(instrument_name)))))
         score_row.addStretch(1)
         # Mostra il box con il contenuto dei pattern al posto dei %Nome, in
         # sola lettura: un secondo editor, cosi' quello vero resta com'e'
@@ -82,7 +92,6 @@ class BoxEditDialog(QDialog):
         self.expand_check.setToolTip(tr("Mostra il contenuto dei pattern usati nel box (in sola lettura)"))
         self.expand_check.toggled.connect(self._on_expand_toggled)
         score_row.addWidget(self.expand_check)
-        layout.addLayout(score_row)
         self.body_edit = NotationEditor()
         self.body_edit.setFont(QFont("Monospace", 10))
         self.body_edit.setPlainText(clip_text)
@@ -92,14 +101,15 @@ class BoxEditDialog(QDialog):
         self.body_edit.on_token_context_menu = self._on_body_token_context_menu
         self.body_edit.enable_reference_preview(self._on_body_reference_preview)
         self._highlighter = NotationHighlighter(self.body_edit.document())
-        layout.addWidget(self.body_edit)
+        self.body_edit.setAccessibleName(tr("Il testo del box"))
+        layout.addWidget(self.body_edit, 3)
 
         self.expanded_edit = NotationEditor()
         self.expanded_edit.setFont(QFont("Monospace", 10))
         self.expanded_edit.setReadOnly(True)
         self._expanded_highlighter = NotationHighlighter(self.expanded_edit.document())
         self.expanded_edit.hide()
-        layout.addWidget(self.expanded_edit)
+        layout.addWidget(self.expanded_edit, 3)
 
         # Sintassi e controlli di battuta, ricalcolati poco dopo ogni modifica.
         self.status_label = QLabel()
@@ -112,24 +122,22 @@ class BoxEditDialog(QDialog):
         self.body_edit.textChanged.connect(self._status_timer.start)
 
         play_row = QHBoxLayout()
-        self.play_btn = QPushButton(tr("▶ Play"))
-        self.play_btn.clicked.connect(self._play)
-        play_row.addWidget(self.play_btn)
-        self.stop_btn = QPushButton(tr("■ Stop"))
-        self.stop_btn.clicked.connect(self._stop)
-        play_row.addWidget(self.stop_btn)
-        play_row.addStretch(1)
         layout.addLayout(play_row)
+        self.play_btn = ListenButton(self._play, self._stop, self._is_playing, tip=tr("Suona il box com'è scritto adesso."))
+        play_row.addWidget(self.play_btn)
+        play_row.addStretch(1)
 
         self.button_box = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        self.button_box.button(QDialogButtonBox.Ok).setText(tr("Salva il box"))
         self.button_box.accepted.connect(self.accept)
         self.button_box.rejected.connect(self.reject)
-        layout.addWidget(self.button_box)
+        play_row.addWidget(self.button_box)
 
         self._playback = PlaybackEngine()
 
         # Evidenziazione del token in esecuzione durante il Play.
         self._play_highlight = PlayHighlighter(self.body_edit, self, "_playback")
+        self._play_highlight.moved.connect(self.canvas.show_position)
         self._update_status()
 
     def _expanded_text(self) -> str:
@@ -152,6 +160,8 @@ class BoxEditDialog(QDialog):
         text = self.body_edit.toPlainText()
         if not self.expand_check.isChecked():
             self.expand_check.setVisible(self._expanded_text() != text)
+        self.canvas.show_text(text, self.project.patterns, self.instrument, project_bar_beats(self.project) or 4.0,
+                              "" if text.strip() else tr("Il box è vuoto: scrivi le note qui sotto."))
         octave = self.instrument.default_octave
         ok, msg = validate_track_text(text, self.project.patterns, default_octave=octave)
         issues = notation_warnings(text, self.project.patterns, self.project.time_sig,
@@ -196,6 +206,9 @@ class BoxEditDialog(QDialog):
 
     def _stop(self):
         self._play_highlight.stop()
+
+    def _is_playing(self) -> bool:
+        return self._play_highlight.is_active()
 
     def _on_body_double_click(self, char_offset: int, global_pos) -> bool:
         name = pattern_ref_at(self.body_edit.toPlainText(), char_offset, self.project.patterns)

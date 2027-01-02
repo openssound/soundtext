@@ -9,13 +9,15 @@ da SoundText (vedi core.downloads.apply_source_overrides).
 from typing import Dict, List
 
 from PySide6.QtCore import QSize, Qt
-from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QHBoxLayout, QLabel, QLineEdit, QMessageBox,
+from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QHBoxLayout, QLabel, QLineEdit,
                                QPushButton, QStyledItemDelegate, QTreeWidget, QTreeWidgetItem, QVBoxLayout)
 
 from core import downloads
 from core import settings as app_settings
 from core.i18n import tr
 
+from . import questions
+from .dialog_style import explain
 from .theme import dim
 
 KEY_ROLE = Qt.UserRole
@@ -48,10 +50,10 @@ class DownloadSourcesDialog(QDialog):
         self._values: Dict[str, str] = {key: s.default for key, s in self._sources.items()}
         self._values.update({k: v for k, v in app_settings.get_download_sources().items() if k in self._sources})
         layout = QVBoxLayout(self)
-        intro = QLabel(tr("Gli indirizzi da cui \"Scarica e installa\" prende ogni voce. Doppio clic su un "
-                          "indirizzo per cambiarlo, per esempio per usare un mirror o una versione diversa; "
-                          "quelli cambiati sono in grassetto. Valgono per le installazioni avviate da SoundText."))
-        intro.setWordWrap(True)
+        intro = explain(tr("Doppio clic su un indirizzo per cambiarlo, per esempio per usare un mirror. Quelli cambiati sono in grassetto."),
+            tr("Gli indirizzi da cui \"Scarica e installa\" prende ogni voce. Doppio clic su un "
+               "indirizzo per cambiarlo, per esempio per usare un mirror o una versione diversa; "
+               "quelli cambiati sono in grassetto. Valgono per le installazioni avviate da SoundText."))
         layout.addWidget(intro)
 
         self.filter_edit = QLineEdit()
@@ -188,10 +190,10 @@ class DownloadSourcesDialog(QDialog):
 
     def accept(self):
         changed = self.changed_values()
-        if changed and QMessageBox.question(
+        if changed and not questions.confirm(
                 self, tr("Sorgenti dei download"),
-                tr("Hai cambiato {n} indirizzi. Scaricare da fonti diverse da quelle originali puo' dare file "
-                   "diversi o non affidabili: salvare?", n=len(changed))) != QMessageBox.Yes:
+                tr("Hai cambiato {n} indirizzi. Scaricare da fonti diverse da quelle originali può dare file "
+                   "diversi o non affidabili: salvare?", n=len(changed)), tr("Salva gli indirizzi")):
             return
         app_settings.set_download_sources(changed)
         super().accept()

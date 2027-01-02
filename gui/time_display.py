@@ -36,7 +36,7 @@ class TimeDisplay(QFrame):
         self.setObjectName("timeDisplay")
         self.setCursor(Qt.PointingHandCursor)
         self.setToolTip(tr("Tempo trascorso e durata, e la posizione nel brano (battuta · movimento).\n"
-                           "Clic: scambia quale dei due e' in grande."))
+                           "Clic: scambia quale dei due è in grande."))
         self.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(10, 2, 10, 2)

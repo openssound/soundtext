@@ -1,11 +1,11 @@
 import os
 
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QStandardItemModel, QStandardItem
+from PySide6.QtGui import QColor, QPalette, QStandardItemModel, QStandardItem
 from PySide6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QFormLayout, QListWidget, QLabel,
     QPushButton, QLineEdit, QSpinBox, QCheckBox, QComboBox, QMessageBox,
-    QDialogButtonBox, QCompleter, QFileDialog, QFrame
+    QDialogButtonBox, QCompleter, QFileDialog, QGroupBox, QListWidgetItem, QStyle, QStyledItemDelegate, QWidget,
 )
 
 from core import settings as app_settings
@@ -16,7 +16,12 @@ from core.instruments import (
     GM_DRUM_KITS, sorted_instrument_names,
 )
 from core.i18n import tr
+from . import questions
+from .dialog_style import Disclosure, explain
 from .file_dialogs import file_dialog_options
+from .list_filter import ListFilter
+from .names import readable_name
+from .theme import text_dim
 
 VOICING_STYLES = ["spread", "root_only", "root_fifth", "monophonic"]
 
@@ -143,25 +148,30 @@ class NewInstrumentDialog(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setWindowTitle(tr("Nuovo strumento"))
-        self.resize(420, 0)
-        layout = QFormLayout(self)
-
-        self.name_edit = QLineEdit()
-        layout.addRow(tr("Nome nel programma (una parola, senza spazi):"), self.name_edit)
+        self.resize(520, 0)
+        column = QVBoxLayout(self)
+        column.addWidget(explain(tr("Scegli un suono General MIDI e dagli un nome: poi lo usi come gli altri strumenti.")))
+        layout = QFormLayout()
+        column.addLayout(layout)
 
         self.gm_picker = GMInstrumentPicker()
         self.gm_picker.currentIndexChanged.connect(self._on_gm_changed)
-        layout.addRow(tr("Suono General MIDI:"), self.gm_picker)
+        self.gm_picker.setToolTip(tr("Digita per cercare (es. \"sax\", \"organ\", \"synth\")"))
+        layout.addRow(tr("Suono (scrivi per cercare):"), self.gm_picker)
 
-        hint = QLabel(tr("Digita per cercare (es. \"sax\", \"organ\", \"synth\")"))
-        hint.setStyleSheet("color: #888; font-size: 11px;")
-        layout.addRow("", hint)
-
-        self.percussion_check = QCheckBox(tr("Usa il canale percussioni (10) invece del suono scelto sopra"))
+        self.percussion_check = QCheckBox(tr("È una batteria: scegli fra i kit"))
+        self.percussion_check.setToolTip(tr("Usa il canale percussioni (10) invece del suono scelto sopra"))
         self.percussion_check.toggled.connect(self._on_percussion_toggled)
-        layout.addRow(self.percussion_check)
+        layout.addRow("", self.percussion_check)
 
-        layout.addRow(QLabel(tr("<b>Parametri avanzati</b> (precompilati, modificabili se serve):")))
+        self.name_edit = QLineEdit()
+        self.name_edit.setToolTip(tr("Una parola sola, senza spazi: è quella che si scrive nei brani."))
+        layout.addRow(tr("Nome (una parola):"), self.name_edit)
+
+        # l'estensione e il resto li propone la famiglia del suono: chiusi, finche' non servono
+        advanced = QWidget()
+        layout = QFormLayout(advanced)
+        layout.setContentsMargins(0, 0, 0, 0)
 
         self.octave_spin = QSpinBox()
         self.octave_spin.setRange(0, 8)
@@ -180,12 +190,17 @@ class NewInstrumentDialog(QDialog):
         layout.addRow(tr("Stile di voicing per gli accordi:"), self.voicing_combo)
 
         self.poly_check = QCheckBox(tr("Strumento polifonico"))
-        layout.addRow(self.poly_check)
+        layout.addRow("", self.poly_check)
+        fields = [self.octave_spin, self.range_low_spin, self.range_high_spin, self.voicing_combo, self.poly_check]
+        self.more_btn = Disclosure(advanced, fields, tr("Estensione e accordi"))
+        column.addWidget(self.more_btn, 0, Qt.AlignLeft)
+        column.addWidget(advanced)
 
         buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        buttons.button(QDialogButtonBox.Ok).setText(tr("Crea lo strumento"))
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
-        layout.addRow(buttons)
+        column.addWidget(buttons)
 
         self._apply_family_defaults()
         if not self.name_edit.text():
@@ -208,6 +223,7 @@ class NewInstrumentDialog(QDialog):
         if checked:
             self.voicing_combo.setCurrentText("root_only")
             self.poly_check.setChecked(True)
+            self.more_btn.settle()
         else:
             self._apply_family_defaults()
 
@@ -224,6 +240,7 @@ class NewInstrumentDialog(QDialog):
         self.range_high_spin.setValue(defaults["range_high"])
         self.voicing_combo.setCurrentText(defaults["voicing_style"])
         self.poly_check.setChecked(defaults["polyphonic"])
+        self.more_btn.settle()                 # sono i valori proposti, non una scelta fatta a mano
 
     def _suggest_name_from_gm(self):
         name = self.gm_picker.selected_name()
@@ -257,6 +274,28 @@ class NewInstrumentDialog(QDialog):
         )
 
 
+SEPARATOR = "   "              # fra il nome e il resto della voce, che si disegna in grigio
+
+
+class _TwoToneDelegate(QStyledItemDelegate):
+    """Il nome in chiaro e, dopo SEPARATOR, il resto in grigio."""
+
+    def paint(self, painter, option, index):
+        self.initStyleOption(option, index)
+        name, _, rest = option.text.partition(SEPARATOR)
+        option.text = name
+        style = option.widget.style()
+        style.drawControl(QStyle.CE_ItemViewItem, option, painter, option.widget)
+        area = style.subElementRect(QStyle.SE_ItemViewItemText, option, option.widget)
+        left = area.left() + max(190, option.fontMetrics.horizontalAdvance(name) + 24)
+        painter.save()
+        painter.setPen(option.palette.color(QPalette.HighlightedText) if option.state & QStyle.State_Selected else QColor(text_dim()))
+        room = area.right() - left
+        painter.drawText(left, area.top(), room, area.height(), Qt.AlignVCenter | Qt.AlignLeft,
+                         option.fontMetrics.elidedText(rest, Qt.ElideRight, room))
+        painter.restore()
+
+
 class InstrumentManagerDialog(QDialog):
     """Elenco degli strumenti disponibili, con possibilita' di aggiungerne
     di nuovi e rimuovere quelli personalizzati (funzionalita' 1)."""
@@ -264,39 +303,40 @@ class InstrumentManagerDialog(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setWindowTitle(tr("Gestione strumenti"))
-        self.resize(420, 460)
+        self.resize(560, 620)
 
         layout = QVBoxLayout(self)
-        layout.addWidget(QLabel(tr("Strumenti disponibili (i predefiniti non sono modificabili):")))
-
+        layout.addWidget(explain(tr("Gli strumenti che puoi dare a una traccia. Puoi aggiungerne di tuoi.")))
         self.list_widget = QListWidget()
+        self.list_widget.setAccessibleName(tr("Strumenti"))
+        self.list_widget.setItemDelegate(_TwoToneDelegate(self.list_widget))
+        self.search = ListFilter(self.list_widget, tr("Cerca uno strumento"))
+        layout.addWidget(self.search)
         self.list_widget.currentRowChanged.connect(self._on_selection_changed)
-        layout.addWidget(self.list_widget)
-        self._refresh_list()
+        layout.addWidget(self.list_widget, 1)
 
         btn_row = QHBoxLayout()
+        layout.addLayout(btn_row)
         add_btn = QPushButton(tr("+ Nuovo strumento"))
         add_btn.setToolTip(tr("Crea un nuovo strumento personalizzato scegliendo un suono General MIDI."))
         add_btn.clicked.connect(self._add_instrument)
-        del_btn = QPushButton(tr("Rimuovi selezionato"))
+        self.remove_btn = del_btn = QPushButton(tr("Rimuovi"))
         del_btn.setToolTip(tr("Rimuove lo strumento personalizzato selezionato (i predefiniti non si possono rimuovere)."))
         del_btn.clicked.connect(self._remove_selected)
         btn_row.addWidget(add_btn)
         btn_row.addWidget(del_btn)
-        layout.addLayout(btn_row)
+        btn_row.addStretch(1)
 
-        sf_frame = QFrame()
-        sf_frame.setFrameShape(QFrame.StyledPanel)
-        sf_frame.setObjectName("panelBox")
+        self.sf_frame = sf_frame = QGroupBox(tr("Il suo SoundFont"))
         sf_layout = QVBoxLayout(sf_frame)
-        sf_layout.addWidget(QLabel(tr("<b>SoundFont per lo strumento selezionato</b>")))
         self.sf_value_label = QLabel("—")
         self.sf_value_label.setWordWrap(True)
         sf_layout.addWidget(self.sf_value_label)
         sf_btn_row = QHBoxLayout()
+        sf_layout.addLayout(sf_btn_row)
         self.sf_choose_btn = QPushButton(tr("Scegli SoundFont..."))
         self.sf_choose_btn.setToolTip(
-            tr("Assegna un SoundFont specifico (.sf2 o .sf3) a questo strumento: verra' usato al posto di "
+            tr("Assegna un SoundFont specifico (.sf2 o .sf3) a questo strumento: verrà usato al posto di "
             "quello predefinito (Suoni -> SoundFont) su ogni traccia che usa questo strumento. "
             "Richiede il motore fluidsynth persistente (libreria FluidSynth): con i fallback CLI/timidity/"
             "wildmidi/player di sistema l'override viene ignorato.")
@@ -306,46 +346,47 @@ class InstrumentManagerDialog(QDialog):
         self.sf_clear_btn.clicked.connect(self._clear_instrument_soundfont)
         sf_btn_row.addWidget(self.sf_choose_btn)
         sf_btn_row.addWidget(self.sf_clear_btn)
-        sf_layout.addLayout(sf_btn_row)
+        sf_btn_row.addStretch(1)
         layout.addWidget(sf_frame)
-        self._update_soundfont_panel()
 
         # Kit percussioni: a differenza degli altri campi, si puo' cambiare
         # anche per uno strumento a percussioni predefinito (es. 'Drums'),
         # non solo per quelli personalizzati - vedi core.settings
         # get/set_drum_kit_override. Il pannello resta nascosto per gli
         # strumenti melodici, dove non ha senso.
-        self.kit_frame = QFrame()
-        self.kit_frame.setFrameShape(QFrame.StyledPanel)
-        self.kit_frame.setObjectName("panelBox")
+        self.kit_frame = QGroupBox(tr("Il kit di batteria"))
         kit_layout = QVBoxLayout(self.kit_frame)
-        kit_layout.addWidget(QLabel(tr("<b>Kit percussioni</b> (General MIDI 2)")))
         self.kit_combo = QComboBox()
+        self.kit_combo.setAccessibleName(tr("Il kit di batteria"))
         for program, kit_name in sorted(GM_DRUM_KITS.items()):
             self.kit_combo.addItem(kit_name, program)
         self.kit_combo.currentIndexChanged.connect(self._on_kit_changed)
         kit_layout.addWidget(self.kit_combo)
         layout.addWidget(self.kit_frame)
-        self._update_kit_panel()
 
-        close_btn = QPushButton(tr("Chiudi"))
-        close_btn.clicked.connect(self.accept)
-        layout.addWidget(close_btn)
+        close = QDialogButtonBox(QDialogButtonBox.Close)
+        close.rejected.connect(self.accept)
+        layout.addWidget(close)
+        self._refresh_list()
 
     def _refresh_list(self):
         self.list_widget.clear()
         catalog = all_instruments()
         for name in sorted_instrument_names():
             instr = catalog[name]
-            tag = " (predefinito)" if name in DEFAULT_INSTRUMENTS else " (personalizzato)"
             if instr.is_percussion:
                 kit_name = GM_DRUM_KITS.get(instr.gm_program, f"kit {instr.gm_program}")
                 sound = tr("Percussioni (canale 10) — {kit_name}", kit_name=kit_name)
             else:
-                sound = tr("{0} — program {gm_program}", gm_family_for_program(instr.gm_program), gm_program=instr.gm_program)
+                sound = tr(gm_family_for_program(instr.gm_program))
             override = app_settings.get_instrument_soundfont(name)
             sf_tag = tr(" · SoundFont: {0}", os.path.basename(override)) if override else ""
-            self.list_widget.addItem(f"{name}{tag} · {sound}{sf_tag}")
+            own = "" if name in DEFAULT_INSTRUMENTS else tr("tuo") + " · "
+            item = QListWidgetItem(f"{readable_name(name)}{SEPARATOR}{own}{sound}{sf_tag}")
+            item.setToolTip(tr("Nei brani si scrive {name}", name=name) + (
+                "" if instr.is_percussion else " · " + tr("programma MIDI {n}", n=instr.gm_program)))
+            self.list_widget.addItem(item)
+        self.search.apply()
 
     def _selected_instrument_name(self):
         row = self.list_widget.currentRow()
@@ -354,6 +395,8 @@ class InstrumentManagerDialog(QDialog):
         return sorted_instrument_names()[row]
 
     def _on_selection_changed(self, _row):
+        name = self._selected_instrument_name()
+        self.remove_btn.setEnabled(name is not None and is_custom_instrument(name))
         self._update_soundfont_panel()
         self._update_kit_panel()
 
@@ -395,7 +438,7 @@ class InstrumentManagerDialog(QDialog):
             self.sf_value_label.setText(override)
             self.sf_clear_btn.setEnabled(True)
         else:
-            self.sf_value_label.setText(tr("Predefinito (Playback -> Scegli SoundFont)"))
+            self.sf_value_label.setText(tr("Lo stesso del brano (Suoni → SoundFont)."))
             self.sf_clear_btn.setEnabled(False)
 
     def _choose_instrument_soundfont(self):
@@ -440,8 +483,8 @@ class InstrumentManagerDialog(QDialog):
         if not is_custom_instrument(name):
             QMessageBox.warning(self, tr("Non consentito"), tr("Gli strumenti predefiniti non possono essere rimossi."))
             return
-        reply = QMessageBox.question(self, tr("Conferma"), tr("Rimuovere lo strumento '{name}'?", name=name))
-        if reply == QMessageBox.Yes:
+        if questions.confirm(self, tr("Conferma"), tr("Rimuovere lo strumento '{name}'?", name=name), tr("Rimuovi lo strumento"),
+                             safe=True):
             remove_custom_instrument(name)
             app_settings.clear_instrument_soundfont(name)
             self._refresh_list()

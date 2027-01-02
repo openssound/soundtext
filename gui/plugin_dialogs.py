@@ -13,6 +13,7 @@ Il lavoro lento (ricerca dei plugin, finestra del plugin) gira in un thread
 di Python controllato da un QTimer, cosi' la finestra resta viva.
 """
 
+import html
 import math
 import os
 import sys
@@ -20,10 +21,10 @@ import threading
 from typing import Callable, Dict, Optional
 
 from PySide6.QtCore import Qt, QTimer
-from PySide6.QtGui import QPalette
+from PySide6.QtGui import QColor, QPalette
 from PySide6.QtWidgets import (
     QAbstractItemView, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QGridLayout,
-    QHBoxLayout, QLabel, QLineEdit, QListWidget, QMessageBox, QPushButton, QScrollArea, QSlider,
+    QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMessageBox, QPushButton, QScrollArea, QSlider,
     QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 
@@ -32,7 +33,9 @@ from core.lv2_host import decode_state as decode_lv2_state, encode_state as enco
 from core.plugin_worker import is_pedalboard_format
 from core.plugins import PluginError, PluginInfo, home_relative
 
-from . import theme
+from . import questions, theme
+from .columns import fit_columns
+from .dialog_style import explain
 from .file_dialogs import file_dialog_options
 from core.i18n import tr
 
@@ -57,13 +60,12 @@ def confirm_sfz_with_samples(parent, path: str) -> bool:
     from core.sfz_engine import placeholder_only
     if not placeholder_only(path):
         return True
-    answer = QMessageBox.warning(
+    return questions.confirm(
         parent, tr("Strumento SFZ senza campioni"),
-        tr("«{name}» non contiene campioni: e' un segnaposto che suona un'onda sinusoidale "
+        tr("«{name}» non contiene campioni: è un segnaposto che suona un'onda sinusoidale "
            "(sample=*sine). Nel Discord SFZ GM Bank solo pochi strumenti sono campionati.\n\n"
            "Usarlo lo stesso?", name=os.path.basename(path)),
-        QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
-    return answer == QMessageBox.Yes
+        tr("Usa lo stesso"), safe=True)
 
 
 class _Background:
@@ -116,29 +118,30 @@ class PluginPickerDialog(QDialog):
         from core.orchestra import proposta_per
         self._orchestra = proposta_per(profile) if instrument else None
         self.setWindowTitle(tr("Scegli uno strumento plugin") if instrument else tr("Scegli un effetto plugin"))
-        self.resize(720, 480)
+        self.resize(860, 560)
         layout = QVBoxLayout(self)
         if MACOS:
-            intro = QLabel(
+            intro = explain(
                 tr("Strumenti virtuali installati sul Mac (VST3 e Audio Unit): suonano le note della "
                    "traccia al posto del SoundFont.") if instrument else
                 tr("Effetti installati sul Mac (VST3 e Audio Unit): elaborano il suono della traccia "
                    "come gli effetti interni."))
         else:
-            intro = QLabel(
+            intro = explain(
                 tr("Strumenti virtuali installati sul computer (VST3, e LV2 su Linux): suonano le note della "
                 "traccia al posto del SoundFont.") if instrument else
                 tr("Effetti installati sul computer (VST3, e LV2 su Linux): elaborano il suono della traccia "
                 "come gli effetti interni."))
-        intro.setWordWrap(True)
         layout.addWidget(intro)
         self.search = QLineEdit()
+        self.search.setAccessibleName(tr("Cerca per nome, produttore o categoria…"))
         self.search.setPlaceholderText(tr("Cerca per nome, produttore o categoria…"))
         self.search.textChanged.connect(self._fill)
         layout.addWidget(self.search)
         self.tree = QTreeWidget()
         self.tree.setHeaderLabels([tr("Nome"), tr("Formato"), tr("Produttore"), tr("Categoria")])
         self.tree.setRootIsDecorated(False)
+        fit_columns(self.tree, 0)
         self.tree.setSelectionMode(QAbstractItemView.SingleSelection)
         self.tree.itemDoubleClicked.connect(lambda *_: self._accept_if_usable())
         self.tree.currentItemChanged.connect(lambda *_: self._update_ok())
@@ -146,7 +149,10 @@ class PluginPickerDialog(QDialog):
         self.status = QLabel()
         self.status.setWordWrap(True)
         layout.addWidget(self.status)
+        twins = QHBoxLayout()
+        layout.addLayout(twins)
         row = QHBoxLayout()
+        layout.addLayout(row)
         self.rescan_btn = QPushButton(tr("Aggiorna elenco"))
         self.rescan_btn.setToolTip(tr("Cerca di nuovo i plugin (per esempio dopo averne installato uno)"))
         self.rescan_btn.clicked.connect(lambda: self._scan(refresh=True))
@@ -164,16 +170,17 @@ class PluginPickerDialog(QDialog):
         self.hide_clap_twins.setToolTip(tr("Lo stesso plugin non compare due volte: resta il VST3"))
         self.hide_clap_twins.toggled.connect(lambda on: self._twins_toggled("clap", on))
         self.dirs_btn.clicked.connect(self._edit_dirs)
+        twins.addWidget(self.hide_twins)
+        twins.addWidget(self.hide_clap_twins)
+        twins.addStretch(1)
         row.addWidget(self.rescan_btn)
         row.addWidget(self.dirs_btn)
-        row.addWidget(self.hide_twins)
-        row.addWidget(self.hide_clap_twins)
         row.addStretch(1)
         self.buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        self.buttons.button(QDialogButtonBox.Ok).setText(tr("Usa il plugin"))
         self.buttons.accepted.connect(self._accept_if_usable)
         self.buttons.rejected.connect(self.reject)
         row.addWidget(self.buttons)
-        layout.addLayout(row)
         self.infos = []
         self._job = None
         self._sfz_ref = current_ref if current_ref.startswith("sfz:") else ""
@@ -199,7 +206,7 @@ class PluginPickerDialog(QDialog):
 
     def _full_scan(self, refresh: bool):
         self.status.setText(tr("Cerco i plugin installati… (la prima volta ogni VST3 va caricato: "
-                            "puo' volerci un po')"))
+                            "può volerci un po')"))
         self._job = _Background(self, lambda: plugins.scan_plugins(refresh=refresh), self._scanned)
 
     def _quick_scanned(self, result, error):
@@ -285,8 +292,6 @@ class PluginPickerDialog(QDialog):
                 if self.tree.topLevelItem(i).data(0, Qt.UserRole) == chosen:
                     self.tree.setCurrentItem(self.tree.topLevelItem(i))
                     break
-        for col in range(4):
-            self.tree.resizeColumnToContents(col)
         self._update_ok()
 
     def _sfz_item(self) -> QTreeWidgetItem:
@@ -527,6 +532,7 @@ class PluginParamsDialog(QDialog):
         self.rows: Dict[str, _ParamRow] = {}
         self.file_rows: Dict[str, _FileRow] = {}
         self._labels: Dict[str, QLabel] = {}
+        self._heads: Dict[str, QLabel] = {}     # i titoli dei gruppi, se il plugin ne dichiara
         self._job = None
         self.setWindowTitle(title or tr("Parametri di {0}", plugins.display_name(ref)))
         self.resize(640, 560)
@@ -535,6 +541,7 @@ class PluginParamsDialog(QDialog):
         layout.addWidget(self.header)
         self.filter = QLineEdit()
         self.filter.setPlaceholderText(tr("Cerca un parametro…"))
+        self.filter.setAccessibleName(tr("Cerca un parametro…"))
         self.filter.textChanged.connect(self._apply_filter)
         self.filter.setVisible(False)
         layout.addWidget(self.filter)
@@ -547,7 +554,7 @@ class PluginParamsDialog(QDialog):
         layout.addWidget(self.scroll, 1)
         row = QHBoxLayout()
         self.editor_btn = QPushButton(tr("Interfaccia del plugin…"))
-        self.editor_btn.setToolTip(tr("Apre la finestra del plugin: le regolazioni fatte li' restano nel progetto"))
+        self.editor_btn.setToolTip(tr("Apre la finestra del plugin: le regolazioni fatte lì restano nel progetto"))
         self.editor_btn.clicked.connect(self._open_editor)
         self.editor_btn.setVisible(False)
         self.defaults_btn = QPushButton(tr("Valori predefiniti"))
@@ -557,12 +564,14 @@ class PluginParamsDialog(QDialog):
         row.addWidget(self.defaults_btn)
         row.addStretch(1)
         buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        buttons.button(QDialogButtonBox.Ok).setText(tr("Applica"))
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         row.addWidget(buttons)
         layout.addLayout(row)
         self.hint = QLabel()
         self.hint.setWordWrap(True)
+        self.hint.hide()
         layout.addWidget(self.hint)
         self._notify_timer = QTimer(self)
         self._notify_timer.setSingleShot(True)
@@ -576,7 +585,7 @@ class PluginParamsDialog(QDialog):
                 self._loaded(None, e)
         else:
             # un VST3 grande puo' metterci decine di secondi a caricarsi
-            self.message.setText(tr("Carico il plugin… (la prima volta un plugin grande puo' "
+            self.message.setText(tr("Carico il plugin… (la prima volta un plugin grande può "
                                  "richiedere qualche decina di secondi)"))
             self._job = _Background(self, lambda: plugins.describe(ref), self._loaded)
 
@@ -587,12 +596,13 @@ class PluginParamsDialog(QDialog):
     def _loaded(self, info, error):
         if error is not None:
             self.error = str(error)
-            self.message.setText(tr("Il plugin non si puo' usare: {error}", error=self.error))
+            self.message.setText(tr("Il plugin non si può usare: {error}", error=self.error))
             self.message.setStyleSheet(f"color: {theme.BAD};")
             return
         self.info = info
         self.header.setText(f"<b>{info.name}</b> · {info.format_label}" + (f" · {info.vendor}" if info.vendor else ""))
         self.message.setText("" if info.params or info.files else tr("Questo plugin non ha parametri regolabili."))
+        self.message.setVisible(bool(self.message.text()))
         self.filter.setVisible(len(info.params) > 12)
         holder = QWidget()
         grid = QGridLayout(holder)
@@ -603,16 +613,25 @@ class PluginParamsDialog(QDialog):
             self.file_rows[file_param.key] = file_row
             grid.addWidget(QLabel(file_param.label), r, 0)
             grid.addWidget(file_row.widget, r, 1, 1, 2)
-        for r, param in enumerate(info.params, start=len(info.files)):
+        r = len(info.files)
+        groups = list(dict.fromkeys(p.group for p in info.params))      # nell'ordine del plugin
+        grouped = len(groups) > 1
+        for param in sorted(info.params, key=lambda p: groups.index(p.group)) if grouped else info.params:
+            if grouped and param.group not in self._heads:
+                head = self._heads[param.group] = QLabel("<b>" + html.escape(param.group or tr("Altri")) + "</b>")
+                grid.addWidget(head, r, 0, 1, 3)
+                r += 1
             row = _ParamRow(param, self.params.get(param.key, param.default), self._on_param)
             self.rows[param.key] = row
-            label = QLabel(param.label)
+            name = param.label.removeprefix(param.group + ": ") if grouped else param.label
+            label = QLabel(name)
             label.setToolTip(param.key)
             self._labels[param.key] = label
             grid.addWidget(label, r, 0)
             grid.addWidget(row.widget, r, 1)
             grid.addWidget(row.value_label, r, 2)
-        grid.setRowStretch(len(info.files) + len(info.params), 1)
+            r += 1
+        grid.setRowStretch(r, 1)
         self.scroll.setWidget(holder)
         self.editor_btn.setVisible(info.editor)
         self.defaults_btn.setEnabled(True)
@@ -621,10 +640,16 @@ class PluginParamsDialog(QDialog):
 
     def _apply_filter(self, text: str):
         query = text.strip().lower()
+        found = set()
         for key, row in self.rows.items():
-            visible = not query or query in row.param.label.lower() or query in key.lower()
+            visible = (not query or query in row.param.label.lower() or query in key.lower()
+                       or query in row.param.group.lower())
             for w in (self._labels[key], row.widget, row.value_label):
                 w.setVisible(visible)
+            if visible:
+                found.add(row.param.group)
+        for group, head in self._heads.items():
+            head.setVisible(group in found)
 
     def _defaults(self) -> Dict[str, float]:
         return {p.key: p.default for p in (self.info.params if self.info else [])}
@@ -674,15 +699,16 @@ class PluginParamsDialog(QDialog):
         if self._job is not None and self._job.running:
             return
         self.setEnabled(False)
-        self.hint.setText(tr("La finestra del plugin e' aperta: chiudila per tornare qui."))
+        self.hint.setText(tr("La finestra del plugin è aperta: chiudila per tornare qui."))
+        self.hint.show()
         params, state = dict(self.params), self.state
         self._job = _Background(self, lambda: plugins.open_editor(self.ref, params, state), self._editor_closed)
 
     def _editor_closed(self, result, error):
         self.setEnabled(True)
-        self.hint.setText("")
+        self.hint.hide()
         if error is not None:
-            QMessageBox.warning(self, tr("Interfaccia del plugin"), tr("Non si e' potuta aprire: {error}", error=error))
+            QMessageBox.warning(self, tr("Interfaccia del plugin"), tr("Non si è potuta aprire: {error}", error=error))
             return
         values, self.state = result
         self.params = dict(values)
@@ -719,24 +745,33 @@ class PluginDirsDialog(QDialog):
         self.setWindowTitle(tr("Cartelle dei plugin VST3 e AU") if MACOS else tr("Cartelle dei plugin VST3"))
         self.resize(560, 360)
         layout = QVBoxLayout(self)
-        standard = "\n".join(plugins.default_vst3_dirs() + plugins.default_au_dirs())
-        info = QLabel(tr("SoundText cerca sempre i VST3 e gli Audio Unit nelle cartelle standard del Mac:\n"
-                         "{standard}\n\nAggiungi qui le altre cartelle in cui hai installato dei plugin "
-                         "(.vst3 o .component).", standard=standard) if MACOS else tr("SoundText cerca sempre i VST3 nelle cartelle standard del sistema:\n{standard}\n\nAggiungi qui le altre cartelle in cui hai installato dei plugin. I plugin LV2 si trovano da soli, nelle cartelle standard di Linux.", standard=standard))
-        info.setWordWrap(True)
-        layout.addWidget(info)
+        layout.addWidget(explain(
+            tr("SoundText cerca i plugin in queste cartelle. Quelle in grigio sono del sistema: ci sono sempre."),
+            tr("Aggiungi le altre cartelle in cui hai installato dei plugin (.vst3 o .component).") if MACOS else
+            tr("Aggiungi le altre cartelle in cui hai installato dei plugin VST3. I plugin LV2 si trovano da soli, "
+               "nelle cartelle standard di Linux.")))
         self.list = QListWidget()
+        self.list.setAccessibleName(self.windowTitle())
+        for path in plugins.default_vst3_dirs() + plugins.default_au_dirs():
+            item = QListWidgetItem(path + "  ·  " + tr("del sistema"))
+            item.setFlags(Qt.NoItemFlags)
+            item.setForeground(QColor(theme.text_dim()))
+            self.list.addItem(item)
+        self._standard = self.list.count()
         self.list.addItems(get_plugin_dirs())
         layout.addWidget(self.list, 1)
         row = QHBoxLayout()
         add = QPushButton(tr("Aggiungi…"))
         add.clicked.connect(self._add)
-        remove = QPushButton(tr("Togli"))
-        remove.clicked.connect(lambda: self.list.takeItem(self.list.currentRow()))
+        self.remove_btn = QPushButton(tr("Togli"))
+        self.remove_btn.clicked.connect(self._remove)
+        self.list.itemSelectionChanged.connect(self._update_remove)
+        self._update_remove()
         row.addWidget(add)
-        row.addWidget(remove)
+        row.addWidget(self.remove_btn)
         row.addStretch(1)
         buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        buttons.button(QDialogButtonBox.Ok).setText(tr("Salva"))
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         row.addWidget(buttons)
@@ -748,9 +783,18 @@ class PluginDirsDialog(QDialog):
                                                  file_dialog_options() | QFileDialog.Option.ShowDirsOnly)
         if path and path not in self.dirs():
             self.list.addItem(path)
+            self.list.setCurrentRow(self.list.count() - 1)
+
+    def _update_remove(self, *_args):
+        self.remove_btn.setEnabled(bool(self.list.selectedItems()))      # quelle del sistema non si scelgono
+
+    def _remove(self):
+        for item in self.list.selectedItems():
+            self.list.takeItem(self.list.row(item))
 
     def dirs(self):
-        return [self.list.item(i).text() for i in range(self.list.count())]
+        """Le cartelle aggiunte, senza quelle del sistema."""
+        return [self.list.item(i).text() for i in range(self._standard, self.list.count())]
 
     def accept(self):
         from core.settings import set_plugin_dirs

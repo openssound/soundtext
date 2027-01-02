@@ -129,7 +129,7 @@ class PlaybackMixin:
             QMessageBox.information(
                 self, tr("Sintetizzatore non trovato"),
                 tr("Nessun synth MIDI (fluidsynth/timidity/wildmidi) trovato sul sistema.\n"
-                "Verra' tentata l'apertura con il player predefinito, oppure installa "
+                "Verrà tentata l'apertura con il player predefinito, oppure installa "
                 "'fluidsynth' con un soundfont GM per la riproduzione diretta.")
             )
         from core.playback import describe_playback_engine
@@ -175,7 +175,7 @@ class PlaybackMixin:
         if self.loop.active() is not None and not streaming_available():
             self.statusBar().showMessage(
                 tr("Il loop richiede la libreria FluidSynth e sounddevice: con il motore di "
-                "riproduzione attuale il brano non verra' ripetuto."), 8000)
+                "riproduzione attuale il brano non verrà ripetuto."), 8000)
 
     def _mark_audio_started(self):
         """Richiamato dal thread di riproduzione (core.playback) nel momento
@@ -388,7 +388,7 @@ class PlaybackMixin:
             f"{self._format_mmss(seconds_for_beats(tempo_map, beat))} / "
             f"{self._format_mmss(seconds_for_beats(tempo_map, total))}")
         self.arrangement_view.set_playhead_beat(beat)
-        self.statusBar().showMessage(tr("Il prossimo Play partira' dal beat {beat:.1f}.", beat=beat), 4000)
+        self.statusBar().showMessage(tr("Il prossimo Play partirà dal beat {beat:.1f}.", beat=beat), 4000)
 
     # Menu Riproduzione -> Loop (vedi gui.loop_region)
     def set_loop_start(self, *_):
@@ -477,7 +477,7 @@ class PlaybackMixin:
         self.playback.set_speed(speed)
         if speed < 1.0 and not streaming_available():
             self.statusBar().showMessage(tr("Rallentare l'ascolto richiede la libreria FluidSynth e "
-                                            "sounddevice: con il motore attuale si ascolta a velocita' normale."),
+                                            "sounddevice: con il motore attuale si ascolta a velocità normale."),
                                          8000)
             return
         if self._playback_start_wall is not None and self.playback.is_playing():
@@ -499,14 +499,12 @@ class PlaybackMixin:
             self.metronome_engine.stop()
 
     def show_metronome_settings(self):
-        from .metronome_dialog import MetronomeSettingsDialog
-        dlg = MetronomeSettingsDialog(self)
-        dlg.exec()
+        from .preferences_dialog import METRONOME, PreferencesDialog
+        PreferencesDialog(self, METRONOME).exec()
 
     def show_playback_gain_settings(self):
-        from .playback_gain_dialog import PlaybackGainDialog
-        dlg = PlaybackGainDialog(self)
-        dlg.exec()
+        from .preferences_dialog import SYNTH_VOLUME, PreferencesDialog
+        PreferencesDialog(self, SYNTH_VOLUME).exec()
 
     # -------------------------------------------------------------- umanizzazione
 
@@ -520,6 +518,5 @@ class PlaybackMixin:
         self._on_mixer_changed(None)
 
     def show_humanize_settings(self):
-        from .humanize_dialog import HumanizeSettingsDialog
-        dlg = HumanizeSettingsDialog(self)
-        dlg.exec()
+        from .preferences_dialog import HUMANIZE, PreferencesDialog
+        PreferencesDialog(self, HUMANIZE).exec()

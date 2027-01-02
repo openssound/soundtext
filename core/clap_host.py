@@ -349,7 +349,7 @@ class _Library:
         try:
             self.entry = _Entry.in_dll(self.lib, "clap_entry")
         except ValueError:
-            raise ClapError(tr("non e' un plugin CLAP (manca clap_entry)"))
+            raise ClapError(tr("non è un plugin CLAP (manca clap_entry)"))
         if not self.entry.init(os.fsencode(path)):
             raise ClapError(tr("il plugin CLAP rifiuta di inizializzarsi"))
         factory = self.entry.get_factory(b"clap.plugin-factory")
@@ -387,6 +387,7 @@ class ClapParam:
     toggled: bool = False
     integer: bool = False
     choices: List[Tuple[float, str]] = field(default_factory=list)
+    group: str = ""            # il modulo dichiarato dal plugin ("Osc 1")
 
     @property
     def key(self) -> str:
@@ -425,7 +426,7 @@ def _info(path: str, desc: _Descriptor) -> ClapPluginInfo:
     details = [f for f in features if f not in _CATEGORY_FEATURES and f not in ("stereo", "mono", "surround", "ambisonic")]
     problem = ""
     if not instrument and "audio-effect" not in features:
-        problem = tr("non e' un effetto audio ne' uno strumento")
+        problem = tr("non è un effetto audio né uno strumento")
     return ClapPluginInfo(path=path, id=_text(desc.id), name=_text(desc.name) or _text(desc.id),
                           vendor=_text(desc.vendor), category=", ".join(details[:2]).title(),
                           instrument=instrument, problem=problem)
@@ -664,7 +665,7 @@ class ClapInstance:
                                  minimum=low, maximum=high,
                                  default=min(high, max(low, float(info.default_value))),
                                  toggled=stepped and low == 0.0 and high == 1.0 and not choices,
-                                 integer=stepped, choices=choices))
+                                 integer=stepped, choices=choices, group=modules[int(info.id)]))
         # il gruppo ("Osc 1: Pitch") solo dove serve a distinguere due nomi uguali
         counts: Dict[str, int] = {}
         for p in out:
@@ -900,7 +901,7 @@ class ClapInstance:
         if not api or ext is None or not ext.is_api_supported(self._pointer, api, False):
             raise ClapError(tr("questo plugin CLAP non ha un'interfaccia che si possa aprire qui"))
         if self._gui is not None:
-            raise ClapError(tr("l'interfaccia del plugin e' gia' aperta"))
+            raise ClapError(tr("l'interfaccia del plugin è già aperta"))
         if not ext.create(self._pointer, api, False):
             raise ClapError(tr("il plugin CLAP non crea la sua interfaccia"))
         self._gui, self.gui_listener = ext, listener

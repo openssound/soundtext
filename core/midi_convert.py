@@ -342,7 +342,7 @@ def detect_key_signature(path: str) -> Optional[str]:
     try:
         mid = mido.MidiFile(path, clip=True)
     except Exception:
-        logging.getLogger(__name__).info("Tonalita' non leggibile da %s", path, exc_info=True)
+        logging.getLogger(__name__).info("Tonalità non leggibile da %s", path, exc_info=True)
         return None
     best_tick = None
     best_key = None

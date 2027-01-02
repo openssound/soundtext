@@ -3,7 +3,7 @@ battuta che si sentono. Trascinando la barra (o con un clic, o con le frecce) l'
 
 import time
 
-from PySide6.QtCore import Qt, QTimer
+from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtWidgets import QLabel, QSlider, QStyle, QStyleOptionSlider, QVBoxLayout, QWidget
 
 from core.i18n import tr
@@ -34,6 +34,8 @@ class _JumpSlider(QSlider):
 
 
 class SongPosition(QWidget):
+    listening_changed = Signal(bool)           # comincia o finisce (anche da solo)
+
     def __init__(self, playback, parent=None):
         super().__init__(parent)
         self._playback = playback
@@ -66,8 +68,16 @@ class SongPosition(QWidget):
 
     # ---- il brano
 
+    def is_listening(self) -> bool:
+        return self._timer.isActive()
+
+    def _stop_timer(self):
+        if self._timer.isActive():
+            self._timer.stop()
+            self.listening_changed.emit(False)
+
     def clear(self):
-        self._timer.stop()
+        self._stop_timer()
         self._wait.stop()
         self._project, self._total = None, 0.0
         self._put(0.0)
@@ -96,6 +106,7 @@ class SongPosition(QWidget):
         self.label.setText(tr("Preparazione…"))
         self._playback.play(self._project, start_offset_beats=beat, on_audio_started=started)
         self._timer.start()
+        self.listening_changed.emit(True)
 
     # ---- la posizione
 
@@ -121,7 +132,7 @@ class SongPosition(QWidget):
         if self._project is None:
             return
         if not self._playback.is_playing():    # finito o fermato: si torna all'inizio, pronti a ripartire da un punto
-            self._timer.stop()
+            self._stop_timer()
             if not self.slider.isSliderDown() and not self._wait.isActive():
                 self._put(0.0)
                 self.label.setText(self.text(0.0))

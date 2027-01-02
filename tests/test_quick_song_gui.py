@@ -100,7 +100,8 @@ def test_daily_button_composes_todays_song(app, monkeypatch):
     dlg.detail_check.setChecked(True)
     dlg.density.setValue(100)
     seen = []
-    monkeypatch.setattr(dlg, "compose", lambda listen=True: seen.append(dlg.options()))
+    # sulla classe: rimesso a posto sulla finestra, resterebbe un metodo che la tiene in vita (un ciclo)
+    monkeypatch.setattr(type(dlg), "compose", lambda self, listen=True: seen.append(self.options()))
     dlg._daily()
     daily = quick_daily()
     assert seen == [{"genre": daily["genre"], "mood": daily["mood"], "duration": 60, "seed": daily["seed"]}]

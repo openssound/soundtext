@@ -26,6 +26,7 @@ from core.notation import (
 from core.instruments import InstrumentProfile
 from core.playback import PlaybackEngine
 from core.i18n import tr
+from . import questions
 
 _VALID_PATTERN_NAME = re.compile(r"^\w+$")
 
@@ -170,15 +171,13 @@ def _transform_into_pattern(editor: QPlainTextEdit, patterns: Dict[str, Pattern]
     if not _VALID_PATTERN_NAME.match(name):
         QMessageBox.warning(
             editor, tr("Nome non valido"),
-            tr("Il nome del pattern puo' contenere solo lettere, cifre e underscore (nessuno spazio).")
+            tr("Il nome del pattern può contenere solo lettere, cifre e underscore (nessuno spazio).")
         )
         return
     if name in patterns:
-        reply = QMessageBox.question(
-            editor, tr("Pattern gia' esistente"),
-            tr("Esiste gia' un pattern '%{name}': sovrascriverlo?", name=name)
-        )
-        if reply != QMessageBox.Yes:
+        if not questions.confirm(
+            editor, tr("Pattern già esistente"),
+            tr("Esiste già un pattern '%{name}': sovrascriverlo?", name=name), tr("Sovrascrivi")):
             return
     patterns[name] = Pattern(name=name, tokens=tokenize(selected_text))
     _replace_with_pattern(editor, char_start, char_end, name, patterns[name])

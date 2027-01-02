@@ -20,6 +20,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from PySide6.QtWidgets import QApplication, QDialog, QMessageBox
 
+from gui import questions
 from core import settings
 from core.audio_recording import Backing, ClickSchedule, InputDevice
 from core.audio_tracks import AUDIO_SAMPLE_RATE, read_wav_info
@@ -161,7 +162,7 @@ def test_record_stop_keep_creates_an_aligned_clip(tmp_path):
     dlg.start_recording()
     duplex = streams["duplex"]
     assert duplex.opened_with[0] == 3 and duplex.in_channels == 2
-    assert not dlg.record_btn.isEnabled() and dlg.stop_btn.isEnabled()
+    assert dlg.record_btn.isEnabled() and dlg.record_btn.text() == "■ Ferma"
     duplex.pump(100)                               # 1 s: ancora nel conteggio di 2 s
     dlg._tick()
     assert dlg.status_label.text().startswith("Conteggio")
@@ -268,7 +269,7 @@ def test_calibrate_measures_and_saves_the_latency(tmp_path, monkeypatch):
                             stream_factory=loopback_factory,
                             monitor_factory=lambda *a: FakeMonitorStream(*a),
                             backing_builder=_backing, run_in_thread=False, devices=DEVICES)
-    monkeypatch.setattr(QMessageBox, "information", staticmethod(lambda *a, **k: QMessageBox.Ok))
+    monkeypatch.setattr(questions, "confirm", lambda *a, **k: True)
     dlg.calibrate_latency()
     assert not dlg.record_btn.isEnabled() and "Calibrazione" in dlg.status_label.text()
     streams["loop"].pump(int(5.2 * RATE / 256))
@@ -282,7 +283,7 @@ def test_calibrate_measures_and_saves_the_latency(tmp_path, monkeypatch):
 
 def test_calibrate_failure_is_reported(tmp_path, monkeypatch):
     dlg, _t, streams = _dialog(tmp_path)            # FakeDuplex: segnale costante, niente click
-    monkeypatch.setattr(QMessageBox, "information", staticmethod(lambda *a, **k: QMessageBox.Ok))
+    monkeypatch.setattr(questions, "confirm", lambda *a, **k: True)
     warnings = []
     monkeypatch.setattr(QMessageBox, "warning", staticmethod(lambda *a, **k: warnings.append(a[1])))
     before = dlg.latency_spin.value()

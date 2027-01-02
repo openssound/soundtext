@@ -15,13 +15,14 @@ import shutil
 from typing import Dict, List, Optional
 
 from PySide6.QtCore import QProcess, Qt
-from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QHBoxLayout, QLabel, QMessageBox,
+from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QHBoxLayout, QLabel, QLineEdit, QMessageBox,
                                QPlainTextEdit, QPushButton, QTreeWidget, QTreeWidgetItem, QVBoxLayout)
 
 from core import downloads
 from core.i18n import tr
 
-from .dialog_style import primary
+from . import questions
+from .dialog_style import explain, primary
 from .theme import dim
 
 KEY_ROLE = Qt.UserRole
@@ -38,10 +39,15 @@ class DownloadDialog(QDialog):
         self._pending = ""
         self.changed = False                 # qualcosa e' stato installato (per chi ha aperto la finestra)
         layout = QVBoxLayout(self)
-        intro = QLabel(tr("Spunta quello che vuoi e premi Installa. Gli strumenti vanno in ~/Strumenti; "
-                          "quello che c'e' gia' si salta, e un download interrotto riprende la volta dopo."))
-        intro.setWordWrap(True)
+        intro = explain(tr("Spunta quello che vuoi e premi Installa. Un download interrotto riprende la volta dopo."),
+            tr("Spunta quello che vuoi e premi Installa. Gli strumenti vanno in ~/Strumenti; "
+               "quello che c'è già si salta, e un download interrotto riprende la volta dopo."))
         layout.addWidget(intro)
+        self.search = QLineEdit()
+        self.search.setPlaceholderText(tr("Cerca uno strumento, un plugin o un SoundFont"))
+        self.search.setAccessibleName(tr("Cerca uno strumento, un plugin o un SoundFont"))
+        self.search.textChanged.connect(self._apply_filter)
+        layout.addWidget(self.search)
 
         self.tree = QTreeWidget()
         self.tree.setColumnCount(3)
@@ -61,6 +67,7 @@ class DownloadDialog(QDialog):
         layout.addWidget(self.log, 2)
 
         row = QHBoxLayout()
+        layout.addLayout(row)
         self.sources_btn = QPushButton(tr("Sorgenti..."))
         self.sources_btn.setToolTip(tr("Gli indirizzi da cui si scarica ogni voce (Opzioni → Sorgenti dei download)"))
         self.sources_btn.clicked.connect(self.edit_sources)
@@ -72,12 +79,13 @@ class DownloadDialog(QDialog):
         self.cancel_btn.setEnabled(False)
         row.addWidget(self.install_btn)
         row.addWidget(self.cancel_btn)
+        self.space_label = dim(QLabel(""))
+        row.addWidget(self.space_label)
         row.addStretch(1)
         buttons = QDialogButtonBox(QDialogButtonBox.Close)
         buttons.rejected.connect(self.reject)
         row.addWidget(self.sources_btn)
         row.addWidget(buttons)
-        layout.addLayout(row)
         self.refresh()
 
     # ------------------------------------------------------------ elenco
@@ -139,7 +147,40 @@ class DownloadDialog(QDialog):
         for category, head in heads.items():
             head.setExpanded(category != downloads.CATEGORY_SFZ_EXTRA)
         self.tree.blockSignals(False)
+        self._apply_filter()
         self._update_buttons()
+
+    def _apply_filter(self, *_args):
+        """Mostra le voci (e i gruppi) che contengono tutte le parole scritte; le spunte restano."""
+        words = self.search.text().casefold().split()
+        for i in range(self.tree.topLevelItemCount()):
+            head = self.tree.topLevelItem(i)
+            shown = 0
+            for j in range(head.childCount()):
+                row = head.child(j)
+                text = f"{head.text(0)} {row.text(0)} {row.text(1)}".casefold()
+                hit = all(word in text for word in words)
+                row.setHidden(not hit)
+                shown += hit
+            head.setHidden(not shown)
+            if words and shown:
+                head.setExpanded(True)
+
+    def space_text(self) -> str:
+        """Quanto si scarica con le voci spuntate: quelle gia' installate si saltano, di altre la misura non si sa."""
+        items = [self._items[key] for key in self.checked_keys()]
+        missing = [item for item in items if not item.installed]
+        if not items:
+            return ""
+        if not missing:
+            return tr("Tutto già installato.")
+        sizes = [downloads.size_mb(item) for item in missing]
+        total, unknown = sum(s for s in sizes if s is not None), sizes.count(None)
+        size = f"{total / 1000:.1f} GB" if total >= 1000 else f"{total:.0f} MB"
+        if not total:
+            return tr("{n} da scaricare, di misura non nota", n=unknown)
+        text = tr("Da scaricare: circa {size}", size=size)
+        return text + (" " + tr("più {n} di misura non nota", n=unknown) if unknown else "")
 
     @staticmethod
     def _state_text(item: downloads.Item) -> str:
@@ -171,6 +212,7 @@ class DownloadDialog(QDialog):
         running = self._process is not None
         self.install_btn.setEnabled(not running and bool(self.checked_keys()))
         self.cancel_btn.setEnabled(running)
+        self.space_label.setText(self.space_text())
         self.tree.setEnabled(not running)
 
     # ------------------------------------------------------------ esecuzione
@@ -209,20 +251,21 @@ class DownloadDialog(QDialog):
                                        "\n\nNon posso installarli da qui ({problem}): installali e riprova.",
                                        names=names, problem=problem))
                 keys = [k for k in keys if k not in builds]
-            elif QMessageBox.question(
+            elif questions.confirm(
                     self, tr("Servono gli strumenti per compilare"),
                     tr("Il motore SFZ interno si compila sul tuo computer, e mancano:\n\n{names}\n\n"
                        "Vuoi che li installi prima di compilare? Potrebbe chiedere la password di "
-                       "amministratore o una conferma del sistema.", names=names)) == QMessageBox.Yes:
+                       "amministratore o una conferma del sistema.", names=names),
+                    tr("Installa gli strumenti"), tr("Non compilare")):
                 keys = ["strumenti-compilazione"] + keys
             else:
                 keys = [k for k in keys if k not in builds]
         if "lv2" in keys and downloads.lilv_missing():
-            if QMessageBox.question(
+            if questions.confirm(
                     self, tr("Manca la libreria lilv"),
-                    tr("SoundText usa i plugin LV2 con la libreria lilv, che non e' installata.\n\n"
+                    tr("SoundText usa i plugin LV2 con la libreria lilv, che non è installata.\n\n"
                        "Vuoi che la installi (pacchetto liblilv-0-0, chiede la password di amministratore)? "
-                       "Senza, i plugin si scaricano lo stesso ma SoundText non li vede.")) == QMessageBox.Yes:
+                       "Senza, i plugin si scaricano lo stesso ma SoundText non li vede."), tr("Installa lilv"), tr("Continua senza")):
                 keys = ["lilv"] + keys
         return keys
 
@@ -270,8 +313,9 @@ class DownloadDialog(QDialog):
 
     def reject(self):
         if self._process is not None:
-            if QMessageBox.question(self, tr("Scarica e installa"),
-                                    tr("C'e' un'installazione in corso: fermarla e chiudere?")) != QMessageBox.Yes:
+            if not questions.confirm(self, tr("Scarica e installa"),
+                                    tr("C'è un'installazione in corso: fermarla e chiudere?"),
+                                     tr("Ferma e chiudi"), tr("Continua"), safe=True):
                 return
             self._process.kill()
             self._process.waitForFinished(3000)

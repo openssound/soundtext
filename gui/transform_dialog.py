@@ -10,7 +10,7 @@ from typing import Callable, List, Optional
 
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import (
-    QComboBox, QDialog, QDoubleSpinBox, QFormLayout, QGridLayout, QHBoxLayout, QInputDialog, QLabel, QLineEdit,
+    QComboBox, QDialog, QDoubleSpinBox, QFormLayout, QGroupBox, QHBoxLayout, QInputDialog, QLabel, QLineEdit,
     QListWidget, QMessageBox, QPushButton, QSpinBox, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 from st_language.transform import format_reference, list_transforms, parse_reference
@@ -22,8 +22,9 @@ from core.instruments import get_instrument
 from core.model import Project, copy_synth
 from core.notation import NotationError, Pattern, tokenize
 from core.transform_preview import ReferencePoint, expansion, preview_project
-from .dialog_style import primary
-from .theme import BAD, warn_text
+from .dialog_style import explain, primary
+from .listening import ListenButton
+from .theme import BAD, dim, warn_text
 from .transform_preview import ScoreSnippet
 
 MAX_CHAIN_HINT = 3
@@ -89,81 +90,96 @@ class TransformDialog(QDialog):
     # ------------------------------------------------------------ costruzione
     def _build(self, pattern: str):
         layout = QVBoxLayout(self)
+        layout.addWidget(explain(tr("Scegli una trasformazione: a destra vedi e ascolti subito prima e dopo.")))
+        columns = QHBoxLayout()
+        layout.addLayout(columns, 1)
+
+        first_box = QGroupBox(tr("1. Che cosa fare"))
+        first = QVBoxLayout(first_box)
         top = QHBoxLayout()
+        first.addLayout(top)
         top.addWidget(QLabel(tr("Pattern:")))
         self.pattern_combo = QComboBox()
+        self.pattern_combo.setAccessibleName(tr("Pattern:").rstrip(": "))
         self.pattern_combo.addItems(sorted(self.project.patterns))
         if pattern:
             self.pattern_combo.setCurrentText(pattern)
         self.pattern_combo.currentTextChanged.connect(self._schedule)
-        top.addWidget(self.pattern_combo)
-        top.addStretch(1)
-        layout.addLayout(top)
-
-        columns = QHBoxLayout()
+        top.addWidget(self.pattern_combo, 1)
         self.tree = QTreeWidget()
         self.tree.setHeaderHidden(True)
+        self.tree.setAccessibleName(tr("Trasformazioni"))
         self.tree.setMinimumWidth(270)
         italian = current_language() == "it"
         groups = {}
         for name, transform in self._transforms.items():
             parent = groups.get(transform["group"])
             if parent is None:
-                parent = groups[transform["group"]] = QTreeWidgetItem(self.tree, [transform["group_label"]])
+                parent = groups[transform["group"]] = QTreeWidgetItem(self.tree, [transform["group_label"].replace("Piu'", "Più")])
                 parent.setFlags(Qt.ItemIsEnabled)
                 parent.setExpanded(True)
             item = QTreeWidgetItem(parent, [f"{transform['alias'] if italian else name}  —  {transform['help']}"])
             item.setToolTip(0, transform["help"])
             item.setData(0, Qt.UserRole, name)
         self.tree.currentItemChanged.connect(self._on_function)
-        columns.addWidget(self.tree, 3)
+        first.addWidget(self.tree, 1)
+        columns.addWidget(first_box, 3)
 
-        middle = QVBoxLayout()
+        chain_box = QGroupBox(tr("2. La catena"))
+        middle = QVBoxLayout(chain_box)
         self.arguments = QWidget()
         self.form = QFormLayout(self.arguments)
+        self.form.setContentsMargins(0, 0, 0, 0)
         middle.addWidget(self.arguments)
         self.add_btn = QPushButton(tr("Aggiungi alla catena"))
+        self.add_btn.setToolTip(tr("Tiene la trasformazione scelta e te ne fa scegliere un'altra da applicare dopo."))
         self.add_btn.clicked.connect(self._add_to_chain)
         middle.addWidget(self.add_btn)
-        middle.addWidget(QLabel(tr("Catena:")))
         self.chain_list = QListWidget()
+        self.chain_list.setAccessibleName(tr("Catena"))
+        self.chain_list.currentRowChanged.connect(self._update_chain_buttons)
         middle.addWidget(self.chain_list, 1)
         row = QHBoxLayout()
-        for text, tip, handler in (("↑", tr("Prima"), lambda: self._move(-1)), ("↓", tr("Dopo"), lambda: self._move(1)),
+        middle.addLayout(row)
+        self.chain_buttons = []
+        for text, tip, handler in (("↑", tr("Applica prima"), self._move_up), ("↓", tr("Applica dopo"), self._move_down),
                                    ("✕", tr("Togli dalla catena"), self._remove)):
             button = QPushButton(text)
             button.setToolTip(tip)
+            button.setAccessibleName(tip)
             button.clicked.connect(handler)
+            self.chain_buttons.append(button)
             row.addWidget(button)
-        middle.addLayout(row)
-        self.hint = QLabel(tr("Per leggerlo meglio, crea un pattern intermedio."))
+        self.hint = dim(QLabel(tr("Per leggerlo meglio, crea un pattern intermedio.")))
         self.hint.setWordWrap(True)
         middle.addWidget(self.hint)
-        columns.addLayout(middle, 2)
+        columns.addWidget(chain_box, 2)
 
-        right = QGridLayout()
+        result_box = QGroupBox(tr("3. Prima e dopo"))
+        right = QVBoxLayout(result_box)
         self.before = ScoreSnippet()
         self.after = ScoreSnippet()
-        self.play_before = QPushButton(tr("▶ Prima"))
-        self.play_after = QPushButton(tr("▶ Dopo"))
-        self.play_before.clicked.connect(lambda: self._play(self._before_project()))
-        self.play_after.clicked.connect(lambda: self._play(self._after_project()))
-        right.addWidget(self.play_before, 0, 0)
-        right.addWidget(self.before, 1, 0)
-        right.addWidget(self.play_after, 2, 0)
-        right.addWidget(self.after, 3, 0)
-        right.setRowStretch(1, 1)
-        right.setRowStretch(3, 1)
-        columns.addLayout(right, 4)
-        layout.addLayout(columns, 1)
-
+        self._sounding = None                  # quale dei due si sta ascoltando
+        self.play_before = ListenButton(self._play_before, self.playback.stop, self._before_sounds, tr("▶ Prima"))
+        self.play_after = ListenButton(self._play_after, self.playback.stop, self._after_sounds, tr("▶ Dopo"))
+        right.addWidget(self.play_before, 0, Qt.AlignLeft)
+        right.addWidget(self.before, 1)
+        right.addWidget(self.play_after, 0, Qt.AlignLeft)
+        right.addWidget(self.after, 1)
         self.text = QLineEdit()
         self.text.setReadOnly(True)
-        layout.addWidget(self.text)
+        self.text.setAccessibleName(tr("Si scrive così:").rstrip(": "))
+        written = dim(QLabel(tr("Si scrive così:")))
+        written.setBuddy(self.text)
+        right.addWidget(written)
+        right.addWidget(self.text)
         self.status = QLabel()
         self.status.setWordWrap(True)
-        layout.addWidget(self.status)
+        right.addWidget(self.status)
+        columns.addWidget(result_box, 4)
+
         buttons = QHBoxLayout()
+        layout.addLayout(buttons)
         buttons.addStretch(1)
         self.replace_btn = QPushButton(tr("Sostituisci"))
         self.replace_btn.setVisible(self._can_replace)
@@ -177,9 +193,11 @@ class TransformDialog(QDialog):
         primary(self.replace_btn if self._can_replace else self.create_btn)
         cancel = QPushButton(tr("Annulla"))
         cancel.clicked.connect(self.reject)
-        for button in (self.replace_btn, self.freeze_btn, self.create_btn, cancel):
+        for button in (self.freeze_btn, *((self.create_btn, self.replace_btn) if self._can_replace else (self.replace_btn, self.create_btn)),
+                       cancel):
             buttons.addWidget(button)
-        layout.addLayout(buttons)
+        for button in self.findChildren(QPushButton):
+            button.setAutoDefault(False)
 
     # ------------------------------------------------------------ la funzione scelta
     def current_function(self) -> str:
@@ -265,6 +283,17 @@ class TransformDialog(QDialog):
             self.chain_list.setCurrentRow(row + delta)
             self._schedule()
 
+    def _move_up(self):
+        self._move(-1)
+
+    def _move_down(self):
+        self._move(1)
+
+    def _update_chain_buttons(self, *_args):
+        row, last = self.chain_list.currentRow(), len(self.chain) - 1
+        for button, on in zip(self.chain_buttons, (row > 0, 0 <= row < last, row >= 0)):
+            button.setEnabled(on)
+
     def _remove(self):
         row = self.chain_list.currentRow()
         if row >= 0:
@@ -275,6 +304,7 @@ class TransformDialog(QDialog):
     def _refresh_chain(self):
         self.chain_list.clear()
         self.chain_list.addItems(self.chain)
+        self._update_chain_buttons()
         self.hint.setVisible(len(self.chain) + bool(self.current_function()) > MAX_CHAIN_HINT)
         made_voices = any(self._transforms.get(call[1:].partition("(")[0], {}).get("makes_voices")
                           for call in self.chain if call.startswith("."))
@@ -301,8 +331,26 @@ class TransformDialog(QDialog):
     def _after_project(self) -> Project:
         return preview_project(self.project, self.token(), self.point, self.instrument_name, self.track)
 
-    def _play(self, project: Project):
+    def _play(self, project: Project, which: str = ""):
+        self._sounding = which
         self.playback.play(project, only_audible=False)
+
+    def _play_before(self):
+        self._play(self._before_project(), "before")
+
+    def _play_after(self):
+        self._play(self._after_project(), "after")
+
+    def _before_sounds(self) -> bool:
+        return self._sounding == "before" and self.playback.is_playing()
+
+    def _after_sounds(self) -> bool:
+        return self._sounding == "after" and self.playback.is_playing()
+
+    def done(self, result):
+        if self._sounding:                     # l'ascolto avviato da qui finisce con la finestra
+            self.playback.stop()
+        super().done(result)
 
     def _schedule(self, *_args):
         self.hint.setVisible(len(self.chain) + bool(self.current_function()) > MAX_CHAIN_HINT)
@@ -328,6 +376,7 @@ class TransformDialog(QDialog):
         self.create_btn.setEnabled(changed)
         self.freeze_btn.setEnabled(valid)
         self.play_after.setEnabled(valid)
+        self.add_btn.setEnabled(valid and bool(self.current_function()))
 
     # ------------------------------------------------------------ i pulsanti
     def _replace(self):
@@ -348,10 +397,10 @@ class TransformDialog(QDialog):
             return
         if not name.replace("_", "a").isalnum():
             QMessageBox.warning(self, tr("Nome non valido"),
-                                tr("Il nome del pattern puo' contenere solo lettere, cifre e underscore (nessuno spazio)."))
+                                tr("Il nome del pattern può contenere solo lettere, cifre e underscore (nessuno spazio)."))
             return
         if name in self.project.patterns:
-            QMessageBox.warning(self, tr("Pattern gia' esistente"), tr("Esiste gia' un pattern '%{name}'.", name=name))
+            QMessageBox.warning(self, tr("Pattern già esistente"), tr("Esiste già un pattern '%{name}'.", name=name))
             return
         self.project.patterns[name] = Pattern(name=name, tokens=tokenize(self.token()))
         self.created_pattern = name
@@ -378,8 +427,7 @@ class ArpeggioDialog(QDialog):
         self.grid.setCurrentIndex(GRIDS.index("8"))
         form.addRow(tr("Griglia"), self.grid)
         row = QHBoxLayout()
-        listen = QPushButton(tr("▶ Ascolta"))
-        listen.clicked.connect(self._listen)
+        listen = ListenButton(self._listen, self.playback.stop, self.playback.is_playing)
         ok = QPushButton(tr("Scrivi"))
         ok.setDefault(True)
         primary(ok)

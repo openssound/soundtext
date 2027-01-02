@@ -6,7 +6,7 @@ notazione testuale, con anteprima riascoltabile e modificabile prima
 dell'inserimento nella traccia corrente (vedi core.audio_quantize).
 
 Intestazione (Tempo/Metrica/Metronomo) e flusso finale (anteprima
-modificabile, "Ascolta anteprima", Ok/Annulla) analoghi a
+modificabile, ascolto, Inserisci/Annulla) analoghi a
 gui.audio_import_dialog, di cui questo dialogo e' il pendant "strumento
 suonato dal vivo" invece che "audio registrato/caricato".
 """
@@ -19,17 +19,18 @@ from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import (
     QApplication, QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QComboBox,
-    QCheckBox, QDialogButtonBox, QMessageBox,
-    QSpinBox,
+    QCheckBox, QDialogButtonBox, QGroupBox, QMessageBox,
+    QSpinBox, QWidget,
 )
 
 from core import settings as app_settings
 from core.accidental_style import styled
 from core.model import Project, copy_synth
 from core.instruments import get_instrument, sound_bank, DRUM_MIDI_CHANNEL, PERCUSSION_MAP
-from core.chords import parse_key_signature
+from core.chords import midi_note, note_name_to_pc, parse_key_signature
 from core.audio_quantize import audio_events_to_validated_text
 from core.notation import validate_track_text
+from core.rhythm_generate import project_bar_beats
 from core.playback import PlaybackEngine, LiveSynth, LivePluginSynth
 from .audio_import_dialog import GRID_CHOICES, TERNARY_ENABLED_GRIDS
 from .highlighter import NotationHighlighter
@@ -39,13 +40,15 @@ from .play_highlight import PlayHighlighter
 from .selection_actions import handle_selection_context_menu
 from .voicing_picker import NotationEditor
 from .theme import dim
-from .keyboard_note_map import build_note_key_map, build_scale_key_map, build_janko_key_map
+from .dialog_style import Disclosure, explain
+from .listening import DrawnText, ListenButton
+from .keyboard_note_map import NOTE_ROW_KEYS, build_note_key_map, build_scale_key_map, build_janko_key_map
 from .keyboard_performance import (  # noqa: F401  (BEND_*: riesportati per i test)
     KeyboardPerformanceMixin, BEND_SEMITONES, BEND_RAMP_UP_MS, BEND_RAMP_DOWN_MS, LIVE_MELODIC_CHANNEL,
 )
 from .keyboard_surface import KeySurface
 from .midi_keyboard import MidiKeyboardMixin
-from .piano_keyboard_widget import PianoKeyboardWidget
+from .piano_keyboard_widget import DrumPadsWidget, PianoKeyboardWidget
 from core.i18n import tr
 
 # Opzioni del selettore "Layout": (etichetta, (modo, parametro)).
@@ -97,7 +100,7 @@ class KeyboardPlayDialog(MidiKeyboardMixin, KeyboardPerformanceMixin, QDialog):
         self.instr = get_instrument(instrument_name)
 
         self.setWindowTitle(tr("Suona con la tastiera — {context_label}", context_label=context_label))
-        self.resize(700, 660)
+        self.resize(880, 680)
 
         self._generated_text = None
         self._recording = False
@@ -169,57 +172,131 @@ class KeyboardPlayDialog(MidiKeyboardMixin, KeyboardPerformanceMixin, QDialog):
         self._build_ui()
         # Evidenziazione, nell'anteprima, di cio' che sta suonando.
         self._preview_highlight = PlayHighlighter(self.preview_edit, self, "_preview_playback")
+        self.drawn.follow(self._preview_highlight)
         self._start_plugin_loader()
 
     # ------------------------------------------------------------ UI
 
     def _build_ui(self):
         layout = QVBoxLayout(self)
+        layout.addWidget(explain(tr("Destinazione: {context_label} (strumento: {instrument_name})",
+                                    context_label=self.context_label, instrument_name=self.instrument_name)))
 
-        layout.addWidget(QLabel(
-            tr("Destinazione: <b>{context_label}</b> (strumento: {instrument_name})", context_label=self.context_label, instrument_name=self.instrument_name)
-        ))
-
-        # --- tempo / metrica / metronomo (identico a gui.audio_import_dialog)
-        tempo_row = QHBoxLayout()
-        tempo_row.addWidget(QLabel(tr("Tempo (BPM):")))
-        self.tempo_spin = self._make_tempo_spin()
-        tempo_row.addWidget(self.tempo_spin)
-
-        tempo_row.addSpacing(12)
-        tempo_row.addWidget(QLabel(tr("Metrica:")))
-        self.metrica_combo = self._make_metrica_combo()
-        tempo_row.addWidget(self.metrica_combo)
-
-        tempo_row.addSpacing(12)
-        tempo_row.addWidget(QLabel(tr("Tonalità:")))
-        self.key_combo = self._make_key_combo()
-        tempo_row.addWidget(self.key_combo)
-
-        tempo_row.addSpacing(12)
-        tempo_row.addWidget(QLabel(tr("Ottava:")))
+        # --- 1. la tastiera disegnata, con la lettera su ogni tasto
+        keys_box = QGroupBox(tr("1. La tastiera"))
+        keys = QVBoxLayout(keys_box)
+        keys.setSpacing(8)
+        keys_row = QHBoxLayout()
+        keys_row.setSpacing(8)
         self.octave_spin = self._make_octave_spin()
-        tempo_row.addWidget(self.octave_spin)
-
-        tempo_row.addSpacing(12)
-        tempo_row.addWidget(QLabel(tr("Layout:")))
         self.layout_combo = self._make_layout_combo()
-        tempo_row.addWidget(self.layout_combo)
+        self.key_combo = self._make_key_combo()
+        if not self.instr.is_percussion:          # le percussioni non hanno ne' ottava ne' scala
+            for label, field in ((tr("Ottava:"), self.octave_spin), (tr("Disposizione:"), self.layout_combo),
+                                 (tr("Tonalità:"), self.key_combo)):
+                caption = QLabel(label)
+                caption.setBuddy(field)
+                keys_row.addWidget(caption)
+                keys_row.addWidget(field)
+                keys_row.addSpacing(8)
+        keys_row.addStretch(1)
         self._rebuild_note_key_map()
+        # lettere e note di tutti i tasti, anche quelli degli accordi e degli effetti
+        self.legend_label = QLabel(self._legend_text())
+        self.legend_label.setWordWrap(True)
+        self.legend_label.setObjectName("panelBox")
+        self.legend_label.setStyleSheet("padding: 6px 8px;")
+        self.legend_btn = Disclosure(self.legend_label, [], tr("Tutti i tasti"))
+        keys_row.addWidget(self.legend_btn)
+        if self.instr.is_percussion:              # i nomi sono gia' tutti sui tasti disegnati
+            self.legend_btn.hide()
+        else:
+            keys.addLayout(keys_row)
 
-        tempo_row.addSpacing(12)
+        self.key_surface = KeySurface(self._on_surface_key_press, self._on_surface_key_release)
+        surface_layout = QVBoxLayout(self.key_surface)
+        surface_layout.setContentsMargins(0, 0, 0, 0)
+        surface_layout.setSpacing(4)
+        self.piano_widget = self.pads_widget = None
+        if self.instr.is_percussion:
+            names = iter(PERCUSSION_MAP)
+            self.pads_widget = DrumPadsWidget([list(zip(row, names)) for row in _PERCUSSION_ROW_LABELS])
+            surface_layout.addWidget(self.pads_widget)
+        else:
+            self.piano_widget = PianoKeyboardWidget(
+                n_octaves=PIANO_OCTAVES, start_octave=self._piano_start_octave())
+            self.piano_widget.set_labels(self._key_letters())
+            surface_layout.addWidget(self.piano_widget, alignment=Qt.AlignHCenter)
+        # Riscontro di cio' che si sta suonando in questo momento (vedi _update_piano_display): il nome della nota,
+        # dell'accordo o del suono del tasto appena premuto.
+        said = QHBoxLayout()
+        surface_layout.addLayout(said)
+        self.surface_label = QLabel(tr("Premi 'Registra' o 'Suona' e poi usa la tastiera come strumento..."))
+        self.surface_label.setWordWrap(True)
+        dim(self.surface_label)
+        said.addWidget(self.surface_label, 1)
+        self.now_playing_label = QLabel(" ")
+        self.now_playing_label.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+        self.now_playing_label.setFont(QFont("Monospace", 11, QFont.Bold))
+        said.addWidget(self.now_playing_label)
+        keys.addWidget(self.key_surface)
+        keys.addWidget(self.legend_label)
+        # tastiera MIDI esterna (vedi gui.midi_keyboard)
+        self._build_midi_row(keys)
+        layout.addWidget(keys_box)
+
+        # --- 2. registrazione / prova
+        play_box = QGroupBox(tr("2. Suona"))
+        play = QVBoxLayout(play_box)
+        play.setSpacing(8)
+        record_row = QHBoxLayout()
+        play.addLayout(record_row)
+        record_row.setSpacing(8)
+        self.record_btn = QPushButton(tr("🎹 Registra"))
+        self.record_btn.setToolTip(tr("Avvia/ferma la registrazione della performance dalla tastiera."))
+        self.record_btn.clicked.connect(self._toggle_recording)
+        record_row.addWidget(self.record_btn)
+        self.play_btn = QPushButton(tr("🔊 Suona senza registrare"))
+        self.play_btn.setToolTip(
+            tr("Suona con la tastiera senza registrare, per provare la parte prima di registrarla.")
+        )
+        self.play_btn.clicked.connect(self._toggle_play)
+        record_row.addWidget(self.play_btn)
+        self.timer_label = QLabel("")
+        record_row.addWidget(self.timer_label)
+        record_row.addStretch(1)
         self.metronome_checkbox = QCheckBox(tr("Metronomo"))
         self.metronome_checkbox.setChecked(False)
         self.metronome_checkbox.setToolTip(
             tr("Fa sentire un click a tempo durante la registrazione, per suonare a tempo.\n"
             "Suono e volume si impostano in Opzioni → Metronomo, nella finestra principale.")
         )
-        tempo_row.addWidget(self.metronome_checkbox)
-        tempo_row.addStretch(1)
-        layout.addLayout(tempo_row)
+        record_row.addWidget(self.metronome_checkbox)
+        self.other_tracks_checkbox = QCheckBox(tr("Con le altre tracce"))
+        self.other_tracks_checkbox.setChecked(False)
+        self.other_tracks_checkbox.setToolTip(
+            tr("Se spuntato, mentre suoni con la tastiera (Registra/Suona) o riascolti "
+            "l'anteprima senti anche le altre tracce del progetto, con lo stesso stato "
+            "Solo/Mute che hanno nel mixer — utile per suonare/valutare la nuova parte "
+            "nel contesto dell'arrangiamento invece che isolata.\n"
+            "Se non spuntato (comportamento di sempre): senti solo lo strumento corrente.")
+        )
+        record_row.addWidget(self.other_tracks_checkbox)
 
-        # --- quantizzazione (stessa scelta di gui.audio_import_dialog)
+        # tempo, griglia e risposta dei tasti: servono di rado
+        rare = QWidget()
+        rows = QVBoxLayout(rare)
+        rows.setContentsMargins(0, 0, 0, 0)
+        rows.setSpacing(8)
         quant_row = QHBoxLayout()
+        rows.addLayout(quant_row)
+        quant_row.setSpacing(8)
+        quant_row.addWidget(QLabel(tr("Tempo (BPM):")))
+        self.tempo_spin = self._make_tempo_spin()
+        quant_row.addWidget(self.tempo_spin)
+        quant_row.addWidget(QLabel(tr("Metrica:")))
+        self.metrica_combo = self._make_metrica_combo()
+        quant_row.addWidget(self.metrica_combo)
         quant_row.addWidget(QLabel(tr("Quantizzazione:")))
         self.grid_combo = QComboBox()
         for label, denom in GRID_CHOICES:
@@ -230,9 +307,14 @@ class KeyboardPlayDialog(MidiKeyboardMixin, KeyboardPerformanceMixin, QDialog):
         self.ternary_check.toggled.connect(self._on_grid_changed)
         quant_row.addWidget(self.ternary_check)
         quant_row.addStretch(1)
+        # forza, finestra, swing, pulizia (vedi gui.quantize_options)
+        self.quant_options = QuantizeOptionsWidget()
+        latency_row = QHBoxLayout()
+        rows.addLayout(latency_row)
+        latency_row.setSpacing(8)
         # Buffer del synth in tempo reale (vedi core.settings.get_live_period_size):
         # l'utente sceglie tra reattivita' dei tasti e rischio di crepitii.
-        quant_row.addWidget(QLabel(tr("Latenza tasti:")))
+        latency_row.addWidget(QLabel(tr("Latenza tasti:")))
         self.latency_combo = QComboBox()
         self._latency_tooltip = (
             tr("Ritardo tra la pressione di un tasto e il suono.\n"
@@ -245,120 +327,75 @@ class KeyboardPlayDialog(MidiKeyboardMixin, KeyboardPerformanceMixin, QDialog):
         self.latency_combo.setCurrentIndex(
             max(0, self.latency_combo.findData(app_settings.get_live_period_size())))
         self.latency_combo.currentIndexChanged.connect(self._on_latency_changed)
-        quant_row.addWidget(self.latency_combo)
+        latency_row.addWidget(self.latency_combo)
         # Driver audio aperto davvero e buffer (vedi LiveSynth.description):
         # compilato al primo Registra/Suona, quando il synth viene creato.
         self.latency_info_label = QLabel("")
         dim(self.latency_info_label)
-        quant_row.addWidget(self.latency_info_label)
-        layout.addLayout(quant_row)
-        # forza, finestra, swing, pulizia (vedi gui.quantize_options)
-        self.quant_options = QuantizeOptionsWidget()
-        layout.addWidget(self.quant_options)
+        latency_row.addWidget(self.latency_info_label)
+        latency_row.addStretch(1)
+        rows.addWidget(self.quant_options)
         self._load_last_quantization()
+        self.more_btn = Disclosure(rare, [self.tempo_spin, self.metrica_combo, self.grid_combo, self.ternary_check,
+                                          self.latency_combo])
+        record_row.addSpacing(8)
+        record_row.addWidget(self.more_btn)
+        play.addWidget(rare)
+        layout.addWidget(play_box)
+        # uno aperto alla volta: la finestra deve stare in uno schermo da 768
+        self.legend_btn.toggled.connect(lambda on: on and self.more_btn.setChecked(False))
+        self.more_btn.toggled.connect(lambda on: on and self.legend_btn.setChecked(False))
 
-        # --- ascolto delle altre tracce
-        other_tracks_row = QHBoxLayout()
-        self.other_tracks_checkbox = QCheckBox(tr("Ascolta anche le altre tracce (rispetta Solo/Mute)"))
-        self.other_tracks_checkbox.setChecked(False)
-        self.other_tracks_checkbox.setToolTip(
-            tr("Se spuntato, mentre suoni con la tastiera (Registra/Suona) o riascolti "
-            "l'anteprima senti anche le altre tracce del progetto, con lo stesso stato "
-            "Solo/Mute che hanno nel mixer — utile per suonare/valutare la nuova parte "
-            "nel contesto dell'arrangiamento invece che isolata.\n"
-            "Se non spuntato (comportamento di sempre): senti solo lo strumento corrente.")
-        )
-        other_tracks_row.addWidget(self.other_tracks_checkbox)
-        other_tracks_row.addStretch(1)
-        layout.addLayout(other_tracks_row)
-
-        # --- tastiera MIDI esterna (vedi gui.midi_keyboard)
-        self._build_midi_row(layout)
-
-        # --- legenda tastiera
-        self.legend_label = QLabel(self._legend_text())
-        self.legend_label.setWordWrap(True)
-        self.legend_label.setObjectName("panelBox")
-        self.legend_label.setStyleSheet("padding: 6px 8px;")
-        self.legend_label.setFont(QFont("Monospace", 9))
-        layout.addWidget(self.legend_label)
-
-        # --- registrazione / prova
-        record_row = QHBoxLayout()
-        self.record_btn = QPushButton(tr("🎹 Registra"))
-        self.record_btn.setToolTip(tr("Avvia/ferma la registrazione della performance dalla tastiera."))
-        self.record_btn.clicked.connect(self._toggle_recording)
-        record_row.addWidget(self.record_btn)
-        self.play_btn = QPushButton(tr("🔊 Suona"))
-        self.play_btn.setToolTip(
-            tr("Suona con la tastiera senza registrare, per provare la parte prima di registrarla.")
-        )
-        self.play_btn.clicked.connect(self._toggle_play)
-        record_row.addWidget(self.play_btn)
-        self.timer_label = QLabel("")
-        record_row.addWidget(self.timer_label)
-        record_row.addStretch(1)
-        layout.addLayout(record_row)
-
-        self.key_surface = KeySurface(self._on_surface_key_press, self._on_surface_key_release)
-        self.key_surface.setMinimumHeight(70)
-        self.key_surface.setObjectName("panelBox")
-        surface_layout = QVBoxLayout(self.key_surface)
-        self.surface_label = QLabel(tr("Premi 'Registra' o 'Suona' e poi usa la tastiera come strumento..."))
-        self.surface_label.setAlignment(Qt.AlignCenter)
-        self.surface_label.setWordWrap(True)
-        surface_layout.addWidget(self.surface_label)
-
-        # Riscontro visivo di cio' che si sta suonando in questo momento
-        # (vedi _update_piano_display): sempre utile per sapere a quale
-        # suono corrisponde il tasto appena premuto, coi 36 identificatori
-        # percussivi disponibili (vedi core.instruments.PERCUSSION_MAP) - la
-        # tastiera pianistica invece no, per le percussioni, che non hanno
-        # un'altezza.
-        self.now_playing_label = QLabel(" ")
-        self.now_playing_label.setAlignment(Qt.AlignCenter)
-        self.now_playing_label.setFont(QFont("Monospace", 11, QFont.Bold))
-        surface_layout.addWidget(self.now_playing_label)
-        if self.instr.is_percussion:
-            self.piano_widget = None
-        else:
-            self.piano_widget = PianoKeyboardWidget(
-                n_octaves=PIANO_OCTAVES, start_octave=self._piano_start_octave())
-            surface_layout.addWidget(self.piano_widget, alignment=Qt.AlignHCenter)
-        layout.addWidget(self.key_surface)
-
-        # --- anteprima
-        layout.addWidget(QLabel(
-            tr("Anteprima (modificabile a registrazione completata; verra' inserita in ")
-            + self.context_label + "):"
-        ))
+        # --- 3. il risultato
+        result_box = QGroupBox(tr("3. Il risultato"))
+        result = QVBoxLayout(result_box)
+        result.setSpacing(8)
         self.preview_edit = NotationEditor()
         self.preview_edit.setFont(QFont("Monospace", 10))
         self.preview_edit.setReadOnly(True)
+        self.preview_edit.setMinimumHeight(80)
         self.preview_edit.on_selection_context_menu = self._on_preview_selection_context_menu
         self._highlighter = NotationHighlighter(self.preview_edit.document())
-        layout.addWidget(self.preview_edit)
-
+        self.drawn = DrawnText(self.preview_edit, self._drawing_info,
+                               message=tr("Premi Registra, suona, poi Ferma: le note che hai suonato si vedono qui."))
+        self.drawn.canvas.setMinimumHeight(90)
+        result.addWidget(self.drawn.canvas, 1)
+        result.addWidget(self.preview_edit, 1)
         preview_play_row = QHBoxLayout()
-        self.preview_play_btn = QPushButton(tr("▶ Ascolta anteprima"))
+        result.addLayout(preview_play_row)
+        self.preview_play_btn = ListenButton(
+            self._on_preview_play, self._stop_preview_playback, self._preview_playing, tip=tr(
+                "Riproduce il contenuto attuale dell'anteprima, comprese le eventuali "
+                "modifiche fatte a mano dopo la registrazione."))
         self.preview_play_btn.setEnabled(False)
-        self.preview_play_btn.setToolTip(
-            tr("Riproduce il contenuto attuale dell'anteprima, comprese le eventuali "
-            "modifiche fatte a mano dopo la registrazione.")
-        )
-        self.preview_play_btn.clicked.connect(self._on_preview_play)
         preview_play_row.addWidget(self.preview_play_btn)
-        self.preview_stop_btn = QPushButton(tr("■ Stop"))
-        self.preview_stop_btn.clicked.connect(self._stop_preview_playback)
-        preview_play_row.addWidget(self.preview_stop_btn)
         preview_play_row.addStretch(1)
-        layout.addLayout(preview_play_row)
+        preview_play_row.addWidget(self.drawn.button)
+        layout.addWidget(result_box, 1)
 
         self.button_box = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        self.button_box.button(QDialogButtonBox.Ok).setText(tr("Inserisci"))
         self.button_box.button(QDialogButtonBox.Ok).setEnabled(False)
         self.button_box.accepted.connect(self.accept)
         self.button_box.rejected.connect(self.reject)
         layout.addWidget(self.button_box)
+        self.drawn.redraw()
+
+    def _drawing_info(self):
+        return self.project.patterns, self.instr, project_bar_beats(self.project)
+
+    def _preview_playing(self) -> bool:
+        return self._preview_highlight.is_active()
+
+    def _key_letters(self) -> dict:
+        """altezza MIDI -> lettera (o lettere) dei tasti che la suonano con l'ottava e la disposizione scelte."""
+        letters = {}
+        for (row, _octave), labels in zip(NOTE_ROW_KEYS, _PERCUSSION_ROW_LABELS):
+            for key, label in zip(row, labels):
+                name, octave = self._note_key_map[key]
+                pitch = midi_note(note_name_to_pc(name), octave)
+                letters[pitch] = letters.get(pitch, "") + label
+        return letters
 
     def _make_tempo_spin(self):
         spin = QSpinBox()
@@ -408,7 +445,7 @@ class KeyboardPlayDialog(MidiKeyboardMixin, KeyboardPerformanceMixin, QDialog):
         spin.setValue(max(0, min(6, self.instr.default_octave - 2)))
         spin.setFixedWidth(60)
         spin.setToolTip(
-            tr("Ottava di partenza (riga numerica 1..0): la riga Q e' un'ottava sopra, "
+            tr("Ottava di partenza (riga numerica 1..0): la riga Q è un'ottava sopra, "
             "la riga A due ottave sopra. Preimpostata su un valore adatto allo strumento scelto.")
         )
         spin.setEnabled(not self.instr.is_percussion)
@@ -425,7 +462,7 @@ class KeyboardPlayDialog(MidiKeyboardMixin, KeyboardPerformanceMixin, QDialog):
             "- Cromatica: 12 semitoni per riga, un'ottava ciascuna (3 ottave totali).\n"
             "- Scala della tonalità (diatonica/pentatonica/blues): solo le note della scala "
             "scelta - richiede una Tonalità valida nella toolbar principale, altrimenti ricade "
-            "sulla cromatica; copre più ottave quanto più corta e' la scala.\n"
+            "sulla cromatica; copre più ottave quanto più corta è la scala.\n"
             "- Jankó: righe a toni interi sfalsate di un semitono, isomorfa (stessa forma = "
             "stesso intervallo ovunque) - copre 2 ottave, indipendente dalla tonalità.")
         )
@@ -456,7 +493,7 @@ class KeyboardPlayDialog(MidiKeyboardMixin, KeyboardPerformanceMixin, QDialog):
 
         if mode == "janko":
             return (
-                tr("Modalita' Jankó — riga numeri e riga A suonano le stesse note (toni interi pari), "
+                tr("Modalità Jankó — riga numeri e riga A suonano le stesse note (toni interi pari), "
                 "la riga Q le note dispari un semitono sopra: stessa forma = stesso intervallo ovunque\n")
                 + chord_legend
             )
@@ -465,11 +502,11 @@ class KeyboardPlayDialog(MidiKeyboardMixin, KeyboardPerformanceMixin, QDialog):
             try:
                 parse_key_signature(self.project.key)
                 return (
-                    tr("Modalita' scala {param} ({key}) — ogni riga percorre solo le note della scala, dal grado 1 all'ottava {base} in su\n", param=param, key=self.project.key, base=base) + chord_legend
+                    tr("Modalità scala {param} ({key}) — ogni riga percorre solo le note della scala, dal grado 1 all'ottava {base} in su\n", param=param, key=self.project.key, base=base) + chord_legend
                 )
             except ValueError:
                 return (
-                    tr("Nessuna tonalita' valida in toolbar: uso la disposizione cromatica al suo posto.\n")
+                    tr("Nessuna tonalità valida in toolbar: uso la disposizione cromatica al suo posto.\n")
                     + chord_legend
                 )
 
@@ -515,6 +552,7 @@ class KeyboardPlayDialog(MidiKeyboardMixin, KeyboardPerformanceMixin, QDialog):
     def _refresh_piano_range(self):
         if self.piano_widget is not None:
             self.piano_widget.set_range(self._piano_start_octave())
+            self.piano_widget.set_labels(self._key_letters())
 
     def _on_octave_changed(self, value):
         self._rebuild_note_key_map()
@@ -826,7 +864,7 @@ class KeyboardPlayDialog(MidiKeyboardMixin, KeyboardPerformanceMixin, QDialog):
             self._held_quality_key = None
             self.metronome_engine.stop()
             self._stop_backing_playback()
-            self.play_btn.setText(tr("🔊 Suona"))
+            self.play_btn.setText(tr("🔊 Suona senza registrare"))
             self.record_btn.setEnabled(True)
             self.surface_label.setText(tr("Premi 'Registra' o 'Suona' e poi usa la tastiera come strumento..."))
             self._set_controls_enabled(True)
@@ -838,7 +876,7 @@ class KeyboardPlayDialog(MidiKeyboardMixin, KeyboardPerformanceMixin, QDialog):
     def _generate_preview_from_events(self):
         if not self._captured_events:
             QMessageBox.information(self, tr("Nessuna nota registrata"),
-                                     tr("Non e' stata suonata nessuna nota durante la registrazione."))
+                                     tr("Non è stata suonata nessuna nota durante la registrazione."))
             return
         grid_denom, ternary = self._selected_grid()
         try:

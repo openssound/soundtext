@@ -2,17 +2,18 @@
 Dialogo "Registra nella traccia audio" (fase 2 delle tracce audio, vedi
 core.audio_recording): scelta di scheda audio, tipo di sorgente e ingresso,
 misuratore di livello, conteggio/metronomo e compensazione della latenza;
-poi Registra/Stop mentre suona il resto del brano, e "Tieni la ripresa" per
-aggiungerla alla traccia come clip.
+poi Registra (che diventa Ferma) mentre suona il resto del brano, e "Tieni la
+ripresa" per aggiungerla alla traccia come clip. Tre riquadri: da dove, come,
+la registrazione; quello che serve di rado sta in "Altre regolazioni".
 """
 
 import time
 
-from PySide6.QtCore import QEvent, QRectF, Qt, QTimer
+from PySide6.QtCore import QEvent, QRectF, QTimer
 from PySide6.QtGui import QColor, QPainter
 from PySide6.QtWidgets import (
-    QCheckBox, QComboBox, QDialog, QDoubleSpinBox, QFormLayout, QHBoxLayout, QLabel, QMessageBox,
-    QPushButton, QSpinBox, QVBoxLayout, QWidget,
+    QCheckBox, QComboBox, QDialog, QDoubleSpinBox, QFormLayout, QGroupBox, QHBoxLayout, QLabel, QMessageBox,
+    QPushButton, QSizePolicy, QSpinBox, QVBoxLayout, QWidget,
 )
 
 from core import audio_recording, settings
@@ -25,7 +26,8 @@ from core.audio_recording import (
 
 from core.take_recovery import TakeSaver
 
-from .dialog_style import primary
+from . import questions
+from .dialog_style import Disclosure, explain, primary
 from .theme import dim, good_text, warn_text
 from .worker import Worker
 from core.i18n import tr
@@ -33,7 +35,8 @@ from core.i18n import tr
 METER_FLOOR_DB = -60.0
 PUNCH_STOP_AFTER_B = 1.0      # secondi di ripresa dopo il punto B, poi il punch-in si ferma
 TICK_MS = 50
-MIN_WIDTH = 560
+MIN_WIDTH = 780
+STATUS_STYLE = "font-size: 17px; font-weight: bold;"
 
 
 class LevelMeter(QWidget):
@@ -121,8 +124,17 @@ class AudioRecordDialog(QDialog):
         self.setWindowTitle(tr("Registra — traccia audio '{name}'", name=track.name))
         self.setMinimumWidth(MIN_WIDTH)
         layout = QVBoxLayout(self)
-        form = self._form = QFormLayout()
-        form.setVerticalSpacing(6)                 # molte righe: la finestra deve stare in uno schermo da 768
+        layout.addWidget(explain(
+            tr("Per sentirti senza ritardo usa il \"direct monitor\" della scheda audio: SoundText manda in cuffia solo il brano.")))
+        steps = QHBoxLayout()
+        layout.addLayout(steps)
+        where, how = QGroupBox(tr("1. Da dove")), QGroupBox(tr("2. Come"))
+        form, self._form = QFormLayout(where), QFormLayout(how)
+        for inside in (form, self._form):
+            inside.setVerticalSpacing(8)
+            inside.setFieldGrowthPolicy(QFormLayout.AllNonFixedFieldsGrow)
+        steps.addWidget(where, 1)
+        steps.addWidget(how, 1)
 
         self.device_combo = QComboBox()
         for dev in self._devices:
@@ -147,11 +159,12 @@ class AudioRecordDialog(QDialog):
         self.hint_label.setWordWrap(True)
         dim(self.hint_label)
         form.addRow("", self.hint_label)
-        self.mic_warning = QLabel(tr(
-            "Attenzione: questo ingresso e' probabilmente il microfono del computer, che registra anche il "
-            "click e la base se escono dalle casse. Ascolta in cuffia, oppure scegli la scheda audio a cui e' "
-            "collegato lo strumento."))
+        self.mic_warning = QLabel(tr("Sembra il microfono del computer: usa le cuffie, altrimenti registra anche il click e la base."))
         self.mic_warning.setWordWrap(True)
+        self.mic_warning.setToolTip(tr(
+            "Attenzione: questo ingresso è probabilmente il microfono del computer, che registra anche il "
+            "click e la base se escono dalle casse. Ascolta in cuffia, oppure scegli la scheda audio a cui è "
+            "collegato lo strumento."))
         self.mic_warning.setStyleSheet(f"color: {warn_text()};")
         self.mic_warning.setVisible(False)
         form.addRow("", self.mic_warning)
@@ -168,24 +181,25 @@ class AudioRecordDialog(QDialog):
         # Accordatore (core.tuning): nota e scarto in cent dall'ingresso,
         # finche' non si registra
         self.tuner_label = QLabel("—")
-        self.tuner_label.setToolTip(tr("La nota che arriva dall'ingresso e di quanti cent e' sopra (+) o "
+        self.tuner_label.setToolTip(tr("La nota che arriva dall'ingresso e di quanti cent è sopra (+) o "
                                        "sotto (−) quella giusta, con il La a 440 Hz. Suona una nota sola."))
         form.addRow(tr("Accordatore:"), self.tuner_label)
 
+        form = self._form
         self.mode_combo = QComboBox()
         self.mode_combo.addItem(tr("Normale"), "normal")
-        self.mode_combo.addItem(tr("In loop fra A e B (ogni giro e' una ripresa)"), "loop")
+        self.mode_combo.addItem(tr("In loop fra A e B (ogni giro è una ripresa)"), "loop")
         self.mode_combo.addItem(tr("Punch-in fra A e B"), "punch")
         if self.loop_region is None:
             self.mode_combo.setEnabled(False)
             self.mode_combo.setToolTip(tr("Imposta prima i punti A e B del loop (Riproduzione → Loop)."))
         else:
             self.mode_combo.setToolTip(tr(
-                "In loop: il tratto A-B si ripete finche' non premi Stop, e ogni giro diventa una ripresa "
+                "In loop: il tratto A-B si ripete finché non premi Ferma, e ogni giro diventa una ripresa "
                 "della stessa clip.\nPunch-in: il brano suona dal pre-roll, ma della ripresa si tiene "
-                "solo il tratto A-B, come nuova ripresa della clip che c'e' li'."))
+                "solo il tratto A-B, come nuova ripresa della clip che c'è lì."))
         self.mode_combo.currentIndexChanged.connect(self._on_mode_changed)
-        form.addRow(tr("Modalita':"), self.mode_combo)
+        form.addRow(tr("Modalità:"), self.mode_combo)
 
         self.start_combo = QComboBox()
         for label, beat in start_options:
@@ -208,18 +222,17 @@ class AudioRecordDialog(QDialog):
         self.metronome_check.setChecked(settings.get_record_metronome())
         form.addRow("", self.metronome_check)
 
-        self.hear_track_check = QCheckBox(tr("Ascolta le clip gia' presenti in questa traccia"))
+        self.hear_track_check = QCheckBox(tr("Ascolta le clip già presenti in questa traccia"))
         self.hear_track_check.setChecked(True)
         self.hear_track_check.setToolTip(
             tr("Toglilo per rifare una parte senza sentire la ripresa precedente."))
-        form.addRow("", self.hear_track_check)
 
         self.latency_spin = QDoubleSpinBox()
         self.latency_spin.setRange(-200.0, 500.0)
         self.latency_spin.setDecimals(1)
         self.latency_spin.setSuffix(" ms")
         self.latency_spin.setToolTip(
-            tr("La latenza dichiarata dalla scheda audio viene gia' compensata. Se la ripresa risulta "
+            tr("La latenza dichiarata dalla scheda audio viene già compensata. Se la ripresa risulta "
             "comunque in ritardo rispetto al brano aumenta questo valore (in anticipo: diminuiscilo). "
             "Viene ricordato per ogni scheda audio."))
         latency_row = QHBoxLayout()
@@ -231,44 +244,58 @@ class AudioRecordDialog(QDialog):
             "collega un'uscita della scheda a un ingresso (o dal microfono vicino alle casse)."))
         self.calibrate_btn.clicked.connect(self.calibrate_latency)
         latency_row.addWidget(self.calibrate_btn)
-        form.addRow(tr("Compensazione latenza:"), latency_row)
-        layout.addLayout(form)
+        rare = QWidget()
+        rare_form = QFormLayout(rare)
+        rare_form.setContentsMargins(0, 0, 0, 0)
+        rare_form.addRow(self.hear_track_check)
+        rare_form.addRow(tr("Compensazione latenza:"), latency_row)
+        self.more_btn = Disclosure(rare, [self.hear_track_check, self.latency_spin])
+        more_row = QHBoxLayout()
+        more_row.addWidget(self.more_btn)
+        more_row.addStretch(1)
+        form.addRow(more_row)
+        form.addRow(rare)
 
-        monitor_note = QLabel(
-            tr("Per sentirti mentre suoni usa il monitoraggio diretto della scheda audio (manopola o "
-            "tasto \"direct monitor\"): e' senza ritardo. SoundText manda in cuffia solo il brano."))
-        monitor_note.setWordWrap(True)
-        dim(monitor_note, "padding-top: 6px;")
-        layout.addWidget(monitor_note)
-
-        self.status_label = QLabel()
-        self.status_label.setAlignment(Qt.AlignCenter)
-        self.status_label.setStyleSheet("font-size: 18px; font-weight: bold; padding: 10px;")
-        layout.addWidget(self.status_label)
-
-        buttons = QHBoxLayout()
+        take_box = QGroupBox(tr("3. Registra"))
+        take = QVBoxLayout(take_box)
+        take.setSpacing(8)
+        big_row = QHBoxLayout()
+        take.addLayout(big_row)
+        big_row.setSpacing(14)
         self.record_btn = QPushButton(tr("● Registra"))
-        self.record_btn.setStyleSheet("QPushButton { color: #e05555; font-weight: bold; }")
-        self.record_btn.clicked.connect(self.start_recording)
-        self.stop_btn = QPushButton(tr("■ Stop"))
-        self.stop_btn.clicked.connect(self.stop_recording)
+        self.record_btn.setStyleSheet("QPushButton { color: #e05555; font-weight: bold; font-size: 18px; padding: 10px 22px; }")
+        self.record_btn.clicked.connect(self.toggle_recording)
+        big_row.addWidget(self.record_btn)
+        self.status_label = QLabel()
+        self.status_label.setWordWrap(True)
+        self.status_label.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
+        self.status_label.setStyleSheet(STATUS_STYLE)
+        big_row.addWidget(self.status_label, 1)
+        listen_row = QHBoxLayout()
+        take.addLayout(listen_row)
         self.play_btn = QPushButton(tr("▶ Ascolta"))
         self.play_btn.setToolTip(tr("Riascolta la ripresa prima di tenerla"))
         self.play_btn.clicked.connect(self.toggle_listen)
         self.with_backing_check = QCheckBox(tr("con la base"))
         self.with_backing_check.setChecked(True)
         self.with_backing_check.setToolTip(tr("Ascolta la ripresa insieme al resto del brano, allineata "
-                                              "come sara' nella traccia (senza metronomo)"))
+                                              "come sarà nella traccia (senza metronomo)"))
+        listen_row.addWidget(self.play_btn)
+        listen_row.addWidget(self.with_backing_check)
+        listen_row.addStretch(1)
+        layout.addStretch(1)
+        layout.addWidget(take_box)
+
+        buttons = QHBoxLayout()
+        layout.addLayout(buttons)
+        buttons.addStretch(1)
         self.keep_btn = QPushButton(tr("Tieni la ripresa"))
         self.keep_btn.clicked.connect(self.keep_take)
         primary(self.keep_btn)
         close_btn = QPushButton(tr("Annulla"))
         close_btn.clicked.connect(self.reject)
-        for b in (self.record_btn, self.stop_btn, self.play_btn, self.with_backing_check, self.keep_btn):
-            buttons.addWidget(b)
-        buttons.addStretch()
+        buttons.addWidget(self.keep_btn)
         buttons.addWidget(close_btn)
-        layout.addLayout(buttons)
 
         self.device_combo.currentIndexChanged.connect(self._on_device_changed)
         self.metronome_check.toggled.connect(self._update_hint)
@@ -342,6 +369,7 @@ class AudioRecordDialog(QDialog):
         self._form.setRowVisible(self.preroll_spin, mode == "punch")
         if mode == "loop":
             self.hear_track_check.setChecked(False)   # i giri di prima non si sentono comunque
+            self.more_btn.settle(self.hear_track_check)
         self._update_buttons()
 
     def selected_device(self):
@@ -369,6 +397,7 @@ class AudioRecordDialog(QDialog):
         self.channel_combo.setCurrentIndex(idx if idx >= 0 else 0)
         self.channel_combo.blockSignals(False)
         self.latency_spin.setValue(settings.get_input_latency_ms(dev.label) if dev else 0.0)
+        self.more_btn.settle(self.latency_spin)          # il valore ricordato per questa scheda non e' una modifica
         self._update_hint()
         self._restart_monitor()
 
@@ -484,6 +513,12 @@ class AudioRecordDialog(QDialog):
             QDesktopServices.openUrl(QUrl(SETTINGS_URL))
         return True
 
+    def toggle_recording(self):
+        if self._recorder is not None:
+            self.stop_recording()
+        else:
+            self.start_recording()
+
     def start_recording(self):
         dev = self.selected_device()
         if dev is None or self._recorder is not None or self._worker is not None:
@@ -492,9 +527,8 @@ class AudioRecordDialog(QDialog):
             return
         self.stop_listening()
         if self._take is not None:
-            reply = QMessageBox.question(self, tr("Nuova ripresa"),
-                                         tr("Scartare la ripresa appena fatta e registrarne un'altra?"))
-            if reply != QMessageBox.Yes:
+            if not questions.confirm(self, tr("Nuova ripresa"), tr("Scartare la ripresa appena fatta e registrarne un'altra?"),
+                                     tr("Scarta e registra"), safe=True):
                 return
             self._take = None
         self._discard_copy()
@@ -586,7 +620,7 @@ class AudioRecordDialog(QDialog):
         played = take.seconds - self._backing.count_in_seconds
         if self._microphone_blocked_message():      # negato alla richiesta di macOS, durante la ripresa
             self._take = None
-            self._set_status(tr("Ripresa muta: il microfono non e' consentito"), error=True)
+            self._set_status(tr("Ripresa muta: il microfono non è consentito"), error=True)
         elif played <= 0.05:
             self._take = None
             self._set_status(tr("Ripresa troppo corta (fermata durante il conteggio)"), error=True)
@@ -652,8 +686,8 @@ class AudioRecordDialog(QDialog):
         latency = self.latency_spin.value()
         if mode == "loop" and loop_pass_count(self._take, self._backing, latency) <= 0:
             QMessageBox.information(self, tr("Nessun giro completo"),
-                                    tr("La ripresa e' stata fermata prima della fine del primo giro: "
-                                       "non c'e' niente da tenere."))
+                                    tr("La ripresa è stata fermata prima della fine del primo giro: "
+                                       "non c'è niente da tenere."))
             return
         try:
             path = save_take(self._take, self.target_dir, f"{self.track.name} ripresa {n}")
@@ -670,7 +704,7 @@ class AudioRecordDialog(QDialog):
                               build_tempo_beat_map(self.project))
             if clip is None:
                 QMessageBox.information(self, tr("Punch-in non raggiunto"),
-                                        tr("La ripresa e' stata fermata prima del punto A: non c'e' "
+                                        tr("La ripresa è stata fermata prima del punto A: non c'è "
                                            "niente da tenere."))
                 return
         else:
@@ -694,15 +728,14 @@ class AudioRecordDialog(QDialog):
         dev = self.selected_device()
         if dev is None or self._recorder is not None or self._calibration is not None:
             return
-        reply = QMessageBox.information(
+        if not questions.confirm(
             self, tr("Calibra la latenza"),
-            tr("SoundText fara' suonare 8 click e li registrera' dall'ingresso scelto qui sopra, per "
+            tr("SoundText farà suonare 8 click e li registrerà dall'ingresso scelto qui sopra, per "
             "misurare il ritardo che la scheda audio non dichiara.\n\n"
-            "Collega con un cavo un'uscita della scheda audio a quell'ingresso (il modo piu' "
+            "Collega con un cavo un'uscita della scheda audio a quell'ingresso (il modo più "
             "preciso), oppure avvicina il microfono alle casse. Tieni il volume moderato e il "
             "monitoraggio diretto spento."),
-            QMessageBox.Ok | QMessageBox.Cancel, QMessageBox.Ok)
-        if reply != QMessageBox.Ok:
+            tr("Comincia la misura")):
             return
         self._stop_monitor()
         backing, times = build_calibration_backing()
@@ -743,8 +776,8 @@ class AudioRecordDialog(QDialog):
     def _update_buttons(self, preparing: bool = False):
         recording = self._recorder is not None
         has_device = self.selected_device() is not None
-        self.record_btn.setEnabled(has_device and not recording and not preparing)
-        self.stop_btn.setEnabled(recording)
+        self.record_btn.setEnabled(has_device and (recording or not preparing))
+        self.record_btn.setText(tr("■ Ferma") if recording else tr("● Registra"))
         self.keep_btn.setEnabled(self._take is not None and not recording and not preparing)
         self.play_btn.setEnabled(self._take is not None and not recording and not preparing)
         self.play_btn.setText(tr("■ Ferma") if self._player is not None else tr("▶ Ascolta"))
@@ -759,8 +792,7 @@ class AudioRecordDialog(QDialog):
 
     def _set_status(self, text: str, error: bool = False, recording: bool = False):
         color = "#e05555" if (error or recording) else ""
-        self.status_label.setStyleSheet(
-            "font-size: 18px; font-weight: bold; padding: 10px;" + (f" color: {color};" if color else ""))
+        self.status_label.setStyleSheet(STATUS_STYLE + (f" color: {color};" if color else ""))
         self.status_label.setText(text)
 
     @staticmethod

@@ -50,15 +50,15 @@ log = logging.getLogger(__name__)
 # Profili d'ingresso: solo suggerimenti (canali predefiniti e cosa impostare
 # sulla scheda audio), il segnale registrato e' lo stesso.
 INPUT_PROFILES = {
-    "voce": ("Voce / microfono", "1",
-             "Collega il microfono all'ingresso 1 della scheda audio; se e' un microfono a "
-             "condensatore attiva la phantom +48V."),
-    "chitarra": ("Chitarra o basso (jack)", "1",
-                 "Collega il jack all'ingresso INST/Hi-Z della scheda audio (non LINE): viene "
-                 "registrato il suono pulito, senza amplificatore."),
-    "tastiera": ("Tastiera (uscita line)", "1+2",
-                 "Collega le uscite L/R della tastiera agli ingressi 1 e 2 (impostati su LINE); "
-                 "con un solo cavo scegli un ingresso mono."),
+    "voce": (tr("Voce / microfono"), "1",
+             tr("Collega il microfono all'ingresso 1 della scheda audio; se è un microfono a "
+                "condensatore attiva la phantom +48V.")),
+    "chitarra": (tr("Chitarra o basso (jack)"), "1",
+                 tr("Collega il jack all'ingresso INST/Hi-Z della scheda audio (non LINE): viene "
+                    "registrato il suono pulito, senza amplificatore.")),
+    "tastiera": (tr("Tastiera (uscita line)"), "1+2",
+                 tr("Collega le uscite L/R della tastiera agli ingressi 1 e 2 (impostati su LINE); "
+                    "con un solo cavo scegli un ingresso mono.")),
 }
 DEFAULT_PROFILE = "voce"
 
@@ -920,7 +920,7 @@ def measure_latency_ms(take: Take, click_times: Sequence[float]) -> float:
             "ingresso con un cavo (o avvicina il microfono alle casse) e alza un po' il volume."))
     if max(residuals) - min(residuals) > CALIBRATION_MAX_SPREAD:
         raise RuntimeError(
-            tr("Misure non coerenti (troppo rumore o eco): riprova in un ambiente piu' silenzioso "
+            tr("Misure non coerenti (troppo rumore o eco): riprova in un ambiente più silenzioso "
             "o con un cavo fra uscita e ingresso."))
     return round(float(np.median(residuals)) * 1000.0, 1)
 

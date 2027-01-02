@@ -395,7 +395,7 @@ class SfzInstance:
             lib.sfizz_set_sample_quality(self._synth, _PROCESS_FREEWHEELING, OFFLINE_SAMPLE_QUALITY)
         if not lib.sfizz_load_file(self._synth, os.fsencode(path)):
             self.close()
-            raise SfzError(tr("il file SFZ non si puo' caricare: {path}", path=path))
+            raise SfzError(tr("il file SFZ non si può caricare: {path}", path=path))
         self.regions = lib.sfizz_get_num_regions(self._synth)
         if self.regions == 0:
             self._reload_fixed(path)

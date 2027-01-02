@@ -292,7 +292,7 @@ class Project:
 
     def add_audio_track(self, name: str) -> Track:
         if any(t.name == name for t in self.tracks):
-            raise ValueError(tr("Esiste gia' una traccia chiamata '{name}'.", name=name))
+            raise ValueError(tr("Esiste già una traccia chiamata '{name}'.", name=name))
         t = Track(name=name, instrument_name=AUDIO_INSTRUMENT_NAME, kind="audio")
         self.tracks.append(t)
         return t
@@ -324,7 +324,7 @@ class Project:
         """Rinomina la traccia e/o le cambia strumento (funzionalita' 2)."""
         track = self.get_track(old_name)
         if new_name != old_name and any(t.name == new_name for t in self.tracks):
-            raise ValueError(tr("Esiste gia' una traccia chiamata '{new_name}'.", new_name=new_name))
+            raise ValueError(tr("Esiste già una traccia chiamata '{new_name}'.", new_name=new_name))
         if track.is_audio:
             # Una traccia audio resta audio: qui si puo' solo rinominarla.
             track.name = new_name
@@ -375,7 +375,7 @@ class Project:
                 tr("Nome pattern non valido: '{new_name}' (solo lettere, cifre e underscore, senza spazi).", new_name=new_name)
             )
         if new_name != old_name and new_name in self.patterns:
-            raise ValueError(tr("Esiste gia' un pattern chiamato '{new_name}'.", new_name=new_name))
+            raise ValueError(tr("Esiste già un pattern chiamato '{new_name}'.", new_name=new_name))
 
         pattern = self.patterns.pop(old_name)
         pattern.name = new_name

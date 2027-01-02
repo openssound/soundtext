@@ -18,7 +18,7 @@ from core.i18n import tr
 # direttamente all'analisi (core.audio_dsp).
 BUF_SIZE_CHOICES = [
     (tr("Automatica (in base al registro)"), None),
-    (tr("1024 (piu' risoluzione temporale)"), 1024),
+    (tr("1024 (più risoluzione temporale)"), 1024),
     (tr("2048 (predefinito)"), 2048),
     (tr("4096 (bassi/note gravi)"), 4096),
     (tr("8192 (bassi molto gravi)"), 8192),
@@ -62,7 +62,7 @@ class AudioPitchDialog(QDialog):
         super().__init__(parent)
         self.setWindowTitle(tr("Parametri avanzati del pitch tracking"))
         layout = QVBoxLayout(self)
-        intro = QLabel(tr("Valgono per l'import audio in modalita' melodica. Di solito non servono: "
+        intro = QLabel(tr("Valgono per l'import audio in modalità melodica. Di solito non servono: "
                           "i valori standard si adattano allo strumento della traccia."))
         intro.setWordWrap(True)
         layout.addWidget(intro)
@@ -77,8 +77,8 @@ class AudioPitchDialog(QDialog):
         self.min_freq_spin.setDecimals(1)
         self.min_freq_spin.setSuffix(" Hz")
         self.min_freq_spin.setToolTip(
-            tr("Dimensiona la finestra di analisi sulle note piu' gravi attese: troppo bassa "
-               "puo' rendere la stima del pitch meno precisa sui bassi, troppo alta peggiora "
+            tr("Dimensiona la finestra di analisi sulle note più gravi attese: troppo bassa "
+               "può rendere la stima del pitch meno precisa sui bassi, troppo alta peggiora "
                "la risoluzione temporale."))
         freq_row.addWidget(self.min_freq_spin)
         freq_row.addStretch(1)
@@ -90,8 +90,8 @@ class AudioPitchDialog(QDialog):
         for label, value in BUF_SIZE_CHOICES:
             self.buf_size_combo.addItem(label, value)
         self.buf_size_combo.setToolTip(
-            tr("Numero di campioni analizzati per ogni stima di pitch. Finestre piu' ampie "
-               "aiutano sulle note gravi (piu' periodi coperti) ma peggiorano la risoluzione "
+            tr("Numero di campioni analizzati per ogni stima di pitch. Finestre più ampie "
+               "aiutano sulle note gravi (più periodi coperti) ma peggiorano la risoluzione "
                "temporale (attacchi/note brevi meno precisi)."))
         window_row.addWidget(self.buf_size_combo)
         window_row.addStretch(1)
@@ -103,8 +103,8 @@ class AudioPitchDialog(QDialog):
         for label, value in HOP_SIZE_CHOICES:
             self.hop_size_combo.addItem(label, value)
         self.hop_size_combo.setToolTip(
-            tr("Distanza in campioni tra una stima e la successiva. Piu' piccolo = piu' "
-               "risoluzione temporale ma analisi piu' lenta."))
+            tr("Distanza in campioni tra una stima e la successiva. Più piccolo = più "
+               "risoluzione temporale ma analisi più lenta."))
         hop_row.addWidget(self.hop_size_combo)
         hop_row.addStretch(1)
         layout.addLayout(hop_row)
@@ -126,13 +126,14 @@ class AudioPitchDialog(QDialog):
         self.min_note_duration_spin.setSingleStep(5)
         self.min_note_duration_spin.setSuffix(" ms")
         self.min_note_duration_spin.setToolTip(
-            tr("Note piu' brevi di questa soglia vengono scartate come probabili artefatti "
+            tr("Note più brevi di questa soglia vengono scartate come probabili artefatti "
                "(onset spuri ravvicinati, es. per vibrato marcato)."))
         duration_row.addWidget(self.min_note_duration_spin)
         duration_row.addStretch(1)
         layout.addLayout(duration_row)
 
         buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        buttons.button(QDialogButtonBox.Ok).setText(tr("Applica"))
         reset_btn = QPushButton(tr("Ripristina valori standard"))
         reset_btn.clicked.connect(lambda: self._show(DEFAULTS))
         buttons.addButton(reset_btn, QDialogButtonBox.ResetRole)

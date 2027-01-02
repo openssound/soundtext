@@ -20,12 +20,12 @@ from typing import Optional
 
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import (
-    QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QComboBox,
+    QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QComboBox, QFormLayout, QGridLayout, QGroupBox,
     QSpinBox, QDialogButtonBox, QMessageBox, QCheckBox, QSlider, QWidget,
 )
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QTimer
 
-from core import section_track
+from core import section_track, settings
 from core.accidental_style import styled
 from core.instruments import get_instrument
 from core.key_detect import detect_key_of_text
@@ -41,9 +41,12 @@ from core.rhythm_generate import (
 )
 from core import user_styles
 from core.notation import NotationError, validate_track_text
+from .dialog_style import Disclosure, explain
 from .highlighter import NotationHighlighter
+from .note_drawing import ChordButtons, NoteCanvas
 from .play_highlight import PlayHighlighter
 from .selection_actions import handle_selection_context_menu
+from .theme import BAD
 from .voicing_picker import NotationEditor
 from core.i18n import tr
 from core.generate_labels import generator_labels
@@ -166,126 +169,113 @@ class _GeneratedTrackDialogBase(QDialog):
         self.instrument_name = instrument_name
         self.context_label = context_label
         self.setWindowTitle(title)
-        self.resize(640, 480)
+        self.resize(900, 640)
 
         layout = QVBoxLayout(self)
-        layout.addWidget(QLabel(
-            tr("Destinazione: <b>{context_label}</b> (strumento: {instrument_name})", context_label=context_label, instrument_name=instrument_name)
-        ))
-
-        controls_row = QHBoxLayout()
-        self._build_controls(controls_row)
-        controls_row.addStretch(1)
-        layout.addLayout(controls_row)
-        # Seconda riga: struttura della parte (intensita', fill, finale).
-        options_row = QHBoxLayout()
-        self._build_options(options_row)
-        options_row.addStretch(1)
-        layout.addLayout(options_row)
-
-        # Variabilita': 0 = sempre lo stesso risultato per lo stesso stile; piu'
-        # in alto il generatore aggiunge variazioni (vedi core.rhythm_generate).
-        # Il seme e' fisso finche' non si preme "Nuova variazione": cambiare
-        # stile o parametri non fa "saltare" la variazione, e a parita' di
-        # controlli il testo e' riproducibile.
+        layout.addWidget(explain(tr("Destinazione: {context_label} (strumento: {instrument_name})",
+                                    context_label=context_label, instrument_name=instrument_name)))
+        # Il seme e' fisso finche' non si preme "Nuova variazione": cambiare stile o parametri non fa "saltare" la
+        # variazione, e a parita' di controlli il testo e' riproducibile.
         self._seed = random.randrange(2 ** 31)
         # Battute rigenerate a parte: [(prima, ultima, seme)], applicate in
         # ordine sopra il testo generato col seme principale (vedi _compose_text).
         self._overrides = []
-        variability_row = QHBoxLayout()
-        variability_row.addWidget(QLabel(tr("Variabilità:")))
-        self.variability_slider = QSlider(Qt.Horizontal)
-        self.variability_slider.setRange(0, 100)
-        self.variability_slider.setValue(35)
-        self.variability_slider.setFixedWidth(180)
-        self.variability_slider.setToolTip(
-            tr("0% = a parita' di stile il risultato e' sempre identico. Piu' alta: note fantasma, "
-            "cassa extra, giri e fill diversi (batteria); ritmi alternativi battuta per battuta, "
-            "note di passaggio verso l'accordo successivo, anticipi sincopati, pause, note tenute "
-            "e salti d'ottava (basso, accompagnamento, riff). Il disegno di base dello stile "
-            "resta riconoscibile.")
-        )
-        variability_row.addWidget(self.variability_slider)
-        self.variability_label = QLabel("35%")
-        self.variability_label.setFixedWidth(38)
-        variability_row.addWidget(self.variability_label)
-        self.preset_combo = QComboBox()
-        for key, label, _values in VARIABILITY_PRESETS:
-            self.preset_combo.addItem(label, key)
-        self.preset_combo.addItem(tr("Personalizzata"), "custom")
-        self.preset_combo.setToolTip(
-            tr("Fedele: vicino al disegno dello stile, poche note cambiate.\n"
-            "Musicista: variazioni come quelle di un turnista (predefinito).\n"
-            "Creativo: molte variazioni, per cercare idee."))
-        variability_row.addWidget(self.preset_combo)
-        self.reroll_btn = QPushButton(tr("🎲 Nuova variazione"))
-        self.reroll_btn.setToolTip(tr("Estrae una nuova variazione con gli stessi controlli."))
-        variability_row.addWidget(self.reroll_btn)
-        self.details_btn = QPushButton(tr("Dettagli ▸"))
-        self.details_btn.setCheckable(True)
-        self.details_btn.setProperty("disclosure", True)
-        self.details_btn.setToolTip(tr("Quanto della variabilita' va al ritmo, alle note e alla dinamica."))
-        variability_row.addWidget(self.details_btn)
-        variability_row.addStretch(1)
-        layout.addLayout(variability_row)
+        self._extras = []                      # i controlli di «Altre regolazioni»
+        view = settings.get_generator_view()
 
-        # Dettagli: quota della variabilita' per aspetto (ritmo, note, dinamica).
-        self.details_widget = QWidget()
-        details_row = QHBoxLayout(self.details_widget)
-        details_row.setContentsMargins(0, 0, 0, 0)
-        self.aspect_sliders = {}
-        self.aspect_labels = {}
-        for aspect in self.VARIABILITY_ASPECTS:
-            label, tooltip = ASPECT_LABELS[aspect]
-            details_row.addWidget(QLabel(label))
-            slider = QSlider(Qt.Horizontal)
-            slider.setRange(0, 100)
-            slider.setValue(100)
-            slider.setFixedWidth(110)
-            slider.setToolTip(tooltip)
-            details_row.addWidget(slider)
-            value_label = QLabel("100%")
-            value_label.setFixedWidth(38)
-            details_row.addWidget(value_label)
-            self.aspect_sliders[aspect] = slider
-            self.aspect_labels[aspect] = value_label
-            slider.valueChanged.connect(self._on_aspect_changed)
-        details_row.addStretch(1)
-        self.details_widget.setVisible(False)
+        steps = QHBoxLayout()
+        layout.addLayout(steps)
+        source_box, self._source_form = self._step(tr("1. Da che cosa nasce"))
+        sound_box, self._sound_form = self._step(tr("2. Come suona"))
+        steps.addWidget(source_box, 1)
+        steps.addWidget(sound_box, 1)
+        self.details_widget = QGroupBox()
+        self.details_widget.setProperty("untitled", True)
+        details = QGridLayout(self.details_widget)
+        details.setHorizontalSpacing(28)
+        details.setColumnStretch(0, 1)
+        details.setColumnStretch(1, 1)
+        self._details = details
+        self._build_controls()
+        self._build_options()
+        self._build_variability()
+
+        # le quote di un preset non contano come cambiate: il preset si vede gia'
+        self.details_btn = Disclosure(self.details_widget, self._extras, opened=view["more"], ignore=lambda field: (
+            self.preset_combo.currentData() != "custom" and field in self.aspect_sliders.values()))
+        self.details_btn.toggled.connect(lambda _on: self._remember_view())
+        more_row = QHBoxLayout()
+        layout.addLayout(more_row)
+        more_row.addWidget(self.details_btn)
+        more_row.addStretch(1)
         layout.addWidget(self.details_widget)
-        self.details_btn.toggled.connect(self._toggle_details)
-        self.variability_slider.valueChanged.connect(self._on_variability_changed)
-        self.preset_combo.currentIndexChanged.connect(self._on_preset_chosen)
-        self.reroll_btn.clicked.connect(self._reroll)
-        self._sync_preset_combo()
 
         unsupported = self._unsupported_reason()
-        if unsupported:
-            layout.addWidget(QLabel(f"<b style='color:#e05555'>{unsupported}</b>"))
-
-        layout.addWidget(QLabel(tr("Anteprima (modificabile prima di confermare):")))
-        self.compact_check = QCheckBox(tr("Testo compatto (battute, stanghette e pattern per le battute che si ripetono)"))
-        self.compact_check.setChecked(True)
-        self.compact_check.setToolTip(tr("Alla conferma il testo si scrive diviso in battute e, dove una battuta si ripete, "
-                                         "con un pattern. Il suono resta identico. Togli la spunta per il testo esteso."))
-        layout.addWidget(self.compact_check)
+        result = QGroupBox(tr("3. Il risultato"))
+        inside = QVBoxLayout(result)
+        inside.setSpacing(8)
+        self.drawing = self._make_drawing()
+        inside.addWidget(self.drawing, 1)
         self.preview_edit = NotationEditor()
         self.preview_edit.setFont(QFont("Monospace", 10))
+        self.preview_edit.setMinimumHeight(110)
         self.preview_edit.on_selection_context_menu = self._on_preview_selection_context_menu
         self._highlighter = NotationHighlighter(self.preview_edit.document())
-        layout.addWidget(self.preview_edit)
+        inside.addWidget(self.preview_edit, 1)
         # Durante l'ascolto evidenzia nell'anteprima cio' che sta suonando.
         self._play_highlight = PlayHighlighter(self.preview_edit, self, "_playback")
+        self._play_highlight.moved.connect(self.drawing.show_position)
+        self._play_highlight.active_changed.connect(self._listening_changed)
+        self._redraw = QTimer(self)            # il testo scritto a mano si ridisegna quando ci si ferma
+        self._redraw.setSingleShot(True)
+        self._redraw.setInterval(250)
+        self._redraw.timeout.connect(self._draw_result)
+        self.preview_edit.textChanged.connect(self._redraw.start)
+
+        play_row = QHBoxLayout()
+        inside.addLayout(play_row)
+        self.play_btn = QPushButton(tr("▶ Ascolta"))
+        self.play_btn.setToolTip(tr("Riproduce l'anteprima qui sopra (com'è scritta ora) prima di confermare."))
+        self.play_btn.clicked.connect(self._toggle_listening)
+        play_row.addWidget(self.play_btn)
+        self.with_others_check = QCheckBox(tr("Con le altre tracce"))
+        self.with_others_check.setChecked(True)
+        self.with_others_check.setToolTip(
+            tr("Ascolta l'anteprima insieme alle altre tracce del progetto (senza Solo: "
+            "restano rispettati i Mute), per sentire come si inserisce. "
+            "Senza la spunta suona da sola.")
+        )
+        play_row.addWidget(self.with_others_check)
+        play_row.addStretch(1)
+        self.reroll_btn = QPushButton(tr("🎲 Nuova variazione"))
+        self.reroll_btn.setToolTip(tr("Estrae una nuova variazione con gli stessi controlli."))
+        self.reroll_btn.clicked.connect(self._reroll)
+        play_row.addWidget(self.reroll_btn)
+        self.text_btn = QPushButton(tr("Modifica come testo"))
+        self.text_btn.setCheckable(True)
+        self.text_btn.setProperty("disclosure", True)        # dice gia' che cosa mostra: premuto non si accende
+        self.text_btn.setToolTip(tr("Mostra il risultato in notazione, da correggere a mano, al posto del disegno."))
+        self.text_btn.setChecked(view["text"])
+        self.text_btn.toggled.connect(self._toggle_text)
+        play_row.addWidget(self.text_btn)
 
         bars_row = QHBoxLayout()
+        inside.addLayout(bars_row)
         bars_row.addWidget(QLabel(tr("Rigenera solo le battute da")))
         self.regen_from_spin = QSpinBox()
+        self.regen_from_spin.setAccessibleName(tr("Dalla battuta"))
         self.regen_from_spin.setRange(1, 1)
         bars_row.addWidget(self.regen_from_spin)
         bars_row.addWidget(QLabel(tr("a")))  # "da battuta ... a ..."
         self.regen_to_spin = QSpinBox()
+        self.regen_to_spin.setAccessibleName(tr("Alla battuta"))
         self.regen_to_spin.setRange(1, 1)
         bars_row.addWidget(self.regen_to_spin)
+        for spin in (self.regen_from_spin, self.regen_to_spin):
+            spin.valueChanged.connect(self._show_chosen_bars)
+        if isinstance(self.drawing, NoteCanvas):
+            self.drawing.setToolTip(tr("Clicca una battuta, o trascina su più battute, per rigenerare solo quelle."))
+            self.drawing.bars_chosen.connect(self._choose_bars)
         self.regen_bars_btn = QPushButton(tr("🎲 Rigenera queste"))
         self.regen_bars_btn.setToolTip(
             tr("Estrae una nuova variazione solo per queste battute e tiene le altre come sono. "
@@ -298,39 +288,163 @@ class _GeneratedTrackDialogBase(QDialog):
         self.undo_bars_btn.clicked.connect(self._clear_overrides)
         bars_row.addWidget(self.undo_bars_btn)
         bars_row.addStretch(1)
-        layout.addLayout(bars_row)
 
-        play_row = QHBoxLayout()
-        self.play_btn = QPushButton(tr("▶ Ascolta"))
-        self.play_btn.setToolTip(tr("Riproduce l'anteprima qui sopra (com'e' scritta ora) prima di confermare."))
-        self.play_btn.clicked.connect(self._play_preview)
-        play_row.addWidget(self.play_btn)
-        self.stop_btn = QPushButton(tr("■ Stop"))
-        self.stop_btn.clicked.connect(self._stop_preview)
-        play_row.addWidget(self.stop_btn)
-        self.with_others_check = QCheckBox(tr("Con le altre tracce"))
-        self.with_others_check.setChecked(True)
-        self.with_others_check.setToolTip(
-            tr("Ascolta l'anteprima insieme alle altre tracce del progetto (senza Solo: "
-            "restano rispettati i Mute), per sentire come si inserisce. "
-            "Senza la spunta suona da sola.")
-        )
-        play_row.addWidget(self.with_others_check)
-        play_row.addStretch(1)
-        layout.addLayout(play_row)
-
-        self.status_label = QLabel("")
+        self.status_label = QLabel(f"✗ {unsupported}" if unsupported else "")
         self.status_label.setWordWrap(True)
-        layout.addWidget(self.status_label)
+        self.status_label.setStyleSheet(f"color: {BAD};")
+        self.status_label.setVisible(bool(unsupported))
+        inside.addWidget(self.status_label)
+        layout.addWidget(result, 1)
 
         self.button_box = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        self.button_box.button(QDialogButtonBox.Ok).setText(tr("Metti nel brano"))
         self.button_box.accepted.connect(self.accept)
         self.button_box.rejected.connect(self.reject)
         layout.addWidget(self.button_box)
 
         self.button_box.button(QDialogButtonBox.Ok).setEnabled(not unsupported)
+        self._show_view()
         if not unsupported:
             self._regenerate_preview()
+        self.details_btn.settle()
+
+    # ------------------------------------------------------------ come e' fatta la finestra
+
+    def _step(self, title: str):
+        box = QGroupBox(title)
+        form = QFormLayout(box)
+        form.setVerticalSpacing(8)
+        form.setFieldGrowthPolicy(QFormLayout.AllNonFixedFieldsGrow)
+        return box, form
+
+    def _extra(self, label: str, widget, field=None):
+        """Un controllo di «Altre regolazioni», su due colonne. 'field': la riga che lo contiene, se non e' da solo."""
+        n = len(self._extras)
+        self._extras.append(widget)
+        if label:
+            row = QHBoxLayout()
+            caption = QLabel(label)
+            caption.setBuddy(widget)
+            row.addWidget(caption)
+            row.addStretch(1)
+            row.addWidget(field or widget)
+            self._details.addLayout(row, n // 2, n % 2)
+        else:
+            self._details.addWidget(widget, n // 2, n % 2)
+
+    def _make_drawing(self):
+        return NoteCanvas()
+
+    def _build_variability(self):
+        """Variabilita': 0 = sempre lo stesso risultato per lo stesso stile; piu' in alto il generatore aggiunge variazioni
+        (vedi core.rhythm_generate). La quota di ogni aspetto (ritmo, note, dinamica) sta in «Altre regolazioni»."""
+        row = QHBoxLayout()
+        row.setSpacing(8)
+        self.variability_slider = QSlider(Qt.Horizontal)
+        self.variability_slider.setRange(0, 100)
+        self.variability_slider.setValue(35)
+        self.variability_slider.setMinimumWidth(100)
+        self.variability_slider.setAccessibleName(tr("Variabilità"))
+        self.variability_slider.setToolTip(
+            tr("0% = a parità di stile il risultato è sempre identico. Più alta: note fantasma, "
+            "cassa extra, giri e fill diversi (batteria); ritmi alternativi battuta per battuta, "
+            "note di passaggio verso l'accordo successivo, anticipi sincopati, pause, note tenute "
+            "e salti d'ottava (basso, accompagnamento, riff). Il disegno di base dello stile "
+            "resta riconoscibile.")
+        )
+        row.addWidget(self.variability_slider, 1)
+        self.variability_label = QLabel("35%")
+        self.variability_label.setFixedWidth(38)
+        row.addWidget(self.variability_label)
+        self.preset_combo = QComboBox()
+        self.preset_combo.setAccessibleName(tr("Carattere della variabilità"))
+        for key, label, _values in VARIABILITY_PRESETS:
+            self.preset_combo.addItem(label, key)
+        self.preset_combo.addItem(tr("Personalizzata"), "custom")
+        self.preset_combo.setToolTip(
+            tr("Fedele: vicino al disegno dello stile, poche note cambiate.\n"
+            "Musicista: variazioni come quelle di un turnista (predefinito).\n"
+            "Creativo: molte variazioni, per cercare idee."))
+        row.addWidget(self.preset_combo)
+        self._sound_form.addRow(tr("Variabilità:"), row)
+
+        self.aspect_sliders = {}
+        self.aspect_labels = {}
+        for aspect in self.VARIABILITY_ASPECTS:
+            label, tooltip = ASPECT_LABELS[aspect]
+            holder = QWidget()
+            inside = QHBoxLayout(holder)
+            inside.setContentsMargins(0, 0, 0, 0)
+            slider = QSlider(Qt.Horizontal)
+            slider.setRange(0, 100)
+            slider.setValue(100)
+            slider.setFixedWidth(110)
+            slider.setAccessibleName(tr("Variabilità: {aspect}", aspect=label.rstrip(": ").lower()))
+            slider.setToolTip(tooltip)
+            inside.addWidget(slider)
+            value_label = QLabel("100%")
+            value_label.setFixedWidth(38)
+            inside.addWidget(value_label)
+            self.aspect_sliders[aspect] = slider
+            self.aspect_labels[aspect] = value_label
+            slider.valueChanged.connect(self._on_aspect_changed)
+            self._extra(tr("Variabilità: {aspect}", aspect=label.lower()), slider, holder)
+        self.compact_check = QCheckBox(tr("Testo compatto"))
+        self.compact_check.setChecked(True)
+        self.compact_check.setToolTip(tr("Alla conferma il testo si scrive diviso in battute e, dove una battuta si ripete, "
+                                         "con un pattern. Il suono resta identico. Togli la spunta per il testo esteso."))
+        self._extra("", self.compact_check)
+        self.variability_slider.valueChanged.connect(self._on_variability_changed)
+        self.preset_combo.currentIndexChanged.connect(self._on_preset_chosen)
+        self._sync_preset_combo()
+
+    def _toggle_text(self, _on: bool):
+        self._show_view()
+        self._remember_view()
+
+    def _show_view(self):
+        """Il disegno o la notazione: uno al posto dell'altra."""
+        as_text = self.text_btn.isChecked()
+        self.preview_edit.setVisible(as_text)
+        self.drawing.setVisible(not as_text)
+        self.text_btn.setText((tr("Mostra gli accordi") if isinstance(self.drawing, ChordButtons) else tr("Mostra le note"))
+                              if as_text else tr("Modifica come testo"))
+
+    def _remember_view(self):
+        settings.set_generator_view(self.details_btn.isChecked(), self.text_btn.isChecked())
+
+    def _draw_result(self, message: str = ""):
+        self._redraw.stop()
+        try:
+            instrument = get_instrument(self.instrument_name)
+        except ValueError:
+            return
+        text = self.preview_edit.toPlainText()
+        if not text.strip() and not message:
+            message = self._empty_message()
+        self.drawing.show_text(text, self.project.patterns, instrument, self.bar_beats, message)
+        self._show_chosen_bars()
+
+    def _empty_message(self) -> str:
+        return tr("Niente da mostrare: l'anteprima è vuota.")
+
+    def _choose_bars(self, first: int, last: int):
+        self.regen_from_spin.setValue(first)
+        self.regen_to_spin.setValue(last)
+
+    def _show_chosen_bars(self, *_args):
+        self.drawing.select(self.regen_from_spin.value(), self.regen_to_spin.value())
+
+    def _toggle_listening(self):
+        if self._play_highlight.is_active():
+            self._stop_preview()
+        else:
+            self._play_preview()
+
+    def _listening_changed(self, on: bool):
+        self.play_btn.setText(tr("■ Ferma") if on else tr("▶ Ascolta"))
+        if not on:
+            self.drawing.show_position(None)
 
     def _unsupported_reason(self) -> str:
         """Messaggio se il generatore non puo' lavorare nella metrica del
@@ -338,21 +452,21 @@ class _GeneratedTrackDialogBase(QDialog):
         per qualunque metrica."""
         return ""
 
-    def _build_controls(self, controls_row):
+    def _build_controls(self):
+        """Le scelte sempre in vista: self._source_form (da che cosa nasce) e self._sound_form (come suona)."""
         raise NotImplementedError
 
-    def _build_options(self, options_row):
-        """Controlli della seconda riga: di default nessuno."""
+    def _build_options(self):
+        """Le altre: self._extra(...) per quelle di «Altre regolazioni»."""
 
-    def _add_intensity_combo(self, options_row, tooltip: str):
-        options_row.addWidget(QLabel(tr("Intensità:")))
+    def _add_intensity_combo(self, tooltip: str):
         self.intensity_combo = QComboBox()
         for value, label in INTENSITY_LABELS:
             self.intensity_combo.addItem(label, value)
         self.intensity_combo.setCurrentIndex(1)
         self.intensity_combo.setToolTip(tooltip)
         self.intensity_combo.currentIndexChanged.connect(self._regenerate_preview)
-        options_row.addWidget(self.intensity_combo)
+        self._sound_form.addRow(tr("Intensità:"), self.intensity_combo)
 
     def _intensity(self) -> str:
         combo = getattr(self, "intensity_combo", None)
@@ -384,10 +498,6 @@ class _GeneratedTrackDialogBase(QDialog):
             self.aspect_labels[aspect].setText(f"{slider.value()}%")
         self._sync_preset_combo()
         self._regenerate_preview()
-
-    def _toggle_details(self, shown: bool):
-        self.details_widget.setVisible(shown)
-        self.details_btn.setText(tr("Dettagli ▾") if shown else tr("Dettagli ▸"))
 
     def _current_values(self) -> tuple:
         shares = tuple(self.aspect_sliders[a].value() if a in self.aspect_sliders else 100
@@ -446,19 +556,17 @@ class _GeneratedTrackDialogBase(QDialog):
         spin = getattr(self, "swing_spin", None)
         return with_swing(text, spin.value()) if spin is not None else text
 
-    def _add_swing(self, options_row):
+    def _add_swing(self):
         """«Swing»: le crome in ritardo (swing=N in testa al testo), per basso e accompagnamento."""
-        options_row.addSpacing(12)
-        options_row.addWidget(QLabel(tr("Swing:")))
         self.swing_spin = QSpinBox()
         self.swing_spin.setRange(50, 80)
         self.swing_spin.setValue(50)
         self.swing_spin.setAccessibleName(tr("Swing (50 = dritto, 66 = terzinato)"))
         self.swing_spin.setToolTip(tr("50 = crome dritte, 66 = terzinato."))
         self.swing_spin.valueChanged.connect(self._regenerate_preview)
-        options_row.addWidget(self.swing_spin)
+        self._extra(tr("Swing:"), self.swing_spin)
 
-    def _add_performance_check(self, options_row):
+    def _add_performance_check(self):
         """"Esecuzione dello strumento" (core.performance_style) se lo
         strumento di destinazione ne ha una: chitarra, pianoforte, basso."""
         from core.instruments import get_instrument
@@ -469,16 +577,15 @@ class _GeneratedTrackDialogBase(QDialog):
             self._performance_style = None
         if self._performance_style is None:
             return
-        tips = {"guitar": tr("Gli accordi si suonano a pennate: in giu' sui tempi, in su (piu' leggere) in levare, "
+        tips = {"guitar": tr("Gli accordi si suonano a pennate: in giù sui tempi, in su (più leggere) in levare, "
                              "con le corde che partono a pochi millisecondi l'una dall'altra."),
                 "piano": tr("Pedale di risonanza, cambiato a ogni accordo nuovo."),
                 "bass": tr("Note fantasma stoppate prima degli attacchi sul tempo e qualche slide verso la nota "
                            "dell'accordo dopo.")}
-        options_row.addSpacing(12)
         self.performance_check = QCheckBox(tr("Esecuzione dello strumento"))
         self.performance_check.setToolTip(tips[self._performance_style])
         self.performance_check.toggled.connect(self._regenerate_preview)
-        options_row.addWidget(self.performance_check)
+        self._extra("", self.performance_check)
 
     def _performed(self, text: str) -> str:
         check = getattr(self, "performance_check", None)
@@ -510,9 +617,12 @@ class _GeneratedTrackDialogBase(QDialog):
         except (NotationError, ValueError):
             total = 0.0
         bars = max(1, int(-(-round(total, 6) // self.bar_beats)))
+        everything = self.regen_from_spin.value() == 1 and self.regen_to_spin.value() == self.regen_to_spin.maximum()
         for spin in (self.regen_from_spin, self.regen_to_spin):
             spin.blockSignals(True)
             spin.setRange(1, bars)
+            if everything:                     # finche' non se ne scelgono alcune, sono scelte tutte
+                spin.setValue(1 if spin is self.regen_from_spin else bars)
             spin.blockSignals(False)
         can = self._variability().any()
         self.regen_bars_btn.setEnabled(can and bool(text))
@@ -540,7 +650,7 @@ class _GeneratedTrackDialogBase(QDialog):
     def _play_preview(self):
         text = self.preview_edit.toPlainText().strip()
         if not text:
-            QMessageBox.information(self, tr("Niente da ascoltare"), tr("L'anteprima e' vuota."))
+            QMessageBox.information(self, tr("Niente da ascoltare"), tr("L'anteprima è vuota."))
             return
         preview = self._build_preview_project(text)
         track = preview.tracks[-1]
@@ -578,12 +688,18 @@ class _GeneratedTrackDialogBase(QDialog):
         except ValueError as e:
             self.preview_edit.setPlainText("")
             self.status_label.setText(f"✗ {e}")
+            self.status_label.setVisible(True)
             self.button_box.button(QDialogButtonBox.Ok).setEnabled(False)
             self._update_bar_spins("")
+            self._draw_result(self._empty_message())
+            self.details_btn.refresh()
             return
         self.preview_edit.setPlainText(text)
         self._update_bar_spins(text)
+        self._draw_result()
+        self.details_btn.refresh()             # un preset cambia i cursori senza che se ne accorgano
         self.status_label.setText("")
+        self.status_label.setVisible(False)
         self.button_box.button(QDialogButtonBox.Ok).setEnabled(not self._unsupported_reason())
 
     def accept(self):
@@ -636,8 +752,7 @@ class DrumGenerateDialog(_GeneratedTrackDialogBase):
                         key=lambda m: (int(m.split("/")[1]), int(m.split("/")[0])))
         return (tr("Nessuno stile di batteria per la metrica del progetto ({time_sig}). Metriche disponibili: {0}.", ', '.join(meters), time_sig=self.project.time_sig))
 
-    def _build_controls(self, controls_row):
-        controls_row.addWidget(QLabel(tr("Stile:")))
+    def _build_controls(self):
         self.style_combo = QComboBox()
         allowed = set(drum_styles_for_meter(self.project.time_sig))
         for value, label in DRUM_STYLE_LABELS:
@@ -646,18 +761,14 @@ class DrumGenerateDialog(_GeneratedTrackDialogBase):
         for value, label in user_style_items("drums", self.project.time_sig):
             self.style_combo.addItem(label, value)
         self.style_combo.currentIndexChanged.connect(self._regenerate_preview)
-        controls_row.addWidget(self.style_combo)
+        self._sound_form.addRow(tr("Stile:"), self.style_combo)
 
-        controls_row.addSpacing(12)
-        controls_row.addWidget(QLabel(tr("Battute:")))
         self.bars_spin = QSpinBox()
         self.bars_spin.setRange(1, 256)
         self.bars_spin.setValue(self.default_bars)
         self.bars_spin.valueChanged.connect(self._regenerate_preview)
-        controls_row.addWidget(self.bars_spin)
+        self._source_form.addRow(tr("Battute:"), self.bars_spin)
 
-        controls_row.addSpacing(12)
-        controls_row.addWidget(QLabel(tr("Fill ogni N battute:")))
         self.fill_every_spin = QSpinBox()
         self.fill_every_spin.setRange(0, 64)
         self.fill_every_spin.setValue(4)
@@ -666,22 +777,20 @@ class DrumGenerateDialog(_GeneratedTrackDialogBase):
             "invece di ripetere il giro base identico. 0 = nessun fill.")
         )
         self.fill_every_spin.valueChanged.connect(self._regenerate_preview)
-        controls_row.addWidget(self.fill_every_spin)
+        self._extra(tr("Fill ogni N battute:"), self.fill_every_spin)
 
-    def _build_options(self, options_row):
+    def _build_options(self):
         self._add_intensity_combo(
-            options_row,
-            tr("Leggera: niente colpi di charleston in levare ne' note fantasma, suono piu' morbido.\n"
-            "Piena: ride al posto del charleston, crash all'inizio di ogni frase, suono piu' forte.\n"
+            tr("Leggera: niente colpi di charleston in levare né note fantasma, suono più morbido.\n"
+            "Piena: ride al posto del charleston, crash all'inizio di ogni frase, suono più forte.\n"
             "In crescendo: leggera, poi normale, poi piena lungo le battute."))
-        options_row.addSpacing(12)
         self.phrase_fills_check = QCheckBox(tr("Fill a frasi"))
         self.phrase_fills_check.setChecked(True)
         self.phrase_fills_check.setToolTip(
             tr("Fill piccolo (solo l'ultimo beat) ogni N battute e fill completo ogni 2N, "
             "come fa un batterista alla fine delle frasi. Senza spunta: sempre fill completi."))
         self.phrase_fills_check.toggled.connect(self._regenerate_preview)
-        options_row.addWidget(self.phrase_fills_check)
+        self._extra("", self.phrase_fills_check)
         self.section_fills_check = QCheckBox(tr("Fill alla fine delle sezioni"))
         has_sections = bool(self._section_ends(256))
         self.section_fills_check.setChecked(has_sections)
@@ -691,27 +800,25 @@ class DrumGenerateDialog(_GeneratedTrackDialogBase):
                "Ritornello...) nella Struttura brano, e il crash quando la sezione nuova comincia.")
             if has_sections else tr("Le altre tracce non hanno box che dividano il brano in sezioni."))
         self.section_fills_check.toggled.connect(self._regenerate_preview)
-        options_row.addWidget(self.section_fills_check)
+        self._source_form.addRow(self.section_fills_check)
         self.ending_check = QCheckBox(tr("Finale sull'ultima battuta"))
         self.ending_check.setToolTip(tr("Chiude la parte con un colpo di piatto e cassa sul primo tempo "
                                      "dell'ultima battuta, poi silenzio."))
         self.ending_check.toggled.connect(self._regenerate_preview)
-        options_row.addWidget(self.ending_check)
+        self._extra("", self.ending_check)
         from core.audio_track_notation import audio_tracks_with_clips
         self._groove_tracks = audio_tracks_with_clips(self.project, self.track_name)
         if self._groove_tracks:
-            options_row.addSpacing(12)
-            options_row.addWidget(QLabel(tr("Segui la ripresa:")))
             self.groove_combo = QComboBox()
             self.groove_combo.addItem(tr("nessuna"), None)
             for track in self._groove_tracks:
                 self.groove_combo.addItem(track.name, track.name)
             self.groove_combo.setToolTip(tr(
                 "La cassa va anche dove la ripresa ha gli accenti forti e ricorrenti (il groove, sedicesimo "
-                "per sedicesimo). Il tempo e' gia' quello del brano: per una ripresa suonata libera usa prima "
+                "per sedicesimo). Il tempo è già quello del brano: per una ripresa suonata libera usa prima "
                 "Ricava il tempo dalla ripresa."))
             self.groove_combo.currentIndexChanged.connect(self._regenerate_preview)
-            options_row.addWidget(self.groove_combo)
+            self._source_form.addRow(tr("Segui la ripresa:"), self.groove_combo)
 
     def _groove(self):
         """Il groove della ripresa scelta (core.groove), o None."""
@@ -770,44 +877,35 @@ class BassGenerateDialog(_GeneratedTrackDialogBase):
         self.default_bars = max(1, min(256, default_bars))
         super().__init__(parent, project, instrument_name, context_label, tr("Genera basso da accordi"), track_name)
 
-    def _build_controls(self, controls_row):
-        controls_row.addWidget(QLabel(tr("Accordi da:")))
+    def _build_controls(self):
         self.source_combo = QComboBox()
         for name, _text in self.other_tracks:
             self.source_combo.addItem(name)
         self.source_combo.currentIndexChanged.connect(self._regenerate_preview)
-        controls_row.addWidget(self.source_combo)
+        self._source_form.addRow(tr("Accordi da:"), self.source_combo)
 
-        controls_row.addSpacing(12)
-        controls_row.addWidget(QLabel(tr("Stile:")))
         self.style_combo = QComboBox()
         for value, label in BASS_STYLE_LABELS + user_style_items("bass"):
             self.style_combo.addItem(label, value)
         self.style_combo.currentIndexChanged.connect(self._regenerate_preview)
-        controls_row.addWidget(self.style_combo)
+        self._sound_form.addRow(tr("Stile:"), self.style_combo)
 
-        controls_row.addSpacing(12)
-        controls_row.addWidget(QLabel(tr("Ottava:")))
         self.octave_spin = QSpinBox()
         self.octave_spin.setRange(0, 6)
         self.octave_spin.setValue(2)
         self.octave_spin.valueChanged.connect(self._regenerate_preview)
-        controls_row.addWidget(self.octave_spin)
+        self._extra(tr("Ottava:"), self.octave_spin)
 
-        controls_row.addSpacing(12)
-        controls_row.addWidget(QLabel(tr("Battute:")))
         self.bars_spin = QSpinBox()
         self.bars_spin.setRange(1, 256)
         self.bars_spin.setValue(self.default_bars)
         self.bars_spin.setToolTip(
-            tr("La progressione di accordi scelta sopra viene ripetuta ciclicamente finche' "
+            tr("La progressione di accordi scelta sopra viene ripetuta ciclicamente finché "
             "non copre queste battute.")
         )
         self.bars_spin.valueChanged.connect(self._regenerate_preview)
-        controls_row.addWidget(self.bars_spin)
+        self._source_form.addRow(tr("Battute:"), self.bars_spin)
 
-        controls_row.addSpacing(12)
-        controls_row.addWidget(QLabel(tr("Variazione ogni N accordi:")))
         self.variation_every_spin = QSpinBox()
         self.variation_every_spin.setRange(0, 64)
         self.variation_every_spin.setValue(4)
@@ -817,7 +915,7 @@ class BassGenerateDialog(_GeneratedTrackDialogBase):
             "0 = nessuna variazione.")
         )
         self.variation_every_spin.valueChanged.connect(self._regenerate_preview)
-        controls_row.addWidget(self.variation_every_spin)
+        self._extra(tr("Variazione ogni N accordi:"), self.variation_every_spin)
 
     def _generate_text(self, seed=None) -> str:
         chords, _text = _chords_of_source(self, *self.other_tracks[self.source_combo.currentIndex()])
@@ -837,28 +935,25 @@ class BassGenerateDialog(_GeneratedTrackDialogBase):
             return None
         return kick_beats_of_track(self.project, self.project.get_track(name), self.start_beat) or None
 
-    def _build_options(self, options_row):
+    def _build_options(self):
         self._add_intensity_combo(
-            options_row,
-            tr("Leggera: restano le note sul 1 e sul 3 (piu' lunghe), per strofe e intro.\n"
+            tr("Leggera: restano le note sul 1 e sul 3 (più lunghe), per strofe e intro.\n"
             "Piena: accordi con l'ottava sopra, basso che sale d'ottava a fine accordo.\n"
             "In crescendo: leggera, poi normale, poi piena lungo il brano."))
-        self._add_performance_check(options_row)
-        self._add_swing(options_row)
+        self._add_performance_check()
+        self._add_swing()
         drums = [t for t in self.project.tracks
                  if not t.is_audio and t.name != self.track_name and t.instrument.is_percussion and t.text.strip()]
         if drums:
-            options_row.addSpacing(12)
-            options_row.addWidget(QLabel(tr("Segui la cassa di:")))
             self.kick_combo = QComboBox()
             self.kick_combo.addItem(tr("nessuna"), None)
             for track in drums:
                 self.kick_combo.addItem(track.name, track.name)
             self.kick_combo.setToolTip(tr(
                 "Gli attacchi del basso cadono sui colpi di cassa della traccia di batteria scelta, con le note "
-                "dello stile: basso e batteria suonano insieme. All'inizio di ogni accordo c'e' sempre una nota."))
+                "dello stile: basso e batteria suonano insieme. All'inizio di ogni accordo c'è sempre una nota."))
             self.kick_combo.currentIndexChanged.connect(self._regenerate_preview)
-            options_row.addWidget(self.kick_combo)
+            self._source_form.addRow(tr("Segui la cassa di:"), self.kick_combo)
 
 
 def voice_range_labels():
@@ -866,13 +961,11 @@ def voice_range_labels():
             ("basso", tr("Basso"))]
 
 
-def add_voice_combo(dialog, controls_row):
+def add_voice_combo(dialog):
     """La tessitura della melodia (core.melody_generate.VOICE_RANGES): quella
     dello strumento o di una voce; scegliere una voce porta l'ottava al
     centro della sua estensione."""
     from core.melody_generate import voice_octave
-    controls_row.addSpacing(12)
-    controls_row.addWidget(QLabel(tr("Tessitura:")))
     dialog.voice_combo = QComboBox()
     dialog.voice_combo.addItem(tr("dello strumento"), None)
     for value, label in voice_range_labels():
@@ -889,7 +982,7 @@ def add_voice_combo(dialog, controls_row):
             dialog.octave_spin.blockSignals(False)
         dialog._regenerate_preview()
     dialog.voice_combo.currentIndexChanged.connect(chosen)
-    controls_row.addWidget(dialog.voice_combo)
+    dialog._extra(tr("Tessitura:"), dialog.voice_combo)
 
 
 def voice_range(dialog):
@@ -923,26 +1016,21 @@ class MelodyGenerateDialog(_GeneratedTrackDialogBase):
         title = tr("Genera accompagnamento") if polyphonic else tr("Genera riff/melodia")
         super().__init__(parent, project, instrument_name, context_label, title, track_name)
 
-    def _build_controls(self, controls_row):
-        controls_row.addWidget(QLabel(tr("Accordi da:")))
+    def _build_controls(self):
         self.source_combo = QComboBox()
         for name, _text in self.other_tracks:
             self.source_combo.addItem(name)
         self.source_combo.currentIndexChanged.connect(self._regenerate_preview)
-        controls_row.addWidget(self.source_combo)
+        self._source_form.addRow(tr("Accordi da:"), self.source_combo)
 
-        controls_row.addSpacing(12)
-        controls_row.addWidget(QLabel(tr("Stile:")))
         self.style_combo = QComboBox()
         labels = (COMPING_STYLE_LABELS + user_style_items("comping") if self.polyphonic
                   else RIFF_STYLE_LABELS + user_style_items("riff"))
         for value, label in labels:
             self.style_combo.addItem(label, value)
         self.style_combo.currentIndexChanged.connect(self._regenerate_preview)
-        controls_row.addWidget(self.style_combo)
+        self._sound_form.addRow(tr("Stile:"), self.style_combo)
 
-        controls_row.addSpacing(12)
-        controls_row.addWidget(QLabel(tr("Ottava:")))
         self.octave_spin = QSpinBox()
         self.octave_spin.setRange(0, 8)
         self.octave_spin.setValue(self.default_octave)
@@ -951,22 +1039,18 @@ class MelodyGenerateDialog(_GeneratedTrackDialogBase):
             "riportate dentro spostandole di ottava.")
         )
         self.octave_spin.valueChanged.connect(self._regenerate_preview)
-        controls_row.addWidget(self.octave_spin)
+        self._extra(tr("Ottava:"), self.octave_spin)
 
-        controls_row.addSpacing(12)
-        controls_row.addWidget(QLabel(tr("Battute:")))
         self.bars_spin = QSpinBox()
         self.bars_spin.setRange(1, 256)
         self.bars_spin.setValue(self.default_bars)
         self.bars_spin.setToolTip(
-            tr("La progressione di accordi scelta sopra viene ripetuta ciclicamente finche' "
+            tr("La progressione di accordi scelta sopra viene ripetuta ciclicamente finché "
             "non copre queste battute.")
         )
         self.bars_spin.valueChanged.connect(self._regenerate_preview)
-        controls_row.addWidget(self.bars_spin)
+        self._source_form.addRow(tr("Battute:"), self.bars_spin)
 
-        controls_row.addSpacing(12)
-        controls_row.addWidget(QLabel(tr("Variazione ogni N accordi:")))
         self.variation_every_spin = QSpinBox()
         self.variation_every_spin.setRange(0, 64)
         self.variation_every_spin.setValue(4)
@@ -975,9 +1059,9 @@ class MelodyGenerateDialog(_GeneratedTrackDialogBase):
             "invece di ripetere identico il disegno. 0 = nessuna variazione.")
         )
         self.variation_every_spin.valueChanged.connect(self._regenerate_preview)
-        controls_row.addWidget(self.variation_every_spin)
+        self._extra(tr("Variazione ogni N accordi:"), self.variation_every_spin)
         if not self.polyphonic:
-            add_voice_combo(self, controls_row)
+            add_voice_combo(self)
 
     def _generate_text(self, seed=None) -> str:
         chords, source_text = _chords_of_source(self, *self.other_tracks[self.source_combo.currentIndex()])
@@ -1162,7 +1246,7 @@ class MelodyGenerateDialog(_GeneratedTrackDialogBase):
         check = getattr(self, "voice_leading_check", None)
         return check is not None and check.isChecked()
 
-    def _build_options(self, options_row):
+    def _build_options(self):
         self.sections = None
         self._parts = []
         self._swing_taken = False
@@ -1170,43 +1254,38 @@ class MelodyGenerateDialog(_GeneratedTrackDialogBase):
         self.song_check.setChecked(True)
         self.song_check.setToolTip(tr(
             "Un box per ogni sezione della traccia degli accordi (Strofa, Ritornello, Ponte...), con lo stesso "
-            "nome: il ritornello pieno e piu' alto, le sezioni che tornano uguali. Vale su una traccia vuota."))
+            "nome: il ritornello pieno e più alto, le sezioni che tornano uguali. Vale su una traccia vuota."))
         self.song_check.toggled.connect(self._regenerate_preview)
-        options_row.addWidget(self.song_check)
-        options_row.addSpacing(12)
+        self._source_form.addRow(self.song_check)
         if not self.polyphonic and self._song_sections():     # su tutto il brano: di partenza una melodia a frasi,
             self.style_combo.blockSignals(True)               # che distingue strofa e ritornello (un riff no)
             self.style_combo.setCurrentIndex(max(0, self.style_combo.findData("melody_period")))
             self.style_combo.blockSignals(False)
         self._add_intensity_combo(
-            options_row,
-            tr("Leggera: restano le note sul 1 e sul 3 (piu' lunghe), per strofe e intro.\n"
+            tr("Leggera: restano le note sul 1 e sul 3 (più lunghe), per strofe e intro.\n"
             "Piena: accordi con l'ottava sopra, basso che sale d'ottava a fine accordo.\n"
             "In crescendo: leggera, poi normale, poi piena lungo il brano."))
         if self.polyphonic:
-            self._add_performance_check(options_row)
-        self._add_swing(options_row)
+            self._add_performance_check()
+        self._add_swing()
         self._registers = part_registers(self.project, exclude_track_name=self.track_name)
         if fit_register(self.range_low, self.range_high, self.polyphonic, self._registers) != \
                 (self.range_low, self.range_high):
             from core.chords import midi_to_token
             low, high = fit_register(self.range_low, self.range_high, self.polyphonic, self._registers)
-            options_row.addSpacing(12)
             self.space_check = QCheckBox(tr("Lascia spazio alle altre parti"))
             self.space_check.setChecked(True)
             notes = {"low": midi_to_token(low), "high": midi_to_token(high)}
             self.space_check.setToolTip(
-                tr("L'accompagnamento sta sopra il basso e sotto la melodia gia' scritti: note da {low} a "
+                tr("L'accompagnamento sta sopra il basso e sotto la melodia già scritti: note da {low} a "
                    "{high} invece di tutta l'estensione dello strumento.", **notes) if self.polyphonic else
-                tr("La melodia sta sopra l'accompagnamento gia' scritto: note da {low} a {high} invece di "
+                tr("La melodia sta sopra l'accompagnamento già scritto: note da {low} a {high} invece di "
                    "tutta l'estensione dello strumento.", **notes))
             self.space_check.toggled.connect(self._regenerate_preview)
-            options_row.addWidget(self.space_check)
+            self._extra("", self.space_check)
         from core.audio_track_notation import audio_tracks_with_clips
         voices = audio_tracks_with_clips(self.project, self.track_name) if not self.polyphonic else []
         if voices:
-            options_row.addSpacing(12)
-            options_row.addWidget(QLabel(tr("Suona nei silenzi di:")))
             self.gaps_combo = QComboBox()
             self.gaps_combo.addItem(tr("nessuna"), None)
             for track in voices:
@@ -1215,34 +1294,31 @@ class MelodyGenerateDialog(_GeneratedTrackDialogBase):
                 "La melodia tace dove canta (o suona) la traccia audio scelta e riempie le sue pause, "
                 "come un fiato che risponde alla voce. Le pause brevi (meno di mezzo secondo) non contano."))
             self.gaps_combo.currentIndexChanged.connect(self._regenerate_preview)
-            options_row.addWidget(self.gaps_combo)
+            self._source_form.addRow(tr("Suona nei silenzi di:"), self.gaps_combo)
         if not self.polyphonic:
-            options_row.addSpacing(12)
             self.repeat_check = QCheckBox(tr("Ritornello riconoscibile"))
             self.repeat_check.setChecked(True)
             self.repeat_check.setToolTip(tr(
                 "Solo per le melodie a frasi: dove la traccia degli accordi ripete una sezione (box con lo "
                 "stesso nome, come due Ritornelli, o con lo stesso contenuto) la melodia torna uguale."))
             self.repeat_check.toggled.connect(self._regenerate_preview)
-            options_row.addWidget(self.repeat_check)
+            self._extra("", self.repeat_check)
         if self.polyphonic:
-            options_row.addSpacing(12)
             self.voice_leading_check = QCheckBox(tr("Rivolti vicini"))
             self.voice_leading_check.setChecked(True)
             self.voice_leading_check.setToolTip(
-                tr("Ogni accordo sceglie il rivolto piu' vicino al precedente (condotta delle voci), "
+                tr("Ogni accordo sceglie il rivolto più vicino al precedente (condotta delle voci), "
                 "come farebbe un pianista, invece di stare sempre in posizione fondamentale "
                 "e saltare da una posizione all'altra."))
             self.voice_leading_check.toggled.connect(self._regenerate_preview)
-            options_row.addWidget(self.voice_leading_check)
-            options_row.addSpacing(12)
+            self._extra("", self.voice_leading_check)
             self.symbols_check = QCheckBox(tr("Accordi come simboli"))
             self.symbols_check.setChecked(True)
             self.symbols_check.setToolTip(
                 tr("Scrive gli accordi come simboli maiuscoli («Am7», «G») invece che come blocchi di note tra parentesi quadre: "
-                "il testo e' piu' corto e si modifica piu' facilmente, l'armonia e' la stessa."))
+                "il testo è più corto e si modifica più facilmente, l'armonia è la stessa."))
             self.symbols_check.toggled.connect(self._regenerate_preview)
-            options_row.addWidget(self.symbols_check)
+            self._extra("", self.symbols_check)
 
 
 class LyricsMelodyDialog(_GeneratedTrackDialogBase):
@@ -1257,34 +1333,34 @@ class LyricsMelodyDialog(_GeneratedTrackDialogBase):
         self.range_low, self.range_high = range_low, range_high
         super().__init__(parent, project, instrument_name, context_label, tr("Melodia dal testo"), track_name)
 
-    def _build_controls(self, controls_row):
-        controls_row.addWidget(QLabel(tr("Accordi da:")))
+    def _empty_message(self) -> str:
+        return tr("Scrivi le parole qui sopra: la melodia si vede qui.")
+
+    def _build_controls(self):
         self.source_combo = QComboBox()
         for name, _text in self.other_tracks:
             self.source_combo.addItem(name)
         self.source_combo.currentIndexChanged.connect(self._regenerate_preview)
-        controls_row.addWidget(self.source_combo)
-        controls_row.addSpacing(12)
-        controls_row.addWidget(QLabel(tr("Ottava:")))
+        self._source_form.addRow(tr("Accordi da:"), self.source_combo)
         self.octave_spin = QSpinBox()
         self.octave_spin.setRange(0, 8)
         self.octave_spin.setValue(self.default_octave)
         self.octave_spin.valueChanged.connect(self._regenerate_preview)
-        controls_row.addWidget(self.octave_spin)
-        add_voice_combo(self, controls_row)
+        self._sound_form.addRow(tr("Ottava:"), self.octave_spin)
+        add_voice_combo(self)
 
-    def _build_options(self, options_row):
+    def _build_options(self):
         from PySide6.QtWidgets import QPlainTextEdit
         self.lyrics_edit = QPlainTextEdit()
         self.lyrics_edit.setPlaceholderText(tr("Le parole, una riga per frase. Per dividere una parola "
                                                "a modo tuo usa i trattini: Ma-ri-a."))
         self.lyrics_edit.setMaximumHeight(110)
         self.lyrics_edit.setToolTip(tr(
-            "Una nota per sillaba, con gli accenti delle parole sui tempi forti; ogni riga e' una frase di due "
-            "battute (quattro se e' lunga). Le sillabe si dividono con le regole dell'italiano e l'accento cade "
-            "sulla penultima, salvo una vocale accentata (citta')."))
+            "Una nota per sillaba, con gli accenti delle parole sui tempi forti; ogni riga è una frase di due "
+            "battute (quattro se è lunga). Le sillabe si dividono con le regole dell'italiano e l'accento cade "
+            "sulla penultima, salvo una vocale accentata (città)."))
         self.lyrics_edit.textChanged.connect(self._regenerate_preview)
-        options_row.addWidget(self.lyrics_edit, 1)
+        self._source_form.addRow(tr("Le parole:"), self.lyrics_edit)
 
     def _generate_text(self, seed=None) -> str:
         from core.lyrics_melody import lyrics_to_melody
@@ -1323,6 +1399,20 @@ class ChordProgressionDialog(_GeneratedTrackDialogBase):
 
     VARIABILITY_ASPECTS = ("notes",)   # nel giro armonico contano solo note e armonia
 
+    def _make_drawing(self):
+        buttons = ChordButtons()
+        buttons.text_edited.connect(self._chord_changed)
+        return buttons
+
+    def _chord_changed(self, text: str):
+        """Un accordo cambiato dai pulsanti: come una correzione fatta a mano nel testo."""
+        self.preview_edit.setPlainText(text)
+        self._draw_result()
+
+    def _draw_result(self, message: str = ""):
+        self.drawing.key = self.key_combo.currentData()
+        super()._draw_result(message)
+
     def __init__(self, parent, project, instrument_name, context_label, default_bars=0, track_name=None,
                  default_key=None):
         """Propone la tonalita' del progetto se impostata, altrimenti
@@ -1333,53 +1423,46 @@ class ChordProgressionDialog(_GeneratedTrackDialogBase):
         self.default_key = next(k for k in KEY_CHOICES if parse_key(k)[:2] == (tonic, mode))
         super().__init__(parent, project, instrument_name, context_label, tr("Genera giro armonico"), track_name)
         self.variability_slider.setToolTip(
-            tr("0% = gli accordi dello stile cosi' come sono. Piu' alta: accordi arricchiti "
+            tr("0% = gli accordi dello stile così come sono. Più alta: accordi arricchiti "
             "(settime, none, sus), dominanti secondarie e II-V verso l'accordo successivo, "
             "sostituti di tritono, IV minore prima della tonica; con la cadenza finale, "
             "cadenze diverse (plagale, iv minore, bVII7...).")
         )
 
-    def _build_controls(self, controls_row):
-        controls_row.addWidget(QLabel(tr("Tonalità:")))
+    def _build_controls(self):
         self.key_combo = QComboBox()
         for key in KEY_CHOICES:
             self.key_combo.addItem(key, key)
         self.key_combo.setCurrentIndex(KEY_CHOICES.index(self.default_key))
         self.key_combo.currentIndexChanged.connect(self._on_key_changed)
-        controls_row.addWidget(self.key_combo)
+        self._source_form.addRow(tr("Tonalità:"), self.key_combo)
 
-        controls_row.addSpacing(12)
-        controls_row.addWidget(QLabel(tr("Stile:")))
         self.style_combo = QComboBox()
         self._fill_styles()
         self.style_combo.currentIndexChanged.connect(self._regenerate_preview)
-        controls_row.addWidget(self.style_combo)
+        self._sound_form.addRow(tr("Stile:"), self.style_combo)
 
-        controls_row.addSpacing(12)
-        controls_row.addWidget(QLabel(tr("Durata di ogni accordo:")))
         self.chord_duration_combo = QComboBox()
         for label, value in CHORD_DURATION_CHOICES:
             self.chord_duration_combo.addItem(label, value)
         self.chord_duration_combo.setCurrentIndex(1)
         self.chord_duration_combo.setToolTip(
             tr("Moltiplica la durata prevista dallo stile (di solito una battuta per accordo; "
-            "nel blues alcuni accordi durano di piu').")
+            "nel blues alcuni accordi durano di più).")
         )
         self.chord_duration_combo.currentIndexChanged.connect(self._regenerate_preview)
-        controls_row.addWidget(self.chord_duration_combo)
+        self._sound_form.addRow(tr("Durata di ogni accordo:"), self.chord_duration_combo)
 
-        controls_row.addSpacing(12)
-        controls_row.addWidget(QLabel(tr("Battute:")))
         self.bars_spin = QSpinBox()
         self.bars_spin.setRange(0, 256)
         self.bars_spin.setSpecialValueText(tr("Giro intero"))
         self.bars_spin.setValue(self.default_bars)
         self.bars_spin.setToolTip(
-            tr("Il giro viene ripetuto finche' non copre queste battute. "
+            tr("Il giro viene ripetuto finché non copre queste battute. "
             "'Giro intero' = il giro una volta sola.")
         )
         self.bars_spin.valueChanged.connect(self._regenerate_preview)
-        controls_row.addWidget(self.bars_spin)
+        self._source_form.addRow(tr("Battute:"), self.bars_spin)
 
     def _fill_styles(self):
         """Riempie la combo degli stili con quelli del modo della tonalita'
@@ -1406,11 +1489,11 @@ class ChordProgressionDialog(_GeneratedTrackDialogBase):
             bar_beats=self.bar_beats, ending=self.ending_check.isChecked(), **self._variation_kwargs(seed),
         )
 
-    def _build_options(self, options_row):
+    def _build_options(self):
         self.ending_check = QCheckBox(tr("Cadenza finale"))
         self.ending_check.setToolTip(
             tr("Chiude il giro sulla tonica: l'ultima battuta diventa l'accordo di tonica, preceduto "
-            "da un accordo di cadenza (V7; con la variabilita' anche plagale, iv minore, bVII7...). "
+            "da un accordo di cadenza (V7; con la variabilità anche plagale, iv minore, bVII7...). "
             "Senza spunta il giro resta aperto, pronto a ripetersi."))
         self.ending_check.toggled.connect(self._regenerate_preview)
-        options_row.addWidget(self.ending_check)
+        self._sound_form.addRow(self.ending_check)

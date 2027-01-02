@@ -10,8 +10,8 @@ import random
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
-    QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFormLayout, QHeaderView, QLabel, QMessageBox, QSpinBox, QTableWidget,
-    QTableWidgetItem, QVBoxLayout,
+    QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFormLayout, QGroupBox, QHBoxLayout, QHeaderView, QMessageBox, QSpinBox,
+    QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
 )
 
 from core.arrange import ArrangeOptions, all_sections, arrange
@@ -19,6 +19,7 @@ from core.i18n import tr
 from core.instruments import get_instrument, list_instrument_names
 from core.rhythm_generate import drum_styles_for_meter, extract_chords_from_track
 
+from .dialog_style import Disclosure, explain
 from .rhythm_generate_dialog import BASS_STYLE_LABELS, COMPING_STYLE_LABELS, DRUM_STYLE_LABELS, project_bar_beats
 
 
@@ -62,10 +63,21 @@ class ArrangeDialog(QDialog):
         self.project = project
         self.tracks = chord_tracks(project)
         layout = QVBoxLayout(self)
-        layout.addWidget(QLabel(tr("Le sezioni sono quelle del brano (i box di tutte le tracce); gli accordi vengono dalla "
-                                   "traccia scelta o, dove li' mancano, da un'altra. L'intensita' viene dal nome della sezione "
-                                   "(Intro, Strofa, Pre-ritornello, Ritornello, Ponte, Finale...).")))
+        layout.addWidget(explain(tr("Suona sezione per sezione, con gli accordi della traccia scelta. L'intensità viene dal nome della sezione."),
+            tr("Le sezioni sono quelle del brano (i box di tutte le tracce); gli accordi vengono dalla "
+               "traccia scelta o, dove lì mancano, da un'altra. L'intensità viene dal nome della sezione "
+               "(Intro, Strofa, Pre-ritornello, Ritornello, Ponte, Finale...).")))
+        columns = QHBoxLayout()
+        layout.addLayout(columns, 1)
+        left = QGroupBox(tr("Brano e strumenti"))
+        side = QVBoxLayout(left)
         form = QFormLayout()
+        form.setVerticalSpacing(8)
+        side.addLayout(form)
+        more_box = QWidget()
+        more = QFormLayout(more_box)
+        more.setContentsMargins(0, 0, 0, 0)
+        more.setVerticalSpacing(8)
         self.source_combo = QComboBox()
         for track in self.tracks:
             self.source_combo.addItem(track.name)
@@ -93,28 +105,30 @@ class ArrangeDialog(QDialog):
         self.comp_combo.setCurrentIndex(1)
         form.addRow(tr("Accompagnamento:"), self.comp_combo)
         self.comp_instrument = QComboBox()
+        self.comp_instrument.setAccessibleName(tr("Strumento dell'accompagnamento"))
         names = [n for n in list_instrument_names() if get_instrument(n).polyphonic and not get_instrument(n).is_percussion]
         self.comp_instrument.addItems(names)
         if "Piano" in names:
             self.comp_instrument.setCurrentText("Piano")
-        form.addRow(tr("Strumento dell'accompagnamento:"), self.comp_instrument)
+        form.addRow(tr("Suonato da:"), self.comp_instrument)
         self.variability_spin = QSpinBox()
         self.variability_spin.setRange(0, 100)
         self.variability_spin.setValue(30)
         self.variability_spin.setSuffix(" %")
-        form.addRow(tr("Variabilita':"), self.variability_spin)
+        form.addRow(tr("Variabilità:"), self.variability_spin)
         self.swing_spin = QSpinBox()
         self.swing_spin.setRange(50, 80)
         self.swing_spin.setValue(50)
+        self.swing_spin.setAccessibleName(tr("Swing (50 = dritto, 66 = terzinato)"))
         self.swing_spin.setToolTip(tr(
             "50 = crome dritte, 66 = terzinato. Basso e accompagnamento suonano le crome in ritardo; la batteria "
-            "resta com'e'."))
-        form.addRow(tr("Swing (50 = dritto, 66 = terzinato):"), self.swing_spin)
+            "resta com'è."))
+        more.addRow(tr("Swing:"), self.swing_spin)
         self.melody_combo = QComboBox()
         self.melody_combo.setToolTip(tr(
             "Nelle battute in cui questa melodia ha molte note l'accompagnamento suona solo sul primo tempo "
-            "e a meta' battuta."))
-        form.addRow(tr("Lascia spazio alla melodia di:"), self.melody_combo)
+            "e a metà battuta."))
+        more.addRow(tr("Lascia spazio alla melodia di:"), self.melody_combo)
         self.modulation_combo = QComboBox()
         for value, label in ((0, tr("nessuna")), (1, tr("ultimo ritornello mezzo tono sopra")),
                              (2, tr("ultimo ritornello un tono sopra"))):
@@ -122,7 +136,7 @@ class ArrangeDialog(QDialog):
         self.modulation_combo.setToolTip(tr(
             "L'ultimo ritornello e le sezioni dopo di lui salgono: si traspongono anche i loro box degli "
             "accordi."))
-        form.addRow(tr("Modulazione:"), self.modulation_combo)
+        more.addRow(tr("Modulazione:"), self.modulation_combo)
         self.ending_check = QCheckBox(tr("Finale con nota lunga e accordo tenuto"))
         self.ending_check.setChecked(True)
         self.ending_check.setToolTip(tr(
@@ -136,36 +150,58 @@ class ArrangeDialog(QDialog):
         self.dynamics_check = QCheckBox(tr("Crescendo di frase"))
         self.dynamics_check.setChecked(True)
         self.dynamics_check.setToolTip(tr(
-            "La dinamica sale lungo ogni frase di quattro battute, con un accento in piu' sul primo "
+            "La dinamica sale lungo ogni frase di quattro battute, con un accento in più sul primo "
             "colpo di ogni ritornello."))
         for check in (self.ending_check, self.rallentando_check, self.dynamics_check):
-            form.addRow("", check)
+            more.addRow(check)
         self.energy_combo = QComboBox()
         self.energy_combo.setAccessibleName(tr("Curva dell'energia"))
         self.energy_combo.addItem(tr("a mano (come nella tabella)"), "")
         for value, label in ((("sale"), tr("sale")), ("picco", tr("sale e poi cala")), ("cala", tr("cala"))):
             self.energy_combo.addItem(label, value)
-        self.energy_combo.setToolTip(tr("Riempie la colonna Intensita' dalle sezioni: dopo si puo' cambiare a mano, una per una. "
+        self.energy_combo.setToolTip(tr("Riempie la colonna Intensità dalle sezioni: dopo si può cambiare a mano, una per una. "
                                         "L'intro e il finale restano come sono."))
         self.energy_combo.currentIndexChanged.connect(self._apply_energy_curve)
-        form.addRow(tr("Curva dell'energia:"), self.energy_combo)
-        layout.addLayout(form)
+        self.more_btn = Disclosure(more_box, [self.swing_spin, self.melody_combo, self.modulation_combo, self.ending_check,
+                                              self.rallentando_check, self.dynamics_check])
+        more_row = QHBoxLayout()
+        side.addLayout(more_row)
+        more_row.addWidget(self.more_btn)
+        more_row.addStretch(1)
+        side.addWidget(more_box)
+        side.addStretch(1)
+        for combo in left.findChildren(QComboBox):             # le voci lunghe non devono stringere la tabella
+            combo.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
+            combo.setMinimumContentsLength(16)
+        columns.addWidget(left, 2)
+
+        right = QGroupBox(tr("Sezioni"))
+        right.setMinimumWidth(590)             # quattro colonne senza tagliare i nomi
+        inside = QVBoxLayout(right)
+        energy = QFormLayout()
+        energy.addRow(tr("Curva dell'energia:"), self.energy_combo)
+        inside.addLayout(energy)
 
         self.table = QTableWidget(0, 4)
         self.table.setAccessibleName(tr("Sezioni del brano"))
-        self.table.setHorizontalHeaderLabels([tr("Sezione"), tr("Battute"), tr("Intensita'"), tr("Accordi")])
+        self.table.setHorizontalHeaderLabels([tr("Sezione"), tr("Battute"), tr("Intensità"), tr("Accordi")])
         self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.Stretch)
+        for column in (1, 2, 3):
+            self.table.horizontalHeader().setSectionResizeMode(column, QHeaderView.ResizeToContents)
         self.table.verticalHeader().setVisible(False)
-        layout.addWidget(self.table, 1)
+        self.table.verticalHeader().setDefaultSectionSize(36)
+        inside.addWidget(self.table, 1)
+        columns.addWidget(right, 3)
 
         self.buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
-        self.buttons.button(QDialogButtonBox.Ok).setText(tr("Arrangia"))
+        self.buttons.button(QDialogButtonBox.Ok).setText(tr("Arrangia il brano"))
         self.buttons.accepted.connect(self.accept)
         self.buttons.rejected.connect(self.reject)
         layout.addWidget(self.buttons)
-        self.resize(620, 520)
+        self.resize(1020, 600)
         self._parts = None
         self._fill_sections()
+        self.more_btn.settle()                 # le melodie si conoscono solo adesso
 
     def _apply_energy_curve(self, *_args):
         """La curva scelta sulle intensita' delle sezioni (verse, ritornelli, ponti...), tranne intro, finale, stop e break."""

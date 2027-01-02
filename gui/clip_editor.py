@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (
 from core import audio_tracks
 from core.i18n import tr
 
+from .listening import ListenButton
 from .theme import dim, text_dim
 
 MIN_VISIBLE_SAMPLES = 64        # zoom massimo: tanti campioni su tutta la larghezza
@@ -193,6 +194,7 @@ class ClipEditorDialog(QDialog):
         layout = QVBoxLayout(self)
 
         tools = QHBoxLayout()
+        layout.addLayout(tools)
         for label, slot, tip in ((tr("Zoom +"), lambda: self.wave.zoom(0.5), tr("Avvicina (anche con la rotella)")),
                                  (tr("Zoom −"), lambda: self.wave.zoom(2.0), tr("Allontana")),
                                  (tr("Tutta"), lambda: self.wave.show_all(), tr("Tutta la clip")),
@@ -201,15 +203,11 @@ class ClipEditorDialog(QDialog):
             button.setToolTip(tip)
             button.clicked.connect(slot)
             tools.addWidget(button)
+        self.zoom_selection_btn = button       # l'ultimo: serve solo con un tratto scelto
         tools.addStretch(1)
-        self.play_btn = QPushButton(tr("▶ Ascolta"))
-        self.play_btn.setToolTip(tr("Ascolta il tratto selezionato (o tutta la clip), con la curva del volume."))
-        self.play_btn.clicked.connect(self._play)
+        self.play_btn = ListenButton(self._play, self._stop, self._is_playing, tip=tr(
+            "Ascolta il tratto selezionato (o tutta la clip), con la curva del volume."))
         tools.addWidget(self.play_btn)
-        stop_btn = QPushButton(tr("■ Stop"))
-        stop_btn.clicked.connect(self._stop)
-        tools.addWidget(stop_btn)
-        layout.addLayout(tools)
 
         self.wave = WaveformView(samples, rate, self)
         self.wave.gain_points = list(clip.gain_points)
@@ -225,6 +223,7 @@ class ClipEditorDialog(QDialog):
         layout.addWidget(self.info)
 
         edits = QHBoxLayout()
+        layout.addLayout(edits)
         self.silence_btn = QPushButton(tr("Silenzia il tratto"))
         self.silence_btn.clicked.connect(lambda: self._apply(None))
         self.attenuate_btn = QPushButton(tr("Attenua il tratto..."))
@@ -233,7 +232,7 @@ class ClipEditorDialog(QDialog):
         self.restore_btn.clicked.connect(self._restore)
         self.split_btn = QPushButton(tr("Dividi ai bordi del tratto"))
         self.split_btn.setToolTip(tr("Divide la clip all'inizio e alla fine del tratto (o nel punto scelto): "
-                                     "il tratto diventa una clip a se', da spostare o eliminare."))
+                                     "il tratto diventa una clip a sé, da spostare o eliminare."))
         self.split_btn.clicked.connect(self._split)
         for button in (self.silence_btn, self.attenuate_btn, self.restore_btn, self.split_btn):
             edits.addWidget(button)
@@ -241,7 +240,6 @@ class ClipEditorDialog(QDialog):
         close_btn = QPushButton(tr("Chiudi"))
         close_btn.clicked.connect(self.accept)
         edits.addWidget(close_btn)
-        layout.addLayout(edits)
         self.resize(1000, 420)
         self._sync_scroll()
         self._on_selection()
@@ -274,9 +272,9 @@ class ClipEditorDialog(QDialog):
     def _on_selection(self):
         sel = self.wave.selection
         has = sel is not None and sel[1] - sel[0] > 0
-        for button in (self.silence_btn, self.attenuate_btn, self.restore_btn):
+        for button in (self.silence_btn, self.attenuate_btn, self.restore_btn, self.split_btn, self.zoom_selection_btn):
             button.setEnabled(has)
-        self.split_btn.setEnabled(has)
+            button.setVisible(has)             # senza un tratto scelto non c'e' niente da fare: resta la frase qui sopra
         if has:
             a, b = sel
             self.info.setText(tr("Selezione: da {a:.3f} a {b:.3f} s ({d:.3f} s)", a=a, b=b, d=b - a))
@@ -315,7 +313,7 @@ class ClipEditorDialog(QDialog):
         start_s = seconds_for_beats(tempo_map, self.clip.start_beat)
         cuts = [t for t in (b, a) if audio_tracks.MIN_CLIP_SECONDS < t < self.wave.total - audio_tracks.MIN_CLIP_SECONDS]
         if not cuts:
-            QMessageBox.information(self, tr("Dividi"), tr("Il tratto copre tutta la clip: non c'e' niente da dividere."))
+            QMessageBox.information(self, tr("Dividi"), tr("Il tratto copre tutta la clip: non c'è niente da dividere."))
             return
         track = self.view.host.project.get_track(self.track_name)
         for t in cuts:                       # prima la fine: la clip resta la prima parte
@@ -340,7 +338,8 @@ class ClipEditorDialog(QDialog):
             samples = np.repeat(samples.reshape(-1, 1), 2, axis=1)
         if self._rate != audio_tracks.AUDIO_SAMPLE_RATE:
             samples = resample(samples, self._rate, audio_tracks.AUDIO_SAMPLE_RATE)
-        engine = getattr(self.view, "_preview_engine", None) or self._engine()
+        self._stop()
+        engine = self._engine()
         if not engine.play_buffer(samples[:, :2].astype(np.float32), audio_tracks.AUDIO_SAMPLE_RATE):
             QMessageBox.information(self, tr("Ascolta"), tr("L'ascolto richiede la riproduzione diretta "
                                                             "(libreria sounddevice)."))
@@ -355,6 +354,10 @@ class ClipEditorDialog(QDialog):
         engine = getattr(self, "_own_engine", None)
         if engine is not None:
             engine.stop()
+
+    def _is_playing(self) -> bool:
+        engine = getattr(self, "_own_engine", None)
+        return engine is not None and engine.is_playing()
 
     def done(self, result):
         self._stop()

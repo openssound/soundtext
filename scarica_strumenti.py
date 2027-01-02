@@ -444,11 +444,11 @@ def voci_elenco() -> list:
                ("lv2", tr("solo Linux: plugin LV2 gratuiti nella cartella LV2 dell'utente: {}",
                           ", ".join(nome for nome, *_r in PLUGIN_LV2))),
                ("lilv", tr("solo Linux: la libreria lilv per usare i plugin LV2 (apt, chiede la password)")),
-               ("libreria", tr("motore SFZ sfizioso per lo strumento SFZ interno (gia' compilato, pochi MB)")
+               ("libreria", tr("motore SFZ sfizioso per lo strumento SFZ interno (già compilato, pochi MB)")
                 if libreria_precompilata() else
                 tr("motore SFZ sfizioso per lo strumento SFZ interno (compilato, ~5 min)")),
                ("strumenti-compilazione", tr("git, cmake e il compilatore che servono a 'libreria'")),
-               ("nam-plugin", tr("plugin LV2 Neural Amp Modeler {}: profili NAM 4-6 volte piu' "
+               ("nam-plugin", tr("plugin LV2 Neural Amp Modeler {}: profili NAM 4-6 volte più "
                                  "veloci (Linux e Windows x64, ~2 MB)", NAM_PLUGIN_VERSION)),
                ("tutto", tr("tutti i gruppi SFZ (esclusi gli extra_*)"))])
 
@@ -524,7 +524,7 @@ def scarica_file(url: str, dest: Path, tentativi: int = 3, silenzioso: bool = Fa
         digest = _sha256_file(Path(dest))
         if digest != atteso:
             Path(dest).unlink(missing_ok=True)
-            raise Errore(tr("il file scaricato non e' quello atteso (SHA-256 {}...): non lo installo", digest[:12]))
+            raise Errore(tr("il file scaricato non è quello atteso (SHA-256 {}...): non lo installo", digest[:12]))
 
 
 def _sha256_file(path: Path) -> str:
@@ -730,7 +730,7 @@ def estrai_scaricato(file: Path, cartella: Path):
         if not _archivio_guasto(file, e):
             raise
         file.unlink()
-        raise Errore(tr("l'archivio {} e' rovinato: l'ho cancellato, rilancia per scaricarlo di nuovo", file.name)) from e
+        raise Errore(tr("l'archivio {} è rovinato: l'ho cancellato, rilancia per scaricarlo di nuovo", file.name)) from e
 
 
 def estrai_deb(file: Path, cartella: Path):
@@ -850,7 +850,7 @@ def scarica(voce):
     if (cartella / ".completo").exists():
         if nome.startswith("vsco-"):
             ritocca_vsco(cartella)          # le correzioni arrivate dopo il download
-        print(f"== {nome}: " + tr("gia' presente, salto"))
+        print(f"== {nome}: " + tr("già presente, salto"))
         return
     print(f"== {nome}: {tr_descrizione(desc)}")
     download = DEST / "_download"
@@ -1176,10 +1176,10 @@ def asset_github(repo: str, release: str, modello: str) -> str:
             url.nome = asset["name"]
             if fissato:
                 if asset["name"] not in fissato["sha256"]:
-                    raise Errore(tr("il file {} non e' fra quelli verificati: non lo scarico (aggiorna i riferimenti)", asset["name"]))
+                    raise Errore(tr("il file {} non è fra quelli verificati: non lo scarico (aggiorna i riferimenti)", asset["name"]))
                 url.sha256 = fissato["sha256"][asset["name"]]
                 if not url.sha256:                      # release vecchia senza «digest»: da fissare con --calcola
-                    print("   " + tr("attenzione: lo SHA-256 di {} non e' ancora fissato", asset["name"]))
+                    print("   " + tr("attenzione: lo SHA-256 di {} non è ancora fissato", asset["name"]))
             elif (asset.get("digest") or "").startswith("sha256:"):
                 url.sha256 = asset["digest"][7:]        # un repository scelto dall'utente: almeno l'impronta che da' GitHub
             return url
@@ -1248,7 +1248,7 @@ def host_linux():
             print("== " + tr("Scarico Surge XT (sintetizzatore VST3/LV2, dal GitHub ufficiale)"))
             url = asset_github(SURGE_REPO, "latest", SURGE_DEB)
             if not getattr(url, "sha256", ""):
-                raise Errore(tr("il file {} non e' fra quelli verificati: non lo scarico (aggiorna i riferimenti)",
+                raise Errore(tr("il file {} non è fra quelli verificati: non lo scarico (aggiorna i riferimenti)",
                                 os.path.basename(url)))
             scarica_file(url, tmp / "surge-xt.deb")
             pacchetti.append(tmp / "surge-xt.deb")
@@ -1268,7 +1268,7 @@ def host_windows_macos():
         tmp = Path(tmp)
         print("== 7-Zip (" + tr("per gli strumenti in .7z") + ")")
         if programma_7z():
-            print("   " + tr("gia' presente"))
+            print("   " + tr("già presente"))
         elif SISTEMA == "windows" and shutil.which("winget"):
             _esegui(["winget", "install", "--id", "7zip.7zip", "-e", "--accept-source-agreements"])
         elif SISTEMA == "macos" and shutil.which("brew"):
@@ -1325,7 +1325,7 @@ PLUGIN_VST3 = [
     ("OB-Xf", "sintetizzatore analogico stile Oberheim OB-X (GPL-3.0)", "surge-synthesizer/OB-Xf", "latest",
      {"linux-x86_64": r"ob-xf-Linux-v[\d.]+\.zip", "windows": r"ob-xf-Windows-v[\d.]+\.zip",
       "macos": r"ob-xf-macOS-v[\d.]+\.dmg"}),
-    ("Wolf Shaper", "waveshaper e distorsione (GPL-3.0; su Linux e' fra i plugin LV2)", "pdesaulniers/wolf-shaper",
+    ("Wolf Shaper", "waveshaper e distorsione (GPL-3.0; su Linux è fra i plugin LV2)", "pdesaulniers/wolf-shaper",
      "latest",
      {"windows": r"wolf-shaper-v[\d.]+\+\d+-windows-x64\.zip", "macos": r"wolf-shaper-v[\d.]+-macos-universal\.zip"}),
     # I plugin Chow per Windows esistono solo come installer .exe: lo si
@@ -1340,7 +1340,7 @@ PLUGIN_VST3 = [
     # Amplificatori per chitarra a reti neurali. AIDA-X ha un modello e una cassa
     # gia' dentro e ne carica altri dalla sua finestra; i due di GuitarML su Linux esistono solo
     # come pacchetto .deb, che si apre senza installarlo (vedi estrai_deb)
-    ("AIDA-X", "amplificatore per chitarra a modelli neurali, con un amplificatore e una cassa gia' dentro (GPL-3.0)",
+    ("AIDA-X", "amplificatore per chitarra a modelli neurali, con un amplificatore e una cassa già dentro (GPL-3.0)",
      "AidaDSP/AIDA-X", "latest",
      {"linux-x86_64": r"AIDA-X-[\d.]+-linux-x86_64\.tar\.xz", "linux-aarch64": r"AIDA-X-[\d.]+-linux-arm64\.tar\.xz",
       "windows": r"AIDA-X-[\d.]+-win64\.zip", "macos": r"AIDA-X-[\d.]+-macos-universal-[\d.]+\.dmg"}),
@@ -1416,7 +1416,7 @@ def installa_plugin_vst3() -> list:
     for nome, desc, repo, release, modelli in PLUGIN_VST3:
         modello = modelli.get(chiave_sistema())
         if modello is None:
-            print(f"== {nome}: " + tr("non c'e' una versione per questo sistema, salto"))
+            print(f"== {nome}: " + tr("non c'è una versione per questo sistema, salto"))
             continue
         print(f"== {nome} ({tr(desc)}), " + tr("nella cartella VST3 dell'utente"))
         try:
@@ -1499,7 +1499,7 @@ def installa_lilv():
     if SISTEMA != "linux":
         raise Errore(tr("i plugin LV2 si usano solo su Linux"))
     if lilv_presente():
-        print("== lilv: " + tr("gia' presente"))
+        print("== lilv: " + tr("già presente"))
         return
     if not shutil.which("apt-get"):
         raise Errore(tr("installa la libreria lilv con il gestore di pacchetti del sistema (pacchetto lilv)"))
@@ -1519,7 +1519,7 @@ def _installa_plugin(elenco: list, dest: Path, estensione: str, dove: str) -> li
     for nome, desc, repo, release, modelli in elenco:
         modello = modelli.get(chiave_sistema())
         if modello is None:
-            print(f"== {nome}: " + tr("non c'e' una versione per questo sistema, salto"))
+            print(f"== {nome}: " + tr("non c'è una versione per questo sistema, salto"))
             continue
         print(f"== {nome} ({tr(desc)}), " + dove)
         try:
@@ -1669,7 +1669,7 @@ def installa_strumenti_compilazione():
     winget su Windows, l'installer di Xcode su macOS."""
     manca = strumenti_compilazione_mancanti()
     if not manca:
-        print("== " + tr("strumenti per compilare: gia' presenti"))
+        print("== " + tr("strumenti per compilare: già presenti"))
         return
     motivo = motivo_installazione_impossibile()
     if motivo:
@@ -1689,7 +1689,7 @@ def installa_strumenti_compilazione():
             if cartella:
                 os.environ["PATH"] = cartella + os.pathsep + os.environ.get("PATH", "")
         if not visual_studio():
-            print("   Visual Studio Build Tools: " + tr("qualche GB, puo' volerci piu' di mezz'ora"))
+            print("   Visual Studio Build Tools: " + tr("qualche GB, può volerci più di mezz'ora"))
             _esegui(["winget", "install", "--id", "Microsoft.VisualStudio.2022.BuildTools", "-e", *accordi,
                      "--override", "--passive --wait --add Microsoft.VisualStudio.Workload.VCTools "
                      "--includeRecommended"])
@@ -1700,7 +1700,7 @@ def installa_strumenti_compilazione():
         while subprocess.run(["xcode-select", "-p"], capture_output=True).returncode != 0:
             if time.monotonic() > fine:
                 raise Errore(tr("gli strumenti di Xcode non risultano installati dopo un'ora: rilancia quando "
-                                "l'installazione e' finita"))
+                                "l'installazione è finita"))
             time.sleep(10)
     rimasti = strumenti_compilazione_mancanti()
     if rimasti:
@@ -1722,13 +1722,13 @@ def installa_plugin_nam():
     dest = user_lv2_dir() / NAM_PLUGIN_DIR
     stamp = dest / "soundtext.versione"
     if stamp.exists() and stamp.read_text().strip() == NAM_PLUGIN_VERSION:
-        print("== nam-plugin: " + tr("Neural Amp Modeler {} gia' installato in {}, salto", NAM_PLUGIN_VERSION, dest))
+        print("== nam-plugin: " + tr("Neural Amp Modeler {} già installato in {}, salto", NAM_PLUGIN_VERSION, dest))
         return
     import platform as _platform
     voce = NAM_PLUGIN_FILES.get(SISTEMA)
     if voce is None or _platform.machine().lower() not in ("x86_64", "amd64"):
-        print("== nam-plugin: " + tr("non c'e' una versione pronta per questo sistema ({}, {}): SoundText continua "
-                                     "a calcolare i profili NAM da se', piu' lentamente", SISTEMA, _platform.machine()))
+        print("== nam-plugin: " + tr("non c'è una versione pronta per questo sistema ({}, {}): SoundText continua "
+                                     "a calcolare i profili NAM da sé, più lentamente", SISTEMA, _platform.machine()))
         return
     nome, sha = voce
     print(f"== nam-plugin: Neural Amp Modeler {NAM_PLUGIN_VERSION} (LV2, GPL-3.0)")
@@ -1739,7 +1739,7 @@ def installa_plugin_nam():
     digest = hashlib.sha256(file.read_bytes()).hexdigest()
     if digest != sha:
         file.unlink()
-        raise Errore(tr("il file scaricato non e' quello atteso (SHA-256 {}...): non lo installo", digest[:12]))
+        raise Errore(tr("il file scaricato non è quello atteso (SHA-256 {}...): non lo installo", digest[:12]))
     appoggio = Path(tempfile.mkdtemp(prefix="nam-lv2-"))
     try:
         estrai(file, appoggio)
@@ -1795,10 +1795,10 @@ def scarica_libreria_precompilata(dest: Path) -> bool:
     e allora si puo' compilare. Uno SHA-256 diverso ferma tutto (Errore)."""
     voce = libreria_precompilata()
     if voce is None:
-        print("   " + tr("non c'e' una versione gia' compilata per questo sistema ({}, {})", SISTEMA, architettura()))
+        print("   " + tr("non c'è una versione già compilata per questo sistema ({}, {})", SISTEMA, architettura()))
         return False
     nome, sha = voce
-    print("== libreria: " + tr("scarico sfizioso {} gia' compilato", SFIZIOSO_COMMIT[:7]))
+    print("== libreria: " + tr("scarico sfizioso {} già compilato", SFIZIOSO_COMMIT[:7]))
     appoggio = Path(tempfile.mkdtemp(prefix="libsfizz-"))
     try:
         file = appoggio / nome
@@ -1806,10 +1806,10 @@ def scarica_libreria_precompilata(dest: Path) -> bool:
         import hashlib
         digest = hashlib.sha256(file.read_bytes()).hexdigest()
         if digest != sha:
-            raise Errore(tr("il file scaricato non e' quello atteso (SHA-256 {}...): non lo installo", digest[:12]))
+            raise Errore(tr("il file scaricato non è quello atteso (SHA-256 {}...): non lo installo", digest[:12]))
         problema = installa_e_prova(file, dest / LIB_FILE)
         if problema:
-            print("   " + tr("la libreria gia' compilata non si carica su questo sistema ({})", problema))
+            print("   " + tr("la libreria già compilata non si carica su questo sistema ({})", problema))
             return False
     finally:
         _rimuovi(appoggio)
@@ -1822,17 +1822,17 @@ def installa_libreria(compila: bool = False, cartella: Path | None = None):
     Con 'cartella' (le build degli installer) solo quello gia' compilato, li'."""
     if cartella is not None:
         if libreria_precompilata() is None:
-            print("== libreria: " + tr("non c'e' una versione gia' compilata per questo sistema ({}, {})",
+            print("== libreria: " + tr("non c'è una versione già compilata per questo sistema ({}, {})",
                                        SISTEMA, architettura()))
         elif not scarica_libreria_precompilata(cartella):
-            raise Errore(tr("la libreria gia' compilata non si carica su questo sistema"))
+            raise Errore(tr("la libreria già compilata non si carica su questo sistema"))
         else:
             print(f"   -> {cartella / LIB_FILE}")
         return
     lib_dir = user_lib_dir()
     stamp = lib_dir / "sfizioso.commit"
     if (lib_dir / LIB_FILE).exists() and stamp.exists() and stamp.read_text().strip() == SFIZIOSO_COMMIT:
-        print("== libreria: " + tr("sfizioso {} gia' installato in {}, salto", SFIZIOSO_COMMIT[:7], lib_dir))
+        print("== libreria: " + tr("sfizioso {} già installato in {}, salto", SFIZIOSO_COMMIT[:7], lib_dir))
         return
     if not compila:
         if scarica_libreria_precompilata(lib_dir):
@@ -1856,7 +1856,7 @@ def compila_libreria(lib_dir: Path, stamp: Path):
     try:
         cmake, generatore = shutil.which("cmake"), []
         if not cmake:
-            print("   " + tr("cmake non c'e': lo prendo da pip in un ambiente temporaneo"))
+            print("   " + tr("cmake non c'è: lo prendo da pip in un ambiente temporaneo"))
             subprocess.run([sys.executable, "-m", "venv", str(tmp / "venv")], check=True)
             bindir = tmp / "venv" / ("Scripts" if SISTEMA == "windows" else "bin")
             pacchetti = ["cmake"] if SISTEMA == "windows" else ["cmake", "ninja"]
@@ -1901,7 +1901,7 @@ def main(argv) -> int:
             import py7zr  # noqa: F401
         except ImportError:
             if not in_flatpak():
-                print(tr("Attenzione: manca 7-Zip, servira' per gli strumenti in .7z (esegui prima: {} host)",
+                print(tr("Attenzione: manca 7-Zip, servirà per gli strumenti in .7z (esegui prima: {} host)",
                          comando_script()))
     compila = "--compila" in argv
     argv = [arg for arg in argv if arg != "--compila"]

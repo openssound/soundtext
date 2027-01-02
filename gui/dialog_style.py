@@ -10,9 +10,12 @@ Cosi' una finestra nuova ha gia' l'aspetto delle altre senza scrivere niente.
 
 from PySide6.QtCore import QEvent, QObject, Qt
 from PySide6.QtWidgets import (
-    QColorDialog, QDialog, QDialogButtonBox, QFileDialog, QFormLayout, QHBoxLayout,
-    QMessageBox, QStyle,
+    QAbstractButton, QColorDialog, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QFormLayout, QHBoxLayout,
+    QLabel, QLineEdit, QMessageBox, QPushButton, QStyle,
 )
+
+from core.i18n import tr
+from .theme import dim
 
 MARGIN = 16
 SPACING = 10
@@ -27,6 +30,58 @@ def primary(button, on: bool = True):
         button.style().polish(button)
         button.updateGeometry()
     return button
+
+
+def explain(text: str, more: str = "") -> QLabel:
+    """La frase in cima a una finestra (o sotto un controllo): breve, in grigio; il resto, se serve, nel suggerimento."""
+    label = dim(QLabel(text))
+    label.setWordWrap(True)
+    label.setToolTip(more)
+    return label
+
+
+def value_of(field):
+    """Il valore di un controllo, per sapere se e' cambiato."""
+    return (field.isChecked() if isinstance(field, QAbstractButton) else field.currentIndex() if isinstance(field, QComboBox)
+            else field.text() if isinstance(field, QLineEdit) else field.value())
+
+
+class Disclosure(QPushButton):
+    """«Altre regolazioni»: apre e chiude 'panel', con le scelte che servono di rado. Anche da chiuso dice quante ne sono
+    cambiate: 'fields' sono i suoi controlli, 'ignore'(controllo) ritorna True per quelli da non contare adesso."""
+
+    def __init__(self, panel, fields, name: str = "", opened: bool = False, ignore=None):
+        super().__init__()
+        self.panel, self.fields, self._name, self._ignore = panel, fields, name or tr("Altre regolazioni"), ignore
+        self._usual = []
+        self.setCheckable(True)
+        self.setAutoDefault(False)
+        self.setProperty("disclosure", True)
+        self.setChecked(opened)
+        self.toggled.connect(self._show_panel)
+        for field in fields:
+            (field.toggled if isinstance(field, QAbstractButton) else field.currentIndexChanged if isinstance(field, QComboBox)
+             else field.textChanged if isinstance(field, QLineEdit) else field.valueChanged).connect(self.refresh)
+        self.settle()
+
+    def settle(self, *only):
+        """I valori di adesso sono quelli di partenza: di tutti i controlli, o solo di 'only'."""
+        self._usual = [value_of(field) if not only or field in only else usual
+                       for field, usual in zip(self.fields, self._usual or self.fields)]
+        self._show_panel()
+
+    def changed(self) -> int:
+        return sum(value_of(field) != usual for field, usual in zip(self.fields, self._usual)
+                   if not (self._ignore and self._ignore(field)))
+
+    def _show_panel(self, *_args):
+        self.panel.setVisible(self.isChecked())
+        self.refresh()
+
+    def refresh(self, *_args):
+        n = self.changed()
+        count = "" if not n else " · " + (tr("1 cambiata") if n == 1 else tr("{n} cambiate", n=n))
+        self.setText(self._name + count + (" ▾" if self.isChecked() else " ▸"))
 
 
 def _roomy(dialog):

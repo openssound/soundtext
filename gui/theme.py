@@ -286,6 +286,12 @@ QDialogButtonBox {{
     dialogbuttonbox-buttons-have-icons: 0;
 }}
 
+QTabWidget::pane {{
+    background-color: {BG_PANEL};
+    border: 1px solid {BORDER};
+    border-radius: 8px;
+    top: 6px;
+}}
 QTabBar {{
     qproperty-drawBase: 0;
 }}
@@ -342,7 +348,7 @@ QComboBox {{
     color: {TEXT};
     border: 1px solid {BORDER};
     border-radius: 5px;
-    padding: 4px 1px 4px 8px;
+    padding: 4px 6px 4px 8px;
 }}
 QComboBox:hover {{
     border-color: {ACCENT_DIM};
@@ -528,6 +534,22 @@ QScrollBar::handle:vertical:hover {{
 }}
 QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{
     height: 0;
+}}
+QScrollBar:horizontal {{
+    background: {BG_BASE};
+    height: 11px;
+    margin: 0;
+}}
+QScrollBar::handle:horizontal {{
+    background: {BORDER};
+    border-radius: 5px;
+    min-width: 24px;
+}}
+QScrollBar::handle:horizontal:hover {{
+    background: {ACCENT_DIM};
+}}
+QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal {{
+    width: 0;
 }}
 
 QListWidget {{

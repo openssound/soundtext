@@ -162,8 +162,8 @@ def transposed_song(project: Project, semitones: int) -> Project:
                 for clip in track.audio_clips:
                     clip.transpose = max(-AUDIO_LIMIT, min(AUDIO_LIMIT, round(clip.transpose + semitones, 3)))
             return trial
-    raise ValueError(tr("Non si puo' spostare il brano di {n} semitoni senza cambiare le note: qualcuna esce "
-                        "dall'estensione MIDI o da un pattern che non si puo' riscrivere.", n=f"{semitones:+d}"))
+    raise ValueError(tr("Non si può spostare il brano di {n} semitoni senza cambiare le note: qualcuna esce "
+                        "dall'estensione MIDI o da un pattern che non si può riscrivere.", n=f"{semitones:+d}"))
 
 
 def apply_transposition(project: Project, trial: Project) -> None:

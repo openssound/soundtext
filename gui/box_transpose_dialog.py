@@ -13,42 +13,53 @@ from PySide6.QtWidgets import (
 )
 
 from core.accidental_style import styled
+from core.instruments import get_instrument
 from core.notation import PitchRewriter, rewrite_tokens, validate_track_text
 from . import text_zoom
+from .dialog_style import explain
 from .highlighter import NotationHighlighter
+from .note_drawing import NoteCanvas
 from core.i18n import tr
 
 
 class BoxTransposeDialog(QDialog):
-    def __init__(self, parent, original_text: str, patterns, default_octave: int):
+    def __init__(self, parent, original_text: str, patterns, default_octave: int, instrument=None, bar_beats: float = 4.0):
+        """instrument e bar_beats: lo strumento della traccia e i quarti per battuta, per disegnare le note."""
         super().__init__(parent)
         self.original_text = original_text
         self.patterns = patterns
         self.default_octave = default_octave
+        self.instrument, self.bar_beats = instrument or get_instrument("Piano"), bar_beats
         self.setWindowTitle(tr("Trasponi box"))
-        self.resize(520, 380)
+        self.resize(560, 420)
 
         layout = QVBoxLayout(self)
 
+        layout.addWidget(explain(tr("Sposta tutte le note del box: 12 semitoni sono un'ottava.")))
         controls_row = QHBoxLayout()
-        controls_row.addWidget(QLabel(tr("Semitoni:")))
+        layout.addLayout(controls_row)
+        semitones_label = QLabel(tr("Semitoni:"))
+        controls_row.addWidget(semitones_label)
         self.semitones_spin = QSpinBox()
         self.semitones_spin.setRange(-48, 48)
         self.semitones_spin.setValue(0)
         self.semitones_spin.valueChanged.connect(self._regenerate_preview)
+        semitones_label.setBuddy(self.semitones_spin)
         controls_row.addWidget(self.semitones_spin)
         controls_row.addStretch(1)
-        layout.addLayout(controls_row)
 
-        layout.addWidget(QLabel(tr("Anteprima:")))
+        self.canvas = NoteCanvas()
+        layout.addWidget(self.canvas, 2)
         self.preview_edit = QPlainTextEdit()
         self.preview_edit.setFont(QFont("Monospace", 10))
         self.preview_edit.setReadOnly(True)
         text_zoom.enable(self.preview_edit)
         self._highlighter = NotationHighlighter(self.preview_edit.document())
-        layout.addWidget(self.preview_edit)
+        self.preview_edit.setAccessibleName(tr("Il testo trasposto"))
+        layout.addWidget(self.preview_edit, 1)
 
         self.button_box = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        self.button_box.button(QDialogButtonBox.Ok).setText(tr("Trasponi"))
         self.button_box.accepted.connect(self.accept)
         self.button_box.rejected.connect(self.reject)
         layout.addWidget(self.button_box)
@@ -60,6 +71,8 @@ class BoxTransposeDialog(QDialog):
         # un trasportatore per testo: tiene il filo del modo relativo e della tonalita'
         text = rewrite_tokens(self.original_text, PitchRewriter(semitones, self.default_octave))
         self.preview_edit.setPlainText(text)
+        self.canvas.show_text(text, self.patterns, self.instrument, self.bar_beats,
+                              "" if text.strip() else tr("Il box è vuoto: non c'è niente da trasporre."))
 
     def accept(self):
         text = self.preview_edit.toPlainText()

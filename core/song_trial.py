@@ -265,7 +265,7 @@ def _read_sections(project: Project) -> List[Section]:
                 end = max(end, ev.start + ev.duration)
     end = BAR * math.ceil(end / BAR - 0.01)
     if end <= 0:
-        raise TrialError(tr("Il brano non ha note: non c'e' niente su cui provare."))
+        raise TrialError(tr("Il brano non ha note: non c'è niente su cui provare."))
     starts = []
     for beat, name in song_sections(project):
         beat = BAR * round(beat / BAR)                     # un box che entra in levare appartiene alla battuta dopo
@@ -551,7 +551,7 @@ def material_from_notes(notes: List[Note], name: str, instrument: InstrumentProf
     elif not notes:
         problem = tr("Non ci sono note.")
     elif kind == RIFF and length > MAX_RIFF_BARS:
-        problem = tr("Un riff puo' durare al massimo 8 battute.")
+        problem = tr("Un riff può durare al massimo 8 battute.")
     elif kind == MELODY:
         if _same_time(notes) > 0.5:
             problem = tr("Qui ci sono accordi, non una melodia.")
@@ -665,7 +665,7 @@ def open_song(path: str) -> Project:
             project.name = os.path.splitext(os.path.basename(path))[0]
         return project
     except Exception as e:
-        raise TrialError(tr("Non riesco a leggere questo file: forse e' rovinato.")) from e
+        raise TrialError(tr("Non riesco a leggere questo file: forse è rovinato.")) from e
 
 
 def open_material_file(path: str) -> MaterialFile:
@@ -690,7 +690,7 @@ def open_material_file(path: str) -> MaterialFile:
             parts.append(FilePart("%" + material.name, material.notes, material.bars, material.instrument, not material.notes, True,
                                   material.hits))
     except Exception as e:
-        raise TrialError(tr("Non riesco a leggere questo file: forse e' rovinato.")) from e
+        raise TrialError(tr("Non riesco a leggere questo file: forse è rovinato.")) from e
     if not parts:
         raise TrialError(tr("In questo file non ci sono note."))
     _check_meter(project)

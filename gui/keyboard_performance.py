@@ -94,6 +94,7 @@ class KeyboardPerformanceMixin:
         core.audio_quantize per le note simultanee)."""
         if self.instr.is_percussion:
             names = self._current_sounding_percussion()
+            self.pads_widget.set_active(names)
             self.now_playing_label.setText(
                 " " if not names else names[0] if len(names) == 1 else "[" + " ".join(names) + "]"
             )
