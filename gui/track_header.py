@@ -71,8 +71,8 @@ class TrackHeaderWidget(QFrame):
         outer.setContentsMargins(7, 6, 2, 6)     # stretti: a destra c'e' il vu-meter
         outer.setSpacing(4)
         left = QVBoxLayout()
-        left.setSpacing(4)
         outer.addLayout(left, 1)
+        left.setSpacing(4)
 
         # Nome e strumento, ciascuno sulla sua riga, accorciati con "…" se
         # non ci stanno (vedi _set_elided): la colonna e' piu' stretta
@@ -83,14 +83,15 @@ class TrackHeaderWidget(QFrame):
         for label in (self.name_label, self.instr_label):
             label.setMinimumWidth(1)
         top = QVBoxLayout()
+        left.addLayout(top)
         top.setSpacing(0)
         top.addWidget(self.name_label)
         top.addWidget(self.instr_label)
-        left.addLayout(top)
 
         # Pulsanti un po' stretti: con ●, FX e ⋯ (tracce audio) devono
         # stare a sinistra delle manopole senza allargare la testata.
         row = QHBoxLayout()
+        left.addLayout(row)
         row.setSpacing(2)
         self.mute_btn = self._small_button("M", tr("Muta questa traccia"))
         self.mute_btn.setObjectName("muteBtn")
@@ -127,7 +128,6 @@ class TrackHeaderWidget(QFrame):
         self.menu_btn.setAccessibleName(tr("Altre azioni sulla traccia"))
         self.menu_btn.clicked.connect(self._open_menu)
         row.addWidget(self.menu_btn)
-        left.addLayout(row)
 
         self.vol_knob = Knob("Vol", 0, 200, 100)
         self.vol_knob.setAccessibleName(tr("Volume"))

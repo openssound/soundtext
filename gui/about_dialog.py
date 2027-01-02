@@ -33,6 +33,7 @@ class AboutDialog(QDialog):
         layout.setSpacing(10)
 
         header = QHBoxLayout()
+        layout.addLayout(header)     # subito: riempita fuori dalla finestra manda in crash il garbage collector (PySide6)
         if os.path.exists(ICON_PATH):
             icon_label = QLabel()
             icon_label.setPixmap(QPixmap(ICON_PATH).scaled(
@@ -40,6 +41,7 @@ class AboutDialog(QDialog):
             header.addWidget(icon_label)
 
         title_box = QVBoxLayout()
+        header.addLayout(title_box)
         name_label = QLabel(APP_NAME)
         name_label.setStyleSheet("font-size: 20px; font-weight: bold;")
         title_box.addWidget(name_label)
@@ -52,9 +54,7 @@ class AboutDialog(QDialog):
             build_label.setStyleSheet("color: #999999;")
             build_label.setTextInteractionFlags(Qt.TextSelectableByMouse)
             title_box.addWidget(build_label)
-        header.addLayout(title_box)
         header.addStretch(1)
-        layout.addLayout(header)
 
         description = QLabel(
             tr("Notazione testuale semplificata per comporre ed eseguire musica: "

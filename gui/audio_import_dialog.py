@@ -195,6 +195,7 @@ class AudioImportDialog(QDialog):
         # tempo / metrica / metronomo (per registrare a tempo; il tempo serve
         # anche alla conversione)
         tempo_row = QHBoxLayout()
+        audio_layout.addLayout(tempo_row)
         tempo_row.addWidget(QLabel(tr("Tempo (BPM):")))
         self.tempo_spin = QSpinBox()
         self.tempo_spin.setRange(20, 300)
@@ -222,13 +223,13 @@ class AudioImportDialog(QDialog):
         self.metronome_checkbox.toggled.connect(self._on_metronome_toggled)
         tempo_row.addWidget(self.metronome_checkbox)
         tempo_row.addStretch(1)
-        audio_layout.addLayout(tempo_row)
         layout.addWidget(audio_box)
 
         # ================= 1. Cosa riconoscere: modalita' e solo le sue opzioni
         mode_box = QGroupBox(tr("1. Cosa riconoscere"))
         mode_layout = QVBoxLayout(mode_box)
         mode_row = QHBoxLayout()
+        mode_layout.addLayout(mode_row)
         mode_row.setSpacing(0)
         self.melodic_radio = QPushButton(tr("Melodia"))
         self.perc_radio = QPushButton(tr("Percussioni"))
@@ -245,12 +246,12 @@ class AudioImportDialog(QDialog):
             self.perc_radio.setChecked(True)
         else:
             self.melodic_radio.setChecked(True)
-        mode_layout.addLayout(mode_row)
         self.mode_description = QLabel()
         self.mode_description.setWordWrap(True)
         mode_layout.addWidget(self.mode_description)
 
         options_row = QHBoxLayout()
+        mode_layout.addLayout(options_row)
         # quantizzazione: melodia e percussioni (gli accordi vanno a quarti)
         self.quant_widget = QWidget()
         quant_row = QHBoxLayout(self.quant_widget)
@@ -267,7 +268,6 @@ class AudioImportDialog(QDialog):
         options_row.addWidget(self.quant_widget)
         # voce invece dello strumento: melodia e percussioni (riga sua: con la
         # quantizzazione accanto non ci stava)
-        voice_row = QHBoxLayout()
         self.voice_source_check = QCheckBox()
         self.voice_source_check.setToolTip(
             tr("Attiva se stai cantando/canticchiando la parte (basso, melodia...) o imitando la "
@@ -276,8 +276,6 @@ class AudioImportDialog(QDialog):
             "grave come quella di una cassa) e l'analisi viene ricalibrata di conseguenza.")
         )
         self.voice_source_check.toggled.connect(self._schedule_conversion)
-        voice_row.addWidget(self.voice_source_check)
-        voice_row.addStretch(1)
         # settime: solo accordi
         self.sevenths_check = QCheckBox(tr("Riconosci le settime (7, maj7, m7)"))
         self.sevenths_check.setToolTip(
@@ -287,12 +285,14 @@ class AudioImportDialog(QDialog):
         self.sevenths_check.toggled.connect(self._schedule_conversion)
         options_row.addWidget(self.sevenths_check)
         options_row.addStretch(1)
-        mode_layout.addLayout(options_row)
         # forza, finestra, swing, pulizia: melodia e percussioni
         self.quant_options = QuantizeOptionsWidget()
         self.quant_options.changed.connect(self._schedule_conversion)
         mode_layout.addWidget(self.quant_options)
+        voice_row = QHBoxLayout()
         mode_layout.addLayout(voice_row)
+        voice_row.addWidget(self.voice_source_check)
+        voice_row.addStretch(1)
 
         # parametri avanzati del pitch tracking: solo melodia (Opzioni -> Import audio)
         self.pitch_widget = QWidget()
@@ -317,6 +317,7 @@ class AudioImportDialog(QDialog):
         result_box = QGroupBox(tr("3. Risultato"))
         result_layout = QVBoxLayout(result_box)
         convert_row = QHBoxLayout()
+        result_layout.addLayout(convert_row)
         self.convert_btn = QPushButton(tr("Converti di nuovo"))
         self.convert_btn.setEnabled(False)
         self.convert_btn.setToolTip(
@@ -335,7 +336,6 @@ class AudioImportDialog(QDialog):
         self.cancel_btn.hide()
         convert_row.addWidget(self.cancel_btn)
         convert_row.addStretch(0)
-        result_layout.addLayout(convert_row)
         self.result_status = QLabel(tr("Scegli o registra un audio: la conversione parte da sola."))
         self.result_status.setEnabled(False)
         result_layout.addWidget(self.result_status)

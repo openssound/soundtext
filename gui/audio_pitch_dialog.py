@@ -68,6 +68,7 @@ class AudioPitchDialog(QDialog):
         layout.addWidget(intro)
 
         freq_row = QHBoxLayout()
+        layout.addLayout(freq_row)
         freq_row.addWidget(QLabel(tr("Frequenza minima:")))
         self.min_freq_auto_check = QCheckBox(tr("Automatica (in base allo strumento)"))
         self.min_freq_auto_check.toggled.connect(lambda checked: self.min_freq_spin.setEnabled(not checked))
@@ -82,9 +83,9 @@ class AudioPitchDialog(QDialog):
                "la risoluzione temporale."))
         freq_row.addWidget(self.min_freq_spin)
         freq_row.addStretch(1)
-        layout.addLayout(freq_row)
 
         window_row = QHBoxLayout()
+        layout.addLayout(window_row)
         window_row.addWidget(QLabel(tr("Finestra di analisi:")))
         self.buf_size_combo = QComboBox()
         for label, value in BUF_SIZE_CHOICES:
@@ -95,9 +96,9 @@ class AudioPitchDialog(QDialog):
                "temporale (attacchi/note brevi meno precisi)."))
         window_row.addWidget(self.buf_size_combo)
         window_row.addStretch(1)
-        layout.addLayout(window_row)
 
         hop_row = QHBoxLayout()
+        layout.addLayout(hop_row)
         hop_row.addWidget(QLabel(tr("Passo di analisi (hop size):")))
         self.hop_size_combo = QComboBox()
         for label, value in HOP_SIZE_CHOICES:
@@ -107,9 +108,9 @@ class AudioPitchDialog(QDialog):
                "risoluzione temporale ma analisi più lenta."))
         hop_row.addWidget(self.hop_size_combo)
         hop_row.addStretch(1)
-        layout.addLayout(hop_row)
 
         confidence_row = QHBoxLayout()
+        layout.addLayout(confidence_row)
         confidence_row.addWidget(QLabel(tr("Soglia di confidenza:")))
         self.confidence_spin = QDoubleSpinBox()
         self.confidence_spin.setRange(0.0, 1.0)
@@ -117,9 +118,9 @@ class AudioPitchDialog(QDialog):
         self.confidence_spin.setDecimals(2)
         confidence_row.addWidget(self.confidence_spin)
         confidence_row.addStretch(1)
-        layout.addLayout(confidence_row)
 
         duration_row = QHBoxLayout()
+        layout.addLayout(duration_row)
         duration_row.addWidget(QLabel(tr("Durata minima nota:")))
         self.min_note_duration_spin = QSpinBox()
         self.min_note_duration_spin.setRange(0, 1000)
@@ -130,7 +131,6 @@ class AudioPitchDialog(QDialog):
                "(onset spuri ravvicinati, es. per vibrato marcato)."))
         duration_row.addWidget(self.min_note_duration_spin)
         duration_row.addStretch(1)
-        layout.addLayout(duration_row)
 
         buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
         buttons.button(QDialogButtonBox.Ok).setText(tr("Applica"))

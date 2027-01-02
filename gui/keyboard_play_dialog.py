@@ -187,6 +187,8 @@ class KeyboardPlayDialog(MidiKeyboardMixin, KeyboardPerformanceMixin, QDialog):
         keys = QVBoxLayout(keys_box)
         keys.setSpacing(8)
         keys_row = QHBoxLayout()
+        if not self.instr.is_percussion:
+            keys.addLayout(keys_row)
         keys_row.setSpacing(8)
         self.octave_spin = self._make_octave_spin()
         self.layout_combo = self._make_layout_combo()
@@ -210,8 +212,6 @@ class KeyboardPlayDialog(MidiKeyboardMixin, KeyboardPerformanceMixin, QDialog):
         keys_row.addWidget(self.legend_btn)
         if self.instr.is_percussion:              # i nomi sono gia' tutti sui tasti disegnati
             self.legend_btn.hide()
-        else:
-            keys.addLayout(keys_row)
 
         self.key_surface = KeySurface(self._on_surface_key_press, self._on_surface_key_release)
         surface_layout = QVBoxLayout(self.key_surface)

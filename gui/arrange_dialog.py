@@ -72,8 +72,8 @@ class ArrangeDialog(QDialog):
         left = QGroupBox(tr("Brano e strumenti"))
         side = QVBoxLayout(left)
         form = QFormLayout()
-        form.setVerticalSpacing(8)
         side.addLayout(form)
+        form.setVerticalSpacing(8)
         more_box = QWidget()
         more = QFormLayout(more_box)
         more.setContentsMargins(0, 0, 0, 0)
@@ -179,8 +179,8 @@ class ArrangeDialog(QDialog):
         right.setMinimumWidth(590)             # quattro colonne senza tagliare i nomi
         inside = QVBoxLayout(right)
         energy = QFormLayout()
-        energy.addRow(tr("Curva dell'energia:"), self.energy_combo)
         inside.addLayout(energy)
+        energy.addRow(tr("Curva dell'energia:"), self.energy_combo)
 
         self.table = QTableWidget(0, 4)
         self.table.setAccessibleName(tr("Sezioni del brano"))

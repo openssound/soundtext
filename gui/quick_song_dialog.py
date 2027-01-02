@@ -77,6 +77,7 @@ class QuickSongDialog(QDialog):
         choices_box = QGroupBox(tr("2. Come lo vuoi"))
         side = QVBoxLayout(choices_box)
         form = QFormLayout()
+        side.addLayout(form)
         self.mood_combo = QComboBox()
         form.addRow(tr("Atmosfera:"), self.mood_combo)
         self.duration_combo = QComboBox()
@@ -87,6 +88,7 @@ class QuickSongDialog(QDialog):
         # la formazione: gli strumenti scelti uno per uno (core.quick_formation); senza, vale l'organico della ricetta
         self.formation = []
         formation_row = QHBoxLayout()
+        form.addRow(tr("Formazione:"), formation_row)
         self.formation_button = QPushButton(tr("Formazione..."))
         self.formation_button.setToolTip(tr("Apre l'elenco di tutti gli strumenti: spunti quelli che devono suonare nel brano."))
         self.formation_button.clicked.connect(self.choose_formation)
@@ -94,8 +96,6 @@ class QuickSongDialog(QDialog):
         self.formation_label = QLabel("")
         self.formation_label.setWordWrap(True)
         formation_row.addWidget(self.formation_label, 1)
-        form.addRow(tr("Formazione:"), formation_row)
-        side.addLayout(form)
 
         self.detail_box = QScrollArea()        # le scelte sono tante: scorrono, e la finestra non cresce
         self.detail_box.setWidgetResizable(True)
@@ -163,6 +163,7 @@ class QuickSongDialog(QDialog):
         detail.addRow(tr("Seme:"), self.seed_spin)
         # i cinque numeri del codice (core.varianti), accanto al seme
         numbers = QHBoxLayout()
+        detail.addRow(tr("Varianti:"), numbers)
         self.variant_spins = []
         for tip in (tr("Forma: l'ordine delle sezioni"), tr("Accompagnamento e basso: un'altra figura"),
                     tr("Batteria: un altro ritmo"), tr("Strumenti e giri di accordi"), tr("Tema: un'altra melodia")):
@@ -177,7 +178,6 @@ class QuickSongDialog(QDialog):
         self.recall_btn.clicked.connect(self._recall)
         self.recall_btn.setEnabled(False)
         numbers.addStretch(1)
-        detail.addRow(tr("Varianti:"), numbers)
         detail.addRow("", self.recall_btn)
         for combo in holder.findChildren(QComboBox):
             combo.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)

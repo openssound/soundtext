@@ -180,6 +180,7 @@ class CompingDialog(QDialog):
         layout.addWidget(self.lanes, 1)
 
         row = QHBoxLayout()
+        layout.addLayout(row)
         self.play_btn = QPushButton(tr("▶ Ascolta il comp"))
         self.play_btn.clicked.connect(self.toggle_listen)
         row.addWidget(self.play_btn)
@@ -187,7 +188,6 @@ class CompingDialog(QDialog):
         self.keep_takes_check = QCheckBox(tr("Tieni tutte le riprese nei tratti (per rifare il comping)"))
         self.keep_takes_check.setChecked(True)
         row.addWidget(self.keep_takes_check)
-        layout.addLayout(row)
 
         self._listen_timer = QTimer(self)
         self._listen_timer.setInterval(200)

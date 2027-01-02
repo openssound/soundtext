@@ -323,12 +323,12 @@ class _GeneratedTrackDialogBase(QDialog):
         self._extras.append(widget)
         if label:
             row = QHBoxLayout()
+            self._details.addLayout(row, n // 2, n % 2)
             caption = QLabel(label)
             caption.setBuddy(widget)
             row.addWidget(caption)
             row.addStretch(1)
             row.addWidget(field or widget)
-            self._details.addLayout(row, n // 2, n % 2)
         else:
             self._details.addWidget(widget, n // 2, n % 2)
 
@@ -339,6 +339,7 @@ class _GeneratedTrackDialogBase(QDialog):
         """Variabilita': 0 = sempre lo stesso risultato per lo stesso stile; piu' in alto il generatore aggiunge variazioni
         (vedi core.rhythm_generate). La quota di ogni aspetto (ritmo, note, dinamica) sta in «Altre regolazioni»."""
         row = QHBoxLayout()
+        self._sound_form.addRow(tr("Variabilità:"), row)
         row.setSpacing(8)
         self.variability_slider = QSlider(Qt.Horizontal)
         self.variability_slider.setRange(0, 100)
@@ -366,7 +367,6 @@ class _GeneratedTrackDialogBase(QDialog):
             "Musicista: variazioni come quelle di un turnista (predefinito).\n"
             "Creativo: molte variazioni, per cercare idee."))
         row.addWidget(self.preset_combo)
-        self._sound_form.addRow(tr("Variabilità:"), row)
 
         self.aspect_sliders = {}
         self.aspect_labels = {}

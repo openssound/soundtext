@@ -215,6 +215,7 @@ class MainWindow(AccessibilityMixin, MixerMixin, ProjectMixin, PlaybackMixin, QM
         # sarebbe costretto ad allargare).
         self.track_title.setWordWrap(True)
         title_row = QHBoxLayout()
+        right_layout.addLayout(title_row)
         title_row.addWidget(self.track_title, 1)
         # Strumenti sul testo della traccia: pulsanti piccoli in alto, della
         # loro larghezza (prima erano una fila larga quanto la finestra sotto l'editor)
@@ -251,7 +252,6 @@ class MainWindow(AccessibilityMixin, MixerMixin, ProjectMixin, PlaybackMixin, QM
         self.expand_patterns_check.toggled.connect(self._on_expand_patterns_toggled)
         self.expand_patterns_check.hide()
         tools_layout.addWidget(self.expand_patterns_check, 0, Qt.AlignTop)
-        right_layout.addLayout(title_row)
 
         # Sotto il titolo, il testo della traccia oppure la sua partitura
         # (pulsante Partitura, vedi _apply_text_page): due pagine
@@ -1024,12 +1024,12 @@ class MainWindow(AccessibilityMixin, MixerMixin, ProjectMixin, PlaybackMixin, QM
         for caption, widget in ((tr("Tempo"), self.tempo_spin), (tr("Metrica"), self.metrica_combo),
                                 (tr("Levare"), self.pickup_spin), (tr("Tonalità"), self.key_combo)):
             column = QVBoxLayout()
+            song_layout.addLayout(column)
             column.setSpacing(0)
             label = QLabel(caption.upper())
             dim(label, "font-size: 10px; letter-spacing: 1px;")
             column.addWidget(label)
             column.addWidget(widget)
-            song_layout.addLayout(column)
         # Il riquadro Brano sta in uno "slot" della prima riga o, se la
         # prima riga non entra nella finestra, in uno della seconda (vedi
         # _place_song_box): Struttura/Testo/Partitura non finiscono mai nel

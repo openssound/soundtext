@@ -37,6 +37,7 @@ class HelpDialog(QDialog):
         layout.addWidget(self._build_search_bar())
 
         buttons = QHBoxLayout()
+        layout.addLayout(buttons)
         top_btn = QPushButton(tr("Indice"))
         top_btn.clicked.connect(lambda: self.browser.verticalScrollBar().setValue(0))
         buttons.addWidget(top_btn)
@@ -49,7 +50,6 @@ class HelpDialog(QDialog):
         close_btn = QPushButton(tr("Chiudi"))
         close_btn.clicked.connect(self.accept)
         buttons.addWidget(close_btn)
-        layout.addLayout(buttons)
         # Invio nel campo di ricerca deve solo passare al risultato successivo, non
         # premere anche il pulsante predefinito del dialogo (Precedente, Chiudi...).
         for button in self.findChildren(QPushButton):

@@ -253,6 +253,7 @@ class ScoreView(QWidget):
         if only_current:
             layout.setContentsMargins(0, 0, 0, 0)
         bar = QHBoxLayout()
+        layout.addLayout(bar)
         self.tracks_combo = QComboBox()
         self.tracks_combo.addItem(tr("Tutte le tracce udibili"), False)
         self.tracks_combo.addItem(tr("Solo la traccia selezionata"), True)
@@ -278,7 +279,6 @@ class ScoreView(QWidget):
         self.print_btn = QPushButton(tr("Stampa..."))
         self.print_btn.clicked.connect(self.print_dialog)
         bar.addWidget(self.print_btn)
-        layout.addLayout(bar)
 
         self.status_label = QLabel()
         self.status_label.setWordWrap(True)

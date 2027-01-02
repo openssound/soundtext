@@ -180,6 +180,7 @@ class EffectCard(QFrame):
         layout.setSpacing(4)
 
         top = QHBoxLayout()
+        layout.addLayout(top)
         top.setSpacing(3)
         self.power_btn = QToolButton()
         self.power_btn.setObjectName("fxPower")
@@ -199,7 +200,6 @@ class EffectCard(QFrame):
         self.right_btn.setEnabled(index < count - 1)
         for b in (self.left_btn, self.right_btn, self.remove_btn):
             top.addWidget(b)
-        layout.addLayout(top)
 
         self.preset_combo = QComboBox()
         self.preset_combo.setToolTip(tr("Regolazioni pronte: poi puoi ritoccarle con le manopole"))
@@ -219,10 +219,10 @@ class EffectCard(QFrame):
         column = 0
         for param in effect_params(effect.kind):
             if param.choices:
-                widget = _Choice(param, params[param.key])
+                widget = _Choice(param, params[param.key], self)
                 choices_row.addWidget(widget, 1)
             else:
-                widget = _Knob(param, params[param.key])
+                widget = _Knob(param, params[param.key], self)
                 grid.addWidget(widget, 0, column)
                 column += 1
             widget.valueChanged.connect(lambda value, key=param.key: self._on_knob(key, value))
@@ -238,6 +238,7 @@ class EffectCard(QFrame):
             nam_layout.setContentsMargins(0, 0, 0, 0)
             nam_layout.setSpacing(1)
             top_row = QHBoxLayout()
+            nam_layout.addLayout(top_row)
             self.nam_btn = QPushButton(tr("Scegli profilo…"))
             self.nam_btn.setToolTip(tr("File .nam di Neural Amp Modeler (per esempio da Tone3000)"))
             self.nam_btn.clicked.connect(self._choose_nam)
@@ -245,7 +246,6 @@ class EffectCard(QFrame):
             self.nam_label.setStyleSheet("font-size: 11px; font-weight: bold;")
             top_row.addWidget(self.nam_btn)
             top_row.addWidget(self.nam_label, 1)
-            nam_layout.addLayout(top_row)
             self.nam_info = QLabel()
             self.nam_info.setStyleSheet(f"color: {theme.track_card_colors()['text_dim']}; font-size: 10px;")
             nam_layout.addWidget(self.nam_info)
@@ -275,6 +275,7 @@ class EffectCard(QFrame):
             self.plugin_label.setWordWrap(True)
             plugin_layout.addWidget(self.plugin_label)
             buttons_row = QHBoxLayout()
+            plugin_layout.addLayout(buttons_row)
             self.plugin_params_btn = QPushButton(tr("Parametri…"))
             self.plugin_params_btn.setToolTip(tr("Regola i parametri del plugin (si sentono subito)"))
             self.plugin_params_btn.clicked.connect(self._edit_plugin)
@@ -283,7 +284,6 @@ class EffectCard(QFrame):
             self.plugin_change_btn.clicked.connect(self._change_plugin)
             buttons_row.addWidget(self.plugin_params_btn)
             buttons_row.addWidget(self.plugin_change_btn)
-            plugin_layout.addLayout(buttons_row)
             layout.addWidget(self.plugin_row)
         layout.addLayout(grid)
         layout.addStretch(1)
@@ -472,6 +472,7 @@ class SendsCard(QFrame):
         layout.setSpacing(4)
         layout.addWidget(QLabel(tr("<b>Invio rapido</b>")))
         grid = QGridLayout()
+        layout.addLayout(grid)
         grid.setHorizontalSpacing(6)
         self.reverb_slider, self.reverb_label = self._row(
             grid, 0, tr("Riverbero"), track.reverb,
@@ -488,7 +489,6 @@ class SendsCard(QFrame):
             tr("Lo spazio del riverbero del synth, uno per tutto il brano: tutte le tracce\n"
             "mandano la loro parte di suono nella stessa stanza o sala."))
         grid.addWidget(self.room_combo, 2, 1, 1, 2)
-        layout.addLayout(grid)
         self.room_hint = QLabel(tr("Nella stanza piccola il riverbero\nsi sente appena: prova Sala."))
         self.room_hint.setStyleSheet(f"color: {theme.warn_text()}; font-size: 11px;")
         layout.addWidget(self.room_hint)
@@ -604,6 +604,7 @@ class EffectsPanel(QFrame):
 
         # --- testata
         head = QHBoxLayout()
+        outer.addLayout(head)
         head.setSpacing(6)
         self.title_label = QLabel(f"<b>{tr('Effetti')}</b>")
         head.addWidget(self.title_label)
@@ -654,7 +655,6 @@ class EffectsPanel(QFrame):
         self.close_btn.setAccessibleName(tr("Chiudi il pannello Effetti"))
         self.close_btn.clicked.connect(self.close_panel)
         head.addWidget(self.close_btn)
-        outer.addLayout(head)
 
         self.status_label = QLabel("")
         theme.dim(self.status_label, "font-size: 11px;")

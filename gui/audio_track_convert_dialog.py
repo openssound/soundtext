@@ -66,6 +66,7 @@ class AudioTrackConvertDialog(QDialog):
         form.addRow(tr("Riconosci:"), self.mode_combo)
 
         quant = QWidget()
+        form.addRow(tr("Quantizzazione:"), quant)     # subito: riempita fuori dalla finestra manda in crash il garbage collector (PySide6)
         quant_row = QHBoxLayout(quant)
         quant_row.setContentsMargins(0, 0, 0, 0)
         self.grid_combo = QComboBox()
@@ -82,7 +83,6 @@ class AudioTrackConvertDialog(QDialog):
         quant_row.addWidget(self.ternary_check)
         quant_row.addStretch(1)
         self._quant_row = quant
-        form.addRow(tr("Quantizzazione:"), quant)
         self.quant_options = QuantizeOptionsWidget()
         form.addRow("", self.quant_options)
         self.voice_check = QCheckBox()

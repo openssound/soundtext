@@ -24,6 +24,7 @@ class AudioQuantizeDialog(QDialog):
         info.setWordWrap(True)
         layout.addWidget(info)
         row = QHBoxLayout()
+        layout.addLayout(row)
         row.addWidget(QLabel(tr("Griglia:")))
         self.grid_combo = QComboBox()
         for label, denom in GRIDS:
@@ -33,7 +34,6 @@ class AudioQuantizeDialog(QDialog):
         self.ternary_check = QCheckBox(tr("Ternario (terzine, 8T/16T)"))
         row.addWidget(self.ternary_check)
         row.addStretch(1)
-        layout.addLayout(row)
         self.quant_options = QuantizeOptionsWidget(cleanup=False, expanded=True)
         layout.addWidget(self.quant_options)
         self.grid_combo.currentIndexChanged.connect(self._on_grid_changed)

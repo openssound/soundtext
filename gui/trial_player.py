@@ -47,6 +47,7 @@ class ListenBar(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         row = QHBoxLayout()
+        layout.addLayout(row)
         self.play_btn = QPushButton(tr("▶ Ascolta"))
         self.play_btn.clicked.connect(self.toggle)
         row.addWidget(self.play_btn)
@@ -62,7 +63,6 @@ class ListenBar(QWidget):
         self.status = QLabel("")
         self.status.setWordWrap(True)
         row.addWidget(self.status, 1)
-        layout.addLayout(row)
         self.slider = _JumpSlider(Qt.Horizontal)
         self.slider.setRange(0, STEPS)
         self.slider.setSingleStep(STEPS // 32)
@@ -303,6 +303,7 @@ class ChordDialog(QDialog):
         layout = QVBoxLayout(self)
         layout.addWidget(QLabel(tr("Accordo della battuta {n}", n=bar)))
         form = QFormLayout()
+        layout.addLayout(form)
         self.root_combo = QComboBox()
         for pc in range(12):
             letter = pc_to_letter(pc)
@@ -316,7 +317,6 @@ class ChordDialog(QDialog):
             if shape == (chord.third, chord.seventh):
                 self.quality_combo.setCurrentIndex(self.quality_combo.count() - 1)
         form.addRow(tr("Tipo:"), self.quality_combo)
-        layout.addLayout(form)
         note = QLabel(tr("Vale per tutte le prove su questo brano, finché la finestra resta aperta. Il brano non cambia."))
         note.setWordWrap(True)
         dim(note)

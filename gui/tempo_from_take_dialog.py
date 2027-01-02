@@ -71,13 +71,13 @@ class TempoFromTakeDialog(QDialog):
         layout.addWidget(QLabel(summary))
         layout.addWidget(TempoCurve(analysis.bar_tempos), 1)
         form = QFormLayout()
+        layout.addLayout(form)
         self.bar_spin = QSpinBox()
         self.bar_spin.setRange(1, 9999)
         self.bar_spin.setValue(max(1, suggested_bar))
         self.bar_spin.setToolTip(tr("La clip si sposta perché il suo primo battito cada sull'inizio di "
                                     "questa battuta."))
         form.addRow(tr("Il primo battito è l'inizio della battuta:"), self.bar_spin)
-        layout.addLayout(form)
         self.follow_radio = QRadioButton(tr("Il brano segue il tempo dell'esecuzione"))
         self.follow_radio.setToolTip(tr(
             "Un cambio di tempo per battuta: le note scritte, il metronomo e i generatori seguono "
@@ -98,10 +98,10 @@ class TempoFromTakeDialog(QDialog):
         self.fixed_radio.toggled.connect(self.bpm_spin.setEnabled)
         layout.addWidget(self.follow_radio)
         fixed_row = QHBoxLayout()
+        layout.addLayout(fixed_row)
         fixed_row.addWidget(self.fixed_radio)
         fixed_row.addWidget(self.bpm_spin)
         fixed_row.addStretch(1)
-        layout.addLayout(fixed_row)
         buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
         buttons.button(QDialogButtonBox.Ok).setText(tr("Applica il tempo"))
         buttons.accepted.connect(self.accept)

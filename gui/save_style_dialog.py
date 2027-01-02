@@ -81,6 +81,7 @@ class SaveStyleDialog(QDialog):
                "le note diventano gradi dell'accordo, così lo stile segue qualunque giro."))
         layout.addWidget(intro)
         form = QFormLayout()
+        layout.addLayout(form)
         self.source_combo = QComboBox()
         for source in sources:
             self.source_combo.addItem(source.label)
@@ -103,7 +104,6 @@ class SaveStyleDialog(QDialog):
         form.addRow(tr("Metrica:"), self.meter_combo)
         self.name_edit = QLineEdit()
         form.addRow(tr("Nome:"), self.name_edit)
-        layout.addLayout(form)
 
         self.summary_label = QLabel("")
         self.summary_label.setWordWrap(True)
@@ -205,6 +205,7 @@ class UserStylesDialog(QDialog):
         self.list_widget = QListWidget()
         layout.addWidget(self.list_widget, 1)
         row = QHBoxLayout()
+        layout.addLayout(row)     # subito: riempita fuori dalla finestra manda in crash il garbage collector (PySide6)
         self.rename_btn = QPushButton(tr("Rinomina..."))
         self.rename_btn.clicked.connect(self._rename)
         self.delete_btn = QPushButton(tr("Elimina"))
@@ -215,7 +216,6 @@ class UserStylesDialog(QDialog):
         close = QDialogButtonBox(QDialogButtonBox.Close)
         close.rejected.connect(self.reject)
         row.addWidget(close)
-        layout.addLayout(row)
         self._refresh()
 
     def _refresh(self):

@@ -553,6 +553,7 @@ class PluginParamsDialog(QDialog):
         self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         layout.addWidget(self.scroll, 1)
         row = QHBoxLayout()
+        layout.addLayout(row)
         self.editor_btn = QPushButton(tr("Interfaccia del plugin…"))
         self.editor_btn.setToolTip(tr("Apre la finestra del plugin: le regolazioni fatte lì restano nel progetto"))
         self.editor_btn.clicked.connect(self._open_editor)
@@ -568,7 +569,6 @@ class PluginParamsDialog(QDialog):
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         row.addWidget(buttons)
-        layout.addLayout(row)
         self.hint = QLabel()
         self.hint.setWordWrap(True)
         self.hint.hide()
@@ -761,6 +761,7 @@ class PluginDirsDialog(QDialog):
         self.list.addItems(get_plugin_dirs())
         layout.addWidget(self.list, 1)
         row = QHBoxLayout()
+        layout.addLayout(row)          # subito: una riga riempita fuori dalla finestra manda in crash il garbage collector (PySide6)
         add = QPushButton(tr("Aggiungi…"))
         add.clicked.connect(self._add)
         self.remove_btn = QPushButton(tr("Togli"))
@@ -775,7 +776,6 @@ class PluginDirsDialog(QDialog):
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         row.addWidget(buttons)
-        layout.addLayout(row)
 
     def _add(self):
         path = QFileDialog.getExistingDirectory(self, tr("Cartella dei plugin VST3 e AU") if MACOS

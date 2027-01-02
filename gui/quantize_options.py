@@ -34,10 +34,16 @@ class QuantizeOptionsWidget(QWidget):
         self.toggle.toggled.connect(self._on_toggled)
         layout.addWidget(self.toggle)
 
-        self.panel = QWidget()
+        # pannello e righe si attaccano appena creati: riempiti fuori dalla finestra mandano in crash il garbage collector (PySide6)
+        self.panel = QWidget(self)
+        layout.addWidget(self.panel)
         rows = QVBoxLayout(self.panel)
         rows.setContentsMargins(16, 0, 0, 0)
-        first, second = QHBoxLayout(), QHBoxLayout()
+        first = QHBoxLayout()
+        rows.addLayout(first)
+        self.cleanup_row = QWidget(self.panel)
+        rows.addWidget(self.cleanup_row)
+        second = QHBoxLayout(self.cleanup_row)
         self.strength_spin = self._spin(first, tr("Forza:"), 0, 100, "%", tr(
             "Di quanto ogni nota si sposta verso la griglia: 100% la porta sulla griglia, 50% a metà "
             "strada. Sotto il 100% (e con lo swing) il testo si scrive a 1/64, per tenere le sfumature."))
@@ -54,13 +60,8 @@ class QuantizeOptionsWidget(QWidget):
             "Due note uguali di fila, separate da meno di così, diventano una nota sola (un attacco "
             "riconosciuto due volte)."))
         second.addStretch(1)
-        rows.addLayout(first)
-        self.cleanup_row = QWidget()
-        self.cleanup_row.setLayout(second)
         second.setContentsMargins(0, 0, 0, 0)
         self.cleanup_row.setVisible(cleanup)
-        rows.addWidget(self.cleanup_row)
-        layout.addWidget(self.panel)
         self._load()
         self.toggle.setChecked(expanded)
         self.panel.setVisible(expanded)

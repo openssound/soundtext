@@ -427,6 +427,7 @@ class ArpeggioDialog(QDialog):
         self.grid.setCurrentIndex(GRIDS.index("8"))
         form.addRow(tr("Griglia"), self.grid)
         row = QHBoxLayout()
+        form.addRow(row)
         listen = ListenButton(self._listen, self.playback.stop, self.playback.is_playing)
         ok = QPushButton(tr("Scrivi"))
         ok.setDefault(True)
@@ -436,7 +437,6 @@ class ArpeggioDialog(QDialog):
         cancel.clicked.connect(self.reject)
         for button in (listen, ok, cancel):
             row.addWidget(button)
-        form.addRow(row)
 
     def result_text(self) -> str:
         return styled(self.render(self.kind.currentText(), self.grid.currentData()))

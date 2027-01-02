@@ -52,6 +52,21 @@ DIALOGS = {
     "cartelle_plugin": "from gui.plugin_dialogs import PluginDirsDialog as D; D()",
     "converti_traccia": ("from gui.audio_track_convert_dialog import AudioTrackConvertDialog as D; p = Project(name='t'); "
                          "D(None, p, p.add_audio_track('Voce'))"),
+    "informazioni": "from gui.about_dialog import AboutDialog as D; D()",
+    "aiuto": "from gui.help_dialog import HelpDialog as D; D()",
+    "nota_da_audio": "from gui.audio_pitch_dialog import AudioPitchDialog as D; D()",
+    "quantizza_audio": "from gui.audio_quantize_dialog import AudioQuantizeDialog as D; D(None, 'Voce', 12)",
+    "scarica_suoni": "from gui.download_sources_dialog import DownloadSourcesDialog as D; D()",
+    "silenzi": "from gui.remove_silences_dialog import RemoveSilencesDialog as D; D(None, 'Voce', [-60.0, -10.0] * 20, 4.0)",
+    "salva_stile": ("from gui.save_style_dialog import SaveStyleDialog as D, StyleSource; "
+                    "D(None, [StyleSource('t', '4: c d e f', False)], [], {})"),
+    "stili": "from gui.save_style_dialog import UserStylesDialog as D; D(None)",
+    "tonalita": ("from gui.song_key_dialog import SongKeyDialog as D; p = Project(name='t'); "
+                 "p.add_track('Piano', 'Piano', '4: c d e f'); D(None, p, type('P', (), {'is_playing': lambda self: False})())"),
+    "prova_sul_brano": ("from gui.song_trial_dialog import SongTrialDialog as D; p = Project(name='t'); "
+                        "p.add_track('Piano', 'Piano', '4: c d e f'); D(None, p)"),
+    "ottava": ("from gui.track_octave_dialog import TrackOctaveDialog as D; p = Project(name='t'); "
+               "p.add_track('Piano', 'Piano', '4: c d e f'); D(None, p, p.get_track('Piano'))"),
 }
 
 

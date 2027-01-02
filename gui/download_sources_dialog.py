@@ -93,6 +93,7 @@ class DownloadSourcesDialog(QDialog):
         layout.addWidget(self.status)
 
         row = QHBoxLayout()
+        layout.addLayout(row)
         self.reset_btn = QPushButton(tr("Ripristina l'originale"))
         self.reset_btn.clicked.connect(self.reset_current)
         self.reset_all_btn = QPushButton(tr("Ripristina tutti"))
@@ -104,7 +105,6 @@ class DownloadSourcesDialog(QDialog):
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         row.addWidget(buttons)
-        layout.addLayout(row)
         self._refresh_marks()
 
     # ------------------------------------------------------------ righe

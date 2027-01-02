@@ -55,6 +55,7 @@ class MidiKeyboardMixin:
 
     def _build_midi_row(self, layout):
         row = QHBoxLayout()
+        layout.addLayout(row)
         row.setSpacing(8)
         row.addWidget(QLabel(tr("Tastiera MIDI:")))
         self.midi_combo = QComboBox()
@@ -75,7 +76,6 @@ class MidiKeyboardMixin:
         self.midi_status_label = QLabel("")
         self.midi_status_label.setWordWrap(True)
         row.addWidget(self.midi_status_label, 1)
-        layout.addLayout(row)
         self._refresh_midi_ports()
 
     def _set_midi_status(self, text: str, error: bool = False):

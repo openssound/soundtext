@@ -170,13 +170,13 @@ class AudioRecordDialog(QDialog):
         form.addRow("", self.mic_warning)
 
         meter_row = QHBoxLayout()
+        form.addRow(tr("Livello:"), meter_row)
         meter_row.setSpacing(6)
         self.meter = LevelMeter()
         self.meter_db_label = QLabel("—")
         self.meter_db_label.setMinimumWidth(70)
         meter_row.addWidget(self.meter, 1)
         meter_row.addWidget(self.meter_db_label)
-        form.addRow(tr("Livello:"), meter_row)
 
         # Accordatore (core.tuning): nota e scarto in cent dall'ingresso,
         # finche' non si registra
@@ -235,7 +235,12 @@ class AudioRecordDialog(QDialog):
             tr("La latenza dichiarata dalla scheda audio viene già compensata. Se la ripresa risulta "
             "comunque in ritardo rispetto al brano aumenta questo valore (in anticipo: diminuiscilo). "
             "Viene ricordato per ogni scheda audio."))
+        rare = QWidget()
+        rare_form = QFormLayout(rare)
+        rare_form.setContentsMargins(0, 0, 0, 0)
+        rare_form.addRow(self.hear_track_check)
         latency_row = QHBoxLayout()
+        rare_form.addRow(tr("Compensazione latenza:"), latency_row)
         latency_row.setSpacing(6)
         latency_row.addWidget(self.latency_spin, 1)
         self.calibrate_btn = QPushButton(tr("Calibra..."))
@@ -244,16 +249,11 @@ class AudioRecordDialog(QDialog):
             "collega un'uscita della scheda a un ingresso (o dal microfono vicino alle casse)."))
         self.calibrate_btn.clicked.connect(self.calibrate_latency)
         latency_row.addWidget(self.calibrate_btn)
-        rare = QWidget()
-        rare_form = QFormLayout(rare)
-        rare_form.setContentsMargins(0, 0, 0, 0)
-        rare_form.addRow(self.hear_track_check)
-        rare_form.addRow(tr("Compensazione latenza:"), latency_row)
         self.more_btn = Disclosure(rare, [self.hear_track_check, self.latency_spin])
         more_row = QHBoxLayout()
+        form.addRow(more_row)
         more_row.addWidget(self.more_btn)
         more_row.addStretch(1)
-        form.addRow(more_row)
         form.addRow(rare)
 
         take_box = QGroupBox(tr("3. Registra"))

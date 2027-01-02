@@ -135,6 +135,7 @@ class MaterialFileDialog(QDialog):
         self.source, self.material = source, None
         layout = QVBoxLayout(self)
         form = QFormLayout()
+        layout.addLayout(form)
         self.name_edit = QLineEdit(source.name)
         form.addRow(tr("Nome:"), self.name_edit)
         self.kind_combo = QComboBox()
@@ -154,7 +155,6 @@ class MaterialFileDialog(QDialog):
         self.bars_spin = QSpinBox()
         self.bars_spin.valueChanged.connect(self._update)
         form.addRow(tr("Quante battute:"), self.bars_spin)
-        layout.addLayout(form)
         self.picture = QLabel()
         self.picture.setAlignment(Qt.AlignCenter)
         layout.addWidget(self.picture)
@@ -248,10 +248,10 @@ class SongTrialDialog(QDialog):
         intro = explain(tr("Metti un riff, un ritmo o una melodia su un brano e ascolta come sta. Il brano di partenza non cambia."))
         layout.addWidget(intro)
         steps = QHBoxLayout()
+        layout.addLayout(steps, 4)
         steps.addWidget(self._song_step(), 1)
         steps.addWidget(self._material_step(), 1)
         steps.addWidget(self._adapt_step(), 1)
-        layout.addLayout(steps, 4)
 
         listen = QGroupBox(tr("Ascolto"))
         inside = QVBoxLayout(listen)
@@ -309,6 +309,7 @@ class SongTrialDialog(QDialog):
         self.open_btn.clicked.connect(self._choose_song)
         layout.addWidget(self.open_btn)
         form = QFormLayout()
+        layout.addLayout(form)
         self.key_combo = QComboBox()
         self.key_combo.currentIndexChanged.connect(self._reading_changed)
         form.addRow(tr("Tonalità:"), self.key_combo)
@@ -316,7 +317,6 @@ class SongTrialDialog(QDialog):
         self.chords_combo.setToolTip(tr("Da quali parti leggere gli accordi, quando non sono quelli giusti."))
         self.chords_combo.currentIndexChanged.connect(self._reading_changed)
         form.addRow(tr("Accordi da:"), self.chords_combo)
-        layout.addLayout(form)
         self.song_status = QLabel("")
         self.song_status.setWordWrap(True)
         layout.addWidget(self.song_status)
@@ -384,12 +384,12 @@ class SongTrialDialog(QDialog):
         layout.addWidget(area, 1)
         self.section_buttons: List[QPushButton] = []
         form = QFormLayout()
+        layout.addLayout(form)
         self.instrument_combo = QComboBox()
         self.instrument_combo.currentIndexChanged.connect(self._changed)
         self.instrument_label = QLabel(tr("Strumento:"))
         self.instrument_label.setBuddy(self.instrument_combo)
         form.addRow(self.instrument_label, self.instrument_combo)
-        layout.addLayout(form)
         self._show_kind()
         return box
 
