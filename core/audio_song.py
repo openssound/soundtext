@@ -1,10 +1,14 @@
 """
-«Da audio a brano»: da una registrazione con piu' strumenti a quattro parti (melodia, accompagnamento, basso, batteria), solo numpy.
+«Da audio a brano»: da una registrazione con piu' strumenti a cinque parti (melodia, accompagnamento, accordi, basso, batteria), solo
+numpy.
 
 Tre passi, separati perche' il primo e' lento e gli altri no:
 - analyze_song: l'analisi. Trova le note possibili di ogni parte con la loro sicurezza, gli accordi e l'estensione della melodia;
 - select_notes: le note scelte (cursore dell'accompagnamento, accordi corretti, estensione, note tolte o rimesse a mano);
 - build_project: il brano.
+
+La parte degli accordi non e' una trascrizione: tiene gli accordi riconosciuti, perche' quelli tenuti piano sotto altri strumenti
+nell'accompagnamento si perdono.
 
 Come funziona l'analisi (tutte le posizioni sono in sedicesimi, la griglia viene dal tempo e dall'inizio della prima battuta):
  1. la registrazione si porta al La 440, leggendola un po' piu' piano o piu' in fretta;
@@ -33,11 +37,13 @@ RATE = 44100
 STEPS = 16                        # sedicesimi per battuta: per ora solo 4/4
 HALF = 8                          # un accordo per mezza battuta
 MIN_BARS = 2
-MELODY, COMP, BASS, DRUMS = "melody", "comp", "bass", "drums"
-PARTS = (MELODY, COMP, BASS, DRUMS)
+MELODY, COMP, HARMONY, BASS, DRUMS = "melody", "comp", "harmony", "bass", "drums"
+PARTS = (MELODY, COMP, HARMONY, BASS, DRUMS)
 DEFAULT_AMOUNT = 35               # il cursore dell'accompagnamento all'inizio
 LEAST_SHARE = 0.35                # la quota di note che resta col cursore a 0
-DEFAULT_INSTRUMENTS = {MELODY: "Tenor_Sax", COMP: "Electric_Piano_1", BASS: "Bass", DRUMS: "Drums"}
+DEFAULT_INSTRUMENTS = {MELODY: "Tenor_Sax", COMP: "Electric_Piano_1", HARMONY: "Clean_Guitar", BASS: "Bass", DRUMS: "Drums"}
+# Il ruolo per i volumi (core/auto_balance.py). Gli accordi non sono "pad": starebbero 10 dB sotto la melodia, e non si sentirebbero
+ROLES = {MELODY: "melody", COMP: "comp", HARMONY: "comp", BASS: "bass", DRUMS: "drums"}
 
 # I tipi di accordo: semitoni sopra la fondamentale
 QUALITIES = {"": (0, 4, 7), "m": (0, 3, 7), "7": (0, 4, 7, 10), "maj7": (0, 4, 7, 11), "m7": (0, 3, 7, 10), "m7b5": (0, 3, 6, 10)}
@@ -840,7 +846,7 @@ def analyze_song(samples: np.ndarray, rate: int, options: Optional[SongOptions] 
         raise AudioSongError(tr("La registrazione è troppo corta: servono almeno due battute."))
     tick(0.05)
     if rate != RATE:
-        x = np.interp(np.arange(int(len(x) * RATE / rate)) * rate / RATE, np.arange(len(x)), x).astype(np.float32)
+        x = np.interp(np.arange(int(len(x) * RATE / rate), dtype=float) * rate / RATE, np.arange(len(x)), x).astype(np.float32)
     tuning = _tuning(x)
     pace = 2 ** (-tuning / 12)                              # letta cosi', la registrazione e' accordata al La 440
     x = np.interp(np.arange(0, len(x) - 1, pace), np.arange(len(x)), x).astype(np.float32)
@@ -916,7 +922,7 @@ def select_notes(analysis: SongAnalysis, choices: Optional[SongChoices] = None) 
     least = 1 - (wanted - 0.5) / max(1, len(comp))
 
     def kept(part: str) -> List[SongNote]:
-        return [n for n in analysis.notes[part]
+        return [n for n in (_held_chords(analysis, choices.chords) if part == HARMONY else analysis.notes[part])
                 if choices.by_hand.get((part, *n.key), part != COMP or n.certainty >= least)]
 
     out = {part: kept(part) for part in PARTS}
@@ -926,6 +932,27 @@ def select_notes(analysis: SongAnalysis, choices: Optional[SongChoices] = None) 
     sounds = HIGH_SOUNDS[choices.high_sound]
     out[DRUMS] = [replace(n, name=name) for n in out[DRUMS] for name in (sounds if n.name == "hihat" else (n.name,))]
     return out
+
+
+def _held_chords(analysis: SongAnalysis, corrected: Dict[int, Tuple[int, str]]) -> List[SongNote]:
+    """Gli accordi riconosciuti (o corretti), tenuti: uno per battuta, o due se cambia a meta'. Dove non suona altro, niente."""
+    halves = analysis.steps // HALF
+    chords = [SongChord(*corrected[i]) if i in corrected else analysis.chords[i] for i in range(halves)]
+    sounding = {i for part in (MELODY, COMP, BASS) for n in analysis.notes[part]
+                for i in range(n.step // HALF, (n.step + n.length - 1) // HALF + 1)}
+    out = []
+    for i, chord in enumerate(chords):
+        same = [j for j in (i - i % 2, i - i % 2 + 1) if j < halves and j in sounding and chords[j].pcs == chord.pcs]
+        if same and same[0] == i:
+            out += [SongNote(i * HALF, len(same) * HALF, pitch, 75) for pitch in _close_voicing(chord.pcs)]
+    return out
+
+
+def _close_voicing(pcs: frozenset) -> List[int]:
+    """Le note dell'accordo entro un'ottava, attorno al Do centrale, se si puo' senza due note a un semitono."""
+    def voicing(low: int) -> List[int]:
+        return [p for p in range(low, low + 12) if p % 12 in pcs]
+    return voicing(min(range(46, 58), key=lambda low: (1 in np.diff(voicing(low)), abs(low - 51), low)))
 
 
 def _on_chords(notes: List[SongNote], chords: Dict[int, Tuple[int, str]]) -> List[SongNote]:
@@ -962,7 +989,7 @@ def build_project(analysis: SongAnalysis, notes: Dict[str, List[SongNote]], inst
     instruments = DEFAULT_INSTRUMENTS if instruments is None else instruments
     tempo = round(analysis.tempo, 1)
     project = Project(name=name, tempo_bpm=int(tempo) if float(tempo).is_integer() else tempo, time_sig="4/4")
-    titles = {MELODY: tr("Melodia"), COMP: tr("Accompagnamento"), BASS: tr("Basso"), DRUMS: tr("Batteria")}
+    titles = {MELODY: tr("Melodia"), COMP: tr("Accompagnamento"), HARMONY: tr("Accordi"), BASS: tr("Basso"), DRUMS: tr("Batteria")}
     for part in PARTS:
         if part in instruments:
             instrument = instruments[part]
@@ -970,7 +997,16 @@ def build_project(analysis: SongAnalysis, notes: Dict[str, List[SongNote]], inst
                 project.instruments[instrument] = resolve_instrument_type(instrument, instrument)
             project.add_track(titles[part], instrument, _part_text(notes.get(part, []), analysis.steps))
     project.key = detect_key(project) or ""
+    _balance(project, {titles[part]: role for part, role in ROLES.items() if part in instruments})
     return project
+
+
+def _balance(project, roles: Dict[str, str]):
+    """Ogni parte al livello del suo ruolo: con tutti i volumi a 100 il basso e l'accompagnamento coprono la batteria."""
+    from .auto_balance import target_volumes
+    from .stima_volumi import estimate_levels
+    for name, volume in target_volumes(project, estimate_levels(project, list(roles)), roles).items():
+        project.find_track(name).volume = volume
 
 
 def _part_text(notes: Sequence[SongNote], steps: int) -> str:

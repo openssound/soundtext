@@ -4,20 +4,21 @@ import numpy as np
 import pytest
 
 from core import audio_song as song
-from core.audio_song import BASS, COMP, DRUMS, MELODY, PARTS, SongAnalysis, SongChoices, SongChord, SongNote, SongOptions
+from core.audio_song import (BASS, COMP, DRUMS, HARMONY, MELODY, PARTS, SongAnalysis, SongChoices, SongChord, SongNote,
+                             SongOptions)
 from core.project_io import load_project_file, project_to_text, save_project_file
 
 RATE, TEMPO = 44100, 120.0
 STEP = 15 / TEMPO
 BARS = 6
 # un accordo per battuta: fondamentale del basso, note dell'accompagnamento
-HARMONY = [(36, (52, 55, 60)), (45, (52, 57, 60)), (41, (53, 57, 60)), (43, (50, 55, 59))]
+SONG_CHORDS = [(36, (52, 55, 60)), (45, (52, 57, 60)), (41, (53, 57, 60)), (43, (50, 55, 59))]
 TUNE = [(0, 4, 76), (4, 4, 79), (8, 6, 74), (16, 4, 72), (20, 4, 76), (24, 6, 69), (32, 4, 72), (36, 4, 77), (40, 6, 81),
         (48, 4, 79), (52, 4, 74), (56, 6, 71)]
 
 
 def bass_notes():
-    return {(bar * 16 + a, HARMONY[bar % 4][0]) for bar in range(BARS) for a in (0, 8)}
+    return {(bar * 16 + a, SONG_CHORDS[bar % 4][0]) for bar in range(BARS) for a in (0, 8)}
 
 
 def melody_notes():
@@ -46,7 +47,7 @@ def make_audio(shift=0.0, before=0.0):
         return volume * envelope * sum(np.sin(2 * np.pi * hz * k * t) / k ** 1.2 for k in range(1, 9))
 
     for bar in range(BARS):
-        root, chord = HARMONY[bar % 4]
+        root, chord = SONG_CHORDS[bar % 4]
         for a in (0, 8):
             add(bar * 16 + a, tone(root, 7, 0.35, 1.0))
         for a in (4, 12):
@@ -222,7 +223,7 @@ def heard(project, name):
 def test_the_song_has_the_chosen_notes():
     a = small()
     project = song.build_project(a, song.select_notes(a), name="Prova")
-    assert [t.name for t in project.tracks] == ["Melodia", "Accompagnamento", "Basso", "Batteria"]
+    assert [t.name for t in project.tracks] == ["Melodia", "Accompagnamento", "Accordi", "Basso", "Batteria"]
     assert heard(project, "Melodia") == [(0, 4, 60), (4, 4, 79), (14, 6, 84)]           # l'ultima passa la stanghetta
     assert project.tempo_bpm == 100 and project.name == "Prova"
     only = song.build_project(a, song.select_notes(a), {BASS: "Acoustic_Bass"})
@@ -248,4 +249,51 @@ def test_same_choices_same_text_and_the_file_reopens_equal(analysis, tmp_path):
 def test_empty_parts_still_make_a_song():
     a = small(notes={part: [] for part in PARTS})
     project = song.build_project(a, song.select_notes(a))
-    assert len(project.tracks) == 4 and not heard(project, "Melodia")
+    assert len(project.tracks) == 5 and not heard(project, "Melodia")
+
+
+def test_volumes_follow_the_role_of_each_part():
+    """Con tutti i volumi a 100 il basso e l'accompagnamento coprono la batteria."""
+    notes = {MELODY: [SongNote(s, 4, 72, 100) for s in range(0, 64, 4)],
+             COMP: [SongNote(s, 4, p, 76) for s in range(0, 64, 4) for p in (60, 64, 67)],
+             BASS: [SongNote(s, 4, 36, 91) for s in range(0, 64, 4)],
+             DRUMS: [SongNote(s, 1, 0, 90, "snare" if s % 8 == 4 else "kick") for s in range(0, 64, 4)]}
+    project = song.build_project(small(steps=64, notes=notes), notes)
+    assert project.find_track("Batteria").volume > 100 > project.find_track("Basso").volume
+
+
+# ---- gli accordi tenuti
+
+def test_the_chords_are_held_and_follow_the_corrections():
+    a = small()                                             # Do; le note arrivano fino al sedicesimo 20
+    chords = [(n.step, n.length, n.pitch % 12) for n in song.select_notes(a)[HARMONY]]
+    assert sorted(chords) == [(0, 16, 0), (0, 16, 4), (0, 16, 7), (16, 8, 0), (16, 8, 4), (16, 8, 7)]      # in fondo non suona niente
+    notes = song.select_notes(a, SongChoices(chords={1: (9, "m")}))[HARMONY]
+    assert [(n.step, n.length) for n in notes if n.step < 16] == [(0, 8)] * 3 + [(8, 8)] * 3
+    assert {n.pitch % 12 for n in notes if n.step == 8} == {9, 0, 4}
+    removed = notes[0]
+    assert removed not in song.select_notes(a, SongChoices(chords={1: (9, "m")}, by_hand={(HARMONY, *removed.key): False}))[HARMONY]
+
+
+def test_every_chord_has_its_notes_close_and_without_clashes():
+    for root in range(12):
+        for quality in song.QUALITIES:
+            pcs = SongChord(root, quality).pcs
+            pitches = song._close_voicing(pcs)
+            assert {p % 12 for p in pitches} == pcs and len(pitches) == len(pcs)
+            assert min(np.diff(pitches)) > 1 and 46 <= pitches[0] and pitches[-1] <= 68
+
+
+def test_the_resampling_works_with_short_integers(monkeypatch):
+    """Su Windows numpy 1 conta con interi a 32 bit: una registrazione a 48000 non deve perdersi dopo due secondi."""
+    arange = np.arange
+
+    def short(*args, **more):
+        out = arange(*args, **more)
+        return out.astype(np.int32) if out.dtype == np.int64 and "dtype" not in more else out
+    audio = make_audio()
+    x = np.interp(np.arange(int(len(audio) * 48000 / RATE)) * (RATE / 48000), np.arange(len(audio)), audio).astype(np.float32)
+    monkeypatch.setattr(np, "arange", short)
+    notes = song.analyze_song(x, 48000, SongOptions(TEMPO, 0.0)).notes
+    assert score(found(notes, BASS), bass_notes()) >= 0.9
+    assert score(found(notes, MELODY), melody_notes()) >= 0.9
