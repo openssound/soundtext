@@ -193,6 +193,8 @@ def main():
     install_file_dialog_sizing(app)
     from gui import accessibility
     accessibility.install(app)          # un nome per lo screen reader a ogni controllo (gui/accessibility.py)
+    from gui import dialog_style
+    dialog_style.install(app)           # margini e pulsante principale di ogni finestra (gui/dialog_style.py)
     if os.path.exists(ICON_PATH):
         app.setWindowIcon(QIcon(ICON_PATH))
 
@@ -258,7 +260,7 @@ def _self_test() -> int:
 
     def data():
         root = get_app_root()
-        for rel in ("assets/icon.png", "docs/HELP.md", "locales/en.json", "examples", "scarica_strumenti.py"):
+        for rel in ("assets/icon.png", "assets/ui/check_on.png", "docs/HELP.md", "locales/en.json", "examples", "scarica_strumenti.py"):
             if not os.path.exists(os.path.join(root, rel)):
                 raise RuntimeError(f"manca {rel} in {root}")
         return root

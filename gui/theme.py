@@ -2,8 +2,22 @@
 Tema visivo globale dell'applicazione: un foglio di stile Qt (QSS), scuro o
 chiaro (vedi stylesheet_for/Opzioni -> Tema), applicato a livello di
 QApplication cosi' da coprire anche i dialoghi secondari (gestione
-strumenti, libreria MIDI, guida...).
+strumenti, libreria MIDI, guida...). Margini e pulsante principale delle
+finestre: gui/dialog_style.py.
 """
+
+import os
+
+from core.version import get_app_root
+
+# Frecce, segno di spunta e pallino, disegnati da generate_icons.py
+UI_ICONS_DIR = os.path.join(get_app_root(), "assets", "ui")
+
+
+def _image(name: str) -> str:
+    """L'icona per il foglio di stile: percorso fra virgolette (spazi e parentesi) e con le barre dritte anche su Windows."""
+    return 'url("' + os.path.join(UI_ICONS_DIR, name + ".png").replace("\\", "/") + '")'
+
 
 # Costanti del tema scuro (predefinito), esportate anche singolarmente per i
 # pochi punti che le usano fuori dal foglio di stile globale (colori di
@@ -24,11 +38,11 @@ WARN = "#e0a030"   # avvisi che non bloccano (es. controlli di battuta)
 
 _DARK = dict(ACCENT=ACCENT, ACCENT_DIM=ACCENT_DIM, BG_BASE=BG_BASE, BG_PANEL=BG_PANEL,
              BG_FIELD=BG_FIELD, BG_HOVER=BG_HOVER, BORDER=BORDER, TEXT=TEXT, TEXT_DIM=TEXT_DIM,
-             LINK=ACCENT, CONTROL_BORDER="#808086")
+             LINK=ACCENT, CONTROL_BORDER="#808086", ICONS="dark")
 
 # ACCENT resta lo stesso blu in entrambi i temi: e' abbastanza chiaro da
 # restare leggibile come bordo/handle/sfondo di stato "attivo" (col testo
-# scuro fisso usato da QPushButton:checkable:checked) sia su sfondo scuro
+# scuro fisso usato da QPushButton:checked) sia su sfondo scuro
 # che chiaro. Cio' che cambia davvero fra i due temi sono i neutri
 # (sfondi/bordi/testo) e ACCENT_DIM (sfondo di hover/selezione, che deve
 # restare in contrasto col TEXT del tema). LINK (i link della guida e dei
@@ -37,7 +51,7 @@ _DARK = dict(ACCENT=ACCENT, ACCENT_DIM=ACCENT_DIM, BG_BASE=BG_BASE, BG_PANEL=BG_
 # (editor), cosi' il tema non abbaglia e il testo resta ben contrastato.
 _LIGHT = dict(ACCENT=ACCENT, ACCENT_DIM="#c6dcef", BG_BASE="#e4e4e7", BG_PANEL="#ececee",
               BG_FIELD="#f4f4f5", BG_HOVER="#dce5ee", BORDER="#c4c4c9", TEXT="#1c1c1e",
-              TEXT_DIM="#55555a", LINK="#1d5f99", CONTROL_BORDER="#7a7a80")
+              TEXT_DIM="#55555a", LINK="#1d5f99", CONTROL_BORDER="#7a7a80", ICONS="light")
 # CONTROL_BORDER: il bordo delle caselle di spunta e dei pulsanti tondi. Con
 # BORDER (quello dei riquadri) una casella vuota quasi non si vedeva: 1,2:1
 # sul campo nel tema scuro, contro i 3:1 consigliati per i controlli.
@@ -111,6 +125,9 @@ def _build_stylesheet(p: dict) -> str:
     BG_BASE, BG_PANEL, BG_FIELD, BG_HOVER = p["BG_BASE"], p["BG_PANEL"], p["BG_FIELD"], p["BG_HOVER"]
     BORDER, TEXT, TEXT_DIM = p["BORDER"], p["TEXT"], p["TEXT_DIM"]
     CONTROL_BORDER = p["CONTROL_BORDER"]
+    DOWN, DOWN_OFF = _image(f"down_{p['ICONS']}"), _image(f"down_{p['ICONS']}_off")
+    UP, UP_OFF = _image(f"up_{p['ICONS']}"), _image(f"up_{p['ICONS']}_off")
+    CHECK, DOT = _image("check_on"), _image("dot_on")
     return f"""
 QMainWindow, QDialog {{
     background-color: {BG_BASE};
@@ -192,11 +209,30 @@ QPushButton:hover {{
 QPushButton:pressed {{
     background-color: {ACCENT_DIM};
 }}
-QPushButton:checkable:checked {{
+/* Il pulsante principale della finestra (gui.dialog_style.primary) e quelli
+   che restano premuti. Solo ":checked": ":checkable" non e' uno stato di
+   Qt, e con quello la regola non valeva mai. */
+QPushButton[primary="true"], QPushButton:checked {{
     background-color: {ACCENT};
     color: #10151a;
-    font-weight: bold;
     border-color: {ACCENT};
+}}
+QPushButton[primary="true"] {{
+    font-weight: bold;         /* non su ":checked": il pulsante e' largo quanto il testo normale, il grassetto si taglia */
+    padding: 6px 16px;
+}}
+QPushButton[primary="true"]:hover, QPushButton:checked:hover {{
+    background-color: #77bced;
+}}
+QPushButton[primary="true"]:pressed {{
+    background-color: {ACCENT_DIM};
+}}
+/* Un pulsante che apre e chiude un riquadro (Dettagli): la freccia dice gia'
+   se e' aperto */
+QPushButton[disclosure="true"]:checked {{
+    background-color: {BG_FIELD};
+    color: {TEXT};
+    border-color: {BORDER};
 }}
 QToolButton {{
     background: transparent;
@@ -238,9 +274,55 @@ QFileDialog QToolButton {{
     min-height: 26px;
 }}
 
-QPushButton:disabled {{
+QPushButton:disabled, QPushButton:checked:disabled, QPushButton[primary="true"]:disabled {{
     color: {TEXT_DIM};
     background-color: {BG_PANEL};
+    border-color: {BORDER};
+}}
+
+/* Niente icone del sistema sui pulsanti di conferma: cambiano da un desktop
+   all'altro e coprono il colore di quello principale */
+QDialogButtonBox {{
+    dialogbuttonbox-buttons-have-icons: 0;
+}}
+
+QTabBar {{
+    qproperty-drawBase: 0;
+}}
+QTabBar::tab {{
+    background-color: {BG_FIELD};
+    color: {TEXT};
+    border: 1px solid {BORDER};
+    border-radius: 5px;
+    padding: 6px 12px;
+    margin-right: 2px;
+}}
+QTabBar::tab:hover {{
+    background-color: {BG_HOVER};
+}}
+QTabBar::tab:selected {{
+    background-color: {ACCENT};
+    color: #10151a;
+    border-color: {ACCENT};
+}}
+
+/* I riquadri col titolo: un fondo appena diverso e il titolo dentro, in alto */
+QGroupBox {{
+    background-color: {BG_PANEL};
+    border: 1px solid {BORDER};
+    border-radius: 8px;
+    margin: 0;
+    padding: 24px 3px 1px 3px;
+    font-weight: bold;
+}}
+QGroupBox[untitled="true"] {{
+    padding-top: 3px;
+}}
+QGroupBox::title {{
+    subcontrol-origin: border;
+    subcontrol-position: top left;
+    left: 12px;
+    top: 7px;
 }}
 
 QLineEdit, QPlainTextEdit, QTextEdit {{
@@ -260,10 +342,25 @@ QComboBox {{
     color: {TEXT};
     border: 1px solid {BORDER};
     border-radius: 5px;
-    padding: 4px 8px;
+    padding: 4px 1px 4px 8px;
 }}
 QComboBox:hover {{
     border-color: {ACCENT_DIM};
+}}
+QComboBox:disabled {{
+    color: {TEXT_DIM};
+    background-color: {BG_PANEL};
+}}
+QComboBox::drop-down {{
+    border: none;
+    width: 22px;
+}}
+QComboBox::down-arrow {{
+    image: {DOWN};
+    width: 12px; height: 12px;
+}}
+QComboBox::down-arrow:disabled {{
+    image: {DOWN_OFF};
 }}
 QComboBox QAbstractItemView {{
     background-color: {BG_PANEL};
@@ -290,6 +387,42 @@ QSpinBox:disabled, QDoubleSpinBox:disabled {{
     background-color: {BG_PANEL};
 }}
 
+QSpinBox::up-button, QDoubleSpinBox::up-button, QSpinBox::down-button, QDoubleSpinBox::down-button {{
+    subcontrol-origin: border;
+    border: none;
+    background: transparent;
+    width: 19px;
+}}
+QSpinBox::up-button, QDoubleSpinBox::up-button {{
+    subcontrol-position: top right;
+    border-top-right-radius: 4px;
+}}
+QSpinBox::down-button, QDoubleSpinBox::down-button {{
+    subcontrol-position: bottom right;
+    border-bottom-right-radius: 4px;
+}}
+QSpinBox::up-button:hover, QDoubleSpinBox::up-button:hover,
+QSpinBox::down-button:hover, QDoubleSpinBox::down-button:hover {{
+    background-color: {BG_HOVER};
+}}
+QSpinBox::up-arrow, QDoubleSpinBox::up-arrow {{
+    image: {UP};
+    width: 10px; height: 10px;
+}}
+QSpinBox::down-arrow, QDoubleSpinBox::down-arrow {{
+    image: {DOWN};
+    width: 10px; height: 10px;
+}}
+/* ":off" e' la freccia di un valore gia' al limite */
+QSpinBox::up-arrow:disabled, QDoubleSpinBox::up-arrow:disabled,
+QSpinBox::up-arrow:off, QDoubleSpinBox::up-arrow:off {{
+    image: {UP_OFF};
+}}
+QSpinBox::down-arrow:disabled, QDoubleSpinBox::down-arrow:disabled,
+QSpinBox::down-arrow:off, QDoubleSpinBox::down-arrow:off {{
+    image: {DOWN_OFF};
+}}
+
 QCheckBox {{
     spacing: 8px;
 }}
@@ -302,6 +435,18 @@ QCheckBox::indicator {{
 QCheckBox::indicator:checked {{
     background: {ACCENT};
     border-color: {ACCENT};
+    image: {CHECK};
+}}
+
+QCheckBox:disabled, QRadioButton:disabled {{
+    color: {TEXT_DIM};
+}}
+QCheckBox::indicator:disabled {{
+    border-color: {BORDER};
+    background: {BG_PANEL};
+}}
+QCheckBox::indicator:checked:disabled {{
+    background: {BORDER};
 }}
 
 /* Come QCheckBox::indicator ma circolare: senza questa regola QRadioButton
@@ -320,6 +465,7 @@ QRadioButton::indicator {{
 QRadioButton::indicator:checked {{
     background: {ACCENT};
     border-color: {ACCENT};
+    image: {DOT};
 }}
 
 QProgressBar {{
@@ -360,6 +506,9 @@ QScrollArea {{
 }}
 QScrollArea > QWidget > QWidget {{
     background-color: {BG_BASE};
+}}
+QGroupBox QScrollArea, QGroupBox QScrollArea > QWidget > QWidget {{
+    background-color: {BG_PANEL};
 }}
 QAbstractScrollArea::corner {{
     background-color: {BG_BASE};
@@ -431,6 +580,7 @@ QTreeView::indicator, QListView::indicator {{
 QTreeView::indicator:checked, QListView::indicator:checked {{
     background: {ACCENT};
     border-color: {ACCENT};
+    image: {CHECK};
 }}
 QTreeView::indicator:indeterminate, QListView::indicator:indeterminate {{
     background: {ACCENT_DIM};

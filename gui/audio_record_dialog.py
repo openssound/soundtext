@@ -8,7 +8,7 @@ aggiungerla alla traccia come clip.
 
 import time
 
-from PySide6.QtCore import QRectF, Qt, QTimer
+from PySide6.QtCore import QEvent, QRectF, Qt, QTimer
 from PySide6.QtGui import QColor, QPainter
 from PySide6.QtWidgets import (
     QCheckBox, QComboBox, QDialog, QDoubleSpinBox, QFormLayout, QHBoxLayout, QLabel, QMessageBox,
@@ -25,6 +25,7 @@ from core.audio_recording import (
 
 from core.take_recovery import TakeSaver
 
+from .dialog_style import primary
 from .theme import dim, good_text, warn_text
 from .worker import Worker
 from core.i18n import tr
@@ -32,6 +33,7 @@ from core.i18n import tr
 METER_FLOOR_DB = -60.0
 PUNCH_STOP_AFTER_B = 1.0      # secondi di ripresa dopo il punto B, poi il punch-in si ferma
 TICK_MS = 50
+MIN_WIDTH = 560
 
 
 class LevelMeter(QWidget):
@@ -117,9 +119,10 @@ class AudioRecordDialog(QDialog):
         self._calibration = None   # (recorder, istanti dei click, durata) durante la calibrazione
 
         self.setWindowTitle(tr("Registra — traccia audio '{name}'", name=track.name))
-        self.setMinimumWidth(560)
+        self.setMinimumWidth(MIN_WIDTH)
         layout = QVBoxLayout(self)
         form = self._form = QFormLayout()
+        form.setVerticalSpacing(6)                 # molte righe: la finestra deve stare in uno schermo da 768
 
         self.device_combo = QComboBox()
         for dev in self._devices:
@@ -154,6 +157,7 @@ class AudioRecordDialog(QDialog):
         form.addRow("", self.mic_warning)
 
         meter_row = QHBoxLayout()
+        meter_row.setSpacing(6)
         self.meter = LevelMeter()
         self.meter_db_label = QLabel("—")
         self.meter_db_label.setMinimumWidth(70)
@@ -219,6 +223,7 @@ class AudioRecordDialog(QDialog):
             "comunque in ritardo rispetto al brano aumenta questo valore (in anticipo: diminuiscilo). "
             "Viene ricordato per ogni scheda audio."))
         latency_row = QHBoxLayout()
+        latency_row.setSpacing(6)
         latency_row.addWidget(self.latency_spin, 1)
         self.calibrate_btn = QPushButton(tr("Calibra..."))
         self.calibrate_btn.setToolTip(
@@ -256,6 +261,7 @@ class AudioRecordDialog(QDialog):
                                               "come sara' nella traccia (senza metronomo)"))
         self.keep_btn = QPushButton(tr("Tieni la ripresa"))
         self.keep_btn.clicked.connect(self.keep_take)
+        primary(self.keep_btn)
         close_btn = QPushButton(tr("Annulla"))
         close_btn.clicked.connect(self.reject)
         for b in (self.record_btn, self.stop_btn, self.play_btn, self.with_backing_check, self.keep_btn):
@@ -285,6 +291,25 @@ class AudioRecordDialog(QDialog):
                 "di sistema PortAudio (libportaudio2) con il pacchetto sounddevice."))
         elif not self._take:
             self._set_status(tr("Pronto: prova il livello, poi premi Registra"))
+
+    def event(self, event):
+        handled = super().event(event)
+        if event.type() == QEvent.LayoutRequest:         # un testo e' cambiato, o un avviso e' comparso
+            self._fit_texts()
+        return handled
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        self._fit_texts()
+
+    def _fit_texts(self):
+        """La finestra non puo' essere piu' stretta dei suoi pulsanti ne' piu' bassa dei testi che vanno a capo (il
+        suggerimento, l'avviso sul microfono): la misura minima di Qt non conta gli a capo, e restavano tagliati."""
+        layout = self.layout()
+        width = max(MIN_WIDTH, layout.minimumSize().width())
+        height = layout.totalHeightForWidth(max(width, self.width()))
+        if (width, height) != (self.minimumWidth(), self.minimumHeight()):
+            self.setMinimumSize(width, height)
 
     # ------------------------------------------------------------ scelte
 

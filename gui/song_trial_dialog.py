@@ -230,10 +230,6 @@ class SongTrialDialog(QDialog):
         self.setWindowTitle(tr("Prova sul brano"))
         self.setWindowFlag(Qt.WindowMaximizeButtonHint, True)
         self.resize(1060, 760)
-        # i pulsanti scelti (sezioni, Originale/Con la prova) col colore di evidenziazione del tema
-        self.setStyleSheet("QPushButton:checked { background: palette(highlight); color: palette(highlighted-text); "
-                           "font-weight: bold; } "
-                           "QPushButton:checked:disabled { background: palette(button); color: %s; font-weight: normal; }" % text_dim())
         self._use = use
         self.songs: List[TrialSong] = []
         self.file_materials: List[Material] = []

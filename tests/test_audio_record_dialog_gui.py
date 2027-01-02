@@ -120,6 +120,19 @@ def test_dialog_restores_track_input_and_suggests_channels_by_profile(tmp_path):
     dlg.reject()
 
 
+def test_the_texts_that_wrap_are_never_cut(tmp_path):
+    dlg, *_ = _dialog(tmp_path)
+    dlg.show()
+    for warn in (True, False, True):
+        dlg.mic_warning.setVisible(warn)
+        _app.processEvents()
+        for label in (dlg.hint_label, dlg.mic_warning):
+            if label.isVisible():
+                assert label.height() >= label.heightForWidth(label.width())
+        assert dlg.keep_btn.width() >= dlg.keep_btn.sizeHint().width()
+    dlg.close()
+
+
 def test_meter_reads_the_monitor(tmp_path):
     dlg, _t, _streams = _dialog(tmp_path)
     dlg._tick()

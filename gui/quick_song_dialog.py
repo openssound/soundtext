@@ -78,6 +78,7 @@ class QuickSongDialog(QDialog):
         self.detail_check.toggled.connect(lambda on: self.detail_box.setVisible(on))
         layout.addWidget(self.detail_check)
         self.detail_box = QGroupBox()
+        self.detail_box.setProperty("untitled", True)
         detail = QFormLayout(self.detail_box)
         self.key_combo = QComboBox()
         self.key_combo.addItem(tr("della ricetta"), "")

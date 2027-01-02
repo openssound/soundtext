@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QHBoxLayout, QLabel, Q
 from core import downloads
 from core.i18n import tr
 
+from .dialog_style import primary
 from .theme import dim
 
 KEY_ROLE = Qt.UserRole
@@ -65,6 +66,7 @@ class DownloadDialog(QDialog):
         self.sources_btn.clicked.connect(self.edit_sources)
         self.install_btn = QPushButton(tr("Installa"))
         self.install_btn.clicked.connect(self.install)
+        primary(self.install_btn)
         self.cancel_btn = QPushButton(tr("Ferma"))
         self.cancel_btn.clicked.connect(self.cancel)
         self.cancel_btn.setEnabled(False)

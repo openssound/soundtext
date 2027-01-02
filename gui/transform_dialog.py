@@ -22,6 +22,7 @@ from core.instruments import get_instrument
 from core.model import Project, copy_synth
 from core.notation import NotationError, Pattern, tokenize
 from core.transform_preview import ReferencePoint, expansion, preview_project
+from .dialog_style import primary
 from .theme import BAD, warn_text
 from .transform_preview import ScoreSnippet
 
@@ -173,6 +174,7 @@ class TransformDialog(QDialog):
         self.freeze_btn.clicked.connect(self._write_notes)
         self.create_btn = QPushButton(tr("Crea pattern..."))
         self.create_btn.clicked.connect(self._create_pattern)
+        primary(self.replace_btn if self._can_replace else self.create_btn)
         cancel = QPushButton(tr("Annulla"))
         cancel.clicked.connect(self.reject)
         for button in (self.replace_btn, self.freeze_btn, self.create_btn, cancel):
@@ -380,6 +382,7 @@ class ArpeggioDialog(QDialog):
         listen.clicked.connect(self._listen)
         ok = QPushButton(tr("Scrivi"))
         ok.setDefault(True)
+        primary(ok)
         ok.clicked.connect(self.accept)
         cancel = QPushButton(tr("Annulla"))
         cancel.clicked.connect(self.reject)

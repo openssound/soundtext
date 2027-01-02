@@ -12,6 +12,9 @@ build-windows-portable.ps1 e .github/workflows/build-release.yml).
 L'.icns (16..1024 px, anche per gli schermi Retina) e' l'icona di
 SoundText.app (soundtext.spec, packaging/macos/build-macos.sh).
 
+Disegna anche le icone piccole dei controlli (assets/ui: frecce dei menu e dei
+numeri, segno di spunta, pallino), usate dal foglio di stile di gui/theme.py.
+
 Uso:
     python generate_icons.py
 """
@@ -33,6 +36,31 @@ ICNS_PATH = os.path.join(ROOT, "assets", "SoundText.icns")
 # tipi ICNS con immagini PNG (macOS 10.7 e successivi): tipo -> lato in pixel
 ICNS_TYPES = (("icp4", 16), ("icp5", 32), ("ic11", 32), ("icp6", 64), ("ic12", 64), ("ic07", 128),
               ("ic08", 256), ("ic13", 256), ("ic09", 512), ("ic14", 512), ("ic10", 1024))
+
+# Icone dei controlli: PNG e non SVG perche' il foglio di stile le carica senza il modulo SVG di Qt; "@2x" per gli schermi
+# ad alta risoluzione. Nome -> (disegno in un riquadro 12x12, colori per variante)
+UI_DIR = os.path.join(ROOT, "assets", "ui")
+UI_SIZE = 12
+_ARROW_COLORS = {"dark": "#c8c8cc", "dark_off": "#606066", "light": "#3c3c41", "light_off": "#a2a2a8"}
+UI_ICONS = {
+    "down": ('<path d="M2.5 4.2l3.5 3.6 3.5-3.6" fill="none" stroke="{c}" stroke-width="1.5" stroke-linecap="round" '
+             'stroke-linejoin="round"/>', _ARROW_COLORS),
+    "up": ('<path d="M2.5 7.8l3.5-3.6 3.5 3.6" fill="none" stroke="{c}" stroke-width="1.5" stroke-linecap="round" '
+           'stroke-linejoin="round"/>', _ARROW_COLORS),
+    "check": ('<path d="M2.2 6.3l2.7 2.7 4.9-5.6" fill="none" stroke="{c}" stroke-width="2" stroke-linecap="round" '
+              'stroke-linejoin="round"/>', {"on": "#10151a"}),
+    "dot": ('<circle cx="6" cy="6" r="2.8" fill="{c}"/>', {"on": "#10151a"}),
+}
+
+
+def write_ui_icons():
+    os.makedirs(UI_DIR, exist_ok=True)
+    for name, (body, colors) in UI_ICONS.items():
+        for variant, color in colors.items():
+            svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12">' + body.replace("{c}", color) + "</svg>")
+            renderer = QSvgRenderer(QByteArray(svg.encode()))
+            for scale, suffix in ((1, ""), (2, "@2x")):
+                render(renderer, UI_SIZE * scale).save(os.path.join(UI_DIR, f"{name}_{variant}{suffix}.png"))
 
 
 def render(renderer: QSvgRenderer, size: int) -> QImage:
@@ -88,7 +116,8 @@ def main():
     render(renderer, 256).save(PNG_PATH, "PNG")
     write_ico(ICO_PATH, [(size, render(renderer, size)) for size in ICO_SIZES])
     write_icns(ICNS_PATH, renderer)
-    print(f"Scritti {PNG_PATH}, {ICO_PATH} e {ICNS_PATH}")
+    write_ui_icons()
+    print(f"Scritti {PNG_PATH}, {ICO_PATH}, {ICNS_PATH} e le icone in {UI_DIR}")
 
 
 if __name__ == "__main__":

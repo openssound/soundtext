@@ -223,6 +223,7 @@ class _GeneratedTrackDialogBase(QDialog):
         variability_row.addWidget(self.reroll_btn)
         self.details_btn = QPushButton(tr("Dettagli ▸"))
         self.details_btn.setCheckable(True)
+        self.details_btn.setProperty("disclosure", True)
         self.details_btn.setToolTip(tr("Quanto della variabilita' va al ritmo, alle note e alla dinamica."))
         variability_row.addWidget(self.details_btn)
         variability_row.addStretch(1)

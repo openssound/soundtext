@@ -148,6 +148,7 @@ class AudioImportDialog(QDialog):
 
     def _build_ui(self):
         layout = QVBoxLayout(self)
+        layout.setSpacing(7)         # tre riquadri alti: la finestra deve stare in uno schermo da 768
 
         instr = get_instrument(self.instrument_name)
         layout.addWidget(QLabel(
@@ -235,12 +236,8 @@ class AudioImportDialog(QDialog):
         for button in (self.melodic_radio, self.perc_radio, self.chords_radio):
             button.setCheckable(True)
             button.setMinimumWidth(110)
-            button.setObjectName("modeTab")
             mode_group.addButton(button)
             mode_row.addWidget(button)
-        # la scheda scelta col colore di evidenziazione del tema (chiaro o scuro)
-        mode_box.setStyleSheet("QPushButton#modeTab:checked { background: palette(highlight); "
-                               "color: palette(highlighted-text); font-weight: bold; }")
         mode_row.addStretch(1)
         if instr.is_percussion:
             self.perc_radio.setChecked(True)
