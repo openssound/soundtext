@@ -43,20 +43,20 @@
   <!-- Brani -->
   <section id="view-brani" class="view" aria-label="Brani">
     <div class="actions main-actions">
-      <button id="newSong" class="primary"><span aria-hidden="true">＋ </span><span data-i18n>Nuovo brano</span></button>
-      <button id="quickSong" class="quick-song"><span aria-hidden="true">✦ </span><span data-i18n>Un brano in 60 secondi</span></button>
+      <button id="quickSong" class="primary"><span aria-hidden="true">✦ </span><span data-i18n>Un brano in 60 secondi</span></button>
+      <button id="newSong"><span aria-hidden="true">＋ </span><span data-i18n>Nuovo brano</span></button>
     </div>
     <div class="actions more-actions">
-      <button id="exOpen" class="ex-open" data-i18n>Esercizi di oggi</button>
-      <button id="quickDaily" class="quick-song"><span aria-hidden="true">☀ </span><span data-i18n>Brano del giorno</span></button>
-      <label class="button"><span data-i18n>Apri file…</span><input id="file" type="file" accept=".st,text/plain,application/octet-stream"></label>
-      <label class="button"><span data-i18n>Importa MIDI…</span><input id="midiFile" type="file" accept=".mid,.midi,audio/midi,audio/mid,application/octet-stream"></label>
+      <label class="button"><span data-i18n>Apri…</span><input id="file" type="file" aria-label="Apri un brano .st o un file MIDI" accept=".st,.mid,.midi,text/plain,audio/midi,audio/mid,application/octet-stream"></label>
+      <button id="exOpen" data-i18n>Esercizi</button>
+      <button id="quickDaily" data-i18n>Brano del giorno</button>
     </div>
+    <input id="songSearch" type="search" class="song-search" aria-label="Cerca fra i brani e gli esempi" placeholder="Cerca fra i brani e gli esempi" autocomplete="off" enterkeyhint="search">
+    <p id="noFound" class="hint" role="status" hidden data-i18n>Nessun brano con questo nome.</p>
     <h2 id="mySongsTitle" data-i18n>I miei brani</h2>
     <ul id="mySongs" class="songs"></ul>
     <p id="noSongs" class="hint" data-i18n>Ancora nessun brano: creane uno nuovo, apri un file .st o modifica un esempio.</p>
-    <h2 data-i18n>Esempi</h2>
-    <input id="songSearch" type="search" class="song-search" aria-label="Cerca" placeholder="Cerca" autocomplete="off" enterkeyhint="search">
+    <h2 id="examplesTitle" data-i18n>Esempi</h2>
     <ul id="examples" class="songs"></ul>
     <label class="language"><span data-i18n>Lingua</span>
       <select id="language"></select>
@@ -459,86 +459,110 @@
 </dialog>
 
 <!-- Un brano in 60 secondi: genere, atmosfera e durata (e, nel modo dettagliato, tutto il resto) -->
-<dialog id="quickDialog" class="pad-sheet" aria-labelledby="quickTitle">
-  <h2 id="quickTitle" data-i18n>Un brano in 60 secondi</h2>
-  <label class="check"><input id="quickSimple" type="checkbox" checked> <span data-i18n>Semplificato</span></label>
-  <div id="quickGenres" class="quick-genres" role="group" aria-label="Genere"></div>
-  <label class="hum-grid"><span data-i18n>Atmosfera:</span><select id="quickMood"></select></label>
-  <label class="hum-grid"><span data-i18n>Durata:</span><select id="quickDuration"></select></label>
-  <div class="hum-grid"><span data-i18n>Formazione:</span><button id="quickFormationOpen" type="button" data-i18n>Scegli gli strumenti…</button></div>
-  <p id="quickFormationText" class="hum-status" role="status" aria-live="polite"></p>
-  <div id="quickDetail" class="quick-detail" hidden>
-    <h3 data-i18n>Dettagli</h3>
-    <label class="hum-grid"><span data-i18n>Tonalità:</span><select id="quickKey"></select></label>
-    <label class="hum-grid"><span data-i18n>Tempo (BPM):</span>
-      <input id="quickBpm" type="number" inputmode="numeric" min="40" max="240" step="1" placeholder="automatico">
-    </label>
-    <label class="hum-grid"><span data-i18n>Metrica:</span><select id="quickMeter"></select></label>
-    <label class="hum-grid"><span data-i18n>Forma:</span><select id="quickForm"></select></label>
-    <label class="hum-grid"><span data-i18n>Organico:</span><select id="quickEnsemble"></select></label>
-    <label class="hum-grid"><span data-i18n>Melodia:</span><select id="quickMelodyStyle"></select></label>
-    <label class="hum-grid"><span data-i18n>Finale:</span><select id="quickEnding"></select></label>
-    <label class="hum-grid"><span data-i18n>Energia del brano:</span><select id="quickEnergy"></select></label>
-    <label class="check"><input id="quickModulation" type="checkbox"> <span data-i18n>L'ultimo ritornello un tono sopra</span></label>
-    <label class="hum-grid"><span data-i18n>Più semplice ↔ più ricco</span>
-      <input id="quickDensity" type="range" min="0" max="1" step="0.05" value="0.5" aria-label="Più semplice o più ricco">
-    </label>
-    <label class="hum-grid"><span data-i18n>Griglia esatta ↔ più umano</span>
-      <input id="quickHuman" type="range" min="0" max="1" step="0.05" value="1" aria-label="Griglia esatta o più umano">
-    </label>
-    <label class="hum-grid"><span data-i18n>Swing: del genere ↔ 50 dritto ↔ 66 terzinato</span>
-      <input id="quickSwing" type="range" min="49" max="75" step="1" value="49" aria-label="Swing">
-    </label>
-    <label class="hum-grid"><span data-i18n>Durata in secondi:</span>
-      <input id="quickSeconds" type="number" inputmode="numeric" min="5" max="600" step="1" placeholder="come sopra">
-    </label>
-    <label class="hum-grid"><span data-i18n>Oppure in battute:</span><select id="quickBars"></select></label>
-    <label class="check"><input id="quickLoop" type="checkbox"> <span data-i18n>Un loop senza fine</span></label>
-    <label class="check"><input id="quickCompact" type="checkbox" checked> <span data-i18n>Testo compatto (battute e pattern)</span></label>
-    <label class="check"><input id="quickSecondVoice" type="checkbox"> <span data-i18n>Seconda voce in terze nell'ultimo ritornello</span></label>
-    <label class="hum-grid"><span data-i18n>Parto da un giro scritto:</span>
-      <input id="quickChords" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Am F C G">
-    </label>
-    <label class="hum-grid"><span data-i18n>Seme:</span>
-      <input id="quickSeed" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="nuovo ogni volta">
-    </label>
-    <p class="hint" data-i18n>Con le stesse scelte e lo stesso seme esce lo stesso brano. Il seme di ogni brano è scritto in cima al testo.</p>
-    <p class="hint" data-i18n>I cinque numeri dopo il seme (12345-2-0-3-1-4) sono le varianti di forma, accompagnamento e basso, batteria, strumenti e accordi, tema: 0 vuol dire quella che sceglie il seme. Cambiane uno e crea.</p>
-    <button id="quickFromDoc" data-i18n>Parti dal brano aperto</button>
-    <h3 data-i18n>Parti da un'idea</h3>
-    <p class="hint" data-i18n>Canticchia una melodia con «Canta» (nel Testo), poi scegli qui la sua traccia: viene armonizzata e il brano nasce intorno a lei. Oppure scrivi il giro di accordi nel campo qui sopra.</p>
-    <label class="hum-grid"><span data-i18n>Melodia della traccia:</span><select id="quickIdeaTrack"></select></label>
-    <button id="quickIdea" data-i18n>Parti da questa melodia</button>
-    <h3 data-i18n>Stili personali</h3>
-    <p class="hint" data-i18n>Importa il file degli stili personali del computer (generator_styles.json): compaiono fra gli stili delle parti.</p>
-    <label class="button"><span data-i18n>Importa stili personali…</span><input id="quickStylesFile" type="file" accept=".json,application/json"></label>
-    <button id="quickStylesClear" hidden data-i18n>Togli gli stili personali</button>
-    <p id="quickStylesInfo" class="hint" role="status" aria-live="polite"></p>
+<dialog id="quickDialog" class="pad-sheet quick-sheet" aria-labelledby="quickTitle">
+  <div class="quick-head">
+    <h2 id="quickTitle" tabindex="-1" autofocus data-i18n>Un brano in 60 secondi</h2>
+    <button id="quickClose" data-i18n>Chiudi</button>
   </div>
-  <p id="quickStatus" class="hum-status" role="status" aria-live="polite"></p>
-  <div class="pad-controls">
-    <button id="quickMake" class="primary"><span aria-hidden="true">▶ </span><span data-i18n>Crea e ascolta</span></button>
-    <button id="quickSurprise"><span aria-hidden="true">🎲 </span><span data-i18n>Sorprendimi</span></button>
+  <div id="quickBody" class="quick-body">
+    <div id="quickResult" hidden>
+      <p id="quickSummary" class="ex-streak"></p>
+      <p id="quickSounds" class="hint" hidden></p>
+      <button id="quickSoundsGet" type="button" hidden></button>
+      <p id="quickFallback" class="hint" hidden></p>
+      <input id="quickSeek" class="seek" type="range" min="0" max="0" step="any" value="0" disabled aria-label="Posizione nel brano">
+      <p id="quickPos" class="hint quick-pos"></p>
+      <div class="pad-controls">
+        <button id="quickPlay"><span aria-hidden="true">▶ </span><span data-i18n>Ascolta o pausa</span></button>
+        <button id="quickOpenCrea" data-i18n>Apri in Crea</button>
+      </div>
+      <details id="quickPartsBox" class="quick-group" hidden>
+        <summary data-i18n>Le parti</summary>
+        <ul id="quickParts" class="quick-parts"></ul>
+      </details>
+    </div>
+    <div id="quickPick">
+      <label class="hum-grid"><span data-i18n>Atmosfera:</span><select id="quickMood"></select></label>
+      <label class="hum-grid"><span data-i18n>Durata:</span><select id="quickDuration"></select></label>
+      <input id="quickGenreSearch" type="search" class="song-search" aria-label="Cerca un genere" placeholder="Cerca un genere" autocomplete="off" enterkeyhint="search" hidden>
+      <div id="quickGenres" class="quick-genres" role="group" aria-label="Genere"></div>
+      <p id="quickNoGenre" class="hint" role="status" hidden data-i18n>Nessun genere con questo nome.</p>
+      <button id="quickAllGenres" class="quick-wide" type="button" aria-expanded="false" aria-controls="quickGenres"></button>
+      <div class="hum-grid"><span data-i18n>Formazione:</span><button id="quickFormationOpen" type="button" data-i18n>Scegli gli strumenti…</button></div>
+      <p id="quickFormationText" class="hum-status" role="status" aria-live="polite"></p>
+      <button id="quickMore" class="quick-more" type="button" aria-expanded="false" aria-controls="quickDetail"><span class="quick-arrow" aria-hidden="true">▸</span> <span id="quickMoreText"></span></button>
+      <div id="quickDetail" class="quick-detail" hidden>
+        <button id="quickReset" class="quick-wide" type="button" hidden data-i18n>Torna alle scelte del genere</button>
+        <details class="quick-group" open>
+          <summary data-i18n>Musica</summary>
+        <label class="hum-grid"><span data-i18n>Tonalità:</span><select id="quickKey"></select></label>
+        <label class="hum-grid"><span data-i18n>Tempo (BPM):</span>
+          <input id="quickBpm" type="number" inputmode="numeric" min="40" max="240" step="1" placeholder="automatico">
+        </label>
+        <label class="hum-grid"><span data-i18n>Metrica:</span><select id="quickMeter"></select></label>
+        <label class="hum-grid"><span data-i18n>Organico:</span><select id="quickEnsemble"></select></label>
+        <label class="hum-grid"><span data-i18n>Melodia:</span><select id="quickMelodyStyle"></select></label>
+        <label class="hum-grid"><span data-i18n>Parto da un giro scritto:</span>
+          <input id="quickChords" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Am F C G">
+        </label>
+        <label class="hum-grid"><span data-i18n>Più semplice ↔ più ricco</span>
+          <input id="quickDensity" type="range" min="0" max="1" step="0.05" value="0.5" aria-label="Più semplice o più ricco">
+        </label>
+        <label class="hum-grid"><span data-i18n>Griglia esatta ↔ più umano</span>
+          <input id="quickHuman" type="range" min="0" max="1" step="0.05" value="1" aria-label="Griglia esatta o più umano">
+        </label>
+        <label class="hum-grid"><span data-i18n>Swing: del genere ↔ 50 dritto ↔ 66 terzinato</span>
+          <input id="quickSwing" type="range" min="49" max="75" step="1" value="49" aria-label="Swing">
+        </label>
+        </details>
+        <details class="quick-group">
+          <summary data-i18n>Forma e durata</summary>
+        <label class="hum-grid"><span data-i18n>Forma:</span><select id="quickForm"></select></label>
+        <label class="hum-grid"><span data-i18n>Finale:</span><select id="quickEnding"></select></label>
+        <label class="hum-grid"><span data-i18n>Energia del brano:</span><select id="quickEnergy"></select></label>
+        <label class="check"><input id="quickModulation" type="checkbox"> <span data-i18n>L'ultimo ritornello un tono sopra</span></label>
+        <label class="check"><input id="quickSecondVoice" type="checkbox"> <span data-i18n>Seconda voce in terze nell'ultimo ritornello</span></label>
+        <label class="hum-grid"><span data-i18n>Durata in secondi:</span>
+          <input id="quickSeconds" type="number" inputmode="numeric" min="5" max="600" step="1" placeholder="come sopra">
+        </label>
+        <label class="hum-grid"><span data-i18n>Oppure in battute:</span><select id="quickBars"></select></label>
+        <label class="check"><input id="quickLoop" type="checkbox"> <span data-i18n>Un loop senza fine</span></label>
+        </details>
+        <details class="quick-group">
+          <summary data-i18n>Avanzate</summary>
+          <button id="quickFromDoc" class="quick-wide" data-i18n>Parti dal brano aperto</button>
+          <h3 data-i18n>Parti da un'idea</h3>
+        <p class="hint" data-i18n>Canticchia una melodia con «Canta» (nel Testo), poi scegli qui la sua traccia: viene armonizzata e il brano nasce intorno a lei. Oppure scrivi il giro di accordi nel campo qui sopra.</p>
+        <label class="hum-grid"><span data-i18n>Melodia della traccia:</span><select id="quickIdeaTrack"></select></label>
+        <button id="quickIdea" class="quick-wide" data-i18n>Parti da questa melodia</button>
+          <h3 data-i18n>Seme</h3>
+        <label class="hum-grid"><span data-i18n>Seme:</span>
+          <input id="quickSeed" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="nuovo ogni volta">
+        </label>
+        <p class="hint" data-i18n>Con le stesse scelte e lo stesso seme esce lo stesso brano. Il seme di ogni brano è scritto in cima al testo.</p>
+        <p class="hint" data-i18n>I cinque numeri dopo il seme (12345-2-0-3-1-4) sono le varianti di forma, accompagnamento e basso, batteria, strumenti e accordi, tema: 0 vuol dire quella che sceglie il seme. Cambiane uno e crea.</p>
+        <label class="check"><input id="quickCompact" type="checkbox" checked> <span data-i18n>Testo compatto (battute e pattern)</span></label>
+          <h3 data-i18n>Stili personali</h3>
+        <p class="hint" data-i18n>Importa il file degli stili personali del computer (generator_styles.json): compaiono fra gli stili delle parti.</p>
+          <label class="button"><span data-i18n>Importa stili personali…</span><input id="quickStylesFile" type="file" accept=".json,application/json"></label>
+          <button id="quickStylesClear" hidden data-i18n>Togli gli stili personali</button>
+          <p id="quickStylesInfo" class="hint" role="status" aria-live="polite"></p>
+        </details>
+      </div>
+    </div>
   </div>
-  <div id="quickResult" hidden>
-    <p id="quickSummary" class="ex-streak"></p>
-    <p id="quickSounds" class="hint" hidden></p>
-    <button id="quickSoundsGet" type="button" hidden></button>
-    <p id="quickFallback" class="hint" hidden></p>
+  <div class="quick-foot">
     <p id="quickAnnounce" class="visually-hidden" role="status" aria-live="polite"></p>
-    <input id="quickSeek" class="seek" type="range" min="0" max="0" step="any" value="0" disabled aria-label="Posizione nel brano">
-    <p id="quickPos" class="hint quick-pos"></p>
-    <div class="pad-controls">
-      <button id="quickPlay"><span aria-hidden="true">▶ </span><span data-i18n>Ascolta o pausa</span></button>
-      <button id="quickAgain" data-i18n>Un'altra</button>
-      <button id="quickOpenCrea" data-i18n>Apri in Crea</button>
+    <p id="quickStatus" class="hum-status" role="status" aria-live="polite"></p>
+    <div id="quickFootPick" class="pad-controls">
+      <button id="quickMake" class="primary"><span aria-hidden="true">▶ </span><span data-i18n>Crea e ascolta</span></button>
+      <button id="quickSurprise"><span aria-hidden="true">🎲 </span><span data-i18n>Sorprendimi</span></button>
     </div>
-    <div id="quickPartsBox" hidden>
-      <h3 data-i18n>Le parti</h3>
-      <ul id="quickParts" class="quick-parts"></ul>
+    <div id="quickFootDone" class="pad-controls" hidden>
+      <button id="quickAgain" class="primary"><span aria-hidden="true">🎲 </span><span data-i18n>Un'altra</span></button>
+      <button id="quickChange" data-i18n>Cambia le scelte</button>
     </div>
   </div>
-  <button id="quickClose" class="sheet-close" data-i18n>Chiudi</button>
 </dialog>
 
 <!-- Il QR code di un brano: si legge con la fotocamera di un altro telefono -->

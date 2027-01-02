@@ -5,21 +5,25 @@
 // ------------------------------------------------------------ un brano in 60 secondi
 //
 // Genere, atmosfera e durata: il motore (engine.quick_song, quicksong.py) scrive un brano completo con i suoi
-// generatori, un box per sezione e traccia; l'app lo salva fra i brani e lo fa suonare. Due modi:
-//  - Semplificato (acceso di partenza): le schede dei generi con un'anteprima di qualche secondo, l'atmosfera, la durata;
-//  - Dettagliato: in piu' tonalita', tempo, metrica, forma, organico, melodia, finale, modulazione, densita', un giro
-//    scritto a mano e, dopo la generazione, ogni parte con il suo stile, il lucchetto e «Un'altra».
-// Cio' che si sceglie a mano prevale sulla ricetta del genere; il resto lo decide la ricetta (campo vuoto). Passando da
-// un modo all'altro i valori restano. Dopo la prima volta il brano e' sempre lo stesso: «Un'altra», «Sorprendimi» e le
+// generatori, un box per sezione e traccia; l'app lo salva fra i brani e lo fa suonare. Si vedono
+// l'atmosfera, la durata e sei generi (gli ultimi usati, poi i piu' comuni), con «Tutti i generi…» per gli altri; il resto
+// (tonalita', tempo, forma, finale...) sta in «Altre regolazioni», che dice quante ne sono cambiate. I pulsanti stanno
+// fissi in basso. Cio' che si sceglie a mano prevale sulla ricetta del genere, anche a pannello chiuso; il resto lo decide
+// la ricetta (campo vuoto). Il brano fatto prende il posto delle scelte; «Cambia le scelte» le riapre. Dopo la prima volta il brano e' sempre lo stesso: «Un'altra», «Sorprendimi» e le
 // parti lo aggiornano senza riempire la lista dei brani.
 
 const QUICK_STYLES_KEY = "stmobile.userstyles";
 const quick = {
-  choices: null, busy: false, simple: true, opts: {}, parts: {}, last: null, songId: null, lastName: "", preview: new Map(),
+  choices: null, busy: false, open: false, choosing: true, allGenres: false, opts: {}, parts: {}, last: null, songId: null, lastName: "", preview: new Map(),
   previewing: null, resumed: null,
 };
 const QUICK_KEY = "stmobile.quick";
-const QUICK_FIELDS = ["key", "bpm", "meter", "form", "ensemble", "melody", "ending", "modulation", "density", "chords", "seed", "bars", "loop", "compact", "human", "swing", "energy", "second_voice"];
+// le scelte di «Altre regolazioni»: si salvano solo quelle diverse dalla ricetta
+const QUICK_DETAILS = ["key", "bpm", "meter", "ensemble", "melody", "chords", "density", "human", "swing", "form", "ending", "energy",
+                       "modulation", "second_voice", "seconds", "bars", "loop", "seed", "compact"];
+const QUICK_GENRES_KEY = "stmobile.quickgenres";                          // gli ultimi generi con cui si e' fatto un brano
+const QUICK_COMMON = ["pop", "rock", "ballata", "jazz", "blues", "bossa"];
+const QUICK_SHOWN = 6;
 
 // 64 s -> «1:04»
 function formatClock(seconds) {
@@ -28,15 +32,21 @@ function formatClock(seconds) {
 }
 
 function quickSave() {
-  try { localStorage.setItem(QUICK_KEY, JSON.stringify({ simple: quick.simple, opts: quick.opts })); } catch (e) {}
+  try { localStorage.setItem(QUICK_KEY, JSON.stringify({ version: 3, open: quick.open, opts: quick.opts })); } catch (e) {}
 }
 
 function quickLoad() {
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(QUICK_KEY) || "{}"); } catch (e) {}
   // la versione 1 salvava le scelte senza «opts»
-  quick.simple = saved.simple !== false;
+  quick.open = !!saved.open;
   quick.opts = saved.opts || (saved.genre ? saved : {});
+  if (!saved.version) {
+    // fino alla versione 2 i dettagli valevano solo nel modo dettagliato, e finale e ricchezza c'erano sempre anche senza sceglierli
+    if (saved.simple !== false) for (const f of QUICK_DETAILS) delete quick.opts[f];
+    if (quick.opts.ending === "cadenza") delete quick.opts.ending;
+    if (quick.opts.density === 0.5) delete quick.opts.density;
+  }
   quick.opts.genre = quick.opts.genre || "pop";
   quick.opts.mood = quick.opts.mood || "allegra";
   quick.opts.duration = quick.opts.duration || 60;
@@ -57,7 +67,12 @@ function quickFill(select, items, value, blank) {
 function quickBuildGenres() {
   const box = $("quickGenres");
   box.innerHTML = "";
-  for (const g of quick.choices.genres) {
+  const all = quick.allGenres;
+  $("quickGenreSearch").hidden = !all;
+  if (!all) $("quickGenreSearch").value = "";
+  $("quickAllGenres").textContent = all ? t("Meno generi") : t("Tutti i generi…");
+  $("quickAllGenres").setAttribute("aria-expanded", String(all));
+  for (const g of all ? quick.choices.genres : quickShownGenres(quick.choices.genres, quickRecentGenres(), quick.opts.genre)) {
     const card = document.createElement("div");
     card.className = "quick-card";
     const pick = document.createElement("button");
@@ -74,6 +89,34 @@ function quickBuildGenres() {
     card.append(pick, play);
     box.append(card);
   }
+  quickFilterGenres();
+}
+
+function quickRecentGenres() {
+  try { return JSON.parse(localStorage.getItem(QUICK_GENRES_KEY) || "[]").filter((g) => typeof g === "string"); } catch (e) { return []; }
+}
+
+function quickRememberGenre(genre) {
+  const list = [genre, ...quickRecentGenres().filter((g) => g !== genre)].slice(0, QUICK_SHOWN);
+  try { localStorage.setItem(QUICK_GENRES_KEY, JSON.stringify(list)); } catch (e) {}
+}
+
+// I sei generi in vista: gli ultimi usati, poi i piu' comuni; quello scelto c'e' sempre
+function quickShownGenres(genres, recent, chosen) {
+  const known = new Map(genres.map((g) => [g.value, g]));
+  const ids = [...new Set([...recent, ...QUICK_COMMON, ...known.keys()])].filter((id) => known.has(id)).slice(0, QUICK_SHOWN);
+  if (known.has(chosen) && !ids.includes(chosen)) ids[ids.length - 1] = chosen;
+  return ids.map((id) => known.get(id));
+}
+
+function quickFilterGenres() {
+  const q = foldText($("quickGenreSearch").value);
+  let found = 0;
+  for (const card of document.querySelectorAll("#quickGenres .quick-card")) {
+    card.hidden = !!q && !foldText(card.querySelector(".quick-genre").textContent).includes(q);
+    if (!card.hidden) found += 1;
+  }
+  $("quickNoGenre").hidden = found > 0;
 }
 
 // letto subito a chi non vede: genere, atmosfera e durata scelti
@@ -195,7 +238,7 @@ function quickBuildDetail() {
   quickFill($("quickForm"), c.forms, o.form, t("della ricetta"));
   quickFill($("quickEnsemble"), c.ensembles, o.ensemble, t("della ricetta"));
   quickFill($("quickMelodyStyle"), c.melodies, o.melody, t("della ricetta"));
-  quickFill($("quickEnding"), c.endings, o.ending || "cadenza");
+  quickFill($("quickEnding"), c.endings, o.ending, t("della ricetta"));
   quickFill($("quickEnergy"), c.energies, o.energy, t("della ricetta"));
   $("quickBpm").value = o.bpm || "";
   $("quickModulation").checked = !!o.modulation;
@@ -224,13 +267,10 @@ function quickReadFields() {
   set("ensemble", $("quickEnsemble").value);
   set("melody", $("quickMelodyStyle").value);
   set("energy", $("quickEnergy").value);
-  o.ending = $("quickEnding").value || "cadenza";
+  set("ending", $("quickEnding").value);
   const bpm = Math.round(Number($("quickBpm").value));
   set("bpm", bpm ? Math.min(240, Math.max(40, bpm)) : "");
   set("modulation", $("quickModulation").checked);
-  // il cursore va a scatti: finche' non si muove vale la ricchezza esatta del brano ripreso (quickFromDoc)
-  const density = Number($("quickDensity").value);
-  o.density = quick.recalled && quick.recalled.position === density ? quick.recalled.density : density;
   set("human", Number($("quickHuman").value) === 1 ? "" : Number($("quickHuman").value));
   set("swing", Number($("quickSwing").value) >= 50 ? Number($("quickSwing").value) : "");
   set("chords", $("quickChords").value.trim());
@@ -246,10 +286,28 @@ function quickReadFields() {
   o.mood = $("quickMood").value || o.mood;
 }
 
+const quickChanged = () => QUICK_DETAILS.filter((f) => f in quick.opts && quick.opts[f] !== undefined && quick.opts[f] !== null && quick.opts[f] !== "" &&
+  !(f === "modulation" && !quick.opts[f]) && !(f === "loop" && !quick.opts[f]));
+
+// Che cosa si vede: le scelte o il brano fatto, e le altre regolazioni aperte o chiuse
 function quickShowMode() {
-  $("quickSimple").checked = quick.simple;
-  $("quickDetail").hidden = quick.simple;
-  $("quickPartsBox").hidden = quick.simple || !quick.last;
+  const done = !!quick.last, n = quickChanged().length;
+  $("quickPick").hidden = done && !quick.choosing;
+  $("quickFootPick").hidden = done && !quick.choosing;
+  $("quickFootDone").hidden = !done || quick.choosing;
+  $("quickDetail").hidden = !quick.open;
+  $("quickMore").setAttribute("aria-expanded", String(quick.open));
+  $("quickMoreText").textContent = n ? t("Altre regolazioni (cambiate: {n})", { n }) : t("Altre regolazioni");
+  $("quickReset").hidden = !n;
+  $("quickPartsBox").hidden = !done;
+}
+
+function quickResetDetails() {
+  for (const f of QUICK_DETAILS) delete quick.opts[f];
+  quickSyncControls();
+  quickShowMode();
+  quickSave();
+  $("quickMore").focus();                           // il pulsante appena toccato sparisce
 }
 
 // ---- l'anteprima di un genere: quindici secondi, sempre gli stessi
@@ -297,11 +355,12 @@ function setQuickStatus(text, error = false) {
 
 // «Crea e ascolta» mostra che sta lavorando: un cerchio che gira e, nel pulsante, cosa sta facendo (lo legge anche lo screen reader).
 function setQuickBusy(on, label = "") {
-  const button = $("quickMake");
-  button.classList.toggle("busy", on);
-  button.setAttribute("aria-busy", on ? "true" : "false");
-  const text = button.querySelector("[data-i18n]");
-  text.textContent = on ? label : t(text.dataset.i18n || "Crea e ascolta");
+  for (const id of ["quickMake", "quickAgain"]) {
+    const button = $(id), text = button.querySelector("[data-i18n]");
+    button.classList.toggle("busy", on);
+    button.setAttribute("aria-busy", on ? "true" : "false");
+    text.textContent = on ? label : t(text.dataset.i18n);
+  }
 }
 
 // ---- le parti (modo dettagliato)
@@ -447,10 +506,6 @@ function quickNewVariants() {
 // Le opzioni per il motore: le scelte a mano, la durata e i semi (le parti bloccate tengono il loro)
 function quickEngineOptions(seedFor) {
   const o = { ...quick.opts };
-  if (quick.simple) {                              // nella modalita' semplificata i dettagli (nascosti) non contano: vale la ricetta;
-    // la formazione no: il suo bottone sta fuori dai dettagli e si vede anche in modalita' semplificata
-    for (const k of Object.keys(o)) if (!["genre", "mood", "duration", "seed", "formation"].includes(k)) delete o[k];
-  }
   const duration = o.seconds || o.duration;
   delete o.seconds;
   o.duration = o.bars || o.loop ? undefined : duration;
@@ -483,8 +538,11 @@ async function quickRegenerate(mode, part) {
   try {
     if (mode === "surprise") {
       const pick = (await call("quick_surprise")).result;
-      Object.assign(quick.opts, pick);
-      delete quick.opts.seed;
+      const recipe = genreData(pick.genre);
+      for (const f of QUICK_RECIPE_FIELDS) delete quick.opts[f];
+      Object.assign(quick.opts, { genre: pick.genre, mood: pick.mood, duration: pick.duration });
+      // forma e organico insoliti solo a chi ha aperto le altre regolazioni, dove si vedono
+      if (quick.open && recipe) for (const f of ["form", "ensemble"]) if (pick[f] !== recipe[f]) quick.opts[f] = pick[f];
       quick.parts = {};
       quickSyncControls();
     }
@@ -513,7 +571,10 @@ async function quickRegenerate(mode, part) {
     for (const p of Object.keys(made.seeds)) (quick.parts[p] = quick.parts[p] || {}).seed = made.seeds[p];
     const composed = performance.now();
     await quickSaveSong(made);
+    quickRememberGenre(made.genre);
+    quick.choosing = false;
     quickShowResult(made);
+    $("quickBody").scrollTop = 0;
     setQuickStatus(t("Preparo il suono…"));
     setQuickBusy(true, t("Preparo il suono…"));
     await play();
@@ -607,7 +668,7 @@ function quickAnnounce(made) {
 function quickSyncControls() {
   quickFillMoods();
   quickFill($("quickDuration"), quick.choices.durations, quick.opts.duration);
-  for (const b of document.querySelectorAll("#quickGenres .quick-genre")) b.setAttribute("aria-pressed", String(b.dataset.genre === quick.opts.genre));
+  quickBuildGenres();
   quickBuildDetail();
   quickDefaults();
   quickFormationShow().catch(() => {});
@@ -628,9 +689,9 @@ async function quickFromDoc() {
     quick.parts[p] = { seed, style: ((saved.picked || {})[p] || {}).style, locked: false };
   }
   quick.songId = null;
-  quick.simple = false;
+  for (const f of QUICK_DETAILS) if (quick.opts[f] === null || quick.opts[f] === "" || quick.opts[f] === undefined || quick.opts[f] === false) delete quick.opts[f];
+  quick.open = true;
   quickSyncControls();
-  quick.recalled = { position: Number($("quickDensity").value), density: saved.density };
   quickShowMode();
   quickSave();
   setQuickStatus(t("Le scelte del brano sono qui: cambiale e crea."));
@@ -658,16 +719,18 @@ async function openQuick() {
   if (!quick.choices) {
     quick.choices = (await call("quick_choices")).result;
     quickLoad();
-    quickBuildGenres();
   }
   quick.songId = null;
   quick.last = null;
   quick.parts = {};
   quick.ideaSource = null;
+  quick.choosing = true;
+  quick.allGenres = false;
   quickFillIdeaTracks();
   $("quickResult").hidden = true;
   quickSyncControls();
   quickShowMode();
+  $("quickBody").scrollTop = 0;
   if (waitingEngine) { setQuickStatus(""); setQuickBusy(false); }
   $("quickMake").disabled = false;
 }
@@ -677,7 +740,6 @@ async function openQuick() {
 async function openQuickDaily() {
   await openQuick();
   const daily = (await call("quick_daily")).result;
-  quick.simple = true;
   quick.opts = { genre: daily.genre, mood: daily.mood, duration: daily.duration, seed: daily.seed };
   quick.parts = {};
   quickSyncControls();
@@ -723,11 +785,16 @@ function setupQuick() {
   $("quickStylesFile").onchange = (ev) => { const f = ev.target.files[0]; ev.target.value = ""; if (f) quickImportStyles(f); };
   $("quickStylesClear").onclick = () => quickClearStyles().catch(showError);
   state.booted && state.booted.then(() => quickStylesFromStorage()).catch(() => {});
-  $("quickSimple").onchange = () => { quickReadFields(); quick.simple = $("quickSimple").checked; quickShowMode(); quickSave(); };
+  $("quickMore").onclick = () => { quickReadFields(); quick.open = !quick.open; quickShowMode(); quickSave(); };
+  $("quickReset").onclick = quickResetDetails;
+  $("quickAllGenres").onclick = () => { quick.allGenres = !quick.allGenres; quickBuildGenres(); };
+  $("quickGenreSearch").addEventListener("input", quickFilterGenres);
+  $("quickChange").onclick = () => { quick.choosing = true; quickShowMode(); $("quickPick").scrollIntoView({ block: "start" }); $("quickMood").focus({ preventScroll: true }); };
+  $("quickDensity").addEventListener("input", () => { quick.opts.density = Number($("quickDensity").value); });
   $("quickMood").onchange = () => { quick.opts.mood = $("quickMood").value; quickSave(); quickAnnounceChoice(); };
   $("quickDuration").onchange = () => { quick.opts.duration = Number($("quickDuration").value); quickSave(); quickAnnounceChoice(); };
   for (const id of ["quickKey", "quickMeter", "quickForm", "quickEnsemble", "quickMelodyStyle", "quickEnding", "quickEnergy", "quickBpm", "quickModulation",
                     "quickDensity", "quickHuman", "quickSwing", "quickChords", "quickSeed", "quickSeconds", "quickBars", "quickLoop", "quickCompact", "quickSecondVoice"]) {
-    $(id).addEventListener("change", () => { quickReadFields(); quickSave(); });
+    $(id).addEventListener("change", () => { quickReadFields(); quickShowMode(); quickSave(); });
   }
 }

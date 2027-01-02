@@ -12,8 +12,7 @@ async function renderSongs() {
   const list = await Songs.list().catch(() => []);
   const ul = $("mySongs");
   ul.innerHTML = "";
-  $("noSongs").hidden = true;                    // senza brani suoi niente titolo e niente avviso: gli esempi stanno subito sotto
-  $("mySongsTitle").hidden = list.length === 0;
+  $("noSongs").hidden = true;                    // senza brani suoi niente avviso (e niente titolo, vedi filterSongs): gli esempi stanno subito sotto
   for (const song of list) {
     ul.append(songItem(song.name, t("modificato {date}", { date: formatDate(song.updated) }),
                        state.doc && state.doc.kind === "song" && state.doc.id === song.id,
@@ -43,12 +42,20 @@ async function renderSongs() {
   filterSongs();
 }
 
-// La casella «Cerca» nasconde i brani e gli esempi il cui titolo non contiene quello che si scrive.
+// La casella «Cerca» nasconde i brani e gli esempi il cui titolo non contiene quello che si scrive, e i titoli rimasti senza brani.
 function filterSongs() {
-  const q = $("songSearch").value.trim().toLowerCase();
-  for (const li of document.querySelectorAll("#mySongs li, #examples li")) {
-    li.hidden = !!q && !li.querySelector(".open span").textContent.toLowerCase().includes(q);
+  const q = foldText($("songSearch").value);
+  let found = 0;
+  for (const [list, title] of [["mySongs", "mySongsTitle"], ["examples", "examplesTitle"]]) {
+    let here = 0;
+    for (const li of $(list).children) {
+      li.hidden = !!q && !foldText(li.querySelector(".open span").textContent).includes(q);
+      if (!li.hidden) here += 1;
+    }
+    $(title).hidden = !here;
+    found += here;
   }
+  $("noFound").hidden = !q || found > 0;
 }
 
 function songItem(title, subtitle, current, onOpen, actions) {
@@ -124,12 +131,16 @@ function notUtf8Message(name) {
 
 async function openFile(file) {
   const bytes = new Uint8Array(await file.arrayBuffer());
+  if (isMidi(bytes)) return importMidi(file);
   if (!StFormat.isUtf8(bytes)) throw new Error(notUtf8Message(file.name));
   const f = StFormat.fromBytes(bytes);
   const name = await Songs.freeName(StFormat.nameFromFile(file.name));
   const song = await Songs.create({ name, text: f.text, eol: f.eol, bom: f.bom, source: "file " + file.name });
   await openSong(song.id);
 }
+
+// Si riconosce dal contenuto (ogni file MIDI comincia con «MThd»): il nome e il tipo sul telefono non sono sicuri
+const isMidi = (bytes) => bytes.length > 4 && String.fromCharCode(...bytes.subarray(0, 4)) === "MThd";
 
 // un file MIDI diventa un brano ST (engine.import_midi, come l'importazione di SoundText)
 async function importMidi(file) {

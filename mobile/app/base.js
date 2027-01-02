@@ -144,6 +144,9 @@ async function prefetchForOffline() {
 // Un brano nuovo e' vuoto: solo commenti con le indicazioni per scrivere, niente tempo, metrica, tonalita' o note
 // decisi dall'app. I commenti sono nella lingua dell'app; le parole del formato (Tempo:, Metrica:...) restano quelle
 // del file .st. Gli esempi, tolte le //, sono testo valido (tests/test_mobile_new_song.py).
+// per le ricerche: senza maiuscole ne' accenti
+const foldText = (text) => text.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
 const newSongText = () => `// ${t("Nuovo brano: scrivi qui la tua musica.")}
 // ${t("Le righe che cominciano con // sono appunti: non suonano e puoi cancellarle.")}
 //

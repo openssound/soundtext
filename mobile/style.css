@@ -43,7 +43,6 @@ body {
 header { display: flex; align-items: baseline; gap: 8px; padding: 8px 16px; min-width: 0; }
 h1 { font-size: 18px; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 4em; }
 h2 { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--dim); margin: 18px 0 6px; }
-.ex-open { width: 100%; min-height: 48px; font-size: 16px; }
 .ex-streak { font-size: 18px; font-weight: 700; margin: 4px 0; }
 .ex-daily { width: 100%; min-height: 52px; font-size: 16px; margin: 8px 0 12px; }
 .ex-kinds { list-style: none; margin: 0; padding: 0; }
@@ -117,13 +116,37 @@ dialog.pad-sheet::backdrop { background: rgba(0, 0, 0, .6); }
 .sf-list small { display: block; color: var(--dim); font-size: 12px; }
 .sfsel { max-width: 46%; min-height: 34px; font-size: 12px; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.quick-genres { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 6px 0; }
+.quick-genres { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 8px; margin: 6px 0; }
 .quick-card { display: flex; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--panel); }
 .quick-genre { flex: 1; min-height: 52px; border: none; background: none; color: var(--text); font-size: 15px; text-align: left; padding: 0 12px; }
 .quick-genre[aria-pressed=true] { background: var(--accent); color: var(--on-accent); font-weight: 700; }
 .quick-preview { width: 48px; min-height: 52px; border: none; border-left: 1px solid var(--line); background: none; color: var(--text); font-size: 16px; }
-.quick-detail { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 4px; }
-.quick-detail input[type=text] { flex: 1; min-height: 40px; }
+.quick-card[hidden] { display: none; }
+/* la testa e i pulsanti stanno fermi, scorre solo il centro */
+dialog.quick-sheet { overflow: hidden; padding: 0; gap: 0; }
+.quick-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: none;
+  padding: calc(8px + env(safe-area-inset-top)) 16px 8px; }
+.quick-head button { flex: none; min-height: 44px; }
+.quick-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 4px 16px 12px; }
+.quick-foot { flex: none; border-top: 1px solid var(--line); background: var(--panel); padding: 8px 16px calc(8px + env(safe-area-inset-bottom)); }
+.quick-foot .pad-controls[hidden], .quick-foot .hum-status:empty { display: none; }
+.quick-foot .hum-status { margin: 0 0 8px; }
+.quick-foot .pad-controls button { min-height: 50px; padding: 6px 8px; line-height: 1.2; }
+.quick-sheet .hum-grid select { min-width: 0; }
+.quick-sheet .hum-grid > span { flex: 0 1 auto; }
+.quick-foot .primary { flex: 3 1 0; font-weight: 600; }
+.quick-foot .pad-controls button:not(.primary) { flex: 2 1 0; }
+#quickPick > .hum-grid { margin: 6px 0; }
+.quick-wide { width: 100%; min-height: 44px; margin: 4px 0; }
+.quick-more { width: 100%; min-height: 48px; margin-top: 6px; text-align: left; background: none; border: none; padding: 0; color: var(--text); }
+.quick-arrow { display: inline-block; width: 1em; }
+.quick-more[aria-expanded=true] .quick-arrow { transform: rotate(90deg); }
+.quick-group { border-bottom: 1px solid var(--line); }
+.quick-group summary { padding: 13px 0; cursor: pointer; font-weight: 600; }
+.quick-group[open] { padding-bottom: 10px; }
+.quick-detail { border-top: 1px solid var(--line); padding-top: 4px; }
+.quick-detail input[type=text], .quick-detail input[type=number] { flex: 1; min-width: 0; min-height: 40px; }
+.quick-head h2:focus { outline: none; }
 .quick-detail input[type=range] { flex: 1; }
 .quick-parts { list-style: none; margin: 0; padding: 0; }
 .quick-parts li { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--line); padding: 6px 0; flex-wrap: wrap; }
@@ -163,15 +186,17 @@ button, select, .button {
 .button input { display: none; }
 button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px; }
-.main-actions button { flex: 1 1 100%; min-height: 52px; font-size: 17px; }
-.more-actions { display: grid; grid-template-columns: 1fr 1fr; }
-.more-actions > * { min-width: 0; width: auto; min-height: 48px; font-size: 15px; text-align: center; justify-content: center; }
-#mySongsTitle[hidden] { display: none; }
+.main-actions { display: grid; grid-template-columns: 3fr 2fr; }
+.main-actions button { min-width: 0; min-height: 56px; font-size: 16px; padding: 6px 8px; }
+.main-actions .primary { font-weight: 600; }
+.more-actions { display: grid; grid-template-columns: repeat(3, 1fr); }
+.more-actions > * { min-width: 0; width: auto; min-height: 48px; font-size: 14px; line-height: 1.2; text-align: center; justify-content: center; padding: 4px 6px; }
+.view h2[hidden] { display: none; }
 .hint { color: var(--dim); font-size: 13px; }
 
 .songs { list-style: none; margin: 0; padding: 0; }
-.songs li[hidden] { display: none; }
-.song-search { width: 100%; min-height: 44px; margin: 0 0 4px; box-sizing: border-box; font: inherit; font-size: 15px; color: var(--text);
+.songs li[hidden], .song-search[hidden] { display: none; }
+.song-search { width: 100%; min-height: 44px; margin: 10px 0 4px; box-sizing: border-box; font: inherit; font-size: 15px; color: var(--text);
   background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
 .songs li { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--line); }
 .songs .open { flex: 1; min-width: 0; text-align: left; background: none; border: none; border-radius: 0; padding: 10px 0; }
@@ -513,11 +538,11 @@ summary:focus-visible, .button:focus-within {
 body.loading-sounds #play { opacity: .5; }
 
 /* «Crea e ascolta» al lavoro (motore che si avvia, composizione, suoni): un cerchio che gira al posto del triangolo */
-#quickMake.busy > span[aria-hidden] { display: none; }
-#quickMake.busy::before { content: ""; display: inline-block; width: 1em; height: 1em; margin-right: 8px; vertical-align: -2px;
+.quick-foot .busy > span[aria-hidden] { display: none; }
+.quick-foot .busy::before { content: ""; display: inline-block; width: 1em; height: 1em; margin-right: 8px; vertical-align: -2px;
   border: 3px solid currentColor; border-top-color: transparent; border-radius: 50%; animation: sounds-spin 1s linear infinite; }
-#quickMake.busy:disabled { opacity: 1; }
-@media (prefers-reduced-motion: reduce) { #quickMake.busy::before { animation-duration: 4s; } }
+.quick-foot .busy:disabled { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .quick-foot .busy::before { animation-duration: 4s; } }
 
 /* Il pacchetto consigliato per il brano che si e' aperto, e il pulsante per scaricarlo */
 .pack-hint { display: flex; gap: 8px; align-items: center; padding: 6px 12px; font-size: 14px; line-height: 1.3;
